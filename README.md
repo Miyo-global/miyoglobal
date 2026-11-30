@@ -33,3 +33,7 @@ Every response carries `X-Robots-Tag: noindex, nofollow` and `robots.txt` disall
 ## Environment
 
 `NEXT_PUBLIC_SITE_URL` sets the metadata base URL. `NEXT_PUBLIC_ENV` must be `beta` on the beta Vercel project so the build is not skipped by `vercel.json`.
+
+### Google sign-in (optional)
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (a Google Cloud OAuth "Web application" client) and add `<origin>/auth/google/callback` as an authorised redirect URI, for example `https://beta.miyoglobal.com/auth/google/callback` and `http://localhost:3000/auth/google/callback`. "Continue with Google" then signs the person in as the demo candidate or company; the admin console accepts only verified `@miyoglobal.com` Google accounts. Without the keys, the button returns to the sign-in page with a notice and the demo logins keep working.

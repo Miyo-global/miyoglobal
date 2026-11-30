@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { switchRole } from "@/app/actions";
 import { LogInForm } from "@/components/forms";
-import { Icon } from "@/components/ui";
+import { GoogleSignIn, Icon } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -32,6 +32,7 @@ export default async function LogIn({ searchParams }: { searchParams: Promise<Re
           <span>Sign in as the demo {sp.as === "recruiter" ? "company" : "candidate"} to open that page.</span>
         </div>
       )}
+      <GoogleSignIn as={sp.as === "recruiter" ? "company" : "candidate"} next={sp.next} status={sp.google} />
       <LogInForm next={sp.next} />
       <p className="small muted" style={{ textAlign: "center" }}>
         New to MIYO? <Link href="/get-started">Create an account</Link>
