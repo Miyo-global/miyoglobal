@@ -6,7 +6,7 @@ import { jsonLdScript } from "@/lib/seo";
 
 const page: SitePage = {
   path: "/digital-solutions",
-  title: "Digital Solutions — MIYO Global",
+  title: "AI Data, Localization & Trust and Safety Services — MIYO Global",
   description: "Managed digital delivery: AI data services, localization in 120+ languages, trust and safety operations, and enterprise training.",
   image: "/images/og/digital.webp",
   imageAlt: "Data and AI delivery team reviewing a managed digital solution",

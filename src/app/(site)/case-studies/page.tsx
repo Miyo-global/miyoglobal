@@ -5,7 +5,7 @@ import { jsonLdScript } from "@/lib/seo";
 
 const page: SitePage = {
   path: "/case-studies",
-  title: "Case Studies — MIYO Global",
+  title: "Staffing Case Studies: Healthcare, Radiology & AI Data — MIYO Global",
   description: "Proof: specialist teams deployed fast and held to measurable quality across healthcare, radiology, and AI data.",
   image: "/images/og/cases.webp",
   imageAlt: "Global capability centre team celebrating a completed build-out engagement",

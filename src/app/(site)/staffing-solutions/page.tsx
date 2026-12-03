@@ -6,7 +6,7 @@ import { jsonLdScript } from "@/lib/seo";
 
 const page: SitePage = {
   path: "/staffing-solutions",
-  title: "Staffing Solutions — MIYO Global",
+  title: "GCC, IT & Executive Staffing in India and the UAE — MIYO Global",
   description: "GCC and captive centre build-outs, IT and technology staffing, executive search, high-volume hiring, and clinical staffing across India and the UAE.",
   image: "/images/og/staffing.webp",
   imageAlt: "Engineers and recruiters working together on a technology staffing programme",
