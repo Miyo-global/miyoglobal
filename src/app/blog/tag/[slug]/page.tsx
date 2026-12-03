@@ -9,12 +9,13 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = await getTag((await params).slug);
   if (!t) return notFoundMetadata;
-  const empty = !(await byTagId(t.id, 1)).length;
+  // Tag archives list one or two posts and overlap heavily (gcc, gcc-hyderabad, hyderabad-gcc...).
+  // Keep them out of the index but let crawlers follow through to the posts.
   return {
     title: `${t.name} | MIYO Global blog`,
     description: `Articles tagged ${t.name} from MIYO Global.`,
     alternates: { canonical: `/blog/tag/${t.slug}` },
-    ...(empty ? { robots: { index: false, follow: true } } : {}),
+    robots: { index: false, follow: true },
   };
 }
 

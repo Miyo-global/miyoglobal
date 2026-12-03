@@ -5,7 +5,7 @@ import { sitemapEntries } from "@/server/services/public";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const { posts, categories, tags, authors } = await sitemapEntries();
+  const { posts, categories, authors } = await sitemapEntries();
   const mtimes = staticLastmods();
   const newestPage = Object.values(mtimes).sort().at(-1);
   const newestPost = posts.reduce<Date | null>((m, p) => (!m || p.updatedAt > m ? p.updatedAt : m), null);
@@ -14,7 +14,6 @@ export async function GET() {
     ...STATIC_PAGES.map((p) => ({ loc: p.path, lastmod: mtimes[p.path] })),
     { loc: "/blog", lastmod: last ?? newestPage ?? new Date().toISOString().slice(0, 10) },
     ...categories.map((c) => ({ loc: `/blog/category/${c.slug}`, lastmod: last })),
-    ...tags.map((t) => ({ loc: `/blog/tag/${t.slug}`, lastmod: last })),
     ...authors.map((a) => ({ loc: `/blog/author/${a.slug}`, lastmod: last })),
   ];
   return xml(
