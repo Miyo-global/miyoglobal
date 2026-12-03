@@ -14,7 +14,7 @@ export function PostCard({ post, large = false, base = "" }: { post: CardPost; l
         {post.coverUrl ? (
           <Image
             src={post.coverUrl}
-            alt=""
+            alt={post.coverAlt || post.title}
             width={post.coverWidth ?? 1200}
             height={post.coverHeight ?? 750}
             sizes={large ? "(max-width: 900px) 100vw, 60vw" : "(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"}

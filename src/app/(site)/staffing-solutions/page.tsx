@@ -6,11 +6,19 @@ import { jsonLdScript } from "@/lib/seo";
 
 const page: SitePage = {
   path: "/staffing-solutions",
-  title: "Staffing Solutions — MIYO Global",
+  title: "GCC, IT & Executive Staffing in India and the UAE — MIYO Global",
   description: "GCC and captive centre build-outs, IT and technology staffing, executive search, high-volume hiring, and clinical staffing across India and the UAE.",
   image: "/images/og/staffing.webp",
   imageAlt: "Engineers and recruiters working together on a technology staffing programme",
   crumb: "Staffing Solutions",
+  services: [
+    { name: "GCC and captive centre build-out", description: "Turnkey talent mapping, leadership hiring, and team build-outs across Hyderabad, Bangalore, Pune, Noida, and Chennai, with a structured path from first hires to a scaled, independent centre." },
+    { name: "IT and technology staffing", description: "Software engineers, data scientists, cloud architects, and product managers across modern stacks, screened with role-specific technical evaluation before you ever see a profile." },
+    { name: "Executive search", description: "CXOs and functional leaders who understand local operations and global standards." },
+    { name: "High-volume and lateral hiring", description: "Recruitment machinery for large funnels, without losing quality or time-to-hire." },
+    { name: "Healthcare and clinical staffing", description: "Licensed physicians, NPs and PAs, medical coders, and clinical reviewers, vetted and credentialed." },
+    { name: "Surge and contract staffing", description: "Flex capacity for launches, backlogs, and overflow from your own pipeline." },
+  ],
 };
 
 export const metadata: Metadata = pageMetadata(page);
