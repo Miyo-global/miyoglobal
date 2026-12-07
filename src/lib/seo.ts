@@ -34,7 +34,6 @@ export function siteGraph() {
       url: `${SITE_URL}/`,
       name: SITE_NAME,
       publisher: { "@id": ORG_ID },
-      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/jobs?q={search_term_string}` }, "query-input": "required name=search_term_string" },
     },
     {
       "@type": "Organization",

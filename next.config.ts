@@ -70,15 +70,12 @@ const config: NextConfig = {
       { source: "/blog/page/:n", headers: [{ key: "Cache-Control", value: edge }] },
       { source: "/blog/:kind(category|tag|author)/:slug", headers: [{ key: "Cache-Control", value: edge }] },
       { source: "/blog/:slug((?!category$|tag$|author$|page$|search$)[a-z0-9-]+)", headers: [{ key: "Cache-Control", value: edge }] },
-      { source: "/:file(sitemap.xml|pages-sitemap.xml|jobs-sitemap.xml|posts-sitemap.xml|feed.xml|llms.txt)", headers: [{ key: "Cache-Control", value: feed }] },
+      { source: "/:file(sitemap.xml|pages-sitemap.xml|posts-sitemap.xml|feed.xml|llms.txt)", headers: [{ key: "Cache-Control", value: feed }] },
     ];
   },
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
-      // v2 information architecture (docs/REDIRECTS.md).
-      { source: "/staffing-solutions", destination: "/employers", permanent: true },
-      { source: "/staffing-solutions.html", destination: "/employers", permanent: true },
       { source: "/blogs", destination: "/blog", permanent: true },
       { source: "/blogs/:path*", destination: "/blog/:path*", permanent: true },
       { source: `/:page(${HTML_PAGE_NAMES.join("|")}).html`, destination: "/:page", permanent: true },

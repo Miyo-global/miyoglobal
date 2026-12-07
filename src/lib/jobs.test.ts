@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { isRealRefSlug } from "../app/(site)/jobs/_components/slugs";
 import { filterJobs, filtersToQuery, normalizeSheetJobs, paginate, parseFilters, type RawSheetJob } from "./jobs";
 
 // Shaped like real rows from the referral sheet (Apps Script getJobs).
@@ -29,7 +28,7 @@ describe("normalizeSheetJobs", () => {
 
   it("builds slugs that end with the sheet reference", () => {
     expect(jobs[0].slug).toBe("ormb-dm053");
-    expect(jobs.every((j) => isRealRefSlug(j.slug))).toBe(true);
+    expect(jobs.every((j) => /-dm\d+(?:-\d+)?$/.test(j.slug))).toBe(true);
     expect(new Set(jobs.map((j) => j.slug)).size).toBe(jobs.length);
   });
 
@@ -62,14 +61,6 @@ describe("normalizeSheetJobs", () => {
   });
 });
 
-describe("isRealRefSlug", () => {
-  it("matches sheet references only", () => {
-    expect(isRealRefSlug("ormb-dm053")).toBe(true);
-    expect(isRealRefSlug("ormb-dm053-2")).toBe(true);
-    expect(isRealRefSlug("sample-001-data-engineer")).toBe(false);
-    expect(isRealRefSlug("dm053-extra")).toBe(false);
-  });
-});
 
 describe("parseFilters", () => {
   it("keeps known values and drops unknown ones", () => {
@@ -126,22 +117,3 @@ describe("filterJobs", () => {
   });
 });
 
-describe("jobSitemapUrls", async () => {
-  const { jobSitemapUrls } = await import("../app/sitemap.xml/urls");
-  const real = normalizeSheetJobs(rows);
-  const sample = { ...real[0], slug: "sample-role-sample-001", isSample: true };
-
-  it("lists real roles only, never samples", () => {
-    const locs = jobSitemapUrls([...real, sample]).map((u) => u.loc);
-    for (const j of real) expect(locs).toContain(`/jobs/${j.slug}`);
-    expect(locs).not.toContain(`/jobs/${sample.slug}`);
-  });
-
-  it("includes a hub only when it has at least three real roles", () => {
-    const locs = jobSitemapUrls(real).map((u) => u.loc);
-    // Pune: DM053 + DM056 only (2 real roles), so it stays out.
-    expect(locs).not.toContain("/jobs/location/pune");
-    const three = [...real, { ...real[0], id: "x", ref: "DM099", slug: "ormb-dm099" }];
-    expect(jobSitemapUrls(three).map((u) => u.loc)).toContain("/jobs/location/pune");
-  });
-});

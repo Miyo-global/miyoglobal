@@ -3,15 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { isActive, NAV } from "./nav";
 
 export function SiteHeader() {
   const path = usePathname() ?? "/";
-  const [open, setOpen] = useState(false);
-  // Close the drawer after navigating.
-  useEffect(() => setOpen(false), [path]);
+  // The drawer remembers the path it was opened on, so navigating closes it without an effect.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === path;
 
   return (
     <header className="sticky top-0 z-40 bg-surface border-b border-outline-variant">
@@ -47,7 +47,7 @@ export function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpenOn(open ? null : path)}
             className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT border border-outline-variant bg-surface text-on-surface"
           >
             <Icon name={open ? "close" : "menu"} className="size-6" />
