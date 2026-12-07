@@ -3,157 +3,74 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { NAV } from "./nav";
+import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
+import { isActive, NAV } from "./nav";
 
-const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
-
-/**
- * Sticky header: logo, audience mega-menus (hairline text lists, no icon cards), Request talent + Search jobs.
- * Transparent over a navy hero until scrolled (CSS :has), solid paper after. Below 1200px a full-screen drawer.
- */
-export function SiteHeader({ active }: { active?: string }) {
-  const pathname = usePathname() ?? "/";
-  const current = active ?? pathname;
-  const [open, setOpen] = useState<string | null>(null);
-  const [drawer, setDrawer] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const root = useRef<HTMLElement>(null);
-  const menuBtn = useRef<HTMLButtonElement>(null);
-
-  // Any navigation closes menus.
-  const [seenPath, setSeenPath] = useState(pathname);
-  if (seenPath !== pathname) {
-    setSeenPath(pathname);
-    setOpen(null);
-    setDrawer(false);
-  }
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!open && !drawer) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (drawer) {
-        setDrawer(false);
-        menuBtn.current?.focus();
-      } else if (open) {
-        (document.getElementById(`nav-btn-${open}`) as HTMLButtonElement | null)?.focus();
-        setOpen(null);
-      }
-    };
-    const onClick = (e: MouseEvent) => {
-      if (open && root.current && !root.current.contains(e.target as Node)) setOpen(null);
-    };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("click", onClick);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("click", onClick);
-    };
-  }, [open, drawer]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("drawer-open", drawer);
-  }, [drawer]);
+export function SiteHeader() {
+  const path = usePathname() ?? "/";
+  const [open, setOpen] = useState(false);
+  // Close the drawer after navigating.
+  useEffect(() => setOpen(false), [path]);
 
   return (
-    <header ref={root} className={`site-header${scrolled ? " is-scrolled" : ""}${open || drawer ? " is-open" : ""}`}>
-      <div className="wrap site-header-bar">
-        <Link className="site-logo" href="/" aria-label="MIYO Global, home">
-          <Image src="/images/logo-web.png" alt="MIYO Global" width={89} height={48} priority />
+    <header className="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between gap-6">
+        <Link href="/" className="flex items-center shrink-0" aria-label="MIYO Global, home">
+          <Image src="/images/logo-web.png" alt="MIYO Global" width={89} height={48} priority className="h-10 w-auto" />
         </Link>
 
-        <nav className="site-nav" aria-label="Main">
-          <ul role="list" className="site-nav-list">
-            {NAV.map((g) => (
-              <li key={g.id} className="site-nav-item">
-                <button
-                  id={`nav-btn-${g.id}`}
-                  type="button"
-                  className={`site-nav-trigger${isActive(current, g.href) ? " is-current" : ""}`}
-                  aria-expanded={open === g.id}
-                  aria-controls={`nav-panel-${g.id}`}
-                  onClick={() => setOpen(open === g.id ? null : g.id)}
-                >
-                  {g.label}
-                  <span className="site-nav-caret" aria-hidden="true" />
-                </button>
-                <div id={`nav-panel-${g.id}`} className="mega" hidden={open !== g.id}>
-                  <div className="wrap mega-inner">
-                    <p className="mega-title">
-                      <Link href={g.href} className="h3" onClick={() => setOpen(null)}>
-                        {g.label}
-                      </Link>
-                    </p>
-                    {g.columns.map((c) => (
-                      <div key={c.title} className="mega-col">
-                        <p className="mono mega-col-title">{c.title}</p>
-                        <ul role="list">
-                          {c.links.map((l) => (
-                            <li key={l.href}>
-                              <Link href={l.href} aria-current={current === l.href ? "page" : undefined} onClick={() => setOpen(null)}>
-                                <span className="mega-link-label">{l.label}</span>
-                                {l.note && <span className="mega-link-note">{l.note}</span>}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
+          {NAV.map((n) =>
+            isActive(n.href, path) ? (
+              <Link key={n.href} href={n.href} aria-current="page" className="font-label text-label-md text-on-surface border-b-2 border-accent pb-1">
+                {n.label}
+              </Link>
+            ) : (
+              <Link key={n.href} href={n.href} className="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+                {n.label}
+              </Link>
+            ),
+          )}
         </nav>
 
-        <div className="site-actions">
-          <Link className="btn btn-secondary site-action-jobs" href="/jobs" data-event="cta_search_jobs">
-            <span>Search jobs</span>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/contact"
+            data-event="cta_lets_talk"
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90"
+          >
+            Let&apos;s Talk
           </Link>
-          <Link className="btn btn-primary site-action-talent" href="/employers/request-talent" data-event="cta_request_talent">
-            <span>Request talent</span>
-          </Link>
-          <button ref={menuBtn} type="button" className="site-menu-btn" aria-expanded={drawer} aria-controls="site-drawer" onClick={() => setDrawer(!drawer)}>
-            <span className="mono">{drawer ? "Close" : "Menu"}</span>
-            <span className={`burger${drawer ? " is-x" : ""}`} aria-hidden="true" />
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((o) => !o)}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT border border-outline-variant bg-surface text-on-surface"
+          >
+            <Icon name={open ? "close" : "menu"} className="size-6" />
           </button>
         </div>
       </div>
 
-      <div id="site-drawer" className="drawer" hidden={!drawer}>
-        <nav aria-label="Main" className="drawer-nav">
-          {NAV.map((g) => (
-            <details key={g.id} className="drawer-group">
-              <summary className="h3">{g.label}</summary>
-              <ul role="list">
-                <li>
-                  <Link href={g.href}>Overview</Link>
-                </li>
-                {g.columns.flatMap((c) => c.links).filter((l) => l.href !== g.href).map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href}>{l.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
+      <div id="mobile-menu" hidden={!open} className="lg:hidden border-t border-outline-variant bg-surface px-6 py-4">
+        <nav className="flex flex-col gap-3" aria-label="Mobile">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={isActive(n.href, path) ? "page" : undefined}
+              className={`font-label py-1.5 ${isActive(n.href, path) ? "text-label-lg text-on-surface" : "text-label-md text-on-surface-variant"}`}
+            >
+              {n.label}
+            </Link>
           ))}
+          <Link href="/contact" className="mt-2 inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-lg">
+            Let&apos;s Talk
+          </Link>
         </nav>
-        <div className="drawer-actions">
-          <Link className="btn btn-secondary" href="/jobs">
-            <span>Search jobs</span>
-          </Link>
-          <Link className="btn btn-primary" href="/employers/request-talent">
-            <span>Request talent</span>
-          </Link>
-        </div>
       </div>
     </header>
   );
