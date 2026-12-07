@@ -1,21 +1,40 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { Accordion, ButtonLink, CtaSlab, DossierCard, Eyebrow, PageHero, SectionHeader } from "@/components/ui";
-import { DIGITAL } from "@/content/employers";
-import { CASES, DIGITAL_LINES, PRIME_LEARNING_URL, TRAINING } from "@/content/site";
+import { Breadcrumb } from "@/components/marketing/Breadcrumb";
+import { CtaBand } from "@/components/marketing/CtaBand";
+import { FaqSection } from "@/components/marketing/FaqSection";
+import { BTN_PRIMARY, CONTAINER, EYEBROW, TEXT_LINK } from "@/components/marketing/styles";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { CASES, DIGITAL_LINES, PRIME_LEARNING_URL, TRAINING, type Faq } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
-import "@/styles/pages/employers.css";
 
 const def: PageDef = {
   path: "/digital-solutions",
-  title: DIGITAL.meta.title,
-  description: DIGITAL.meta.description,
-  crumbs: [{ name: "Digital solutions", href: "/digital-solutions" }],
+  title: "AI Data, Localization and Trust and Safety | MIYO Global",
+  description: "Managed digital delivery from India and the UAE: AI data services, localization in 120+ languages, healthcare AI review, trust and safety, and training.",
+  crumbs: [{ name: "Digital Solutions", href: "/digital-solutions" }],
   og: { title: "Managed digital delivery", eyebrow: "Digital solutions" },
 };
 
 export const metadata = defineMeta(def);
 
-const study = CASES.find((c) => c.id === "ai-data")!;
+const DIGITAL_FAQ: Faq[] = [
+  { q: "What do you deliver as a managed service?", a: "AI data services, localization and multilingual work, healthcare AI review, and trust and safety operations, with human review and QA built in." },
+  { q: "How many languages do you cover?", a: "Our localization pipelines run across 120+ languages: translation, review, LQA, terminology, and subtitling, with human review at every step." },
+  {
+    q: "Who reviews health-related AI output?",
+    a: "Licensed clinicians review AI health output for safety and accuracy. In one engagement, licensed US physicians reviewed AI-generated health answers, and a 10-day pilot extended to three months on performance.",
+  },
+  { q: "Can the work run inside our platform?", a: "Yes. Native speakers and trained annotators collect, label, and validate data inside your platform, and people work inside your tools and process, under your brand." },
+];
+
+const LINE_UI: Record<(typeof DIGITAL_LINES)[number]["id"], { eyebrow: string; icon: IconName }> = {
+  "ai-data": { eyebrow: "Model-ready data", icon: "dataset" },
+  localization: { eyebrow: "120+ languages", icon: "translate" },
+  "healthcare-ai": { eyebrow: "Clinician-led", icon: "health_and_safety" },
+};
+
+const aiData = CASES.find((c) => c.id === "ai-data")!;
 
 export default function DigitalSolutionsPage() {
   return (
@@ -26,106 +45,114 @@ export default function DigitalSolutionsPage() {
             const node = serviceNode(def.path, l.name, l.line);
             return { ...node, "@id": node["@id"].replace(/#service$/, `#${l.id}`) };
           }),
-          faqNode(def.path, DIGITAL.faq),
+          faqNode(def.path, DIGITAL_FAQ),
         ])}
       />
-      <PageHero
-        crumbs={[{ name: "Home", href: "/" }, ...def.crumbs!]}
-        eyebrow="Digital solutions · Managed delivery"
-        title={
-          <>
-            Managed delivery for your <em>digital operations.</em>
-          </>
-        }
-        lead={DIGITAL.lead}
-        actions={
-          <>
-            <ButtonLink href="/employers/request-talent" data-event="cta_request_talent">
-              Request talent
-            </ButtonLink>
-            <ButtonLink href="#lines" variant="ghost">
-              See the service lines
-            </ButtonLink>
-          </>
-        }
-        aside={
-          <dl className="emp-glance emp-glance-big" aria-label="Digital delivery at a glance">
-            <div>
-              <dt className="mono">Languages in digital delivery</dt>
-              <dd className="emp-glance-num">120+</dd>
+
+      {/* Hero */}
+      <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="digital-title">
+        <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-12 items-center`}>
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            <Breadcrumb current="Digital Solutions" />
+            <span className={EYEBROW}>Digital Solutions</span>
+            <h1 id="digital-title" className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+              Managed delivery for your digital operations
+            </h1>
+            <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              Beyond seats, we deliver the work: AI data operations, multilingual localization, trust &amp; safety, and enterprise training, run as managed services with measurable quality.
+            </p>
+            <div className="pt-2">
+              <Link href="/contact" data-event="cta_lets_talk" className={BTN_PRIMARY}>
+                Scope a managed program
+              </Link>
             </div>
-            <div>
-              <dt className="mono">Service lines</dt>
-              <dd>{DIGITAL_LINES.map((l) => l.name).join(" · ")}</dd>
+          </div>
+
+          {/* Delivery-at-a-glance panel (replaces the Stitch stock photo). */}
+          <div className="lg:col-span-5">
+            <div className="lg:aspect-[4/3] rounded-lg border border-outline-variant bg-primary text-on-primary p-8 flex flex-col justify-between gap-8">
+              <div className="flex items-center justify-between gap-4">
+                <p className="font-label text-label-sm uppercase text-accent">Managed delivery</p>
+                <Icon name="translate" className="size-6 text-accent" />
+              </div>
+              <p className="flex flex-col gap-1">
+                <span className="font-headline text-display-lg-mobile tabular-nums">120+</span>
+                <span className="font-body text-body-md text-primary-container">Languages in digital delivery</span>
+              </p>
+              <ul className="flex flex-col gap-2">
+                {DIGITAL_LINES.map((l) => (
+                  <li key={l.id} className="flex items-center gap-2 font-body text-body-md">
+                    <Icon name="check_circle" className="size-5 shrink-0 text-accent" />
+                    <a href={`#${l.id}`} className="hover:underline">
+                      {l.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <dl className="grid grid-cols-2 gap-4 pt-6 border-t border-on-primary/20">
+                {aiData.metrics.slice(0, 2).map((m) => (
+                  <div key={m.label} className="flex flex-col">
+                    <dt className="font-body text-body-sm text-primary-container">{m.label}</dt>
+                    <dd className="order-first font-headline text-title-lg tabular-nums">{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-          </dl>
-        }
-      />
-
-      <section id="lines" className="section" aria-labelledby="emp-lines">
-        <div className="wrap">
-          <SectionHeader id="emp-lines" eyebrow="Service lines" index="01" title={<>Beyond seats, <em>the work.</em></>} lead="Each line runs as a managed service: our people, inside your platform, with human review and QA at every step." split />
-          <div className="emp-lines">
-            {DIGITAL_LINES.map((l, i) => (
-              <article key={l.id} id={l.id} className="emp-line">
-                <div className="emp-line-head">
-                  <p className="mono emp-line-index">
-                    {String(i + 1).padStart(2, "0")} · {l.name}
-                  </p>
-                  <h3 className="h3">{l.title}</h3>
-                </div>
-                <p className="emp-line-text">{l.line}</p>
-                <ul className="emp-line-points" role="list" aria-label={`${l.name}: what we cover`}>
-                  {l.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
           </div>
         </div>
       </section>
 
-      <section className="section rule-top" aria-labelledby="emp-dossier">
-        <div className="wrap">
-          <Eyebrow index="02">Proof</Eyebrow>
-          <h2 id="emp-dossier" className="h2 emp-proof-title">
-            Accuracy held, <em>daily.</em>
-          </h2>
-          <DossierCard study={study} wide />
+      {/* Service pillars */}
+      <section id="lines" className="bg-surface-container-low py-section border-b border-outline-variant" aria-label="Service lines">
+        <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch`}>
+          {DIGITAL_LINES.map((l) => (
+            <article key={l.id} id={l.id} className="h-full p-8 rounded-lg bg-surface border border-outline-variant flex flex-col gap-5" aria-labelledby={`${l.id}-title`}>
+              <div className="flex items-center justify-between gap-4">
+                <span className={EYEBROW}>{LINE_UI[l.id].eyebrow}</span>
+                <Icon name={LINE_UI[l.id].icon} className="size-7 text-primary" />
+              </div>
+              <h2 id={`${l.id}-title`} className="font-headline text-headline-sm text-on-surface">
+                {l.name}
+              </h2>
+              <p className="font-headline text-title-lg text-on-surface">{l.title}</p>
+              <p className="font-body text-body-md text-on-surface-variant">{l.line}</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-outline-variant font-body text-body-sm text-on-surface">
+                {l.points.map((p) => (
+                  <li key={p} className="flex items-center gap-2">
+                    <Icon name="check_circle" className="size-5 shrink-0 text-primary" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+
+          <article id="training" className="h-full p-8 rounded-lg bg-surface border border-outline-variant flex flex-col justify-between gap-5" aria-labelledby="training-title">
+            <div className="flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-4">
+                <span className={EYEBROW}>{TRAINING.name}</span>
+                <Icon name="school" className="size-7 text-primary" />
+              </div>
+              <h2 id="training-title" className="font-headline text-headline-sm text-on-surface">
+                Corporate Training
+              </h2>
+              <p className="font-headline text-title-lg text-on-surface">{TRAINING.title}</p>
+              <p className="font-body text-body-md text-on-surface-variant">{TRAINING.line}</p>
+            </div>
+            <div className="pt-4 border-t border-outline-variant">
+              <a href={PRIME_LEARNING_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                Visit Prime Learning
+                <Icon name="open_in_new" className="size-5" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section id="training" className="section ground-cool rule-top" aria-labelledby="emp-training">
-        <div className="wrap grid split-5-7 emp-training">
-          <div>
-            <Eyebrow index="03">{TRAINING.name}</Eyebrow>
-            <h2 id="emp-training" className="h2">
-              {TRAINING.title}
-            </h2>
-          </div>
-          <div className="emp-training-body">
-            <p className="lead">{TRAINING.line}</p>
-            <ButtonLink href={PRIME_LEARNING_URL} variant="secondary" arrow>
-              Visit Prime Learning<span className="sr-only"> (opens in a new tab)</span>
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
+      <FaqSection items={DIGITAL_FAQ} title="Managed delivery, answered" id="digital-faq" tone="surface" />
 
-      <section className="section rule-top" aria-labelledby="emp-faq">
-        <div className="wrap grid split-4-8">
-          <div>
-            <Eyebrow index="04">Questions</Eyebrow>
-            <h2 id="emp-faq" className="h2 emp-h2-narrow">
-              Managed delivery, <em>answered.</em>
-            </h2>
-          </div>
-          <Accordion items={DIGITAL.faq} />
-        </div>
-      </section>
-
-      <CtaSlab title="Scope a managed pod." text="Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast." />
+      <CtaBand />
     </>
   );
 }
