@@ -1,363 +1,478 @@
-import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
+import { JsonLd } from "@/components/JsonLd";
+import { LatestRoles } from "@/components/LatestRoles";
 import { fmtDate } from "@/components/post-card";
-import { pageJsonLd, pageMetadata, type SitePage } from "@/lib/page-meta";
-import { jsonLdScript, SITE_URL } from "@/lib/seo";
-import { latest } from "@/server/services/public";
+import {
+  Accordion,
+  Arrow,
+  ButtonLink,
+  CtaSlab,
+  DossierCard,
+  Eyebrow,
+  FraudNotice,
+  InsightCard,
+  Ladder,
+  OfficeCard,
+  PersonCard,
+  ProofBand,
+  RouteArc,
+  SampleBadge,
+  SearchBox,
+  SectionHeader,
+  Timeline,
+} from "@/components/ui";
+import { DOORS, HOME_DEF, HOME_INDUSTRIES, HOW_WE_HIRE, LADDER, PIPELINE, TRUST_LINE } from "@/content/home";
+import { CASES, HERO_LEAD, HOME_FAQ, OFFICES, PEOPLE, POSITIONING, PROCESS, PROOF } from "@/content/site";
+import { postedLabel, typeName, type Job } from "@/lib/jobs";
+import { defineMeta, faqNode, pageGraph } from "@/lib/meta";
+import { getBoard, type Board } from "@/server/job-board";
+import { latest, type CardPost } from "@/server/services/public";
+import "@/styles/pages/home.css";
 
-
-const page: SitePage = {
-  path: "/",
-  title: "MIYO Global | Enterprise Staffing & Digital Solutions",
-  description: "MIYO Global builds enterprise teams: GCC build-outs, technology staffing, executive search, and managed digital delivery from India and the UAE.",
-  image: "/images/og/index.webp",
-  imageAlt: "MIYO Global team collaborating on an enterprise staffing and delivery plan",
-};
-
-export const metadata: Metadata = pageMetadata(page);
+export const metadata = defineMeta(HOME_DEF);
 export const revalidate = 300;
 
-const S = "/staffing-solutions";
-const D = "/digital-solutions";
-const C = "/case-studies";
-
-// [href, title, descriptor]
-const staffing = [
-  [`${S}#gcc`, "GCC & captive centres", "Talent mapping, leadership hiring and team build-outs in India"],
-  [`${S}#technology`, "IT & technology staffing", "Software engineers, data scientists, cloud architects and product managers"],
-  [`${S}#executive-search`, "Executive search", "CXOs and functional leaders"],
-  [`${S}#high-volume`, "High-volume & lateral hiring", "Large funnels without losing quality or time-to-hire"],
-  [`${S}#healthcare`, "Healthcare & clinical staffing", "Licensed physicians, NPs and PAs, medical coders and clinical reviewers"],
-  [`${S}#surge`, "Surge & contract", "Flex capacity for launches, backlogs and overflow"],
-];
-
-const digital = [
-  [`${D}#ai-data`, "AI data services", "Data labeling, multilingual collection, evaluation and red-teaming"],
-  [`${D}#localization`, "Localization & multilingual", "Translation, review, LQA and subtitling across 120+ languages"],
-  [`${D}#healthcare-ai`, "Trust & safety operations", "Policy and content moderation with escalation workflows"],
-  [`${D}#healthcare-ai`, "Healthcare AI review", "Licensed clinicians reviewing AI health output for safety and accuracy"],
-  [`${D}#localization`, "Quality & LQA programmes", "Human review at every step"],
-  [`${D}#training`, "Corporate training", "Cohort programmes in AI, data, cloud and leadership, delivered by Prime Learning"],
-];
-
-const lines = [
-  { title: "Staffing Solutions", text: "From a single hard-to-fill role to a complete capability centre, we source, vet and deploy teams that plug into your operations.", rows: staffing, href: S, cta: "Explore staffing solutions" },
-  { title: "Digital Solutions", text: "Managed delivery for the digital work behind global products, run as managed services with measurable quality.", rows: digital, href: D, cta: "Explore digital solutions" },
-];
-
-const models = [
-  ["Staff augmentation", "Vetted specialists embedded into your team, under your direction."],
-  ["Managed teams", "A full pod with our PM and QA layer. We own SLAs and reporting."],
-  ["White-label", "Behind the scenes, under your brand. Your client sees your team."],
-  ["Build-Operate-Transfer", "We stand up and run your centre, then transfer to full ownership on plan."],
-];
-
-// [title, text, proof href, proof label]
-const steps = [
-  ["Source", "Targeted sourcing across specialist networks to find the right people, fast."],
-  ["Vet", "Role-specific testing, technical screening and reference checks."],
-  ["Deploy", "People work inside your tools, process and platform, under your brand.", `${C}#physician-review`, "2 weeks from request to live for 11 physicians"],
-  ["Manage", "Human-in-the-loop QA, escalation paths and regular reporting.", `${C}#ai-data-labeling`, "95%+ accuracy held, with daily checks"],
-];
-
-const cases = [
-  {
-    href: `${C}#physician-review`,
-    tag: "Healthcare & Life Sciences",
-    num: "2 wks",
-    unit: "request to live",
-    ledger: "From request to live: 11 licensed US physicians reviewing AI-generated health answers.",
-    title: "Licensed US physicians reviewing AI health answers",
-    text: "Licensed US physicians vetted and deployed to review AI-generated health answers for safety and accuracy at a global AI services firm. The 10-day pilot was extended to three months on performance.",
-    cap: "11 physicians · Pilot extended to 3 months",
-    link: "Read the physician review case",
-  },
-  {
-    href: `${C}#radiology`,
-    tag: "Radiology · Imaging",
-    num: "3,750",
-    unit: "CT and MRI reports",
-    ledger: "CT and MRI reports produced by 45 board-certified radiologists.",
-    title: "Board-certified radiologists reporting CT and MRI studies",
-    text: "Comprehensive reports in English, with full findings and impressions, delivered on the OneForma platform.",
-    cap: "45 radiologists · 40 min average per report",
-    link: "Read the radiology case",
-  },
-  {
-    href: `${C}#ai-data-labeling`,
-    tag: "AI Data Services",
-    num: "95%+",
-    unit: "accuracy held",
-    ledger: "Accuracy held by 100+ native-speaker contributors labeling multilingual text in images.",
-    title: "Native-speaker contributors labeling multilingual text in images",
-    text: "100+ contributors sourced, trained and managed, held to a strict accuracy bar with daily checks.",
-    cap: "100+ contributors · 4 label types",
-    link: "Read the AI data case",
-  },
-];
-
-const principles = [
-  ["Execution-first", "We stand up teams and run them. Outcomes, not slideware."],
-  ["End-to-end accountability", "One partner, one named delivery lead. No handoffs between vendors."],
-  ["White-label by design", "We work under your brand. Your client sees your team."],
-  ["Managed quality", "Human-in-the-loop QA on every engagement, with daily checks."],
-];
-
-/** Single source for the visible FAQ and the FAQPage JSON-LD, so the two can never drift. */
-const faqs = [
-  ["What does MIYO Global do?", "MIYO Global is an enterprise staffing and digital delivery company with offices in India and the UAE. We build GCCs and captive centres, provide IT and technology staffing, executive search, high-volume hiring and healthcare staffing, and run managed digital delivery: AI data services, localization, trust & safety and corporate training."],
-  ["Where do you build teams?", "Our operations headquarters is in Hyderabad, with delivery across Bangalore, Pune, Noida and Chennai. Our UAE office is in Ras Al Khaimah."],
-  ["How quickly can a team be deployed?", "Specialist teams are deployed in about two weeks. In one healthcare engagement, 11 licensed US physicians went from request to live in two weeks."],
-  ["Which engagement models do you offer?", "Four: staff augmentation, managed teams with our PM and QA layer, white-label delivery under your brand, and Build-Operate-Transfer, where we stand up and run your centre and then transfer it to your ownership on plan."],
-  ["Can you work white-label for staffing partners?", "Yes. We are white-label by design. We work behind the scenes, under your brand, and your client sees your team."],
-  ["How do you handle labour-law compliance in India?", "Staffing in India is 100% compliant with Indian labour law: the Contract Labour (R&A) Act, EPF / ESI, and Shop & Establishment. The contracting entity in India is Miyo Global Private Limited; in the UAE it is Prime Assets Education & Training Ltd., operating as Prime Learning."],
-  ["How do you manage quality once a team is live?", "Every engagement has a named delivery lead, human-in-the-loop QA with daily checks, escalation paths and regular reporting."],
-  ["How do we get started?", "Start with a pilot role, a managed pod, or a GCC conversation. Tell us the roles, volumes, timelines and target markets, and we come back with a plan and ramp-up timelines. Use the contact page or email staffing@miyoglobal.com."],
-  ["Does MIYO Global charge candidates?", "No. MIYO Global never asks candidates for money, original documents, or cheques at any stage of hiring. If anyone requests these in our name, report it to staffing@miyoglobal.com."],
-];
-
-// [label, href], every term as printed on the two service pages
-const az = [
-  ["AI data services", `${D}#ai-data`],
-  ["Build-Operate-Transfer", `${S}#models`],
-  ["Clinical staffing", `${S}#healthcare`],
-  ["Cloud, data, AI and platform engineering", `${S}#technology`],
-  ["Content moderation", `${D}#healthcare-ai`],
-  ["Contract, contract-to-hire and direct hire", `${S}#technology`],
-  ["Corporate training", `${D}#training`],
-  ["Data labeling & annotation", `${D}#ai-data`],
-  ["Executive search", `${S}#executive-search`],
-  ["GCC & captive centres", `${S}#gcc`],
-  ["Health data structuring & QA", `${D}#healthcare-ai`],
-  ["Healthcare AI review", `${D}#healthcare-ai`],
-  ["High-volume & lateral hiring", `${S}#high-volume`],
-  ["IT & technology staffing", `${S}#technology`],
-  ["Leadership hiring", `${S}#gcc`],
-  ["Localization program management", `${D}#localization`],
-  ["Localization QA (LQA)", `${D}#localization`],
-  ["Managed teams", `${S}#models`],
-  ["Multilingual data collection", `${D}#ai-data`],
-  ["Prompt & response evaluation", `${D}#ai-data`],
-  ["Red-teaming & safety review", `${D}#ai-data`],
-  ["Review & proofreading", `${D}#localization`],
-  ["RLHF / preference rating", `${D}#ai-data`],
-  ["Staff augmentation", `${S}#models`],
-  ["Subtitling & OST / OCR", `${D}#localization`],
-  ["Surge & contract staffing", `${S}#surge`],
-  ["Talent mapping & location strategy", `${S}#gcc`],
-  ["Terminology management", `${D}#localization`],
-  ["Translation & transcreation", `${D}#localization`],
-  ["Trust & safety operations", `${D}#healthcare-ai`],
-  ["White-label delivery", `${S}#models`],
-];
+async function latestPosts(): Promise<CardPost[]> {
+  try {
+    return await latest(3);
+  } catch {
+    return [];
+  }
+}
 
 export default async function HomePage() {
-  let posts: Awaited<ReturnType<typeof latest>> = [];
-  try {
-    posts = await latest(3);
-  } catch {
-    // The journal row is optional: the page still renders when the database is unreachable.
-  }
-  const jsonLd = pageJsonLd(page, [
-    { "@type": "FAQPage", "@id": `${SITE_URL}/#faq`, mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
-  ]);
-  return (
-    <div className="home">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
+  const [board, posts] = await Promise.all([getBoard(), latestPosts()]);
+  const count = board.jobs.length;
+  const anySample = board.jobs.slice(0, 6).some((j) => j.isSample);
+  const leaders = PEOPLE.filter((p) => p.group === "leadership");
+  const advisors = PEOPLE.filter((p) => p.group === "advisor");
+  const [wideCase, ...otherCases] = [CASES[1], CASES[0], CASES[2]];
 
-      <section className="h-hero"><div className="wrap">
-        <div className="h-grid">
-          <div>
-            <span className="eyebrow">Enterprise staffing and managed delivery · India &amp; the UAE</span>
-            <h1>Build teams that <span className="g">own outcomes</span></h1>
-            <p className="h-sub">MIYO Global builds capability centres, places technology, leadership and clinical talent, and runs AI data, localization and trust &amp; safety work as managed services. Under your brand, inside your process.</p>
-            <div className="h-cta">
-              <Link className="btn btn-gold" href="/contact">Let&apos;s Talk</Link>
-              <Link className="tl" href={S}>Staffing solutions</Link>
-              <Link className="tl" href={D}>Digital solutions</Link>
+  return (
+    <>
+      {/* 1. Hero */}
+      <section className="hero-navy on-navy home-hero" aria-labelledby="home-title">
+        <div className="wrap home-hero-grid">
+          <div className="home-hero-intro">
+            <Eyebrow>{POSITIONING}</Eyebrow>
+            <h1 id="home-title" className="display home-hero-title">
+              {["Build", "teams", "that"].map((w) => (
+                <Fragment key={w}>
+                  <span className="rise">{w}</span>{" "}
+                </Fragment>
+              ))}
+              <em className="rise rise-2">own outcomes.</em>
+            </h1>
+            <p className="lead home-hero-lead">{HERO_LEAD}</p>
+          </div>
+
+          <div className="home-doors">
+            <div className="home-door home-door-hire">
+              <h2 className="mono home-door-label">
+                {DOORS.hiring.label}
+              </h2>
+              <p className="home-door-text">{DOORS.hiring.text}</p>
+              <div className="row">
+                <ButtonLink href="/employers/request-talent" variant="on-navy" data-event="cta_request_talent">
+                  Request talent
+                </ButtonLink>
+                <ButtonLink href="/employers" variant="ghost">
+                  See how we hire
+                </ButtonLink>
+              </div>
+            </div>
+            <div className="home-door home-door-look">
+              <h2 className="mono home-door-label">
+                {DOORS.looking.label}
+              </h2>
+              <p className="home-door-text">{DOORS.looking.text}</p>
+              <SearchBox count={count} onNavy idPrefix="hero" />
+              <ButtonLink href="/candidates/register" variant="ghost" className="home-door-cv">
+                Upload your CV
+              </ButtonLink>
             </div>
           </div>
-          <aside className="ledger" aria-labelledby="ledger-t">
-            <h2 id="ledger-t" className="micro">Delivery record</h2>
-            <ul>
-              {cases.map((c) => (
-                <li key={c.href}><Link href={c.href}><span className="num">{c.num}</span><span className="d">{c.ledger}<span className="micro">{c.tag}</span></span></Link></li>
-              ))}
-            </ul>
-            <Link className="tl" href={C}>Read the case studies</Link>
-          </aside>
-        </div>
-        <ul className="facts">
-          <li>Offices in Hyderabad and Ras Al Khaimah</li>
-          <li>Delivery across Bangalore, Pune, Noida and Chennai</li>
-          <li>120+ languages in digital delivery</li>
-          <li>Four engagement models</li>
-        </ul>
-      </div></section>
 
-      <section className="hs" id="services"><div className="wrap">
-        <div className="reveal">
-          <span className="eyebrow">What we do</span>
-          <h2>Two service lines, one accountable partner</h2>
-          <p className="lead">Staffing solutions to build and scale your teams, backed by managed digital delivery when you need the work done, not just seats filled.</p>
+          <MandateBoard board={board} />
         </div>
-        <div className="lines reveal">
-          {lines.map((line, i) => (
-            <div className="line" key={line.href}>
-              <span className="micro">{`0${i + 1}`}</span>
-              <h3>{line.title}</h3>
-              <p>{line.text}</p>
-              <ul className="rows">
-                {line.rows.map(([href, title, text]) => (
-                  <li key={title}><Link href={href}><b>{title}</b><span>{text}</span></Link></li>
-                ))}
-              </ul>
-              <Link className="tl" href={line.href}>{line.cta}</Link>
-            </div>
-          ))}
-        </div>
-      </div></section>
 
-      <section className="hs hs--rule" id="models"><div className="wrap split">
-        <div className="split-head">
-          <span className="eyebrow">Engagement models</span>
-          <h2>Four ways to work with us</h2>
-          <p className="lead">Start with a pilot role, a managed pod, or a GCC conversation.</p>
-        </div>
-        <div>
-          <dl className="models reveal">
-            {models.map(([term, text]) => (
-              <div key={term}><dt>{term}</dt><dd>{text}</dd></div>
+        <div className="wrap">
+          <ul className="mono home-trust" aria-label="Where we work">
+            {TRUST_LINE.map((t) => (
+              <li key={t}>{t}</li>
             ))}
-          </dl>
-          <p>
-            <Link className="tl" href={`${S}#models`}>See the engagement models</Link>
-            <Link className="tl" href="/contact">Tell us what you need</Link>
-          </p>
+          </ul>
         </div>
-      </div></section>
+      </section>
 
-      <section className="hs hs--rule" id="delivery"><div className="wrap deliver">
-        <div>
-          <span className="eyebrow">How we deliver</span>
-          <h2>Sourced, vetted, deployed, managed</h2>
-          <figure className="reveal"><Image src="/images/hero.jpg" alt="Overhead view of a team working around a meeting table" fill sizes="(max-width: 980px) 100vw, 40vw" /></figure>
+      {/* 2. Proof */}
+      <section className="section home-proof" aria-label="MIYO Global in numbers">
+        <div className="wrap">
+          <ProofBand items={PROOF} label="MIYO Global in numbers" source="As stated across this site." />
         </div>
-        <ol className="h-steps reveal">
-          {steps.map(([title, text, proofHref, proof], i) => (
-            <li key={title}>
-              <span className="num" aria-hidden="true">{i + 1}</span>
-              <div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                {proofHref && <Link className="micro pl" href={proofHref}>{proof}</Link>}
+      </section>
+
+      {/* 3. How we hire */}
+      <section className="section rule-top" aria-labelledby="how-we-hire">
+        <div className="wrap">
+          <SectionHeader
+            id="how-we-hire"
+            eyebrow="How we hire"
+            index="01"
+            title={
+              <>
+                Three ways to <em>build the team.</em>
+              </>
+            }
+            lead="From a single hard-to-fill role to a complete capability centre: one accountable partner, execution-first."
+            split
+          />
+          <div className="home-hire">
+            {HOW_WE_HIRE.map((c) => (
+              <div key={c.name} className="home-hire-col">
+                <p className="mono home-hire-index">{c.index}</p>
+                <h3 className="h3">{c.name}</h3>
+                <p className="muted home-hire-scope">{c.scope}</p>
+                <ul className="home-hire-links">
+                  {c.links.map((l) => (
+                    <li key={l.href + l.label}>
+                      <Link href={l.href} className="home-arrow-link">
+                        <span>{l.label}</span>
+                        <Arrow />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Engagement ladder */}
+      <section className="section rule-top ground-white" aria-labelledby="ladder">
+        <div className="wrap">
+          <SectionHeader
+            id="ladder"
+            eyebrow="Engagement"
+            index="02"
+            title={
+              <>
+                Start where it <em>makes sense.</em>
+              </>
+            }
+            lead="Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast."
+            link={{ href: "/employers/request-talent", label: "Send a brief" }}
+            split
+          />
+          <Ladder rungs={LADDER} />
+        </div>
+      </section>
+
+      {/* 5. Process on navy */}
+      <section className="section on-navy home-process" aria-labelledby="process">
+        <div className="wrap">
+          <SectionHeader
+            id="process"
+            eyebrow="Process"
+            index="03"
+            title={
+              <>
+                From request to live in <em>about two weeks.</em>
+              </>
+            }
+            lead="Named delivery ownership at every step, with human-in-the-loop QA once your team is working."
+            split
+          />
+          <Timeline steps={PROCESS} variant="navy" axis={{ start: "Request", end: "Live in about two weeks" }} label="How an engagement runs" />
+        </div>
+      </section>
+
+      {/* 6. Industries */}
+      <section className="section" aria-labelledby="industries">
+        <div className="wrap">
+          <SectionHeader
+            id="industries"
+            eyebrow="Industries"
+            index="04"
+            title={
+              <>
+                Where we <em>go deep.</em>
+              </>
+            }
+            link={{ href: "/industries", label: "All industries" }}
+            split
+          />
+          <ol className="home-ind" role="list">
+            {HOME_INDUSTRIES.map((ind, i) => (
+              <li key={ind.href} className="home-ind-row">
+                <span className="mono home-ind-index">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="h3 home-ind-name">
+                  <Link href={ind.href}>{ind.name}</Link>
+                </h3>
+                <p className="home-ind-pain">{ind.pain}</p>
+                <p className="small home-ind-ex">
+                  <span className="mono">Example work</span>
+                  {ind.examples}
+                </p>
+                <span className="home-ind-go" aria-hidden="true">
+                  <Arrow />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 7. Latest roles */}
+      <div className="home-roles">
+        <LatestRoles board={board} count={6} index="05" />
+        {anySample && (
+          <p className="wrap small muted home-roles-note">
+            <SampleBadge /> Sample roles shown for illustration.
+          </p>
+        )}
+      </div>
+
+      {/* 8. Dossiers */}
+      <section className="section" aria-labelledby="dossiers">
+        <div className="wrap">
+          <SectionHeader
+            id="dossiers"
+            eyebrow="Proof"
+            index="06"
+            title={
+              <>
+                One number per <em>engagement.</em>
+              </>
+            }
+            lead="Three dossiers, each with the challenge, the approach and the outcome as delivered."
+            link={{ href: "/case-studies", label: "All case studies" }}
+            split
+          />
+          <div className="home-dossiers">
+            <DossierCard study={wideCase} wide />
+            <div className="grid grid-2 home-dossiers-pair">
+              {otherCases.map((c) => (
+                <DossierCard key={c.id} study={c} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Insights */}
+      <section className="section rule-top ground-white" aria-labelledby="insights">
+        <div className="wrap">
+          <SectionHeader
+            id="insights"
+            eyebrow="Insights"
+            index="07"
+            title={
+              <>
+                Notes from <em>the field.</em>
+              </>
+            }
+            link={{ href: "/insights", label: "All insights" }}
+            split
+          />
+          <div className={`home-insights${posts.length ? "" : " is-empty"}`}>
+            {posts.map((p) => (
+              <InsightCard
+                key={p.id}
+                href={`/blog/${p.slug}`}
+                title={p.title}
+                category={p.categoryName ?? undefined}
+                date={fmtDate(p.publishedAt)}
+                minutes={p.readingMinutes || undefined}
+                excerpt={p.excerpt ?? undefined}
+              />
+            ))}
+            <article className="home-salary">
+              <div>
+                <p className="mono home-salary-meta">
+                  Salary guide <SampleBadge />
+                </p>
+                <h3 className="h3 home-salary-title">
+                  <Link href="/insights/salary-guide">What roles pay, by city and level.</Link>
+                </h3>
+              </div>
+              <div className="home-salary-body">
+                <p className="muted">An illustrative salary guide and calculator. Figures are samples until real data is published.</p>
+                <ButtonLink href="/insights/salary-guide" variant="ghost">
+                  Open the salary guide
+                </ButtonLink>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Presence */}
+      <section className="section rule-top" aria-labelledby="presence">
+        <div className="wrap grid split-5-7 home-presence">
+          <div>
+            <SectionHeader
+              id="presence"
+              eyebrow="Presence"
+              index="08"
+              title={
+                <>
+                  Two offices, <em>one team.</em>
+                </>
+              }
+              lead="Operations HQ in Hyderabad with delivery across Bangalore, Pune, Noida and Chennai; a UAE office in Ras Al Khaimah."
+            />
+            <div className="home-arc">
+              <RouteArc />
+            </div>
+          </div>
+          <div className="home-offices">
+            {OFFICES.map((o) => (
+              <OfficeCard key={o.slug} office={o} />
+            ))}
+            <ButtonLink href="/locations" variant="ghost">
+              Locations
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+
+      {/* 11. Leadership */}
+      <section className="section rule-top" aria-labelledby="leadership">
+        <div className="wrap">
+          <SectionHeader
+            id="leadership"
+            eyebrow="Leadership"
+            index="09"
+            title={
+              <>
+                Founded by <em>veteran operators.</em>
+              </>
+            }
+            link={{ href: "/about", label: "About MIYO Global" }}
+            split
+          />
+          <p className="mono home-people-label">Leadership</p>
+          <div className="home-people">
+            {leaders.map((p) => (
+              <PersonCard key={p.name} person={p} />
+            ))}
+          </div>
+          <p className="mono home-people-label">Domain advisors</p>
+          <div className="home-people">
+            {advisors.map((p) => (
+              <PersonCard key={p.name} person={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 12. Candidates */}
+      <section className="section rule-top ground-white" aria-labelledby="candidates">
+        <div className="wrap grid split-7-5 home-cand">
+          <div>
+            <Eyebrow index="10">For candidates</Eyebrow>
+            <h2 id="candidates" className="h2">
+              Looking for your <em>next role?</em>
+            </h2>
+            <p className="lead home-cand-lead">{count ? `Search ${count} open roles, or upload` : "Upload"} your CV and we will be in touch when a matching role opens.</p>
+            <div className="row home-cand-actions">
+              <ButtonLink href="/jobs" data-event="cta_search_jobs">
+                Search jobs
+              </ButtonLink>
+              <ButtonLink href="/candidates/register" variant="secondary">
+                Upload CV
+              </ButtonLink>
+            </div>
+          </div>
+          <div className="home-cand-notice">
+            <FraudNotice />
+          </div>
+        </div>
+      </section>
+
+      {/* 13. FAQ */}
+      <section className="section rule-top" aria-labelledby="faq">
+        <div className="wrap grid split-4-8">
+          <div>
+            <Eyebrow index="11">FAQ</Eyebrow>
+            <h2 id="faq" className="h2">
+              Questions, <em>answered.</em>
+            </h2>
+          </div>
+          <Accordion items={HOME_FAQ} />
+        </div>
+      </section>
+
+      {/* 14. Closing CTA */}
+      <CtaSlab />
+      <JsonLd data={pageGraph(HOME_DEF, [faqNode("/", HOME_FAQ)])} />
+    </>
+  );
+}
+
+/** Product-UI mandate board for the hero: live count, the three newest roles and the delivery pipeline. */
+function MandateBoard({ board }: { board: Board }) {
+  const top = board.jobs.slice(0, 3);
+  const n = board.jobs.length;
+  return (
+    <aside className="home-board" aria-labelledby="board-title">
+      <header className="home-board-head">
+        <h2 id="board-title" className="mono home-board-title">
+          Mandate board
+        </h2>
+        <p className="home-board-count">
+          <span className="num home-board-n">{n}</span>
+          <span className="mono">open roles</span>
+        </p>
+      </header>
+      {top.length ? (
+        <ol className="home-board-list" role="list">
+          {top.map((j) => (
+            <BoardRow key={j.id} job={j} />
+          ))}
+        </ol>
+      ) : (
+        <p className="home-board-empty small">No roles are listed right now. Upload your CV and we will be in touch when a matching role opens.</p>
+      )}
+      <div className="home-board-pipe" aria-label="Delivery pipeline">
+        <p className="mono home-board-pipe-label">Pipeline</p>
+        <ol className="home-board-steps mono" role="list">
+          {PIPELINE.map((s, i) => (
+            <li key={s}>
+              <span className="home-board-step-n">{String(i + 1).padStart(2, "0")}</span>
+              {s}
             </li>
           ))}
         </ol>
-      </div></section>
+      </div>
+      <footer className="home-board-foot">
+        <Link href="/jobs" className="home-arrow-link">
+          <span>View all {n} roles</span>
+          <Arrow />
+        </Link>
+        {board.samples > 0 && <span className="mono small home-board-note">Includes sample roles</span>}
+      </footer>
+    </aside>
+  );
+}
 
-      <section className="hs hs--rule" id="proof"><div className="wrap">
-        <div className="h-row">
-          <div><span className="eyebrow">Proof</span><h2>Delivered, not promised</h2></div>
-          <Link className="tl" href={C}>See all case studies</Link>
-        </div>
-        <div className="cases reveal">
-          {cases.map((c) => (
-            <article key={c.href}>
-              <span className="micro">{c.tag}</span>
-              <p className="fig"><span className="num">{c.num}</span><span className="micro">{c.unit}</span></p>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              <p className="cap">{c.cap}</p>
-              <Link className="tl" href={c.href}>{c.link}</Link>
-            </article>
-          ))}
-        </div>
-        <p className="h-note">Delivered by our practice teams, led by the domain consultants on <Link href="/about#leadership">the About page</Link>.</p>
-      </div></section>
-
-      <section className="hs hs--rule" id="why"><div className="wrap">
-        <span className="eyebrow">Why MIYO</span>
-        <h2>Execution-first, not advisory-heavy</h2>
-        <p className="lead">We own delivery, not just recommendations. Built by operators who have run this at scale.</p>
-        <div className="why">
-          <div className="principles reveal">
-            {principles.map(([title, text]) => (
-              <div key={title}><h3>{title}</h3><p>{text}</p></div>
-            ))}
-          </div>
-          <aside className="shield reveal">
-            <h3>Full compliance shield</h3>
-            <p>100% compliant with Indian labour law.</p>
-            <ul>
-              {["Contract Labour (R&A) Act", "EPF / ESI", "Shop & Establishment"].map((law) => (
-                <li key={law}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>{law}</li>
-              ))}
-            </ul>
-            <p className="micro">Contracting entities</p>
-            <dl>
-              <dt className="micro">India</dt><dd>Miyo Global Private Limited</dd>
-              <dt className="micro">UAE</dt><dd>Prime Assets Education &amp; Training Ltd., operating as Prime Learning</dd>
-            </dl>
-            <Link className="tl" href="/about">About MIYO Global</Link>
-          </aside>
-        </div>
-      </div></section>
-
-      <section className="hs hs--paper" id="faq"><div className="wrap split">
-        <div className="split-head">
-          <span className="eyebrow">Questions</span>
-          <h2>Common questions</h2>
-          <p className="lead">Not covered here? Email <a href="mailto:staffing@miyoglobal.com">staffing@miyoglobal.com</a> or <Link href="/contact">tell us what you need</Link>.</p>
-        </div>
-        <div className="faq">
-          {faqs.map(([q, a], i) => (
-            <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>
-          ))}
-        </div>
-      </div></section>
-
-      {posts.length > 0 && (
-        <section className="hs" id="journal"><div className="wrap">
-          <div className="h-row">
-            <div>
-              <span className="eyebrow">MIYO Journal</span>
-              <h2>From the journal</h2>
-              <p className="lead">Practical guides on GCC build-outs, technology staffing and digital delivery.</p>
-            </div>
-            <Link className="tl" href="/blog">All articles</Link>
-          </div>
-          <ul className="posts reveal">
-            {posts.map((p) => (
-              <li key={p.id}>
-                <span className="micro"><time dateTime={p.publishedAt?.toISOString()}>{fmtDate(p.publishedAt)}</time>{p.categoryName && ` · ${p.categoryName}`}</span>
-                <h3><Link href={`/blog/${p.slug}`}>{p.title}</Link></h3>
-                {p.readingMinutes > 0 && <span className="rt">{p.readingMinutes} min read</span>}
-              </li>
-            ))}
-          </ul>
-        </div></section>
-      )}
-
-      <section className="hs hs--rule" id="index"><div className="wrap">
-        <span className="eyebrow">Index</span>
-        <h2>Capabilities, A to Z</h2>
-        <nav aria-label="Capabilities A to Z">
-          <ul className="az">
-            {az.map(([label, href]) => (
-              <li key={label}><Link href={href}>{label}</Link></li>
-            ))}
-          </ul>
-        </nav>
-      </div></section>
-
-      <section className="sec tight"><div className="wrap reveal"><div className="navy-band"><span className="ring"></span>
-        <div className="row"><div><h2>Ready to build your team?</h2>
-        <p>Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast.</p>
-        <p className="mail">Or email <a href="mailto:staffing@miyoglobal.com">staffing@miyoglobal.com</a></p></div>
-        <Link className="btn btn-gold" href="/contact">Let&apos;s Talk</Link></div></div></div></section>
-    </div>
+function BoardRow({ job }: { job: Job }) {
+  return (
+    <li className="home-board-row">
+      <p className="mono home-board-meta">
+        <span>{job.ref}</span>
+        {job.isSample && <SampleBadge />}
+        {job.postedAt && <span className="home-board-date">{postedLabel(job.postedAt)}</span>}
+      </p>
+      <h3 className="home-board-role">
+        <Link href={`/jobs/${job.slug}`}>{job.title}</Link>
+      </h3>
+      <p className="small home-board-where">
+        {job.location} · {typeName(job.type)}
+      </p>
+    </li>
   );
 }
