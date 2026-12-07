@@ -5,7 +5,9 @@ import { Consent, FormField, Honeypot, RoleCard, SampleBadge, StagingFormBanner 
 import { levelName, postedLabel, sectorName, typeName, type Block, type Job } from "@/lib/jobs";
 
 /** Renders the sheet's description blocks under the page's "About the role" h2: headings become h3. */
-export function JobBody({ blocks }: { blocks: Block[] }) {
+export function JobBody({ blocks: all }: { blocks: Block[] }) {
+  // A leading "Role overview" style heading repeats the section's own h2, so it is dropped.
+  const blocks = all[0]?.kind === "h" && /^(role overview|job description|about the role|overview)$/i.test(all[0].text) ? all.slice(1) : all;
   return (
     <div className="jobs-body">
       {blocks.map((b, i) =>

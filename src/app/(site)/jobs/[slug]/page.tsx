@@ -24,7 +24,7 @@ function defFor(job: Job): PageDef {
   return {
     path,
     title: fit([`${job.title} Job in ${where} | MIYO Global`, `${job.title} (${job.ref}) | MIYO Global`, `${job.title} | MIYO Global`, `${job.title}: Open Role (${job.ref}) | MIYO Global`, `${job.title}: Open Role in India & the UAE | MIYO Global`], 50, 60),
-    description: fitDescription(`${job.title} (${job.ref}), ${job.location}. ${job.summary}`, ["Apply with your CV through MIYO Global.", "Apply online."]),
+    description: fitDescription(`${job.title} (${job.ref}), ${job.location}. ${job.summary}`, ["Apply with your CV through MIYO Global.", "Apply with your CV in a few minutes.", "Apply with your CV.", "Apply online.", "Similar roles are listed too.", "Recruited by MIYO Global."]),
     crumbs: [
       { name: "Jobs", href: "/jobs" },
       { name: job.title, href: path },
