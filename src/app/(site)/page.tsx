@@ -5,7 +5,7 @@ import { fmtDate } from "@/components/post-card";
 import { pageJsonLd, pageMetadata, type SitePage } from "@/lib/page-meta";
 import { jsonLdScript, SITE_URL } from "@/lib/seo";
 import { latest } from "@/server/services/public";
-import "./home.css";
+
 
 const page: SitePage = {
   path: "/",

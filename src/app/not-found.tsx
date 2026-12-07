@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LatestRoles } from "@/components/LatestRoles";
+import { ButtonLink, Eyebrow, SearchBox } from "@/components/ui";
+import { getBoard } from "@/server/job-board";
 import SiteLayout, { metadata as siteMetadata } from "./(site)/layout";
 
 export const metadata: Metadata = {
@@ -10,22 +12,35 @@ export const metadata: Metadata = {
 };
 
 /** Any URL no route matches (and unknown blog URLs, rewritten here by src/proxy.ts) gets this page with a 404 status. */
-export default function NotFound() {
+export default async function NotFound() {
+  const board = await getBoard();
   return (
     <SiteLayout>
-      <section className="phero">
-        <span className="rbg"></span>
-        <span className="rbg two"></span>
+      <section className="section">
         <div className="wrap">
-          <div className="crumb"><Link href="/">Home</Link> / Not found</div>
-          <span className="eyebrow" style={{ marginTop: "10px" }}>404</span>
-          <h1>Page not <span className="g">found</span></h1>
-          <p>The page you were looking for does not exist or has moved.</p>
+          <Eyebrow>Error 404</Eyebrow>
+          <h1 className="display">
+            This page has <em>moved on.</em>
+          </h1>
+          <p className="lead" style={{ marginBlockStart: "var(--s-5)" }}>
+            The page you were looking for does not exist or has moved. Pick a door below.
+          </p>
+          <div className="grid grid-2 doors" style={{ marginBlockStart: "var(--s-7)" }}>
+            <div className="door">
+              <p className="mono door-label">I&apos;m hiring</p>
+              <ButtonLink href="/employers/request-talent">Request talent</ButtonLink>
+              <ButtonLink href="/employers" variant="ghost">
+                See how we hire
+              </ButtonLink>
+            </div>
+            <div className="door">
+              <p className="mono door-label">I&apos;m looking for a role</p>
+              <SearchBox count={board.jobs.length} idPrefix="nf" />
+            </div>
+          </div>
         </div>
       </section>
-      <section className="sec">
-        <div className="wrap center"><Link className="btn btn-gold" href="/">Back to home</Link></div>
-      </section>
+      <LatestRoles board={board} count={4} />
     </SiteLayout>
   );
 }

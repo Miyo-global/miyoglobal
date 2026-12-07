@@ -1,0 +1,5 @@
+/* Page-level layouts shared by several routes. Route groups add their own files under src/styles/pages/. */
+.doors .door { display: grid; gap: var(--s-4); justify-items: start; padding-block-start: var(--s-5); border-block-start: 1px solid var(--navy); }
+.door-label { color: var(--ink-muted); }
+.on-navy .door { border-color: var(--on-navy-rule-strong); }
+.on-navy .door-label { color: var(--on-navy-muted); }
