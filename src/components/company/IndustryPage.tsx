@@ -135,7 +135,7 @@ export async function IndustryPage({ industry: ind }: { industry: Industry }) {
         <section className="section rule-top" aria-labelledby="co-proof">
           <div className="wrap">
             <SectionHeader index="04" eyebrow="Case dossier" id="co-proof" title="Delivered in this sector" link={{ href: "/case-studies", label: "All case studies" }} split />
-            <div className={`grid ${cases.length > 1 ? "grid-2" : "co-single"}`}>
+            <div className={`grid co-dossiers${cases.length > 1 ? " grid-2" : ""}`}>
               {cases.map((c) => (
                 <DossierCard key={c.id} study={c} link={`/case-studies#${c.id}`} wide={cases.length === 1} />
               ))}

@@ -70,7 +70,7 @@
   .co-models li + li { border-inline-start: var(--hairline); }
 }
 
-.co-single { max-width: 960px; }
+.co-dossiers .dossier > .btn { justify-self: start; }
 .co-deliver .rule-list { margin-block-start: var(--s-6); }
 
 .co-empty { padding-block: var(--s-6); border-block: var(--hairline); display: grid; gap: var(--s-2); }
