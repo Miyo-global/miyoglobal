@@ -48,3 +48,7 @@ Drafted from existing facts, in plain language, but not previously on the site:
 ## 12. Privacy policy update
 
 - Section 2 says the only data collected is from the contact form. The site also takes hiring briefs, and referrals with CV uploads. Legal should update the section and the effective date (currently July 2026).
+
+## /apply (added 2026-12-07)
+- Privacy policy: confirm it covers candidate applications (CV, name, email, optional phone and city, emailed to the recruitment inbox) and how long CVs are kept. The apply form's consent line links to it.
+- Confirm the line "MIYO Global never charges candidates a fee to apply, interview or be placed."

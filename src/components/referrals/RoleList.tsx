@@ -12,10 +12,12 @@ type Props = {
   roles: Role[];
   selectedId: string;
   onOpen: (role: Role) => void;
+  /** Which form the list fills: "referral" (default) or "application". */
+  formName?: string;
 };
 
 /** Searchable, filterable list of open mandates. Clicking a role selects it for the referral and opens its full description. */
-export function RoleList({ roles, selectedId, onOpen }: Props) {
+export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: Props) {
   const uid = useId();
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
@@ -41,8 +43,8 @@ export function RoleList({ roles, selectedId, onOpen }: Props) {
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const status = !filtered
     ? realCount
-      ? `${plural(realCount, "open position")}${sampleCount ? ` and ${plural(sampleCount, "sample role")}` : ""}. Search or select a mandate below to pre-fill the referral form.`
-      : `${plural(sampleCount, "sample role")}, shown for illustration only. Sample roles cannot be referred.`
+      ? `${plural(realCount, "open position")}${sampleCount ? ` and ${plural(sampleCount, "sample role")}` : ""}. Search or select a mandate below to pre-fill the ${formName} form.`
+      : `${plural(sampleCount, "sample role")}, shown for illustration only. Sample roles cannot be ${formName === "referral" ? "referred" : "applied for"}.`
     : shown.length
       ? `${shown.length} of ${roles.length} positions match.`
       : "No positions match that search. Try a different role, location or sector.";

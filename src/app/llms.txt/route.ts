@@ -23,6 +23,7 @@ export async function GET() {
     "",
     "## Contact",
     "- Email: staffing@miyoglobal.com",
+    `- Open roles and applications: ${SITE_URL}/apply`,
     `- Open mandates and referrals: ${SITE_URL}/referrals`,
     "- India (operations HQ): Hyderabad, Telangana",
     "- UAE: Ras Al Khaimah",
