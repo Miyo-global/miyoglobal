@@ -9,3 +9,7 @@ playwright-report
 .vercel
 .omc/
 .pnpm-store/
+qa-artifacts/
+.claude/
+_getlayers/
+*PROMPT*.md
