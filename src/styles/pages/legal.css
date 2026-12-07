@@ -1,0 +1,31 @@
+/* Legal pages: one quiet editorial template. Reading column 680px, sticky contents list on desktop. */
+.legal-layout { display: grid; gap: var(--s-7); grid-template-columns: minmax(0, 1fr); }
+.legal-layout.section { padding-block-start: var(--s-7); }
+
+.legal-toc { border-block-start: var(--hairline); padding-block-start: var(--s-4); }
+.legal-toc-title { color: var(--ink-muted); }
+.legal-toc-list { margin-block-start: var(--s-3); counter-reset: none; }
+.legal-toc-list a {
+  display: flex; align-items: center; min-height: var(--target); padding-block: var(--s-2);
+  border-block-end: var(--hairline); font-size: var(--fs-small); color: var(--ink-muted);
+  transition: color var(--dur-fast) var(--ease);
+}
+@media (hover: hover) { .legal-toc-list a:hover { color: var(--ink); } }
+
+.legal-body { width: 100%; max-width: 680px; }
+.legal-updated { color: var(--ink-muted); margin-block-end: calc(-1 * var(--s-5)); }
+.legal-section { padding-block: var(--s-6) 0; scroll-margin-top: calc(var(--header-h) + var(--s-4)); }
+.legal-h { font-family: var(--font-display); font-size: var(--fs-h3); line-height: 1.2; }
+.legal-text { margin-block-start: var(--s-3); line-height: var(--lh-body); }
+.legal-text p + p { margin-block-start: var(--s-4); }
+.legal-text a { color: var(--gold-deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (hover: hover) { .legal-text a:hover { text-decoration-thickness: 2px; } }
+
+@media (min-width: 1024px) {
+  .legal-layout { grid-template-columns: 3fr 9fr; gap: 0 var(--gutter); }
+  .legal-updated { grid-column: 2; grid-row: 1; margin: 0; margin-inline-start: var(--s-7); padding-block-end: var(--s-5); border-block-end: var(--hairline); max-width: 680px; }
+  .legal-toc { grid-column: 1; grid-row: 1 / span 2; }
+  .legal-body { grid-column: 2; grid-row: 2; }
+  .legal-toc { position: sticky; inset-block-start: calc(var(--header-h) + var(--s-6)); align-self: start; max-height: calc(100vh - var(--header-h) - var(--s-8)); overflow-y: auto; }
+  .legal-body { justify-self: start; padding-inline-start: var(--s-7); }
+}
