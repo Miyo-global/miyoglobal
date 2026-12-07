@@ -70,7 +70,7 @@ const config: NextConfig = {
       { source: "/blog/page/:n", headers: [{ key: "Cache-Control", value: edge }] },
       { source: "/blog/:kind(category|tag|author)/:slug", headers: [{ key: "Cache-Control", value: edge }] },
       { source: "/blog/:slug((?!category$|tag$|author$|page$|search$)[a-z0-9-]+)", headers: [{ key: "Cache-Control", value: edge }] },
-      { source: "/:file(sitemap.xml|pages-sitemap.xml|posts-sitemap.xml|feed.xml|llms.txt)", headers: [{ key: "Cache-Control", value: feed }] },
+      { source: "/:file(sitemap.xml|pages-sitemap.xml|jobs-sitemap.xml|posts-sitemap.xml|feed.xml|llms.txt)", headers: [{ key: "Cache-Control", value: feed }] },
     ];
   },
   async redirects() {
