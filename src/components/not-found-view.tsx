@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SITE_NAME } from "@/lib/seo";
 
 export const notFoundMetadata: Metadata = {
@@ -9,20 +10,27 @@ export const notFoundMetadata: Metadata = {
 
 export function NotFoundView() {
   return (
-    <>
-      <section className="b-hero">
-        <div className="b-wrap">
-          <nav className="b-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / Not found</nav>
-          <span className="eyebrow" style={{ marginTop: 10 }}>404</span>
-          <h1>Page not <span className="g">found</span></h1>
-          <p>The page you were looking for does not exist or has moved.</p>
+    <section className="b-404">
+      <div className="wrap">
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Not found", href: "/blog" }]} />
+        <div className="b-404-grid">
+          <p className="mono b-404-code" aria-hidden="true">
+            404
+          </p>
+          <div>
+            <h1 className="display">
+              This page is <em>not here.</em>
+            </h1>
+            <p className="lead">The article or listing you were looking for does not exist or has moved.</p>
+            <div className="row b-404-actions">
+              <ButtonLink href="/blog">Browse the journal</ButtonLink>
+              <ButtonLink href="/insights" variant="ghost">
+                Go to insights
+              </ButtonLink>
+            </div>
+          </div>
         </div>
-      </section>
-      <section className="b-sec">
-        <div className="b-wrap" style={{ textAlign: "center" }}>
-          <Link className="btn btn-gold" href="/">Back to home</Link> <Link className="btn btn-ghost" href="/blog">Browse the blog</Link>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

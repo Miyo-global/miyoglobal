@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { PostCard } from "@/components/post-card";
+import { BlogSearch, ListingHero, journalCrumbs } from "@/components/blog-index";
+import { PostGrid } from "@/components/post-card";
+import { CtaSlab } from "@/components/ui";
 import { search } from "@/server/services/public";
 
 export const dynamic = "force-dynamic";
@@ -14,18 +16,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const q = ((await searchParams).q ?? "").trim().slice(0, 80);
   const results = q ? await search(q) : [];
   return (
-    <div className="b-wrap">
-      <section className="b-hero" style={{ padding: "48px 0 16px", background: "none" }}>
-        <h1>Search</h1>
-        <form className="b-search" action="/blog/search" role="search">
-          <input name="q" type="search" defaultValue={q} aria-label="Search articles" maxLength={80} required />
-          <button>Search</button>
-        </form>
-      </section>
-      <section className="b-sec">
-        {q && <p className="muted" style={{ marginBottom: 20 }}>{results.length} result{results.length === 1 ? "" : "s"} for “{q}”</p>}
-        {results.length > 0 && <div className="b-grid">{results.map((p) => <PostCard key={p.id} post={p} />)}</div>}
-      </section>
-    </div>
+    <>
+      <ListingHero crumbs={journalCrumbs({ name: "Search", href: "/blog/search" })} eyebrow="Journal · Search" title="Search the journal" aside={<BlogSearch q={q} />} />
+      <div className="wrap">
+        {q ? (
+          <PostGrid posts={results} title={`${results.length} result${results.length === 1 ? "" : "s"} for “${q}”`} empty="No articles match that search. Try a broader word, such as GCC or hiring." />
+        ) : (
+          <section className="b-sec">
+            <p className="b-empty">Type a word or phrase above to search article titles and summaries.</p>
+          </section>
+        )}
+      </div>
+      <CtaSlab />
+    </>
   );
 }

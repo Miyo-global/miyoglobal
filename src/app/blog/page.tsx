@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BlogIndex } from "@/components/blog-index";
+import { CtaSlab } from "@/components/ui";
 import { blogListingMetadata } from "@/lib/page-meta";
 import { BLOG_NAME, BLOG_TITLE, jsonLdScript, ORG_ID, siteGraph, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 import { countLive } from "@/server/services/public";
@@ -30,8 +31,9 @@ const jsonLd = {
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://www.miyoglobal.com/" },
-        { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Insights", item: `${SITE_URL}/insights` },
+        { "@type": "ListItem", position: 3, name: "Journal", item: `${SITE_URL}/blog` },
       ],
     },
   ],
@@ -42,6 +44,7 @@ export default function BlogPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <BlogIndex page={1} />
+      <CtaSlab />
     </>
   );
 }
