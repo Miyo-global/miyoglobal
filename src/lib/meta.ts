@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Faq } from "@/content/site";
 import { FEED_ALTERNATE, OG_LOCALE } from "./page-meta";
-import { NOINDEX, ORG_ID, SITE_NAME, SITE_URL, WEBSITE_ID, siteGraph } from "./seo";
+import { ORG_ID, SITE_NAME, SITE_URL, WEBSITE_ID, siteGraph } from "./seo";
 
 /**
  * Metadata and JSON-LD for the redesigned pages.
@@ -28,7 +28,8 @@ export function defineMeta(p: PageDef): Metadata {
     title: { absolute: p.title },
     description: p.description,
     alternates: { canonical: p.path, types: FEED_ALTERNATE },
-    ...(p.noindex || NOINDEX ? { robots: { index: false, follow: !p.noindex } } : {}),
+    // Staging-wide noindex comes from the root layout; this only adds page-level noindex.
+    ...(p.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: p.title, description: p.description, type: "website", url: p.path, siteName: SITE_NAME, locale: OG_LOCALE, images: [{ url: image, width: 1200, height: 630, alt: p.og?.title ?? p.title }] },
     twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [{ url: image, alt: p.og?.title ?? p.title }] },
   };

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SERVICES, STATIC_PAGES } from "./pages";
-import { absolute, BLOG_NAME, SITE_NAME, SITE_URL, siteGraph } from "./seo";
+import { BLOG_NAME, SITE_NAME } from "./seo";
 
 export type SitePage = { path: string; title: string; description: string; image: string; imageAlt: string; crumb?: string };
 
@@ -24,70 +23,3 @@ export function pageMetadata({ path, title, description, image, imageAlt }: Site
 /** Blog index and listing pages (page N, category, tag, author): the same metadata with the shared blog share image. */
 export const blogListingMetadata = (path: string, title: string, description: string) =>
   pageMetadata({ path, title, description, image: "/images/og/blog.webp", imageAlt: "MIYO Global team collaborating on an enterprise staffing and delivery plan" });
-
-const PAGE_TYPES: Record<string, string> = { "/about": "AboutPage", "/contact": "ContactPage", "/case-studies": "CollectionPage" };
-
-/**
- * WebSite + Organization + the page itself, plus a BreadcrumbList on inner pages (those with a crumb) and, on a page that has
- * SERVICES lines, a Service whose offer catalogue lists them. `extra` nodes (ItemList, Person, FAQPage) join the same graph.
- */
-export function pageJsonLd({ path, title, description, image, crumb }: SitePage, extra: Record<string, unknown>[] = []) {
-  const home = path === "/";
-  const url = home ? `${SITE_URL}/` : `${SITE_URL}${path}`;
-  const [site, org] = siteGraph();
-  const services = SERVICES.filter(([page]) => page === path);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      site,
-      home
-        ? { ...org, alternateName: ["MiyoGlobal", "MIYO Global staffing", "MIYO"], description, contactPoint: { ...org.contactPoint, url: `${SITE_URL}/contact` } }
-        : org,
-      {
-        "@type": PAGE_TYPES[path] ?? "WebPage",
-        "@id": `${url}#webpage`,
-        url,
-        name: title,
-        description,
-        isPartOf: { "@id": site["@id"] },
-        publisher: { "@id": org["@id"] },
-        inLanguage: "en",
-        primaryImageOfPage: { "@type": "ImageObject", url: absolute(image) },
-        dateModified: STATIC_PAGES.find((p) => p.path === path)?.updated,
-        breadcrumb: crumb ? { "@id": `${url}#breadcrumb` } : undefined,
-      },
-      ...(crumb
-        ? [
-            {
-              "@type": "BreadcrumbList",
-              "@id": `${url}#breadcrumb`,
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-                { "@type": "ListItem", position: 2, name: crumb, item: url },
-              ],
-            },
-          ]
-        : []),
-      ...(services.length
-        ? [
-            {
-              "@type": "Service",
-              "@id": `${url}#service`,
-              name: crumb,
-              description,
-              url,
-              mainEntityOfPage: { "@id": `${url}#webpage` },
-              provider: { "@id": org["@id"] },
-              areaServed: org.contactPoint?.areaServed,
-              hasOfferCatalog: {
-                "@type": "OfferCatalog",
-                name: crumb,
-                itemListElement: services.map(([, id, name, line]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, description: line, url: `${url}#${id}` } })),
-              },
-            },
-          ]
-        : []),
-      ...extra,
-    ],
-  };
-}

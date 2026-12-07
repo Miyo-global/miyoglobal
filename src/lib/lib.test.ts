@@ -5,9 +5,8 @@ import { checkHealth } from "./health";
 import { planRedirect } from "./redirects";
 import { fromIstInput, toIstInput } from "./ist";
 import { normalizeHost } from "./hosts";
-import { pageJsonLd } from "./page-meta";
-import { SERVICES } from "./pages";
-import { BLOG_NAME, BLOG_TITLE, jsonLdScript, ORG_ID, parseCustomJsonLd, titleFor } from "./seo";
+import { pageGraph, serviceNode } from "./meta";
+import { BLOG_NAME, BLOG_TITLE, jsonLdScript, ORG_ID, parseCustomJsonLd, SITE_URL, titleFor } from "./seo";
 import { isValidSlug, slugify } from "./slug";
 
 const p = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
@@ -209,23 +208,16 @@ describe("json-ld", () => {
     expect(parseCustomJsonLd("5").ok).toBe(false);
     expect(parseCustomJsonLd('{"@type":"Organization"}').ok).toBe(true);
   });
-  it("gives a service page a Service with one offer per printed line, and resolves every @id it references", () => {
-    const page = { path: "/staffing-solutions", title: "t", description: "d", image: "/i.webp", imageAlt: "a", crumb: "Staffing Solutions" };
-    const extra = { "@type": "ItemList", "@id": "x" };
-    // Round-tripped as the page emits it: plain JSON, undefined keys dropped.
-    const graph = JSON.parse(JSON.stringify(pageJsonLd(page, [extra])["@graph"]));
-    const service = graph.find((n: { "@type": string }) => n["@type"] === "Service");
-    expect(service.provider).toEqual({ "@id": ORG_ID });
-    expect(service.areaServed).toEqual(["IN", "AE"]);
-    const names = SERVICES.filter(([path]) => path === page.path).map(([, , name]) => name);
-    expect(names).toHaveLength(6);
-    expect(service.hasOfferCatalog.itemListElement.map((o: { itemOffered: { name: string } }) => o.itemOffered.name)).toEqual(names);
-    expect(graph.at(-1)).toEqual(extra);
+  it("builds one graph whose @id references all resolve, on the configured site URL", () => {
+    const def = { path: "/employers/rpo", title: "t", description: "d", crumbs: [{ name: "Employers", href: "/employers" }, { name: "RPO", href: "/employers/rpo" }] };
+    const graph = JSON.parse(JSON.stringify(pageGraph(def, [serviceNode(def.path, "RPO", "d")])["@graph"]));
     const ids = graph.map((n: { "@id"?: string }) => n["@id"]);
     const refs = [...JSON.stringify(graph).matchAll(/\{"@id":"([^"]+)"\}/g)].map((m) => m[1]);
-    expect(refs.length).toBeGreaterThan(4);
+    expect(refs.length).toBeGreaterThan(3);
     for (const ref of refs) expect(ids).toContain(ref);
-    expect(JSON.stringify(pageJsonLd({ ...page, path: "/terms" }))).not.toContain('"Service"');
+    expect(ORG_ID.startsWith(SITE_URL)).toBe(true);
+    const crumbs = graph.find((n: { "@type": string }) => n["@type"] === "BreadcrumbList");
+    expect(crumbs.itemListElement).toHaveLength(3);
   });
 });
 

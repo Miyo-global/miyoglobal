@@ -59,7 +59,7 @@ const NoMarkCarry = Extension.create({
 const LEVELS = [2, 3, 4, 5, 6] as const;
 
 const SERVICES = [
-  { label: "Staffing solutions", href: "/staffing-solutions" },
+  { label: "For employers", href: "/employers" },
   { label: "Digital solutions", href: "/digital-solutions" },
   { label: "Contact", href: "/contact" },
 ];
