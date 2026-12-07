@@ -12,7 +12,7 @@ const mockCalls = () => {
 };
 const pdf = Buffer.from("%PDF-1.4\n%mock cv\n");
 
-const PAGES = ["/", "/staffing-solutions", "/digital-solutions", "/case-studies", "/referrals", "/about", "/contact", "/blog", "/privacy-policy", "/terms", "/editorial-policy", "/disclosure"];
+const PAGES = ["/", "/staffing-solutions", "/digital-solutions", "/case-studies", "/apply", "/referrals", "/about", "/contact", "/blog", "/privacy-policy", "/terms", "/editorial-policy", "/disclosure"];
 
 test("the Stitch page set answers 200 and the menu links to it", async ({ page, request }) => {
   for (const p of PAGES) expect((await request.get(p)).status(), p).toBe(200);
@@ -24,7 +24,7 @@ test("the Stitch page set answers 200 and the menu links to it", async ({ page, 
   }
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Primary" });
-  for (const label of ["Home", "Staffing Solutions", "Digital Solutions", "Case Studies", "Referrals", "About", "Blog"]) {
+  for (const label of ["Home", "Staffing Solutions", "Digital Solutions", "Case Studies", "Apply", "Referrals", "About", "Blog"]) {
     await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 });
@@ -71,6 +71,45 @@ test.describe("referrals", () => {
     await page.getByRole("button", { name: "Submit referral" }).click();
     await expect(page.getByText(/Referral submitted/)).toBeVisible();
     expect(mockCalls()).toContain("APPS POST https://apps.test/exec HAS_SECRET");
+  });
+});
+
+test.describe("apply", () => {
+  test("a share link preselects the role and the application is sent with the CV", async ({ page }) => {
+    await page.goto("/apply?job=DM102");
+    await expect(page.getByRole("dialog", { name: /Oracle/ })).toBeVisible();
+    await page.getByRole("button", { name: "Apply for this role" }).click();
+    await expect(page.getByLabel("Full name")).toBeFocused();
+    await expect(page.getByText("ID DM102").first()).toBeVisible();
+    await page.getByLabel("Full name").fill("Avery Applicant");
+    await page.getByLabel("Email", { exact: true }).fill("avery@example.com");
+    await page.getByLabel(/^CV/).setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await expect(page.getByText(/Please agree/)).toBeVisible();
+    await page.getByRole("checkbox", { name: /I agree/ }).check();
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await expect(page.getByText(/has reached our recruitment team/)).toBeVisible();
+    expect(mockCalls()).toMatch(/Application: Oracle[^\n]*\(DM102\) from Avery Applicant/);
+  });
+
+  test("without a role the CV is sent for future roles", async ({ page }) => {
+    await page.goto("/apply");
+    await page.getByLabel("Full name").fill("Fran Future");
+    await page.getByLabel("Email", { exact: true }).fill("fran@example.com");
+    await page.getByLabel(/^CV/).setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
+    await page.getByRole("checkbox", { name: /I agree/ }).check();
+    await page.getByRole("button", { name: "Send my CV" }).click();
+    await expect(page.getByText(/Your CV has reached our recruitment team/)).toBeVisible();
+    expect(mockCalls()).toContain("CV for future roles from Fran Future");
+  });
+
+  test("the API rejects closed roles, fake CVs and cross-site posts", async ({ request, baseURL }) => {
+    const base = { kind: "apply", name: "Test", email: "t@example.com", consent: "yes" };
+    const cv = { name: "cv.pdf", mimeType: "application/pdf", buffer: pdf };
+    const post = (multipart: Record<string, string | typeof cv>, origin = baseURL!) => request.post("/api/candidate", { multipart, headers: { origin } });
+    expect((await post({ ...base, job: "DM090", cv })).status()).toBe(410);
+    expect((await post({ ...base, job: "DM101", cv: { ...cv, buffer: Buffer.from("not a pdf") } })).status()).toBe(422);
+    expect((await post({ ...base, job: "DM101", cv }, "https://evil.example")).status()).toBe(403);
   });
 });
 

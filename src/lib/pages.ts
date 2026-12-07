@@ -11,6 +11,7 @@ export const STATIC_PAGES: { path: string; label: string; summary: string; updat
   { path: "/staffing-solutions", label: "Staffing Solutions", summary: "GCC build-outs, technology and executive staffing, high-volume hiring and healthcare staffing across India and the UAE, with India labour-law compliance.", updated: "2026-12-07" },
   { path: "/digital-solutions", label: "Digital Solutions", summary: "Managed digital delivery: AI data services, localization in 120+ languages, trust and safety operations, and enterprise training.", updated: "2026-12-07" },
   { path: "/case-studies", label: "Case Studies", summary: "Specialist teams deployed fast and held to measurable quality across healthcare, radiology, and AI data.", updated: "2026-12-07" },
+  { path: "/apply", label: "Apply", summary: "Browse open roles and apply to MIYO Global with your CV.", updated: "2026-12-07" },
   { path: "/referrals", label: "Referrals", summary: "Refer a candidate for an open MIYO Global mandate.", updated: "2026-12-07" },
   { path: "/about", label: "About", summary: "Enterprise staffing and digital delivery led by veteran operators with a compliance-backed engagement model.", updated: "2026-12-07" },
   { path: "/contact", label: "Contact", summary: "Talk to MIYO Global about staffing solutions, GCC build-outs, or managed digital delivery.", updated: "2026-12-07" },

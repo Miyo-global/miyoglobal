@@ -5,13 +5,31 @@ import { Icon } from "@/components/ui/Icon";
 import { SampleBadge } from "./SampleBadge";
 import type { Role } from "./types";
 
-export function shareUrl(ref: string) {
+export function shareUrl(ref: string, hash = "referral-form") {
   const url = new URL(window.location.href);
   url.search = "";
   url.hash = "";
   url.searchParams.set("job", ref);
-  return `${url.toString()}#referral-form`;
+  return `${url.toString()}#${hash}`;
 }
+
+/** Wording for the two pages that use this dialog: referrals (default) and apply. */
+const COPY = {
+  refer: {
+    hash: "referral-form",
+    sample: "This is a sample role shown for illustration. It is not an open mandate and cannot be referred.",
+    selected: "Selected for your referral. Close this and continue the form.",
+    pick: "Pick this role to refer a candidate for it.",
+    action: "Continue the referral",
+  },
+  apply: {
+    hash: "apply-form",
+    sample: "This is a sample role shown for illustration. It is not an open position and cannot receive applications.",
+    selected: "Selected for your application. Close this and continue the form.",
+    pick: "Pick this role to apply for it.",
+    action: "Apply for this role",
+  },
+} as const;
 
 async function copy(text: string) {
   try {
@@ -41,12 +59,14 @@ type Props = {
   role: Role | null;
   selected: boolean;
   onClose: () => void;
-  /** Close the dialog and move focus to the referral form. */
+  /** Close the dialog and move focus to the form. */
   onRefer: () => void;
+  mode?: keyof typeof COPY;
 };
 
 /** Full job description for one role, in a native <dialog> (focus is trapped by the browser; Esc closes it). */
-export function JobModal({ role, selected, onClose, onRefer }: Props) {
+export function JobModal({ role, selected, onClose, onRefer, mode = "refer" }: Props) {
+  const copyText = COPY[mode];
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -82,7 +102,7 @@ export function JobModal({ role, selected, onClose, onRefer }: Props) {
 
   const onShare = async () => {
     if (!role) return;
-    const url = shareUrl(role.ref);
+    const url = shareUrl(role.ref, copyText.hash);
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: `MIYO Global: ${role.title}`, text: `Open position at MIYO Global: ${role.title} (${role.location})`, url });
@@ -149,7 +169,7 @@ export function JobModal({ role, selected, onClose, onRefer }: Props) {
 
             {role.isSample && (
               <p className="mb-5 p-4 rounded-DEFAULT bg-accent-container text-on-accent-container font-body text-body-sm">
-                This is a sample role shown for illustration. It is not an open mandate and cannot be referred.
+                {copyText.sample}
               </p>
             )}
 
@@ -194,7 +214,7 @@ export function JobModal({ role, selected, onClose, onRefer }: Props) {
 
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-outline-variant">
             <p className="font-body text-body-sm text-on-surface-variant">
-              {role.isSample ? "Sample roles are for illustration only." : selected ? "Selected for your referral. Close this and continue the form." : "Pick this role to refer a candidate for it."}
+              {role.isSample ? "Sample roles are for illustration only." : selected ? copyText.selected : copyText.pick}
             </p>
             <div className="flex flex-wrap gap-3">
               {!role.isSample && (
@@ -216,7 +236,7 @@ export function JobModal({ role, selected, onClose, onRefer }: Props) {
                   }}
                   className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90"
                 >
-                  Continue the referral
+                  {copyText.action}
                 </button>
               ) : (
                 <button type="button" onClick={() => ref.current?.close()} className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
