@@ -4,6 +4,8 @@ import { Breadcrumb } from "@/components/marketing/Breadcrumb";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { BTN_PRIMARY, CONTAINER, EYEBROW, TEXT_LINK } from "@/components/marketing/styles";
+import { SitePhoto } from "@/components/marketing/SitePhoto";
+import { PHOTOS } from "@/content/photos";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { CASES, DIGITAL_LINES, PRIME_LEARNING_URL, TRAINING, type Faq } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
@@ -68,9 +70,10 @@ export default function DigitalSolutionsPage() {
             </div>
           </div>
 
-          {/* Delivery-at-a-glance panel (replaces the Stitch stock photo). */}
-          <div className="lg:col-span-5">
-            <div className="lg:aspect-[4/3] rounded-lg border border-outline-variant bg-primary text-on-primary p-8 flex flex-col justify-between gap-8">
+          {/* Photo with the delivery-at-a-glance panel below it. */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <SitePhoto src={PHOTOS.digital.src} alt={PHOTOS.digital.alt} ratio="4/3" priority />
+            <div className="rounded-lg border border-outline-variant bg-primary text-on-primary p-6 flex flex-col gap-6">
               <div className="flex items-center justify-between gap-4">
                 <p className="font-label text-label-sm uppercase text-accent">Managed delivery</p>
                 <Icon name="translate" className="size-6 text-accent" />

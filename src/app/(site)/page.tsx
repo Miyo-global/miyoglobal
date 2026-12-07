@@ -2,7 +2,9 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { BTN_ACCENT, BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2, TEXT_LINK } from "@/components/marketing/styles";
+import { SitePhoto } from "@/components/marketing/SitePhoto";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { PHOTOS } from "@/content/photos";
 import { APPROACH_POINTS, CASES, CTA_LINE, DEPLOY_CLAIM, HERO_LEAD, HOME_FAQ, INDIA_HUBS, OFFICES, POSITIONING, PROCESS, PROOF, WHY } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, type PageDef } from "@/lib/meta";
 
@@ -81,9 +83,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Delivery footprint panel (replaces the Stitch stock photo). */}
-          <div className="lg:col-span-6">
-            <div className="lg:aspect-video rounded-lg border border-outline-variant bg-primary text-on-primary p-8 flex flex-col justify-between gap-8">
+          {/* Hero photo with the delivery footprint panel below it. */}
+          <div className="lg:col-span-6 flex flex-col gap-4">
+            <SitePhoto src={PHOTOS.homeHero.src} alt={PHOTOS.homeHero.alt} ratio="video" priority />
+            <div className="rounded-lg border border-outline-variant bg-primary text-on-primary p-6 flex flex-col gap-6">
               <div className="flex items-center justify-between gap-4">
                 <p className="font-label text-label-sm uppercase text-accent">Where we deliver</p>
                 <Icon name="public" className="size-6 text-accent" />
@@ -110,7 +113,7 @@ export default function HomePage() {
                   </dd>
                 </div>
               </dl>
-              <p className="flex items-center gap-2 pt-6 border-t border-on-primary/20 font-body text-body-md">
+              <p className="flex items-center gap-2 pt-5 border-t border-on-primary/20 font-body text-body-md">
                 <Icon name="schedule" className="size-5 shrink-0 text-accent" />
                 {DEPLOY_CLAIM}
               </p>
@@ -242,20 +245,17 @@ export default function HomePage() {
                 Sourced, vetted, deployed, managed
               </h2>
               <p className="font-body text-body-md text-on-surface-variant">Named delivery ownership at every stage, from targeted sourcing to human-in-the-loop QA.</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3" aria-label="Our approach">
+                {APPROACH_POINTS.map((a) => (
+                  <li key={a} className="flex items-start gap-2.5 font-body text-body-md text-on-surface">
+                    <Icon name="check_circle" className="size-5 shrink-0 mt-0.5 text-primary" />
+                    <span>{a}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            {/* Approach panel (replaces the Stitch stock photo). */}
             <div className="lg:col-span-6">
-              <div className="lg:aspect-video rounded-lg border border-outline-variant bg-surface-container-low p-8 flex flex-col justify-center gap-5">
-                <p className={EYEBROW}>Our approach</p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {APPROACH_POINTS.map((a) => (
-                    <li key={a} className="flex items-start gap-2.5 font-body text-body-md text-on-surface">
-                      <Icon name="check_circle" className="size-5 shrink-0 mt-0.5 text-primary" />
-                      <span>{a}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <SitePhoto src={PHOTOS.homeDelivery.src} alt={PHOTOS.homeDelivery.alt} ratio="video" />
             </div>
           </div>
 
