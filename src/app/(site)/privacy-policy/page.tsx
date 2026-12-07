@@ -115,11 +115,7 @@ export default function PrivacyPolicyPage() {
       <LegalPage
         crumb="Privacy & Cookies"
         path={def.path}
-        title={
-          <>
-            Privacy &amp; <em>Cookie Policy</em>
-          </>
-        }
+        title={<>Privacy &amp; Cookie Policy</>}
         lead="How MIYO Global collects, uses, and protects information on this website."
         updated="July 2026"
         sections={sections}

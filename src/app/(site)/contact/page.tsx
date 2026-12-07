@@ -1,16 +1,13 @@
 import { JsonLd } from "@/components/JsonLd";
-import { ButtonLink, CtaSlab, Eyebrow, FormField, FraudNotice, Honeypot, OfficeCard, PageHero, Select, StagingFormBanner, TextArea } from "@/components/ui";
-import { SmartForm } from "@/components/ui/SmartForm";
-import { Tabs } from "@/components/ui/Tabs";
-import { BRIEF_HIRING_TYPES, BRIEF_LOCATIONS } from "@/content/company";
+import { Breadcrumb, Eyebrow } from "@/components/company/Breadcrumb";
+import { ContactForm } from "@/components/company/ContactForm";
 import { CONTACT_EMAIL, OFFICES } from "@/content/site";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
-import "@/styles/pages/company.css";
 
 const def: PageDef = {
   path: "/contact",
-  title: "Contact MIYO Global: Hire Talent, Find Work, Ask Us",
-  description: "Send a hiring brief, register as a candidate, or ask a general question. Email staffing@miyoglobal.com or visit our Hyderabad and Ras Al Khaimah offices.",
+  title: "Contact MIYO Global: Send a Hiring Brief or a Question",
+  description: "Send MIYO Global a hiring brief or a general question. Email staffing@miyoglobal.com, or find our Hyderabad and Ras Al Khaimah office addresses.",
   crumbs: [{ name: "Contact", href: "/contact" }],
   og: { title: "Tell us what you need", eyebrow: "Contact" },
   type: "ContactPage",
@@ -18,114 +15,45 @@ const def: PageDef = {
 
 export const metadata = defineMeta(def);
 
-const hire = (
-  <div className="co-panel">
-    <div className="co-panel-intro">
-      <h2 className="h3">Send a hiring brief</h2>
-      <p className="muted">A role, a pod, a GCC or a digital programme. We come back with a plan and ramp-up timelines.</p>
-    </div>
-    <SmartForm endpoint="/api/contact" hidden={{ kind: "brief" }} submitLabel="Send brief" event="brief_submit" success={{ title: "Brief received", text: "Thank you. We will reply from staffing@miyoglobal.com with a plan and ramp-up timelines." }}>
-      <Honeypot />
-      <FormField id="b-name" name="name" label="Your name" required autoComplete="name" maxLength={120} />
-      <FormField id="b-email" name="email" type="email" label="Work email" required autoComplete="email" maxLength={160} />
-      <FormField id="b-company" name="company" label="Company" autoComplete="organization" maxLength={160} />
-      <FormField id="b-role" name="role" label="Role or capability" required full maxLength={200} hint="For example: three data engineers, or a GCC leadership team." />
-      <Select id="b-hiringType" name="hiringType" label="Hiring type" options={BRIEF_HIRING_TYPES} />
-      <FormField id="b-headcount" name="headcount" label="Headcount" maxLength={40} />
-      <Select id="b-location" name="location" label="Location" options={BRIEF_LOCATIONS} />
-      <FormField id="b-timeline" name="timeline" label="Timeline" maxLength={120} />
-      <TextArea id="b-message" name="message" label="Anything else" rows={4} />
-    </SmartForm>
-  </div>
-);
-
-const candidates = (
-  <div className="co-panel">
-    <div className="co-panel-intro">
-      <h2 className="h3">Looking for work?</h2>
-      <p className="muted">Candidate enquiries go through the job board and CV registration, so your details reach the right recruiter.</p>
-    </div>
-    <ul className="co-cand-links">
-      <li>
-        <p className="mono co-label">See open roles</p>
-        <ButtonLink href="/jobs" variant="primary" data-event="cta_search_jobs">
-          Search jobs
-        </ButtonLink>
-      </li>
-      <li>
-        <p className="mono co-label">No matching role yet</p>
-        <ButtonLink href="/candidates/register" variant="secondary">
-          Register your CV
-        </ButtonLink>
-      </li>
-    </ul>
-    <FraudNotice />
-  </div>
-);
-
-const general = (
-  <div className="co-panel">
-    <div className="co-panel-intro">
-      <h2 className="h3">A general question</h2>
-      <p className="muted">Partnerships, press or anything else. Keep it short; we reply by email.</p>
-    </div>
-    <SmartForm endpoint="/api/contact" hidden={{ kind: "general" }} submitLabel="Send message" success={{ title: "Message received", text: "Thank you. We will reply from staffing@miyoglobal.com." }}>
-      <Honeypot />
-      <FormField id="g-name" name="name" label="Your name" required autoComplete="name" maxLength={120} />
-      <FormField id="g-email" name="email" type="email" label="Email" required autoComplete="email" maxLength={160} />
-      <FormField id="g-company" name="company" label="Company" autoComplete="organization" maxLength={160} full />
-      <TextArea id="g-message" name="message" label="Message" required rows={5} />
-    </SmartForm>
-  </div>
-);
-
 export default function ContactPage() {
   return (
     <>
       <JsonLd data={pageGraph(def)} />
-      <PageHero
-        crumbs={[{ name: "Home", href: "/" }, ...def.crumbs!]}
-        eyebrow="Contact"
-        title={
-          <>
-            Tell us <em>what you need</em>
-          </>
-        }
-        lead="Hiring, looking for work, or something else: pick the tab that fits and we will route it."
-      />
-
-      <section className="section-tight" aria-label="Contact forms">
-        <div className="wrap grid split-8-4 co-contact">
-          <div>
-            <StagingFormBanner />
-            <Tabs
-              label="What would you like to do?"
-              tabs={[
-                { id: "hire", label: "Hire talent", panel: hire },
-                { id: "candidates", label: "Candidates", panel: candidates },
-                { id: "general", label: "General", panel: general },
-              ]}
-            />
-          </div>
-          <aside className="co-contact-aside" aria-labelledby="co-reach">
-            <Eyebrow>Direct</Eyebrow>
-            <h2 id="co-reach" className="h3">
-              Write to us
-            </h2>
-            <p>
-              <a className="link co-email" href={`mailto:${CONTACT_EMAIL}`}>
-                {CONTACT_EMAIL}
-              </a>
+      <section className="bg-surface py-section border-b border-outline-variant">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <Breadcrumb current="Contact" />
+            <Eyebrow>Get in touch</Eyebrow>
+            <h1 className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">Let&rsquo;s build your team</h1>
+            <p className="font-body text-body-lg text-on-surface-variant">
+              Tell us what you need, a role, a pod, a GCC, or a digital programme, and we will come back with a plan and ramp-up timelines.
             </p>
-            <p className="small muted">For hiring, candidate and general enquiries alike.</p>
-            {OFFICES.map((o) => (
-              <OfficeCard key={o.slug} office={o} />
-            ))}
-          </aside>
+
+            <div className="flex flex-col gap-6 pt-6 border-t border-outline-variant">
+              <div>
+                <Eyebrow className="block mb-1">Email</Eyebrow>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="font-headline text-title-md text-on-surface underline-offset-4 hover:underline">
+                  {CONTACT_EMAIL}
+                </a>
+                <p className="font-body text-body-sm text-on-surface-variant">For hiring, candidate and general enquiries alike.</p>
+              </div>
+              {OFFICES.map((o) => (
+                <div key={o.slug}>
+                  <Eyebrow className="block mb-1">{o.region}</Eyebrow>
+                  <p className="font-headline text-title-md text-on-surface">{o.city}</p>
+                  <address className="not-italic font-body text-body-sm text-on-surface-variant">{o.address}</address>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 rounded-lg bg-surface-container-low border border-outline-variant">
+            <h2 className="font-headline text-headline-sm text-on-surface mb-2">Send an enquiry</h2>
+            <p className="font-body text-body-sm text-on-surface-variant mb-6">A general question, or a brief for one role or a whole team. We reply by email.</p>
+            <ContactForm />
+          </div>
         </div>
       </section>
-
-      <CtaSlab title="Prefer to start with a role?" text="Browse open roles, or send a brief for one role or a whole team." primary={{ href: "/employers/request-talent", label: "Request talent" }} secondary={{ href: "/jobs", label: "Search jobs" }} />
     </>
   );
 }

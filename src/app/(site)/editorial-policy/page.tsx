@@ -78,11 +78,7 @@ export default function EditorialPolicyPage() {
       <LegalPage
         crumb="Editorial Policy"
         path={def.path}
-        title={
-          <>
-            Editorial <em>Policy</em>
-          </>
-        }
+        title="Editorial Policy"
         lead="How the MIYO Global blog is researched, written, reviewed and corrected."
         updated="November 2026"
         sections={sections}
