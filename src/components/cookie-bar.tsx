@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { COOKIE_NOTE } from "@/content/site";
 import { useState, useSyncExternalStore } from "react";
 
 const KEY = "miyo-consent";
@@ -23,9 +24,9 @@ export function CookieBar() {
   const [dismissed, setDismissed] = useState(false);
   return (
     <div className={`cookiebar${!consented && !dismissed ? " show" : ""}`} role="dialog" aria-label="Cookie notice">
-      <p>We use Google Analytics cookies to understand how visitors use this site, and no advertising cookies. Fonts load from Google Fonts. See our <Link href="/privacy-policy">Privacy &amp; Cookie Policy</Link>.</p>
+      <p>{COOKIE_NOTE} See our <Link href="/privacy-policy">Privacy &amp; Cookie Policy</Link>.</p>
       <button
-        className="btn btn-gold"
+        className="btn btn-on-navy"
         type="button"
         onClick={() => {
           setDismissed(true);

@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { MAX_RESUME_BYTES, RESUME_MIME, resumeOk } from "@/lib/resume";
+import { formsLive } from "@/server/forms";
 import { fetchJobs } from "@/server/jobs";
 import { allow, clientIp, sameOrigin, tooLarge } from "@/server/request";
-
-const MAX_RESUME_BYTES = 3 * 1024 * 1024;
-const MIME = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -20,27 +19,19 @@ const body = z.strictObject({
   // Old clients still send this; ignored, the server looks it up by jobId.
   hmEmail: text(160).optional(),
   resumeBase64: z.string().min(1).max(Math.ceil((MAX_RESUME_BYTES * 4) / 3) + 8),
-  resumeMimeType: z.enum(MIME),
+  resumeMimeType: z.enum(RESUME_MIME),
   resumeFileName: text(200).min(1),
   website: z.string().max(200).default(""),
 });
 
 const json = (data: object, status = 200) => Response.json(data, { status });
 
-function resumeOk(base64: string, name: string): boolean {
-  const bytes = Buffer.from(base64, "base64");
-  if (bytes.length === 0 || bytes.length > MAX_RESUME_BYTES) return false;
-  const lower = name.toLowerCase();
-  if (lower.endsWith(".pdf")) return bytes.subarray(0, 5).toString("latin1") === "%PDF-";
-  if (lower.endsWith(".docx")) return bytes[0] === 0x50 && bytes[1] === 0x4b;
-  return false;
-}
-
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ status: "error", message: "Forbidden" }, 403);
 
   if (tooLarge(req, 4_400_000)) return json({ status: "error", message: "Resume must be a PDF or DOCX under 3MB" }, 413);
-  if (!(await allow(`referral:${clientIp(req)}`, 5, 10 * 60 * 1000))) {
+  const live = formsLive();
+  if (live && !(await allow(`referral:${clientIp(req)}`, 5, 10 * 60 * 1000))) {
     return json({ status: "error", message: "Too many submissions, please try again later" }, 429);
   }
 
@@ -52,6 +43,8 @@ export async function POST(req: Request) {
   if (!resumeOk(fields.resumeBase64, fields.resumeFileName)) {
     return json({ status: "error", message: "Resume must be a PDF or DOCX under 3MB" }, 422);
   }
+  // Staging: everything above ran, nothing below (sheet write, upload, email) does.
+  if (!live) return json({ status: "success", mode: "dry-run" });
 
   const endpoint = process.env.REFERRAL_SCRIPT_URL;
   const secret = process.env.REFERRAL_SCRIPT_SECRET;

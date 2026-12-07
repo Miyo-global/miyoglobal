@@ -8,19 +8,45 @@ export const BLOG_TITLE = `${BLOG_NAME} | ${SITE_NAME}`;
 
 export const FEED_CACHE = "public, s-maxage=60, must-revalidate";
 
-const ORG_ID = "https://www.miyoglobal.com/#organization";
+// Every @id and url derives from NEXT_PUBLIC_SITE_URL, so staging graphs never mix hosts with production.
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+const OFFICE_PLACES = [
+  {
+    "@type": "Place",
+    name: "MIYO Global, Hyderabad (Operations HQ)",
+    address: { "@type": "PostalAddress", streetAddress: "MIYO Global Office (Trendz Trinity), Plot No. 21, Madhapur, Gafoornagar", addressLocality: "Hyderabad", addressRegion: "Telangana", postalCode: "500081", addressCountry: "IN" },
+  },
+  {
+    "@type": "Place",
+    name: "Prime Assets Education & Training Ltd., Ras Al Khaimah",
+    address: { "@type": "PostalAddress", streetAddress: "Office A, RAK DAO Business Centre, Al Riffa, Sheikh Mohammed Bin Zayed Road", addressLocality: "Ras Al Khaimah", addressCountry: "AE" },
+  },
+];
 
 /** Shared WebSite + Organization nodes; reference the org elsewhere via { "@id": ORG_ID }. */
 export function siteGraph() {
   return [
-    { "@type": "WebSite", "@id": "https://www.miyoglobal.com/#website", url: "https://www.miyoglobal.com/", name: SITE_NAME, publisher: { "@id": ORG_ID } },
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      publisher: { "@id": ORG_ID },
+      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/jobs?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+    },
     {
       "@type": "Organization",
       "@id": ORG_ID,
       name: SITE_NAME,
-      url: "https://www.miyoglobal.com/",
-      logo: "https://www.miyoglobal.com/images/logo-web.png",
-      contactPoint: { "@type": "ContactPoint", contactType: "sales", email: "staffing@miyoglobal.com", areaServed: ["IN", "AE"], availableLanguage: "en" },
+      url: `${SITE_URL}/`,
+      // Real pixel size of public/images/logo-web.png.
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/images/logo-web.png`, width: 356, height: 192 },
+      sameAs: ["https://www.linkedin.com/company/miyo-global"],
+      address: OFFICE_PLACES[0].address,
+      location: OFFICE_PLACES,
+      contactPoint: { "@type": "ContactPoint", contactType: "sales", email: "staffing@miyoglobal.com", areaServed: ["IN", "AE"], availableLanguage: "en", url: `${SITE_URL}/contact` },
     },
   ];
 }
@@ -29,12 +55,26 @@ export function absolute(path: string): string {
   return /^https?:\/\//i.test(path) ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** Cut to at most `max` characters at a word boundary, never mid-word, without an ellipsis or trailing punctuation. */
+function cutAtWord(text: string, max: number): string {
+  const t = text.trim().replace(/\s+/g, " ");
+  if (t.length <= max) return t;
+  const head = t.slice(0, max + 1);
+  const space = head.lastIndexOf(" ");
+  const cut = space > 0 ? head.slice(0, space) : t.slice(0, max);
+  return cut.replace(/[\s,;:|\u2013\u2014-]+$/, "");
+}
+
+/**
+ * <title> for a post, at most 60 characters. The " | MIYO Global" suffix is added only when the whole title fits with it;
+ * a longer title drops the suffix first and is then cut at a word boundary (never "What Is a GCC? I...").
+ */
 export function titleFor(metaTitle: string, title: string): string {
-  const base = (metaTitle || title).trim();
-  const clamp = (t: string, max: number) => (t.length > max ? `${t.slice(0, max - 3).trimEnd()}...` : t);
-  if (base.includes("|")) return clamp(base, 60);
+  const base = (metaTitle || title).trim().replace(/\s+/g, " ");
+  if (!base) return "";
   const suffix = ` | ${SITE_NAME}`;
-  return clamp(base, 60 - suffix.length) + suffix;
+  if (!base.includes("|") && base.length + suffix.length <= 60) return base + suffix;
+  return cutAtWord(base, 60);
 }
 
 export function jsonLdScript(data: unknown): string {

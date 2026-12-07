@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { PostView } from "@/components/post-view";
 import { requireStaff } from "@/server/guards";
 import { getPostById } from "@/server/services/public";
-import "@/app/blog/site.css";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+import "@/styles/ui.css";
 import "@/app/blog/blog.css";
 
 export const metadata: Metadata = { title: "Preview | MIYO Studio", robots: { index: false, follow: false } };

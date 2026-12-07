@@ -1,69 +1,131 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { pageJsonLd, pageMetadata, type SitePage } from "@/lib/page-meta";
-import { jsonLdScript } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { Accordion, ButtonLink, CtaSlab, DossierCard, Eyebrow, PageHero, SectionHeader } from "@/components/ui";
+import { DIGITAL } from "@/content/employers";
+import { CASES, DIGITAL_LINES, PRIME_LEARNING_URL, TRAINING } from "@/content/site";
+import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
+import "@/styles/pages/employers.css";
 
-const page: SitePage = {
+const def: PageDef = {
   path: "/digital-solutions",
-  title: "Digital Solutions — MIYO Global",
-  description: "Managed digital delivery: AI data services, localization in 120+ languages, trust and safety operations, and enterprise training.",
-  image: "/images/og/digital.webp",
-  imageAlt: "Data and AI delivery team reviewing a managed digital solution",
-  crumb: "Digital Solutions",
+  title: DIGITAL.meta.title,
+  description: DIGITAL.meta.description,
+  crumbs: [{ name: "Digital solutions", href: "/digital-solutions" }],
+  og: { title: "Managed digital delivery", eyebrow: "Digital solutions" },
 };
 
-export const metadata: Metadata = pageMetadata(page);
+export const metadata = defineMeta(def);
+
+const study = CASES.find((c) => c.id === "ai-data")!;
 
 export default function DigitalSolutionsPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(pageJsonLd(page)) }} />
-      <section className="phero"><span className="rbg"></span><span className="rbg two"></span>
-            <div className="wrap"><div className="crumb"><Link href="/">Home</Link> / Digital Solutions</div>
-            <span className="eyebrow" style={{ marginTop: "10px" }}># Digital Solutions</span>
-            <h1>Managed delivery for your <span className="g">digital operations</span></h1><p>Beyond seats, we deliver the work: AI data operations, multilingual localization, trust &amp; safety, and enterprise training, run as managed services with measurable quality.</p></div></section>
-      <section className="sec"><div className="wrap">
-        <div className="frow reveal">
-          <div className="fx gfx"><Image src="/images/ai-data.jpg" alt="AI data operations" fill sizes="(max-width: 980px) 100vw, 50vw" /><span className="ring a"></span><span className="ring b"></span>
-            <div className="glyph"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M9 9h6v6H9z" /></svg></div>
-            <span className="cap">Model-ready data</span></div>
-          <div><div className="tag">AI Data Services</div>
-            <h2>Data your models can learn from</h2>
-            <p>Native speakers and trained annotators collect, label, and validate multilingual training data inside your platform, held to strict accuracy with daily checks.</p>
-            <ul className="roles"><li>Data labeling &amp; annotation</li><li>Multilingual data collection</li><li>Prompt &amp; response evaluation</li><li>RLHF / preference rating</li><li>Red-teaming &amp; safety review</li><li>Data operations leads</li></ul></div>
+      <JsonLd
+        data={pageGraph(def, [
+          ...DIGITAL_LINES.map((l) => {
+            const node = serviceNode(def.path, l.name, l.line);
+            return { ...node, "@id": node["@id"].replace(/#service$/, `#${l.id}`) };
+          }),
+          faqNode(def.path, DIGITAL.faq),
+        ])}
+      />
+      <PageHero
+        crumbs={[{ name: "Home", href: "/" }, ...def.crumbs!]}
+        eyebrow="Digital solutions · Managed delivery"
+        title={
+          <>
+            Managed delivery for your <em>digital operations.</em>
+          </>
+        }
+        lead={DIGITAL.lead}
+        actions={
+          <>
+            <ButtonLink href="/employers/request-talent" data-event="cta_request_talent">
+              Request talent
+            </ButtonLink>
+            <ButtonLink href="#lines" variant="ghost">
+              See the service lines
+            </ButtonLink>
+          </>
+        }
+        aside={
+          <dl className="emp-glance emp-glance-big" aria-label="Digital delivery at a glance">
+            <div>
+              <dt className="mono">Languages in digital delivery</dt>
+              <dd className="emp-glance-num">120+</dd>
+            </div>
+            <div>
+              <dt className="mono">Service lines</dt>
+              <dd>{DIGITAL_LINES.map((l) => l.name).join(" · ")}</dd>
+            </div>
+          </dl>
+        }
+      />
+
+      <section id="lines" className="section" aria-labelledby="emp-lines">
+        <div className="wrap">
+          <SectionHeader id="emp-lines" eyebrow="Service lines" index="01" title={<>Beyond seats, <em>the work.</em></>} lead="Each line runs as a managed service: our people, inside your platform, with human review and QA at every step." split />
+          <div className="emp-lines">
+            {DIGITAL_LINES.map((l, i) => (
+              <article key={l.id} id={l.id} className="emp-line">
+                <div className="emp-line-head">
+                  <p className="mono emp-line-index">
+                    {String(i + 1).padStart(2, "0")} · {l.name}
+                  </p>
+                  <h3 className="h3">{l.title}</h3>
+                </div>
+                <p className="emp-line-text">{l.line}</p>
+                <ul className="emp-line-points" role="list" aria-label={`${l.name}: what we cover`}>
+                  {l.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </div>
-        <div className="frow rev reveal">
-          <div className="fx gfx"><Image src="/images/localization.jpg" alt="Localization delivery" fill sizes="(max-width: 980px) 100vw, 50vw" /><span className="ring a"></span><span className="ring b"></span>
-            <div className="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20" /></svg></div>
-            <span className="cap">120+ languages</span></div>
-          <div><div className="tag">Localization &amp; Multilingual</div>
-            <h2>Products that read native in every market</h2>
-            <p>Full localization pipelines across 120+ languages, translation, review, LQA, terminology, and subtitling, with human review at every step and consistency built in.</p>
-            <ul className="roles"><li>Translation &amp; transcreation</li><li>Review &amp; proofreading</li><li>Localization QA (LQA)</li><li>Terminology management</li><li>Subtitling &amp; OST / OCR</li><li>Localization program management</li></ul></div>
+      </section>
+
+      <section className="section rule-top" aria-labelledby="emp-dossier">
+        <div className="wrap">
+          <Eyebrow index="02">Proof</Eyebrow>
+          <h2 id="emp-dossier" className="h2 emp-proof-title">
+            Accuracy held, <em>daily.</em>
+          </h2>
+          <DossierCard study={study} wide />
         </div>
-        <div className="frow reveal">
-          <div className="fx gfx"><Image src="/images/healthcare.jpg" alt="Clinical review" fill sizes="(max-width: 980px) 100vw, 50vw" /><span className="ring a"></span><span className="ring b"></span>
-            <div className="glyph"><svg viewBox="0 0 24 24"><path d="M3 12h4l2 5 4-10 2 5h6" /></svg></div>
-            <span className="cap">Clinician-led</span></div>
-          <div><div className="tag">Healthcare AI &amp; Trust &amp; Safety</div>
-            <h2>High-stakes content, expertly reviewed</h2>
-            <p>Licensed clinicians review AI health output for safety and accuracy, and trained analysts run trust &amp; safety operations across languages with clear policy playbooks.</p>
-            <ul className="roles"><li>Medical AI review &amp; safety checks</li><li>Health data structuring &amp; QA</li><li>Policy &amp; content moderation</li><li>Escalation workflows &amp; reporting</li></ul></div>
+      </section>
+
+      <section id="training" className="section ground-cool rule-top" aria-labelledby="emp-training">
+        <div className="wrap grid split-5-7 emp-training">
+          <div>
+            <Eyebrow index="03">{TRAINING.name}</Eyebrow>
+            <h2 id="emp-training" className="h2">
+              {TRAINING.title}
+            </h2>
+          </div>
+          <div className="emp-training-body">
+            <p className="lead">{TRAINING.line}</p>
+            <ButtonLink href={PRIME_LEARNING_URL} variant="secondary" arrow>
+              Visit Prime Learning<span className="sr-only"> (opens in a new tab)</span>
+            </ButtonLink>
+          </div>
         </div>
-      </div></section>
-      <section className="sec alt"><div className="wrap reveal">
-        <div className="navy-band"><span className="ring"></span><div className="row">
-          <div><span className="eyebrow" style={{ color: "#F2D184" }}>Corporate Training · Prime Learning</span>
-            <h2 style={{ marginTop: "8px" }}>Upskill the teams behind the work</h2>
-            <p>Outcomes-driven, expert-led cohort programmes in AI, data, cloud, and leadership, delivered by Prime Learning across India, the UAE, and global markets.</p></div>
-          <a className="btn btn-gold" href="https://primelearning.ae" target="_blank" rel="noopener">Visit Prime Learning →</a>
-        </div></div>
-      </div></section>
-      <section className="sec tight"><div className="wrap reveal"><div className="navy-band"><span className="ring"></span>
-        <div className="row"><div><h2>Ready to build your team?</h2>
-        <p>Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast.</p></div>
-        <Link className="btn btn-gold" href="/contact">Let&apos;s Talk</Link></div></div></div></section>
+      </section>
+
+      <section className="section rule-top" aria-labelledby="emp-faq">
+        <div className="wrap grid split-4-8">
+          <div>
+            <Eyebrow index="04">Questions</Eyebrow>
+            <h2 id="emp-faq" className="h2 emp-h2-narrow">
+              Managed delivery, <em>answered.</em>
+            </h2>
+          </div>
+          <Accordion items={DIGITAL.faq} />
+        </div>
+      </section>
+
+      <CtaSlab title="Scope a managed pod." text="Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast." />
     </>
   );
 }

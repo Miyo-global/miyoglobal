@@ -233,7 +233,8 @@ test.describe.serial("studio to public flow", () => {
     await expect(page.locator(".b-body code")).toHaveText("npm ci");
     await expect(page.locator(".b-body p", { hasText: "plain follow-up" }).locator("strong")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("GCC staffing guide for 2026");
-    await expect(page.getByRole("navigation", { name: "In this article" })).toContainText("What is GCC staffing?");
+    // The table of contents appears only from TOC_MIN headings (post-view.tsx); this short post has fewer.
+    await expect(page.getByRole("navigation", { name: "In this article" })).toHaveCount(0);
     await expect(page.locator("#what-is-gcc-staffing")).toBeVisible();
     await expect(page.locator(".b-quick")).toContainText("Quick answer");
     await expect(page.locator(".b-body h4")).toHaveText("Hiring waves");
@@ -274,6 +275,7 @@ test.describe.serial("studio to public flow", () => {
     const index = await (await request.get("/sitemap.xml")).text();
     expect(index).toContain("pages-sitemap.xml");
     expect(index).toContain("posts-sitemap.xml");
+    expect(index).toContain("jobs-sitemap.xml");
     const posts = await (await request.get("/posts-sitemap.xml")).text();
     expect(posts).toContain(`/blog/${slug}`);
     expect(posts).toContain("<lastmod>");
@@ -286,6 +288,8 @@ test.describe.serial("studio to public flow", () => {
     expect(await (await request.get("/llms.txt")).text()).toContain("GCC staffing guide for 2026");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Disallow: /blog/search");
+    // A blanket query-string rule would block /_next/image?url=... from image crawlers.
+    expect(robots).not.toContain("/*?*");
     expect(robots).toContain("GPTBot");
     expect(robots).toContain("Sitemap: http://localhost:3111/sitemap.xml");
     expect(robots).not.toContain("posts-sitemap.xml");
@@ -345,10 +349,10 @@ test.describe.serial("studio to public flow", () => {
     await expect(page.getByRole("status")).toContainText("draft");
     await expect(page.locator(".b-byline")).toContainText("Draft, not published");
     await expect(page.locator(".b-byline")).not.toContainText(/Published|min read/);
-    // MG-6: the author link uses the author's own slug, which matches the display name.
-    await expect(page.locator(".b-byline a").first()).toHaveAttribute("href", "http://localhost:3111/blog/author/miyo-admin");
-    await expect(page.locator(".b-byline a").first()).toHaveText("MIYO Admin");
-    await expect(page.locator(".b-crumbs").getByRole("link", { name: "Blog" })).toHaveAttribute("href", "http://localhost:3111/blog");
+    // A generic admin account is credited to the organisation, never shown as a person (isGenericAuthor in post-view.tsx).
+    await expect(page.locator(".b-byline a").first()).toHaveAttribute("href", "http://localhost:3111/about");
+    await expect(page.locator(".b-byline a").first()).toHaveText("MIYO Global");
+    await expect(page.locator(".crumbs").getByRole("link", { name: "Journal" })).toHaveAttribute("href", "http://localhost:3111/blog");
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
     const anon = await request.get(`${ADMIN}/preview/${id}`, { maxRedirects: 0, headers: { Cookie: "" } });
     expect(anon.status()).not.toBe(200);
@@ -546,11 +550,12 @@ test.describe.serial("studio to public flow", () => {
 
 test("contact form delivers and rate limits", async ({ page }) => {
   await page.goto("/contact");
-  await page.getByLabel("Name").fill("Pat Tester");
+  await page.getByLabel("Your name").first().fill("Pat Tester");
   await page.getByLabel("Work email").fill("pat@example.com");
-  await page.getByLabel("What do you need?").fill("We need a team of ten engineers.");
-  await page.getByRole("button", { name: "Send enquiry" }).click();
-  await expect(page.locator("#fnote")).toContainText("Thanks");
+  await page.getByLabel("Role or capability").fill("A team of ten data engineers.");
+  await page.getByRole("button", { name: "Send brief" }).click();
+  await expect(page.getByText("Brief received")).toBeVisible();
+  expect(mockCalls()).toContain("Talent brief from Pat Tester");
 });
 
 test("contact API rejects bad requests", async ({ request }) => {
@@ -587,14 +592,20 @@ test("referral API requires origin, valid resume and attaches the secret", async
 });
 
 test("static pages keep their URLs", async ({ request }) => {
-  for (const p of ["/", "/about", "/staffing-solutions", "/digital-solutions", "/case-studies", "/referrals", "/contact", "/privacy-policy", "/editorial-policy"]) {
+  for (const p of ["/", "/about", "/employers", "/digital-solutions", "/case-studies", "/referrals", "/contact", "/privacy-policy", "/editorial-policy"]) {
     expect((await request.get(p)).status(), p).toBe(200);
   }
+  const moved = await request.get("/staffing-solutions", { maxRedirects: 0 });
+  expect(moved.status()).toBe(308);
+  expect(moved.headers().location).toMatch(/\/employers$/);
   const old = await request.get("/about.html", { maxRedirects: 0 });
   expect(old.status()).toBe(308);
+  const cased = await request.get("/About", { maxRedirects: 0 });
+  expect(cased.status()).toBe(308);
+  expect(cased.headers().location).toMatch(/\/about$/);
   const missing = await request.get("/nope");
   expect(missing.status()).toBe(404);
-  expect(await missing.text()).toContain("Page not found");
+  expect(await missing.text()).toContain("<title>Page not found");
 });
 
 test("unknown blog URLs serve the branded 404 with a title and 404 status", async ({ request }) => {
@@ -603,7 +614,7 @@ test("unknown blog URLs serve the branded 404 with a title and 404 status", asyn
     expect(res.status(), p).toBe(404);
     const html = await res.text();
     expect(html, p).toMatch(/<title>Page not found[^<]*<\/title>/);
-    expect(html, p).toContain("Page not <span");
+    expect(html, p).toContain("This page has <em>moved on.</em>");
   }
   expect((await request.get("/blog/author/miyo-admin")).status()).toBe(200);
   expect((await request.get("/blog/category/staffing")).status()).toBe(200);
@@ -631,6 +642,7 @@ test("static pages use clean canonicals without redirects", async ({ request }) 
   for (const p of ["about", "terms", "disclosure", "editorial-policy"]) {
     const html = await (await request.get(`/${p}`)).text();
     expect(html).toContain(`<link rel="canonical" href="http://localhost:3111/${p}"`);
+    expect(html, p).toMatch(/<title>[^<]{30,60}<\/title>/);
     expect(html).not.toContain(".html\"");
   }
   const referrals = await (await request.get("/referrals")).text();

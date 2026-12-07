@@ -1,0 +1,117 @@
+/*
+ * MIYO Global design tokens. The only file in the site that may contain colour literals
+ * (scripts/check-hex.mjs fails CI otherwise). Layers: raw -> semantic -> component aliases.
+ */
+:root {
+  /* ---------- Raw palette ---------- */
+  --raw-navy: #0b192f;
+  --raw-navy-2: #10233f;
+  --raw-gold: #e0b458;
+  --raw-gold-deep: #8f6b14;
+  --raw-paper: #faf8f4;
+  --raw-paper-cool: #f7f8fb;
+  --raw-white: #ffffff;
+  --raw-rule: #e4e8f0;
+  --raw-rule-strong: #d8dee9;
+  --raw-on-navy: #f4f1e9;
+  --raw-success: #1f6f4a;
+  --raw-error: #b42318;
+
+  /* ---------- Semantic colour ---------- */
+  --navy: var(--raw-navy);
+  --navy-2: var(--raw-navy-2);
+  --gold: var(--raw-gold);
+  --gold-deep: var(--raw-gold-deep);
+  --paper: var(--raw-paper);
+  --paper-cool: var(--raw-paper-cool);
+  --white: var(--raw-white);
+  --rule: var(--raw-rule);
+  --rule-strong: var(--raw-rule-strong);
+  --ink: var(--raw-navy);
+  --ink-muted: rgba(11, 25, 47, 0.68);
+  --ink-faint: rgba(11, 25, 47, 0.5);
+  --on-navy: var(--raw-on-navy);
+  --on-navy-muted: rgba(244, 241, 233, 0.72);
+  --on-navy-rule: rgba(244, 241, 233, 0.16);
+  --on-navy-rule-strong: rgba(244, 241, 233, 0.28);
+  --success: var(--raw-success);
+  --error: var(--raw-error);
+  --header-glass: rgba(250, 248, 244, 0.94);
+  --scrim: rgba(11, 25, 47, 0.42);
+  --focus-light: var(--raw-gold-deep);
+  --focus-dark: var(--raw-gold);
+
+  /* ---------- Type ---------- */
+  --font-display: var(--font-instrument), "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --fs-display: clamp(2.5rem, 5.2vw + 1rem, 5.25rem);
+  --fs-h2: clamp(2rem, 3vw + 1rem, 3.5rem);
+  --fs-h3: clamp(1.375rem, 1vw + 1rem, 1.75rem);
+  --fs-h4: 1.25rem;
+  --fs-lead: clamp(1.0625rem, 0.4vw + 1rem, 1.25rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-mono: 0.75rem;
+  --fs-mono-lg: 0.8125rem;
+  --fs-proof: clamp(3rem, 4vw + 1.5rem, 5rem);
+  --lh-display: 1.02;
+  --lh-body: 1.6;
+  --track-mono: 0.08em;
+  --measure: 68ch;
+
+  /* ---------- Space (4, 8, 12, 16, 24, 32, 48, 64, 96, 128) ---------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --section-pad: var(--s-8);
+  --page-margin: 20px;
+  --gutter: var(--s-5);
+  --content-max: 1280px;
+  --header-h: 60px;
+
+  /* ---------- Surfaces ---------- */
+  --radius-control: 2px;
+  --radius-card: 4px;
+  --hairline: 1px solid var(--rule);
+  --hairline-strong: 1px solid var(--rule-strong);
+  --shadow-overlay: 0 24px 48px -24px rgba(11, 25, 47, 0.35);
+  --target: 44px;
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --dur-rise: 600ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-margin: 40px;
+    --gutter: var(--s-6);
+    --fs-body: 1.0625rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --page-margin: 80px;
+    --section-pad: var(--s-9);
+    --header-h: 72px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-muted: rgba(11, 25, 47, 0.86);
+    --on-navy-muted: rgba(244, 241, 233, 0.9);
+    --rule: var(--raw-rule-strong);
+  }
+}
