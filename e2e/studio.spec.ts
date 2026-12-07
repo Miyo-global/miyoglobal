@@ -352,7 +352,7 @@ test.describe.serial("studio to public flow", () => {
     // A generic admin account is credited to the organisation, never shown as a person (isGenericAuthor in post-view.tsx).
     await expect(page.locator(".b-byline a").first()).toHaveAttribute("href", "http://localhost:3111/about");
     await expect(page.locator(".b-byline a").first()).toHaveText("MIYO Global");
-    await expect(page.locator(".crumbs").getByRole("link", { name: "Journal" })).toHaveAttribute("href", "http://localhost:3111/blog");
+    await expect(page.locator(".crumbs").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "http://localhost:3111/blog");
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
     const anon = await request.get(`${ADMIN}/preview/${id}`, { maxRedirects: 0, headers: { Cookie: "" } });
     expect(anon.status()).not.toBe(200);

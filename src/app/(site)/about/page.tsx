@@ -1,9 +1,10 @@
 import { JsonLd } from "@/components/JsonLd";
-import { CtaSlab, Eyebrow, OfficeCard, PageHero, PersonCard } from "@/components/ui";
-import { ABOUT_STORY } from "@/content/company";
-import { APPROACH_POINTS, COMPLIANCE_INDIA, ENTITIES, OFFICES, PEOPLE, PROCESS, WHY } from "@/content/site";
+import { Breadcrumb, Eyebrow } from "@/components/company/Breadcrumb";
+import { CtaBand } from "@/components/company/CtaBand";
+import { PersonCard } from "@/components/company/PersonCard";
+import { Icon } from "@/components/ui/Icon";
+import { APPROACH_POINTS, COMPLIANCE_INDIA, OFFICES, PEOPLE } from "@/content/site";
 import { defineMeta, pageGraph, personNode, type PageDef } from "@/lib/meta";
-import "@/styles/pages/company.css";
 
 const def: PageDef = {
   path: "/about",
@@ -16,160 +17,105 @@ const def: PageDef = {
 
 export const metadata = defineMeta(def);
 
+const STORY = [
+  "MIYO Global is an enterprise staffing and digital delivery company founded by veteran operators. We know the process because we have run it in leading organisations.",
+  "Enterprises and staffing partners hand us their hardest roles and their digital operations. We find the right people, prove them out, and put them to work inside your process. You keep the client and the brand.",
+] as const;
+
 const leaders = PEOPLE.filter((p) => p.group === "leadership");
 const advisors = PEOPLE.filter((p) => p.group === "advisor");
-const manage = PROCESS.find((p) => p.step === "Manage")!;
-const accountability = WHY.find((w) => w.title === "End-to-end accountability")!;
+const india = OFFICES.find((o) => o.countryCode === "IN")!;
+const uae = OFFICES.find((o) => o.countryCode === "AE")!;
 
 export default function AboutPage() {
-  const people = [...leaders.map((p) => personNode(p.name, p.role.replace(" · ", ", "), p.bio, "worksFor")), ...advisors.map((p) => personNode(p.name, p.role.replace(" · ", ", "), p.bio, "affiliation"))];
+  const people = [
+    ...leaders.map((p) => personNode(p.name, p.role.replace(" · ", ", "), p.bio, "worksFor")),
+    ...advisors.map((p) => personNode(p.name, p.role.replace(" · ", ", "), p.bio, "affiliation")),
+  ];
   return (
     <>
       <JsonLd data={pageGraph(def, people)} />
-      <PageHero
-        crumbs={[{ name: "Home", href: "/" }, ...def.crumbs!]}
-        eyebrow="About MIYO Global"
-        title={
-          <>
-            Operators who have <em>lived it at scale</em>
-          </>
-        }
-        lead={ABOUT_STORY[0]}
-      />
 
-      <section className="section" aria-labelledby="co-story">
-        <div className="wrap grid split-4-8">
-          <div>
-            <Eyebrow index="01">The story</Eyebrow>
-            <h2 id="co-story" className="h2">
-              We carry the delivery
-            </h2>
+      <section className="bg-surface py-section border-b border-outline-variant">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            <Breadcrumb current="About" />
+            <Eyebrow>Who we are</Eyebrow>
+            <h1 className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">Operators who have lived it at scale</h1>
+            <p className="font-body text-body-lg text-on-surface-variant max-w-prose">{STORY[0]}</p>
           </div>
-          <div className="co-story">
-            <p className="co-story-lede">{ABOUT_STORY[1]}</p>
-            <dl className="co-story-facts">
-              <div>
-                <dt className="mono">Lines of business</dt>
-                <dd>Staffing Solutions · Digital Solutions</dd>
-              </div>
-              <div>
-                <dt className="mono">Delivery hubs</dt>
-                <dd>India &amp; the UAE</dd>
-              </div>
-              <div>
-                <dt className="mono">Way of working</dt>
-                <dd>Sourced · Vetted · Managed</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <section className="section rule-top" aria-labelledby="co-approach">
-        <div className="wrap grid split-4-8">
-          <div>
-            <Eyebrow index="02">Our approach</Eyebrow>
-            <h2 id="co-approach" className="h2">
-              Six commitments, <em>in plain words</em>
-            </h2>
-          </div>
-          <div className="stack-lg">
-            <ol className="co-points">
-              {APPROACH_POINTS.map((p, i) => (
-                <li key={p}>
-                  <span className="mono">{String(i + 1).padStart(2, "0")}</span>
+          <div className="lg:col-span-5 p-8 rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-4">
+            <Eyebrow>Our approach</Eyebrow>
+            <h2 className="font-headline text-headline-sm text-on-surface">We carry the delivery</h2>
+            <p className="font-body text-body-sm text-on-surface-variant">{STORY[1]}</p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-4 border-t border-outline-variant font-body text-body-sm text-on-surface">
+              {APPROACH_POINTS.map((p) => (
+                <li key={p} className="flex items-center gap-2">
+                  <Icon name="check_circle" className="size-5 shrink-0 text-primary" />
                   <span>{p}</span>
                 </li>
               ))}
-            </ol>
-            <dl className="co-why">
-              {WHY.map((w) => (
-                <div key={w.title}>
-                  <dt className="h4">{w.title}</dt>
-                  <dd className="muted">{w.text}</dd>
-                </div>
-              ))}
-            </dl>
+            </ul>
           </div>
         </div>
       </section>
 
-      <section className="section rule-top" aria-labelledby="co-governed">
-        <div className="wrap grid split-4-8">
-          <div>
-            <Eyebrow index="03">Governance</Eyebrow>
-            <h2 id="co-governed" className="h2">
-              How we are governed
-            </h2>
-          </div>
-          <dl className="co-facts">
-            <div>
-              <dt className="mono">Delivery ownership</dt>
-              <dd>
-                {accountability.text} {manage.text}
-              </dd>
-            </div>
-            <div>
-              <dt className="mono">Compliance · India</dt>
-              <dd>
-                <ul className="co-inline">
-                  {COMPLIANCE_INDIA.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-            <div>
-              <dt className="mono">Legal entities</dt>
-              <dd>{ENTITIES}</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <section className="section rule-top" aria-labelledby="co-leaders">
-        <div className="wrap grid split-4-8">
-          <div>
-            <Eyebrow index="04">Leadership</Eyebrow>
-            <h2 id="co-leaders" className="h2">
-              The people accountable for delivery
-            </h2>
-          </div>
-          <div className="stack-lg">
-            <div className="co-people">
-              {leaders.map((p) => (
-                <PersonCard key={p.name} person={p} />
-              ))}
-            </div>
-            <div>
-              <h2 className="mono co-label co-advisors-title">Domain advisors</h2>
-              <div className="co-people co-people-2">
-                {advisors.map((p) => (
-                  <PersonCard key={p.name} person={p} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section rule-top" aria-labelledby="co-hubs">
-        <div className="wrap grid split-4-8">
-          <div>
-            <Eyebrow index="05">Our presence</Eyebrow>
-            <h2 id="co-hubs" className="h2">
+      <section className="bg-surface-container-low py-section border-b border-outline-variant" aria-labelledby="about-presence">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="max-w-2xl mb-10 flex flex-col gap-2">
+            <Eyebrow>Our presence</Eyebrow>
+            <h2 id="about-presence" className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
               Two delivery hubs
             </h2>
           </div>
-          <div className="grid grid-2 co-offices">
-            {OFFICES.map((o) => (
-              <OfficeCard key={o.slug} office={o} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {[india, uae].map((o) => (
+              <article key={o.slug} className="p-8 rounded-lg bg-surface border border-outline-variant flex flex-col gap-3">
+                <Eyebrow>{o.region}</Eyebrow>
+                <h3 className="font-headline text-headline-sm text-on-surface">{o.city}</h3>
+                <address className="not-italic font-body text-body-md text-on-surface-variant">{o.address}</address>
+                <p className="font-body text-body-sm text-on-surface-variant">{o.covers}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      <CtaSlab />
+      <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="about-leaders">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="max-w-2xl mb-10 flex flex-col gap-2">
+            <Eyebrow>Leadership</Eyebrow>
+            <h2 id="about-leaders" className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
+              The people accountable for delivery
+            </h2>
+          </div>
+          <ul className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 items-stretch">
+            {leaders.map((p) => (
+              <li key={p.name}>
+                <PersonCard person={p} />
+              </li>
+            ))}
+          </ul>
+
+          <h2 id="about-advisors" className="mb-6 font-label text-label-sm uppercase text-on-surface-variant">
+            Domain advisors
+          </h2>
+          <ul aria-labelledby="about-advisors" className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch mb-10">
+            {advisors.map((p) => (
+              <li key={p.name}>
+                <PersonCard person={p} />
+              </li>
+            ))}
+          </ul>
+
+          <p className="p-6 rounded-lg bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface-variant">
+            <strong className="text-on-surface">Full compliance shield.</strong> {COMPLIANCE_INDIA.join(", ")}. India: Miyo Global Private Limited. UAE: Prime Assets Education &amp; Training Ltd., operating as
+            Prime Learning.
+          </p>
+        </div>
+      </section>
+
+      <CtaBand />
     </>
   );
 }

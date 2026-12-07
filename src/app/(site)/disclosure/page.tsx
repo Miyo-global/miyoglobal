@@ -34,11 +34,7 @@ export default function DisclosurePage() {
       <LegalPage
         crumb="Disclosure"
         path={def.path}
-        title={
-          <>
-            Our <em>Disclosure</em>
-          </>
-        }
+        title="Our Disclosure"
         lead="How commercial relationships affect what we publish."
         updated="November 2026"
         sections={sections}

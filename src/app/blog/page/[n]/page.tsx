@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BlogIndex } from "@/components/blog-index";
-import { CtaSlab } from "@/components/ui";
 import { notFoundMetadata } from "@/components/not-found-view";
 import { blogPages } from "@/server/services/public";
 import { blogListingMetadata } from "@/lib/page-meta";
@@ -23,7 +22,6 @@ export default async function BlogPageN({ params }: { params: Promise<{ n: strin
   return (
     <>
       <BlogIndex page={n} />
-      <CtaSlab />
     </>
   );
 }

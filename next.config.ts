@@ -86,7 +86,7 @@ const config: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [{ source: `/:page(${REWRITTEN_PAGES.join("|")})`, destination: "/:page.html" }],
+      beforeFiles: REWRITTEN_PAGES.length ? [{ source: `/:page(${REWRITTEN_PAGES.join("|")})`, destination: "/:page.html" }] : [],
       afterFiles: [],
       fallback: [],
     };
