@@ -1,5 +1,8 @@
 import { ButtonLink } from "./Button";
 
+/** Analytics event by destination, so a relabelled button never reports the wrong event. */
+const eventFor = (href: string) => (href === "/employers/request-talent" ? "cta_request_talent" : href === "/jobs" ? "cta_search_jobs" : undefined);
+
 /** The one closing CTA on every page. */
 export function CtaSlab({
   title = "Ready to build your team?",
@@ -21,11 +24,11 @@ export function CtaSlab({
         <div className="cta-slab-aside">
           <p className="lead">{text}</p>
           <div className="row">
-            <ButtonLink href={primary.href} variant="primary" data-event="cta_request_talent">
+            <ButtonLink href={primary.href} variant="primary" data-event={eventFor(primary.href)}>
               {primary.label}
             </ButtonLink>
             {secondary && (
-              <ButtonLink href={secondary.href} variant="secondary" data-event="cta_search_jobs">
+              <ButtonLink href={secondary.href} variant="secondary" data-event={eventFor(secondary.href)}>
                 {secondary.label}
               </ButtonLink>
             )}

@@ -10,7 +10,7 @@ export function PersonCard({ person, compact }: { person: Person; compact?: bool
       <div>
         <h3 className="h4 person-name">{person.name}</h3>
         <p className="mono person-role">{person.role}</p>
-        <p className="person-bio muted">{compact ? person.bio.split(". ")[0] + "." : person.bio}</p>
+        <p className="person-bio muted">{compact ? `${person.bio.split(". ")[0].replace(/\.$/, "")}.` : person.bio}</p>
       </div>
     </article>
   );

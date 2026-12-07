@@ -68,7 +68,7 @@
 /* ---------- Breadcrumbs ---------- */
 .crumbs ol { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; color: var(--ink-muted); }
 .crumbs li + li::before { content: "/"; margin-inline-end: var(--s-2); opacity: 0.6; }
-.crumbs a { display: inline-block; padding-block: var(--s-2); }
+.crumbs a, .crumbs [aria-current] { display: inline-block; padding-block: var(--s-2); }
 .crumbs a:hover { color: var(--ink); }
 .crumbs-on-navy ol { color: var(--on-navy-muted); }
 .crumbs-on-navy a:hover { color: var(--on-navy); }
@@ -128,8 +128,6 @@
 .ladder-step { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-6) var(--s-5) var(--s-6) 0; border-block-end: var(--hairline); }
 @media (min-width: 1024px) {
   .ladder-step + .ladder-step { padding-inline-start: var(--s-6); border-inline-start: var(--hairline); }
-  .ladder-step:nth-child(2) { margin-block-start: var(--s-6); }
-  .ladder-step:nth-child(3) { margin-block-start: var(--s-7); }
 }
 .ladder-index { color: var(--gold-deep); }
 .ladder-terms { display: grid; gap: var(--s-3); margin-block-start: var(--s-3); padding-block-start: var(--s-4); border-block-start: var(--hairline); }
@@ -165,6 +163,8 @@
 .route-arc-navy .route-node circle { fill: var(--navy); stroke: var(--on-navy); }
 .route-arc-navy .route-node text { fill: var(--on-navy); }
 .route-arc-navy .route-caption { color: var(--on-navy-muted); }
+
+.office > .btn, .dossier > .btn { justify-self: start; }
 
 /* ---------- Dossier ---------- */
 .dossier { display: grid; gap: var(--s-5); align-content: start; padding-block: var(--s-6); border-block-start: 1px solid var(--navy); }
