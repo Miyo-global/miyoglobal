@@ -4,6 +4,8 @@ import { Breadcrumb } from "@/components/marketing/Breadcrumb";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { BTN_PRIMARY, CONTAINER, EYEBROW } from "@/components/marketing/styles";
+import { SitePhoto } from "@/components/marketing/SitePhoto";
+import { PHOTOS } from "@/content/photos";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { CAPABILITIES, COMPLIANCE_INDIA, DEPLOY_CLAIM, EMPLOYER_FAQ, INDIA_HUBS, MODELS, PRIME_LEARNING_STAFFING_URL } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
@@ -65,9 +67,10 @@ export default function StaffingSolutionsPage() {
             </div>
           </div>
 
-          {/* Coverage and compliance panel (replaces the Stitch stock photo). */}
-          <div className="lg:col-span-5">
-            <div className="lg:aspect-[4/3] rounded-lg border border-outline-variant bg-primary text-on-primary p-8 flex flex-col justify-between gap-8">
+          {/* Photo with the coverage and compliance panel below it. */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <SitePhoto src={PHOTOS.staffing.src} alt={PHOTOS.staffing.alt} ratio="4/3" priority />
+            <div className="rounded-lg border border-outline-variant bg-primary text-on-primary p-6 flex flex-col gap-6">
               <div className="flex items-center justify-between gap-4">
                 <p className="font-label text-label-sm uppercase text-accent">Built for India</p>
                 <Icon name="domain" className="size-6 text-accent" />
