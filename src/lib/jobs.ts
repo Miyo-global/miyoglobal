@@ -251,6 +251,9 @@ export type JobFilters = { q?: string; sector?: string; location?: string; type?
 
 export const PAGE_SIZE = 12;
 
+/** Sector and city hubs are indexable (and in the jobs sitemap) only with at least this many real roles (spec 11.7). */
+export const MIN_REAL_FOR_HUB = 3;
+
 function score(job: Job, terms: string[]) {
   let s = 0;
   const title = job.title.toLowerCase();

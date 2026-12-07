@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { ButtonLink, CtaSlab, FraudNotice, PageHero, RoleTable } from "@/components/ui";
 import { HUB_COPY } from "@/content/jobs";
-import type { Job } from "@/lib/jobs";
+import { MIN_REAL_FOR_HUB, type Job } from "@/lib/jobs";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
 import type { Board } from "@/server/job-board";
 import { fit, fitDescription } from "./fit";
@@ -12,7 +12,7 @@ import { BoardNotices } from "./Notices";
 export type HubDef = { kind: "sector" | "location"; slug: string; name: string };
 
 /** Hubs are indexable only with at least three real (non-sample) roles (spec 11.7). */
-export const MIN_REAL_FOR_INDEX = 3;
+export const MIN_REAL_FOR_INDEX = MIN_REAL_FOR_HUB;
 
 export function hubDef(h: HubDef, jobs: Job[]): PageDef {
   const path = `/jobs/${h.kind}/${h.slug}`;
