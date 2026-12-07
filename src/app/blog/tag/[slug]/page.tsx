@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { notFoundMetadata } from "@/components/not-found-view";
-import { PostCard } from "@/components/post-card";
+import { ListingHero, journalCrumbs } from "@/components/blog-index";
+import { PostGrid } from "@/components/post-card";
+import { CtaSlab } from "@/components/ui";
 import { blogListingMetadata } from "@/lib/page-meta";
 import { byTagId, getTag, TAG_MIN_POSTS } from "@/server/services/public";
 
@@ -23,14 +25,12 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   if (!t) notFound();
   const posts = await byTagId(t.id);
   return (
-    <div className="b-wrap">
-      <section className="b-hero" style={{ padding: "48px 0 16px", background: "none" }}>
-        <span className="eyebrow">Tag</span>
-        <h1>{t.name}</h1>
-      </section>
-      <section className="b-sec">
-        {posts.length ? <div className="b-grid">{posts.map((p) => <PostCard key={p.id} post={p} />)}</div> : <p className="b-empty">No articles yet.</p>}
-      </section>
-    </div>
+    <>
+      <ListingHero crumbs={journalCrumbs({ name: t.name, href: `/blog/tag/${t.slug}` })} eyebrow="Journal · Tag" title={t.name} />
+      <div className="wrap">
+        <PostGrid posts={posts} title={`${posts.length} article${posts.length === 1 ? "" : "s"} tagged ${t.name}`} />
+      </div>
+      <CtaSlab />
+    </>
   );
 }

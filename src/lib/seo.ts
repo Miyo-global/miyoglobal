@@ -55,12 +55,26 @@ export function absolute(path: string): string {
   return /^https?:\/\//i.test(path) ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** Cut to at most `max` characters at a word boundary, never mid-word, without an ellipsis or trailing punctuation. */
+function cutAtWord(text: string, max: number): string {
+  const t = text.trim().replace(/\s+/g, " ");
+  if (t.length <= max) return t;
+  const head = t.slice(0, max + 1);
+  const space = head.lastIndexOf(" ");
+  const cut = space > 0 ? head.slice(0, space) : t.slice(0, max);
+  return cut.replace(/[\s,;:|\u2013\u2014-]+$/, "");
+}
+
+/**
+ * <title> for a post, at most 60 characters. The " | MIYO Global" suffix is added only when the whole title fits with it;
+ * a longer title drops the suffix first and is then cut at a word boundary (never "What Is a GCC? I...").
+ */
 export function titleFor(metaTitle: string, title: string): string {
-  const base = (metaTitle || title).trim();
-  const clamp = (t: string, max: number) => (t.length > max ? `${t.slice(0, max - 3).trimEnd()}...` : t);
-  if (base.includes("|")) return clamp(base, 60);
+  const base = (metaTitle || title).trim().replace(/\s+/g, " ");
+  if (!base) return "";
   const suffix = ` | ${SITE_NAME}`;
-  return clamp(base, 60 - suffix.length) + suffix;
+  if (!base.includes("|") && base.length + suffix.length <= 60) return base + suffix;
+  return cutAtWord(base, 60);
 }
 
 export function jsonLdScript(data: unknown): string {

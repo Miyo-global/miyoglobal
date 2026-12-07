@@ -185,6 +185,18 @@ describe("hosts and titles", () => {
     expect(titleFor("Short", "")).toBe("Short | MIYO Global");
     expect(titleFor("Own | Brand", "")).toBe("Own | Brand");
   });
+  it("drops the brand suffix before cutting, and cuts long titles at a word boundary", () => {
+    const long = "What Is a GCC? India's Global Capability Centres Explained for Enterprise Leaders";
+    const t = titleFor("", long);
+    expect(t.length).toBeLessThanOrEqual(60);
+    expect(t).not.toContain("...");
+    expect(t).not.toContain("MIYO Global");
+    expect(long.startsWith(t)).toBe(true);
+    expect(long.charAt(t.length)).toBe(" ");
+    expect(titleFor("", "What Is a GCC? A Guide for Enterprise Leaders")).toBe("What Is a GCC? A Guide for Enterprise Leaders | MIYO Global");
+    expect(titleFor("", "x".repeat(90))).toBe("x".repeat(60));
+    expect(titleFor("", "")).toBe("");
+  });
 });
 
 describe("json-ld", () => {

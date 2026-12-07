@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { notFoundMetadata } from "@/components/not-found-view";
-import { PostCard } from "@/components/post-card";
+import { ListingHero, journalCrumbs } from "@/components/blog-index";
+import { PostGrid } from "@/components/post-card";
+import { CtaSlab } from "@/components/ui";
 import { blogListingMetadata } from "@/lib/page-meta";
 import { byCategoryId, countByCategory, getCategory } from "@/server/services/public";
 
@@ -21,15 +23,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   if (!c) notFound();
   const posts = await byCategoryId(c.id, 48);
   return (
-    <div className="b-wrap">
-      <section className="b-hero" style={{ padding: "48px 0 16px", background: "none" }}>
-        <span className="eyebrow">Category</span>
-        <h1>{c.name}</h1>
-        {c.description && <p>{c.description}</p>}
-      </section>
-      <section className="b-sec">
-        {posts.length ? <div className="b-grid">{posts.map((p) => <PostCard key={p.id} post={p} />)}</div> : <p className="b-empty">No articles yet.</p>}
-      </section>
-    </div>
+    <>
+      <ListingHero crumbs={journalCrumbs({ name: c.name, href: `/blog/category/${c.slug}` })} eyebrow="Journal · Topic" title={c.name} lead={c.description || undefined} />
+      <div className="wrap">
+        <PostGrid posts={posts} title={`${posts.length} article${posts.length === 1 ? "" : "s"} in ${c.name}`} />
+      </div>
+      <CtaSlab />
+    </>
   );
 }
