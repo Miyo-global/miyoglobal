@@ -16,7 +16,8 @@ const def: PageDef = {
 
 export const metadata = defineMeta(def);
 // The sheet is cached for 5 minutes (src/server/jobs.ts); the page follows it.
-export const revalidate = 300;
+// Rendered per request; the sheet read itself is cached for 5 minutes (src/server/jobs.ts), so a build-time outage never sticks.
+export const dynamic = "force-dynamic";
 
 const POLICY = [
   ["Reward amount", "₹15,000 (subject to TDS)"],

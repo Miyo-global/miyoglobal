@@ -10,111 +10,84 @@ const mockCalls = () => {
     return "";
   }
 };
-const origin = { Origin: "http://localhost:3111" };
 const pdf = Buffer.from("%PDF-1.4\n%mock cv\n");
 
-async function slugFor(request: import("@playwright/test").APIRequestContext, ref: string) {
-  const html = await (await request.get("/jobs")).text();
-  const slug = html.match(new RegExp(`href="/jobs/([a-z0-9-]+-${ref.toLowerCase()})"`))?.[1];
-  expect(slug, ref).toBeTruthy();
-  return slug!;
-}
+const PAGES = ["/", "/staffing-solutions", "/digital-solutions", "/case-studies", "/referrals", "/about", "/contact", "/blog", "/privacy-policy", "/terms", "/editorial-policy", "/disclosure"];
 
-test.describe("jobs board", () => {
-  test("lists live roles, never leaks hiring-manager emails", async ({ page, request }) => {
-    await page.goto("/jobs");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    for (const t of ["Senior Workday Integration Consultant", "Oracle Fusion Finance Consultant", "Data Engineer", "Medical Coder"]) {
-      await expect(page.getByRole("link", { name: new RegExp(t) }).first()).toBeVisible();
-    }
-    await expect(page.getByText("Closed Role")).toHaveCount(0);
-    for (const p of ["/jobs", "/api/jobs", "/jobs-sitemap.xml"]) expect(await (await request.get(p)).text(), p).not.toContain("hm-private");
-  });
-
-  test("filters narrow the list and keep state in the URL", async ({ page }) => {
-    await page.goto("/jobs?location=hyderabad");
-    await expect(page.getByText("Medical Coder")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /Data Engineer/ }).first()).toBeVisible();
-    await page.goto("/jobs?q=workday");
-    await expect(page.getByRole("link", { name: /Workday/ }).first()).toBeVisible();
-    await expect(page.getByText("Oracle Fusion Finance Consultant")).toHaveCount(0);
-    // Filtered views are noindex; the unfiltered board is indexable.
-    expect(await page.locator('meta[name="robots"]').first().getAttribute("content")).toContain("noindex");
-  });
-
-  test("job detail renders, closed roles get 410 and unknown slugs 404", async ({ request }) => {
-    const slug = await slugFor(request, "DM103");
-    const res = await request.get(`/jobs/${slug}`);
-    expect(res.status()).toBe(200);
-    const html = await res.text();
-    expect(html).toContain("Data Engineer");
-    expect(html).toContain('"@type":"JobPosting"'); // DM103 is the only role with a posted date
-    const undated = await (await request.get(`/jobs/${await slugFor(request, "DM101")}`)).text();
-    expect(undated).not.toContain('"@type":"JobPosting"');
-    expect((await request.get("/jobs/closed-role-dm090")).status()).toBe(410);
-    expect((await request.get("/jobs/not-a-real-role")).status()).toBe(404);
-  });
-
-  test("hubs and the jobs sitemap follow the three-real-roles rule", async ({ request }) => {
-    const map = await (await request.get("/jobs-sitemap.xml")).text();
-    expect(map).toContain("/jobs/location/hyderabad"); // three Hyderabad roles
-    expect(map).not.toContain("/jobs/location/bengaluru"); // one role
-    expect(map).not.toContain("sample-");
-    const thin = await (await request.get("/jobs/location/bengaluru")).text();
-    expect(thin).toMatch(/<meta name="robots" content="noindex/);
-  });
-});
-
-test.describe("forms", () => {
-  test("apply form checks the CV in the browser and submits", async ({ page, request }) => {
-    await page.goto(`/jobs/${await slugFor(request, "DM101")}`);
-    const form = page.locator("form", { has: page.getByRole("button", { name: "Send application" }) });
-    await form.getByLabel("Full name").fill("Casey Candidate");
-    await form.getByLabel("Email").fill("casey@example.com");
-    const file = form.locator('input[type="file"]');
-    await file.setInputFiles({ name: "cv.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
-    await expect(form.getByText("Please choose a PDF or DOCX file.")).toBeVisible();
-    await file.setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
-    const consent = form.getByRole("checkbox");
-    if (await consent.count()) await consent.first().check();
-    await form.getByRole("button", { name: "Send application" }).click();
-    await expect(page.getByRole("status").filter({ hasText: /received|thank/i }).first()).toBeVisible();
-    expect(mockCalls()).toContain("Application: Senior Workday Integration Consultant (DM101) from Casey Candidate");
-  });
-
-  test("candidate API validates origin, CV bytes and open roles", async ({ request }) => {
-    const base = { kind: "apply", name: "Casey", email: "casey@example.com", consent: "yes", website: "", job: await slugFor(request, "DM102") };
-    const cv = (name: string, buffer: Buffer, mimeType = "application/pdf") => ({ cv: { name, mimeType, buffer } });
-    expect((await request.post("/api/candidate", { multipart: { ...base, ...cv("cv.pdf", pdf) } })).status()).toBe(403);
-    // A .pdf name with non-PDF bytes is refused on the server.
-    expect((await request.post("/api/candidate", { headers: origin, multipart: { ...base, ...cv("cv.pdf", Buffer.from("not a pdf")) } })).status()).toBe(422);
-    expect((await request.post("/api/candidate", { headers: origin, multipart: base })).status()).toBe(422);
-    expect((await request.post("/api/candidate", { headers: origin, multipart: { ...base, job: "closed-role-dm090", ...cv("cv.pdf", pdf) } })).status()).toBe(410);
-    const reg = await request.post("/api/candidate", { headers: origin, multipart: { kind: "register", name: "Riley", email: "riley@example.com", consent: "yes", website: "", sector: "Technology" } });
-    expect(reg.status()).toBe(200);
-  });
-});
-
-test("v2 routes answer 200 and redirects are permanent", async ({ request }) => {
-  const routes = ["/employers", "/employers/permanent-hiring", "/employers/rpo", "/employers/request-talent", "/candidates", "/candidates/register", "/candidates/resources", "/industries", "/industries/technology", "/locations", "/locations/hyderabad", "/insights", "/insights/salary-guide", "/careers"];
-  for (const p of routes) expect((await request.get(p)).status(), p).toBe(200);
-  for (const [from, to] of [["/staffing-solutions", "/employers"], ["/staffing-solutions.html", "/employers"], ["/contact.html", "/contact"]]) {
+test("the Stitch page set answers 200 and the menu links to it", async ({ page, request }) => {
+  for (const p of PAGES) expect((await request.get(p)).status(), p).toBe(200);
+  for (const p of ["/employers", "/jobs", "/candidates", "/industries", "/insights"]) expect((await request.get(p)).status(), p).toBe(404);
+  for (const [from, to] of [["/staffing-solutions.html", "/staffing-solutions"], ["/referrals.html", "/referrals"]]) {
     const res = await request.get(from, { maxRedirects: 0 });
     expect(res.status(), from).toBe(308);
     expect(res.headers().location, from).toMatch(new RegExp(`${to}$`));
   }
-  const salary = await (await request.get("/insights/salary-guide")).text();
-  expect(salary).toMatch(/<meta name="robots" content="noindex/);
-  expect(salary).toContain("Illustrative sample data, not MIYO market data.");
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  for (const label of ["Home", "Staffing Solutions", "Digital Solutions", "Case Studies", "Referrals", "About", "Blog"]) {
+    await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
+  }
 });
 
-const AXE_ROUTES = ["/", "/employers", "/employers/executive-search", "/employers/request-talent", "/digital-solutions", "/candidates", "/candidates/register", "/candidates/resources", "/jobs", "/jobs/location/hyderabad", "/industries", "/industries/technology", "/locations", "/locations/ras-al-khaimah", "/insights", "/insights/salary-guide", "/case-studies", "/about", "/careers", "/contact", "/privacy-policy", "/terms", "/blog", "/nope"];
+test.describe("referrals", () => {
+  test("lists every open role from the sheet, never closed roles or hiring-manager emails", async ({ page, request }) => {
+    await page.goto("/referrals");
+    const list = page.getByRole("list", { name: "Open positions" });
+    for (const t of ["Senior Workday Integration Consultant", "Oracle Fusion Finance Consultant", "Data Engineer", "Medical Coder"]) {
+      await expect(list.getByText(t).first()).toBeVisible();
+    }
+    await expect(list.getByText("Closed Role")).toHaveCount(0);
+    for (const p of ["/referrals", "/api/jobs"]) {
+      const body = await (await request.get(p)).text();
+      expect(body, p).not.toContain("hm-private");
+      expect(body, p).not.toContain("s3cret");
+    }
+  });
 
-test("axe: no serious or critical accessibility violations", async ({ page, request }) => {
+  test("the policy PDF is linked and served", async ({ page, request }) => {
+    await page.goto("/referrals");
+    const pdfRes = await request.get("/documents/MIYO_Global_Referral_Policy_2026.pdf");
+    expect(pdfRes.status()).toBe(200);
+    expect(pdfRes.headers()["content-type"]).toContain("pdf");
+    await page.getByRole("button", { name: /full policy/i }).first().click();
+    const dialog = page.getByRole("dialog", { name: /Referral Policy/ });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('a[href*="MIYO_Global_Referral_Policy_2026.pdf"]').first()).toBeVisible();
+  });
+
+  test("a share link preselects the role and the referral submits", async ({ page }) => {
+    await page.goto("/referrals?job=DM101");
+    await expect(page.getByRole("dialog", { name: /Workday/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("ID DM101").first()).toBeVisible();
+    await page.getByRole("checkbox", { name: /acknowledge/i }).check();
+    await page.getByLabel("Name", { exact: true }).fill("Robin Referrer");
+    await page.getByLabel("Email", { exact: true }).fill("robin@example.com");
+    await page.getByLabel("Phone (10 digits)", { exact: true }).fill("9876543210");
+    await page.getByLabel("Candidate name").fill("Casey Candidate");
+    await page.getByLabel("Candidate email").fill("casey@example.com");
+    await page.getByLabel("Candidate phone (10 digits)").fill("9123456780");
+    await page.getByLabel(/^Resume/).setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
+    await page.getByRole("button", { name: "Submit referral" }).click();
+    await expect(page.getByText(/Referral submitted/)).toBeVisible();
+    expect(mockCalls()).toContain("APPS POST https://apps.test/exec HAS_SECRET");
+  });
+});
+
+test("contact form sends a general enquiry", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByLabel("Name", { exact: true }).fill("Gale General");
+  await page.getByLabel("Work email").fill("gale@example.com");
+  await page.getByLabel("What do you need?").fill("A question about Digital Solutions.");
+  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(page.getByText("Message received")).toBeVisible();
+  expect(mockCalls()).toContain("Staffing enquiry from Gale General");
+});
+
+test("axe: no serious or critical accessibility violations", async ({ page }) => {
   test.setTimeout(240_000);
-  const routes = [...AXE_ROUTES, `/jobs/${await slugFor(request, "DM101")}`];
   const failures: string[] = [];
-  for (const r of routes) {
+  for (const r of [...PAGES, "/nope"]) {
     await page.goto(r);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     for (const v of violations.filter((x) => x.impact === "serious" || x.impact === "critical")) {
