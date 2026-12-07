@@ -9,8 +9,9 @@ const policy = (google: boolean) => {
   const ga = google ? " https://*.google-analytics.com https://*.analytics.google.com" : "";
   return [
     "default-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    // Fonts are self-hosted by next/font, so no third-party font origin is allowed.
+    "font-src 'self'",
     `script-src 'self' 'unsafe-inline'${gtm}`,
     `img-src 'self' data:${mediaUrl ? ` ${mediaUrl.origin}` : ""}${gtm}${google ? " https://*.google-analytics.com" : ""}`,
     `connect-src 'self'${gtm}${ga}`,
@@ -34,6 +35,8 @@ const baseHeaders = [
 const config: NextConfig = {
   trailingSlash: false,
   poweredByHeader: false,
+  // The share-image route reads its font and the logo from disk.
+  outputFileTracingIncludes: { "/og": ["./src/assets/**", "./public/images/logo-web.png"] },
   experimental: { serverActions: { bodySizeLimit: "5mb", allowedOrigins: [new URL(ADMIN_URL).host] } },
   images: {
     formats: ["image/avif", "image/webp"],
@@ -73,6 +76,9 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
+      // v2 information architecture (docs/REDIRECTS.md).
+      { source: "/staffing-solutions", destination: "/employers", permanent: true },
+      { source: "/staffing-solutions.html", destination: "/employers", permanent: true },
       { source: "/blogs", destination: "/blog", permanent: true },
       { source: "/blogs/:path*", destination: "/blog/:path*", permanent: true },
       { source: `/:page(${HTML_PAGE_NAMES.join("|")}).html`, destination: "/:page", permanent: true },

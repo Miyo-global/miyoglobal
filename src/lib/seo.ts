@@ -8,23 +8,45 @@ export const BLOG_TITLE = `${BLOG_NAME} | ${SITE_NAME}`;
 
 export const FEED_CACHE = "public, s-maxage=60, must-revalidate";
 
-export const ORG_ID = "https://www.miyoglobal.com/#organization";
-export const WEBSITE_ID = "https://www.miyoglobal.com/#website";
+// Every @id and url derives from NEXT_PUBLIC_SITE_URL, so staging graphs never mix hosts with production.
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+const OFFICE_PLACES = [
+  {
+    "@type": "Place",
+    name: "MIYO Global, Hyderabad (Operations HQ)",
+    address: { "@type": "PostalAddress", streetAddress: "MIYO Global Office (Trendz Trinity), Plot No. 21, Madhapur, Gafoornagar", addressLocality: "Hyderabad", addressRegion: "Telangana", postalCode: "500081", addressCountry: "IN" },
+  },
+  {
+    "@type": "Place",
+    name: "Prime Assets Education & Training Ltd., Ras Al Khaimah",
+    address: { "@type": "PostalAddress", streetAddress: "Office A, RAK DAO Business Centre, Al Riffa, Sheikh Mohammed Bin Zayed Road", addressLocality: "Ras Al Khaimah", addressCountry: "AE" },
+  },
+];
 
 /** Shared WebSite + Organization nodes; reference the org elsewhere via { "@id": ORG_ID }. */
 export function siteGraph() {
   return [
-    { "@type": "WebSite", "@id": WEBSITE_ID, url: "https://www.miyoglobal.com/", name: SITE_NAME, publisher: { "@id": ORG_ID } },
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      publisher: { "@id": ORG_ID },
+      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/jobs?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+    },
     {
       "@type": "Organization",
       "@id": ORG_ID,
       name: SITE_NAME,
-      url: "https://www.miyoglobal.com/",
+      url: `${SITE_URL}/`,
       // Real pixel size of public/images/logo-web.png.
-      logo: { "@type": "ImageObject", url: "https://www.miyoglobal.com/images/logo-web.png", width: 356, height: 192 },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/images/logo-web.png`, width: 356, height: 192 },
       sameAs: ["https://www.linkedin.com/company/miyo-global"],
-      address: { "@type": "PostalAddress", streetAddress: "MIYO Global Office (Trendz Trinity), Plot No. 21, Madhapur, Gafoornagar", addressLocality: "Hyderabad", addressRegion: "Telangana", postalCode: "500081", addressCountry: "IN" },
-      contactPoint: { "@type": "ContactPoint", contactType: "sales", email: "staffing@miyoglobal.com", areaServed: ["IN", "AE"], availableLanguage: "en" },
+      address: OFFICE_PLACES[0].address,
+      location: OFFICE_PLACES,
+      contactPoint: { "@type": "ContactPoint", contactType: "sales", email: "staffing@miyoglobal.com", areaServed: ["IN", "AE"], availableLanguage: "en", url: `${SITE_URL}/contact` },
     },
   ];
 }
