@@ -134,7 +134,7 @@
 .home-ind-name a::after { content: ""; position: absolute; inset: 0; }
 .home-ind-pain { max-width: 52ch; }
 .home-ind-ex { color: var(--ink-muted); display: grid; gap: var(--s-1); }
-.home-ind-ex .mono { color: var(--ink-faint); font-size: 0.6875rem; }
+.home-ind-ex .mono { color: var(--ink-muted); font-size: 0.6875rem; }
 .home-ind-go { display: none; }
 .home-ind-row:hover .home-ind-name a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 @media (min-width: 1024px) {

@@ -69,9 +69,17 @@ globalThis.fetch = async (input, init) => {
     return new Response("", { status: 200 });
   }
   if (url.startsWith("https://apps.test/")) {
+    // Shaped like the referral sheet's getJobs rows (createdDate is empty in the real sheet).
+    const MOCK_JOBS = [
+      { jobId: "DM101", role: "Senior Workday Integration Consultant", location: "Hyderabad", description: "Full-time role.\nBuild Workday integrations.", status: "Open", priority: "High", createdDate: "", hmEmail: "hm-private@miyoglobal.test" },
+      { jobId: "DM102", role: "Oracle Fusion Finance Consultant", location: "Hyderabad / Remote", description: "Contract role.\nOracle Fusion finance modules.", status: "Open", priority: "", createdDate: "", hmEmail: "hm-private@miyoglobal.test" },
+      { jobId: "DM103", role: "Data Engineer", location: "Hyderabad", description: "Permanent role.\nPipelines on cloud data platforms.", status: "Open", priority: "", createdDate: "2026-11-20", hmEmail: "hm-private@miyoglobal.test" },
+      { jobId: "DM104", role: "Medical Coder", location: "Bangalore", description: "Contract role for a healthcare client.", status: "Open", priority: "", createdDate: "", hmEmail: "hm-private@miyoglobal.test" },
+      { jobId: "DM090", role: "Closed Role", location: "Pune", description: "", status: "Closed", priority: "", createdDate: "", hmEmail: "hm-private@miyoglobal.test" },
+    ];
     const body = init?.body ? String(init.body) : "";
     log(`APPS ${method} ${url} ${body.includes('"secret":"s3cret"') ? "HAS_SECRET" : body ? "NO_SECRET" : ""}`);
-    return new Response(JSON.stringify(method === "POST" ? { status: "success" } : { status: "success", jobs: [] }), { status: 200 });
+    return new Response(JSON.stringify(method === "POST" ? { status: "success" } : { status: "success", jobs: MOCK_JOBS }), { status: 200 });
   }
   return real(input, init);
 };
