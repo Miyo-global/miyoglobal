@@ -15,8 +15,7 @@ export type HealthInput = {
   coverWidth?: number;
 };
 
-// /staffing-solutions still counts: older posts link to it and it 308-redirects to /employers.
-export const SERVICE_PATHS = ["/employers", "/staffing-solutions", "/digital-solutions", "/contact", "/referrals", "/jobs"];
+export const SERVICE_PATHS = ["/staffing-solutions", "/digital-solutions", "/contact", "/referrals"];
 
 export function internalLinks(doc: Doc): string[] {
   return collect(doc, "text")

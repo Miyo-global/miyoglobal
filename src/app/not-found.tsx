@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { LatestRoles } from "@/components/LatestRoles";
-import { ButtonLink, Eyebrow, SearchBox } from "@/components/ui";
-import { getBoard } from "@/server/job-board";
+import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import SiteLayout, { metadata as siteMetadata } from "./(site)/layout";
 
 export const metadata: Metadata = {
@@ -11,36 +10,40 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+const DOORS = [
+  { href: "/staffing-solutions", label: "Staffing Solutions", text: "Specialists, GCC build-outs and executive search." },
+  { href: "/digital-solutions", label: "Digital Solutions", text: "AI data, localization, trust and safety, training." },
+  { href: "/referrals", label: "Referrals", text: "Open mandates and the ₹15,000 referral reward." },
+] as const;
+
 /** Any URL no route matches (and unknown blog URLs, rewritten here by src/proxy.ts) gets this page with a 404 status. */
-export default async function NotFound() {
-  const board = await getBoard();
+export default function NotFound() {
   return (
     <SiteLayout>
-      <section className="section">
-        <div className="wrap">
-          <Eyebrow>Error 404</Eyebrow>
-          <h1 className="display">
-            This page has <em>moved on.</em>
-          </h1>
-          <p className="lead" style={{ marginBlockStart: "var(--s-5)" }}>
-            The page you were looking for does not exist or has moved. Pick a door below.
-          </p>
-          <div className="grid grid-2 doors" style={{ marginBlockStart: "var(--s-7)" }}>
-            <div className="door">
-              <p className="mono door-label">I&apos;m hiring</p>
-              <ButtonLink href="/employers/request-talent">Request talent</ButtonLink>
-              <ButtonLink href="/employers" variant="ghost">
-                See how we hire
-              </ButtonLink>
-            </div>
-            <div className="door">
-              <p className="mono door-label">I&apos;m looking for a role</p>
-              <SearchBox count={board.jobs.length} idPrefix="nf" />
-            </div>
+      <section className="bg-surface py-section-lg">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-6">
+          <span className="font-label text-label-sm uppercase text-on-surface-variant">Error 404</span>
+          <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface max-w-3xl text-balance">Page not found</h1>
+          <p className="font-body text-body-lg text-on-surface-variant max-w-2xl">The page you were looking for does not exist or has moved. These are good places to start.</p>
+          <ul className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+            {DOORS.map((d) => (
+              <li key={d.href}>
+                <Link href={d.href} className="h-full flex flex-col gap-2 p-6 rounded-lg bg-surface border border-outline-variant hover:border-outline transition-colors duration-state-change">
+                  <span className="font-headline text-title-lg text-on-surface flex items-center justify-between gap-2">
+                    {d.label}
+                    <Icon name="arrow_forward" className="size-5" />
+                  </span>
+                  <span className="font-body text-body-sm text-on-surface-variant">{d.text}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link href="/" className="inline-flex items-center px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Go to the home page</Link>
+            <Link href="/contact" className="inline-flex items-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low">Contact us</Link>
           </div>
         </div>
       </section>
-      <LatestRoles board={board} count={4} />
     </SiteLayout>
   );
 }

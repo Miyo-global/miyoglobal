@@ -36,11 +36,7 @@ export default function TermsPage() {
       <LegalPage
         crumb="Terms of Use"
         path={def.path}
-        title={
-          <>
-            Terms of <em>Use</em>
-          </>
-        }
+        title="Terms of Use"
         lead="The terms that apply when you use this website."
         updated="November 2026"
         sections={sections}

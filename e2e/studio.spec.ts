@@ -275,7 +275,6 @@ test.describe.serial("studio to public flow", () => {
     const index = await (await request.get("/sitemap.xml")).text();
     expect(index).toContain("pages-sitemap.xml");
     expect(index).toContain("posts-sitemap.xml");
-    expect(index).toContain("jobs-sitemap.xml");
     const posts = await (await request.get("/posts-sitemap.xml")).text();
     expect(posts).toContain(`/blog/${slug}`);
     expect(posts).toContain("<lastmod>");
@@ -352,7 +351,7 @@ test.describe.serial("studio to public flow", () => {
     // A generic admin account is credited to the organisation, never shown as a person (isGenericAuthor in post-view.tsx).
     await expect(page.locator(".b-byline a").first()).toHaveAttribute("href", "http://localhost:3111/about");
     await expect(page.locator(".b-byline a").first()).toHaveText("MIYO Global");
-    await expect(page.locator(".crumbs").getByRole("link", { name: "Journal" })).toHaveAttribute("href", "http://localhost:3111/blog");
+    await expect(page.locator(".crumbs").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "http://localhost:3111/blog");
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
     const anon = await request.get(`${ADMIN}/preview/${id}`, { maxRedirects: 0, headers: { Cookie: "" } });
     expect(anon.status()).not.toBe(200);
@@ -550,7 +549,8 @@ test.describe.serial("studio to public flow", () => {
 
 test("contact form delivers and rate limits", async ({ page }) => {
   await page.goto("/contact");
-  await page.getByLabel("Your name").first().fill("Pat Tester");
+  await page.getByLabel("A hiring brief").check();
+  await page.getByLabel("Name", { exact: true }).fill("Pat Tester");
   await page.getByLabel("Work email").fill("pat@example.com");
   await page.getByLabel("Role or capability").fill("A team of ten data engineers.");
   await page.getByRole("button", { name: "Send brief" }).click();
@@ -592,12 +592,9 @@ test("referral API requires origin, valid resume and attaches the secret", async
 });
 
 test("static pages keep their URLs", async ({ request }) => {
-  for (const p of ["/", "/about", "/employers", "/digital-solutions", "/case-studies", "/referrals", "/contact", "/privacy-policy", "/editorial-policy"]) {
+  for (const p of ["/", "/about", "/staffing-solutions", "/digital-solutions", "/case-studies", "/referrals", "/contact", "/privacy-policy", "/editorial-policy"]) {
     expect((await request.get(p)).status(), p).toBe(200);
   }
-  const moved = await request.get("/staffing-solutions", { maxRedirects: 0 });
-  expect(moved.status()).toBe(308);
-  expect(moved.headers().location).toMatch(/\/employers$/);
   const old = await request.get("/about.html", { maxRedirects: 0 });
   expect(old.status()).toBe(308);
   const cased = await request.get("/About", { maxRedirects: 0 });
@@ -614,7 +611,7 @@ test("unknown blog URLs serve the branded 404 with a title and 404 status", asyn
     expect(res.status(), p).toBe(404);
     const html = await res.text();
     expect(html, p).toMatch(/<title>Page not found[^<]*<\/title>/);
-    expect(html, p).toContain("This page has <em>moved on.</em>");
+    expect(html, p).toContain(">Page not found</h1>");
   }
   expect((await request.get("/blog/author/miyo-admin")).status()).toBe(200);
   expect((await request.get("/blog/category/staffing")).status()).toBe(200);

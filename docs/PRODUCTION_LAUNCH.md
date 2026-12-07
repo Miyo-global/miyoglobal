@@ -4,7 +4,7 @@ Do not run any of this from staging. Production is `main` on the Vercel project 
 
 ## Before merging to main
 
-- [ ] Manasa signs off the content in `CONTENT_NEEDED.md` (RPO/EOR keep or remove, drafted copy, privacy section 2).
+- [ ] Manasa signs off the content in `CONTENT_NEEDED.md` (drafted copy, privacy section 2).
 - [ ] `staging` is level with `main` (main's Dec 3 SEO fixes merged into staging first) and the PR to main contains only the redesign.
 - [ ] Staging-only commits (NOINDEX guards, `ignoreCommand`) are reviewed so nothing staging-specific reaches production config.
 - [ ] CI green: lint, check:hex, typecheck, test, build, e2e, Lighthouse budgets.
@@ -18,19 +18,17 @@ Do not run any of this from staging. Production is `main` on the Vercel project 
 
 ## Content and data
 
-- [ ] Jobs sheet `createdDate` filled so JobPosting is emitted.
 - [ ] Remove any remaining Sample content that real content has replaced.
-- [ ] `/_design` review route is not present (removed before the staging merge).
 
 ## After deploy
 
 - [ ] `curl -sI https://www.miyoglobal.com` has no `x-robots-tag`; `/robots.txt` allows and lists the sitemap.
-- [ ] `/sitemap.xml` lists pages, jobs and posts children; each child returns 200.
-- [ ] Spot-check redirects from `docs/REDIRECTS.md` (`/staffing-solutions` -> `/employers`, `.html` URLs).
-- [ ] A closed real job URL returns 410, a made-up one 404.
+- [ ] `/sitemap.xml` lists pages and posts children; each child returns 200.
+- [ ] Spot-check redirects from `docs/REDIRECTS.md` (`.html` URLs).
+- [ ] `/referrals` lists the live sheet roles and a test referral reaches the sheet.
 - [ ] Submit `https://www.miyoglobal.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools. IndexNow pings run from production only.
-- [ ] Send one live test of each form (contact, brief, apply, register, referral) and confirm delivery.
-- [ ] Rich Results Test on home, one service, one job, About.
+- [ ] Send one live test of each form (contact, brief, referral) and confirm delivery.
+- [ ] Rich Results Test on home, one service page, About.
 
 ## Rollback
 

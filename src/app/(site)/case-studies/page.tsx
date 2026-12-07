@@ -1,21 +1,30 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { ButtonLink, CtaSlab, PageHero } from "@/components/ui";
-import { CASE_INDUSTRY, industryBySlug } from "@/content/company";
-import { CASES, CASES_NOTE } from "@/content/site";
+import { Breadcrumb } from "@/components/marketing/Breadcrumb";
+import { CtaBand } from "@/components/marketing/CtaBand";
+import { CONTAINER, EYEBROW } from "@/components/marketing/styles";
+import { CASES, type CaseStudy } from "@/content/site";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
 import { SITE_URL } from "@/lib/seo";
-import "@/styles/pages/company.css";
 
 const def: PageDef = {
   path: "/case-studies",
   title: "Case Studies: Clinical Review, Radiology, AI Data Work",
   description: "Three delivery dossiers: 11 US physicians live in two weeks, 3,750 CT and MRI reports by 45 radiologists, and 95%+ accuracy held by 100+ data contributors.",
   crumbs: [{ name: "Case studies", href: "/case-studies" }],
-  og: { title: "Three dossiers, one number each", eyebrow: "Case studies" },
+  og: { title: "Delivered, not promised", eyebrow: "Case studies" },
   type: "CollectionPage",
 };
 
 export const metadata = defineMeta(def);
+
+/** One paragraph per dossier, joined from the published challenge, approach and outcome sentences. */
+const BODY: Record<CaseStudy["id"], string> = {
+  healthcare:
+    "Vetted and deployed licensed US physicians to review AI-generated health answers for safety and accuracy at a global AI services firm. A 10-day pilot extended to three months on performance.",
+  radiology: "Board-certified radiologists producing comprehensive CT and MRI reports in English, with full findings and impressions, delivered on the OneForma platform.",
+  "ai-data": "Sourced, trained, and managed 100+ native-speaker contributors labeling multilingual text in images, held to a strict accuracy bar with daily checks.",
+};
 
 export default function CaseStudiesPage() {
   return (
@@ -29,100 +38,62 @@ export default function CaseStudiesPage() {
           },
         ])}
       />
-      <PageHero
-        crumbs={[{ name: "Home", href: "/" }, ...def.crumbs!]}
-        eyebrow="Case studies"
-        title={
-          <>
-            Three dossiers, <em>one number each</em>
-          </>
-        }
-        lead="Each dossier sets out the challenge, our approach and the outcome, with the numbers exactly as published."
-        aside={
-          <nav aria-label="Dossiers on this page" className="co-toc">
-            <p className="mono co-label">On this page</p>
-            <ol>
-              {CASES.map((c) => (
-                <li key={c.id}>
-                  <a href={`#${c.id}`}>
-                    <span className="mono">{c.ref.replace("DOSSIER ", "")}</span>
-                    <span>{c.sector}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        }
-      />
 
-      <div className="co-cases">
-        {CASES.map((c) => {
-          const ind = industryBySlug(CASE_INDUSTRY[c.id])!;
-          return (
-            <article key={c.id} id={c.id} className="co-case section" aria-labelledby={`${c.id}-title`}>
-              <div className="wrap grid split-4-8">
-                <header className="co-case-side">
-                  <p className="mono co-case-ref">{c.ref}</p>
-                  <p className="mono co-case-label">
-                    {c.sector} · {c.discipline}
-                  </p>
-                  <p className="co-case-hero">
-                    <span className="num co-case-hero-value">{c.hero.value}</span>
-                    <span className="mono co-case-hero-label">{c.hero.label}</span>
-                  </p>
-                </header>
-                <div className="co-case-body">
-                  <h2 id={`${c.id}-title`} className="h2 co-case-title">
-                    {c.title}
-                  </h2>
-                  <p className="lead muted">{c.summary}</p>
-                  <dl className="co-cao">
-                    <div>
-                      <dt className="mono">Challenge</dt>
-                      <dd>{c.challenge}</dd>
-                    </div>
-                    <div>
-                      <dt className="mono">Approach</dt>
-                      <dd>{c.approach}</dd>
-                    </div>
-                    <div>
-                      <dt className="mono">Outcome</dt>
-                      <dd>{c.outcome}</dd>
-                    </div>
-                  </dl>
-                  <dl className="co-metrics" aria-label="Metrics">
-                    {c.metrics.map((m) => (
-                      <div key={m.label}>
-                        <dt className="mono">{m.label}</dt>
-                        <dd className="num">{m.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <div className="row co-case-links">
-                    <ButtonLink href="/employers/request-talent" variant="secondary" data-event="cta_request_talent">
-                      Request similar talent
-                    </ButtonLink>
-                    <ButtonLink href={`/industries/${ind.slug}`} variant="ghost">
-                      {ind.name}
-                    </ButtonLink>
-                  </div>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      <section className="section-tight rule-top" aria-label="Who delivered this work">
-        <div className="wrap co-note">
-          <p className="h3">{CASES_NOTE}</p>
-          <ButtonLink href="/about" variant="ghost">
-            Meet the domain consultants
-          </ButtonLink>
+      {/* Page header */}
+      <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="cases-title">
+        <div className={CONTAINER}>
+          <div className="max-w-3xl flex flex-col gap-4">
+            <Breadcrumb current="Case studies" />
+            <span className={EYEBROW}>Proof</span>
+            <h1 id="cases-title" className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+              Delivered, not promised
+            </h1>
+            <p className="font-body text-body-lg text-on-surface-variant text-pretty">
+              Specialist teams stood up fast, held to measurable quality. A sample of engagements delivered by our practice teams.
+            </p>
+          </div>
         </div>
       </section>
 
-      <CtaSlab title="Have a brief like these?" />
+      {/* Case studies */}
+      <section className="bg-surface-container-low py-section border-b border-outline-variant" aria-label="Case studies">
+        <div className={`${CONTAINER} flex flex-col gap-8`}>
+          {CASES.map((c) => (
+            <article
+              key={c.id}
+              id={c.id}
+              className="p-8 lg:p-10 rounded-lg bg-surface border border-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              aria-labelledby={`${c.id}-title`}
+            >
+              <div className="lg:col-span-7 flex flex-col gap-4">
+                <span className={EYEBROW}>{c.sector}</span>
+                <h2 id={`${c.id}-title`} className="font-headline text-headline-sm text-on-surface text-balance">
+                  {c.title}
+                </h2>
+                <p className="font-body text-body-md text-on-surface-variant">{BODY[c.id]}</p>
+              </div>
+              <dl className="lg:col-span-5 grid grid-cols-3 gap-4 p-6 rounded-lg bg-surface-container-low border border-outline-variant">
+                {c.metrics.map((m) => (
+                  <div key={m.label} className="flex flex-col">
+                    <dt className="font-body text-body-sm text-on-surface-variant">{m.label}</dt>
+                    <dd className="order-first font-headline text-headline-sm text-on-surface tabular-nums">{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+
+          <p className="font-body text-body-md text-on-surface-variant">
+            Delivered by our practice teams, led by the domain consultants on the{" "}
+            <Link href="/about" className="text-on-surface underline font-medium">
+              About page
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      <CtaBand />
     </>
   );
 }

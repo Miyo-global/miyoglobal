@@ -6,8 +6,6 @@ import { STATIC_PAGES } from "@/lib/pages";
 import { db } from "@/server/db";
 import { redirects } from "@/server/db/schema";
 import { blogTargetExists } from "@/server/services/public";
-import { getBoard } from "@/server/job-board";
-import { isRealRefSlug, JOB_SLUG_PATH } from "@/app/(site)/jobs/_components/slugs";
 
 const adminOnly = /^\/(studio|api\/auth)(\/|$)/;
 const shared = /^\/(_next|media\/|images\/|favicon\.(svg|ico)|apple-touch-icon\.png|icon-\d+\.png|manifest\.webmanifest)/;
@@ -26,33 +24,6 @@ function notFound() {
 function noindex<T extends NextResponse>(res: T, value = "noindex, nofollow"): T {
   res.headers.set("X-Robots-Tag", value);
   return res;
-}
-
-// The board's slugs, kept per server instance for a few minutes so role URLs cost one sheet read, not one per request.
-let boardSlugs: { at: number; ttl: number; data: Promise<{ live: boolean; slugs: Set<string> }> } | null = null;
-function jobSlugs() {
-  if (!boardSlugs || Date.now() - boardSlugs.at > boardSlugs.ttl) {
-    const entry = {
-      at: Date.now(),
-      ttl: 300_000,
-      data: getBoard().then((b) => {
-        if (!b.live) entry.ttl = 60_000;
-        return { live: b.live, slugs: new Set(b.jobs.map((j) => j.slug)) };
-      }),
-    };
-    entry.data.catch(() => (boardSlugs = null));
-    boardSlugs = entry;
-  }
-  return boardSlugs.data;
-}
-
-/** "open" lets the page render; "closed" (a real sheet reference no longer listed) gets 410; "missing" gets 404. */
-async function jobVerdict(slug: string): Promise<"open" | "closed" | "missing"> {
-  const { live, slugs } = await jobSlugs();
-  if (slugs.has(slug)) return "open";
-  if (!isRealRefSlug(slug)) return "missing";
-  // Without the live sheet we cannot tell a closed role from an open one: let the page say so calmly.
-  return live ? "closed" : "open";
 }
 
 async function findRedirect(path: string) {
@@ -78,14 +49,6 @@ export async function proxy(req: NextRequest) {
     if (postPath.test(pathname)) {
       const to = await findRedirect(pathname).catch(() => null);
       if (to) return tag(NextResponse.redirect(new URL(to, req.url), 301));
-    }
-    // The 410 page is only reachable through the rewrite below.
-    if (/^\/_job-closed(\/|$)/.test(pathname)) return noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
-    const role = JOB_SLUG_PATH.exec(pathname);
-    if (role) {
-      const verdict = await jobVerdict(role[1]).catch(() => "open" as const);
-      if (verdict === "closed") return noindex(NextResponse.rewrite(new URL(`/_job-closed/${role[1]}`, req.url), { status: 410 }));
-      if (verdict === "missing") return noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
     }
     // Unknown blog URLs get the branded 404 (real <title>, status 404). Next 16 serves an empty error shell when a dynamic page calls
     // notFound(), so the check runs here: rewriting to a path no route matches renders src/app/not-found.tsx with a 404 status.
