@@ -1,5 +1,7 @@
+import type { Metadata, Viewport } from "next";
+import { BRAND } from "@/lib/brand";
+import { fontVariables } from "@/lib/fonts";
 import { NOINDEX } from "@/lib/seo";
-import type { Metadata } from "next";
 
 const bing = process.env.BING_SITE_VERIFICATION;
 
@@ -13,21 +15,16 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   // Google Search Console and Bing Webmaster ownership tags; nothing is emitted for an unset variable.
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION, ...(bing ? { other: { "msvalidate.01": bing } } : {}) },
+  // Production only: staging and previews never claim ownership.
+  verification: NOINDEX ? undefined : { google: process.env.GOOGLE_SITE_VERIFICATION, ...(bing ? { other: { "msvalidate.01": bing } } : {}) },
 };
+
+export const viewport: Viewport = { themeColor: BRAND.navy };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
-      <head>
-        {NOINDEX && <meta name="robots" content="noindex, nofollow" />}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
-        />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth" className={fontVariables}>
+      <head>{NOINDEX && <meta name="robots" content="noindex, nofollow" />}</head>
       <body>{children}</body>
     </html>
   );
