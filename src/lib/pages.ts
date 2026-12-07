@@ -1,6 +1,6 @@
 /**
- * Indexable marketing pages (sitemap, llms.txt, lower-case redirects). All are App Router pages under src/app/(site) except /referrals,
- * which is still served from public/referrals.html. Job pages, hubs and blog URLs have their own sitemaps.
+ * Indexable marketing pages (sitemap, llms.txt, lower-case redirects). All are App Router pages under src/app/(site).
+ * Job pages, hubs and blog URLs have their own sitemaps.
  *
  * `updated` (YYYY-MM-DD) is the sitemap lastmod and the WebPage dateModified. Bump it by hand when a page's visible content changes.
  * It is committed rather than read from git at build time: Vercel builds from a shallow clone, where git dates and file mtimes are
@@ -34,7 +34,7 @@ export const STATIC_PAGES: { path: string; label: string; summary: string; updat
   { path: "/about", label: "About", summary: "Enterprise staffing and digital delivery led by veteran operators with a compliance-backed engagement model.", updated: "2026-12-07" },
   { path: "/careers", label: "Careers", summary: "Careers at MIYO Global.", updated: "2026-12-07" },
   { path: "/contact", label: "Contact", summary: "Talk to MIYO Global about staffing solutions, GCC build-outs, or managed digital delivery.", updated: "2026-12-07" },
-  { path: "/referrals", label: "Referrals", summary: "Refer a candidate for an open MIYO Global mandate.", updated: "2026-11-03" },
+  { path: "/referrals", label: "Referrals", summary: "Refer a candidate for an open MIYO Global mandate.", updated: "2026-12-07" },
   { path: "/privacy-policy", label: "Privacy & Cookie Policy", summary: "How this website collects, uses, and protects information, including cookie practices.", updated: "2026-12-07", legal: true },
   { path: "/editorial-policy", label: "Editorial Policy", summary: "How blog articles are researched, written, reviewed, updated and corrected.", updated: "2026-12-07", legal: true },
   { path: "/terms", label: "Terms of Use", summary: "The terms that apply when you use the MIYO Global website.", updated: "2026-12-07", legal: true },
@@ -46,8 +46,8 @@ export const SERVICES: [page: string, name: string, line: string][] = STATIC_PAG
   .concat(STATIC_PAGES.filter((p) => p.path === "/digital-solutions"))
   .map((p) => [p.path, p.label, p.summary]);
 
-/** Pages still served as static HTML through a clean-URL rewrite in next.config.ts. */
-export const REWRITTEN_PAGES = ["referrals"];
+/** Pages still served as static HTML through a clean-URL rewrite in next.config.ts. None left: /referrals is an App Router page. */
+export const REWRITTEN_PAGES: string[] = [];
 
 /** Every page name that ever had a public .html URL: /<name>.html redirects to /<name>. */
 export const HTML_PAGE_NAMES = ["staffing-solutions", "digital-solutions", "case-studies", "referrals", "about", "contact", "privacy-policy", "editorial-policy", "terms", "disclosure"];
