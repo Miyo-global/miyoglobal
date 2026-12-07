@@ -4,7 +4,6 @@ import { ListingHero, journalCrumbs } from "@/components/blog-index";
 import { notFoundMetadata } from "@/components/not-found-view";
 import { PostGrid } from "@/components/post-card";
 import { isGenericAuthor } from "@/components/post-view";
-import { CtaSlab } from "@/components/ui";
 import { blogListingMetadata } from "@/lib/page-meta";
 import { absolute, jsonLdScript, SITE_NAME, siteGraph } from "@/lib/seo";
 import { byAuthorId, getAuthor } from "@/server/services/public";
@@ -62,15 +61,15 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(profile) }} />
       <ListingHero
         crumbs={journalCrumbs({ name, href: `/blog/author/${a.slug}` })}
-        eyebrow={generic ? "Journal · Publisher" : `Journal · Author${a.credentials ? ` · ${a.credentials}` : ""}`}
+        eyebrow={generic ? "The MIYO Journal · Publisher" : `The MIYO Journal · Author${a.credentials ? ` · ${a.credentials}` : ""}`}
         title={name}
         lead={generic ? `Articles written and reviewed by the ${SITE_NAME} team.` : a.bio || undefined}
         aside={
           !generic && a.sameAs.length > 0 ? (
-            <ul className="b-links" role="list">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2" role="list">
               {a.sameAs.map((u) => (
                 <li key={u}>
-                  <a href={u} rel="me noopener noreferrer" target="_blank">
+                  <a href={u} rel="me noopener noreferrer" target="_blank" className="inline-flex items-center min-h-6 font-label text-label-md text-on-surface underline underline-offset-4 hover:decoration-2">
                     {new URL(u).hostname.replace(/^www\./, "")}
                   </a>
                 </li>
@@ -79,10 +78,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
           ) : undefined
         }
       />
-      <div className="wrap">
-        <PostGrid posts={posts} title={`${posts.length} article${posts.length === 1 ? "" : "s"} by ${name}`} />
-      </div>
-      <CtaSlab />
+      <PostGrid posts={posts} title={`${posts.length} article${posts.length === 1 ? "" : "s"} by ${name}`} />
     </>
   );
 }

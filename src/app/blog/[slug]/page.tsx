@@ -3,7 +3,6 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { notFoundMetadata } from "@/components/not-found-view";
 import { PostView } from "@/components/post-view";
-import { CtaSlab } from "@/components/ui";
 import { FEED_ALTERNATE, OG_LOCALE } from "@/lib/page-meta";
 import { absolute, SITE_NAME, titleFor } from "@/lib/seo";
 import { getPostBySlug } from "@/server/services/public";
@@ -52,7 +51,6 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       <PostView data={data} />
-      <CtaSlab />
     </>
   );
 }
