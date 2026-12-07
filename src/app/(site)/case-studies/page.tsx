@@ -1,53 +1,128 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { pageJsonLd, pageMetadata, type SitePage } from "@/lib/page-meta";
-import { jsonLdScript, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { ButtonLink, CtaSlab, PageHero } from "@/components/ui";
+import { CASE_INDUSTRY, industryBySlug } from "@/content/company";
+import { CASES, CASES_NOTE } from "@/content/site";
+import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { SITE_URL } from "@/lib/seo";
+import "@/styles/pages/company.css";
 
-const page: SitePage = {
+const def: PageDef = {
   path: "/case-studies",
-  title: "Case Studies: Healthcare, Radiology & AI Data | MIYO Global",
-  description: "Case studies: 11 licensed US physicians live in two weeks, 45 radiologists producing 3,750 CT and MRI reports, and 100+ AI data contributors at 95%+ accuracy.",
-  image: "/images/og/cases.webp",
-  imageAlt: "Global capability centre team celebrating a completed build-out engagement",
-  crumb: "Case studies",
+  title: "Case Studies: Clinical Review, Radiology, AI Data Work",
+  description: "Three delivery dossiers: 11 US physicians live in two weeks, 3,750 CT and MRI reports by 45 radiologists, and 95%+ accuracy held by 100+ data contributors.",
+  crumbs: [{ name: "Case studies", href: "/case-studies" }],
+  og: { title: "Three dossiers, one number each", eyebrow: "Case studies" },
+  type: "CollectionPage",
 };
 
-export const metadata: Metadata = pageMetadata(page);
-
-const url = `${SITE_URL}${page.path}`;
-// The three cases below: anchor id and the sector label printed on each card.
-const jsonLd = pageJsonLd(page, [
-  {
-    "@type": "ItemList",
-    "@id": `${url}#cases`,
-    mainEntityOfPage: { "@id": `${url}#webpage` },
-    itemListElement: [["physician-review", "Healthcare & Life Sciences"], ["radiology", "Radiology · Imaging"], ["ai-data-labeling", "AI Data Services"]].map(([id, name], i) => ({ "@type": "ListItem", position: i + 1, name, url: `${url}#${id}` })),
-  },
-]);
+export const metadata = defineMeta(def);
 
 export default function CaseStudiesPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
-      <section className="phero"><span className="rbg"></span><span className="rbg two"></span>
-            <div className="wrap"><div className="crumb"><Link href="/">Home</Link> / Case studies</div>
-            <span className="eyebrow" style={{ marginTop: "10px" }}>Proof</span>
-            <h1>Delivered, <span className="g">not promised</span></h1><p>Specialist teams stood up fast, held to measurable quality. A sample of engagements delivered by our practice teams.</p></div></section>
-      <section className="sec"><div className="wrap"><div className="grid g3">
-        <div className="case reveal" id="physician-review"><div className="tag"><span className="mini"><svg viewBox="0 0 24 24"><path d="M3 12h4l2 5 4-10 2 5h6" /></svg></span>Healthcare &amp; Life Sciences</div>
-          <p>Vetted and deployed licensed US physicians to review AI-generated health answers for safety and accuracy at a global AI services firm. A 10-day pilot extended to three months on performance.</p>
-          <div className="metrics"><div><div className="num">11</div><div className="lab">Physicians</div></div><div><div className="num">2 wks</div><div className="lab">Request to live</div></div><div><div className="num">3 mo</div><div className="lab">Pilot extended</div></div></div></div>
-        <div className="case reveal" id="radiology"><div className="tag"><span className="mini"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 3v18" /></svg></span>Radiology · Imaging</div>
-          <p>Board-certified radiologists producing comprehensive CT and MRI reports in English, with full findings and impressions, delivered on the OneForma platform.</p>
-          <div className="metrics"><div><div className="num">45</div><div className="lab">Radiologists</div></div><div><div className="num">3,750</div><div className="lab">CT &amp; MRI reports</div></div><div><div className="num">40 min</div><div className="lab">Avg per report</div></div></div></div>
-        <div className="case reveal" id="ai-data-labeling"><div className="tag"><span className="mini"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M9 9h6v6H9z" /></svg></span>AI Data Services</div>
-          <p>Sourced, trained, and managed 100+ native-speaker contributors labeling multilingual text in images, held to a strict accuracy bar with daily checks.</p>
-          <div className="metrics"><div><div className="num">100+</div><div className="lab">Contributors</div></div><div><div className="num">95%+</div><div className="lab">Accuracy held</div></div><div><div className="num">4</div><div className="lab">Label types</div></div></div></div>
-      </div><p className="note reveal">Delivered by our practice teams, led by the domain consultants on the About page.</p></div></section>
-      <section className="sec tight"><div className="wrap reveal"><div className="navy-band"><span className="ring"></span>
-        <div className="row"><div><h2>Ready to build your team?</h2>
-        <p>Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast.</p></div>
-        <Link className="btn btn-gold" href="/contact">Let&apos;s Talk</Link></div></div></div></section>
+      <JsonLd
+        data={pageGraph(def, [
+          {
+            "@type": "ItemList",
+            "@id": `${SITE_URL}${def.path}#dossiers`,
+            itemListElement: CASES.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: `${SITE_URL}${def.path}#${c.id}` })),
+          },
+        ])}
+      />
+      <PageHero
+        crumbs={[{ name: "Home", href: "/" }, ...def.crumbs!]}
+        eyebrow="Case studies"
+        title={
+          <>
+            Three dossiers, <em>one number each</em>
+          </>
+        }
+        lead="Each dossier sets out the challenge, our approach and the outcome, with the numbers exactly as published."
+        aside={
+          <nav aria-label="Dossiers on this page" className="co-toc">
+            <p className="mono co-label">On this page</p>
+            <ol>
+              {CASES.map((c) => (
+                <li key={c.id}>
+                  <a href={`#${c.id}`}>
+                    <span className="mono">{c.ref.replace("DOSSIER ", "")}</span>
+                    <span>{c.sector}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        }
+      />
+
+      <div className="co-cases">
+        {CASES.map((c) => {
+          const ind = industryBySlug(CASE_INDUSTRY[c.id])!;
+          return (
+            <article key={c.id} id={c.id} className="co-case section" aria-labelledby={`${c.id}-title`}>
+              <div className="wrap grid split-4-8">
+                <header className="co-case-side">
+                  <p className="mono co-case-ref">{c.ref}</p>
+                  <p className="mono co-case-label">
+                    {c.sector} · {c.discipline}
+                  </p>
+                  <p className="co-case-hero">
+                    <span className="num co-case-hero-value">{c.hero.value}</span>
+                    <span className="mono co-case-hero-label">{c.hero.label}</span>
+                  </p>
+                </header>
+                <div className="co-case-body">
+                  <h2 id={`${c.id}-title`} className="h2 co-case-title">
+                    {c.title}
+                  </h2>
+                  <p className="lead muted">{c.summary}</p>
+                  <dl className="co-cao">
+                    <div>
+                      <dt className="mono">Challenge</dt>
+                      <dd>{c.challenge}</dd>
+                    </div>
+                    <div>
+                      <dt className="mono">Approach</dt>
+                      <dd>{c.approach}</dd>
+                    </div>
+                    <div>
+                      <dt className="mono">Outcome</dt>
+                      <dd>{c.outcome}</dd>
+                    </div>
+                  </dl>
+                  <dl className="co-metrics" aria-label="Metrics">
+                    {c.metrics.map((m) => (
+                      <div key={m.label}>
+                        <dt className="mono">{m.label}</dt>
+                        <dd className="num">{m.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="row co-case-links">
+                    <ButtonLink href="/employers/request-talent" variant="secondary" data-event="cta_request_talent">
+                      Request similar talent
+                    </ButtonLink>
+                    <ButtonLink href={`/industries/${ind.slug}`} variant="ghost">
+                      {ind.name}
+                    </ButtonLink>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <section className="section-tight rule-top" aria-label="Who delivered this work">
+        <div className="wrap co-note">
+          <p className="h3">{CASES_NOTE}</p>
+          <ButtonLink href="/about" variant="ghost">
+            Meet the domain consultants
+          </ButtonLink>
+        </div>
+      </section>
+
+      <CtaSlab title="Have a brief like these?" />
     </>
   );
 }
