@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-export function LoginForm() {
-  const [error, setError] = useState("");
+export function LoginForm({ google, googleError }: { google: boolean; googleError: string }) {
+  const [error, setError] = useState(googleError);
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
 
@@ -25,8 +25,25 @@ export function LoginForm() {
     window.location.replace("/");
   }
 
+  async function withGoogle() {
+    setBusy(true);
+    setError("");
+    const { error: err } = await authClient.signIn.social({ provider: "google", callbackURL: "/", errorCallbackURL: "/login" });
+    if (err) {
+      setBusy(false);
+      setError("Google sign-in is unavailable. Use your email and password.");
+    }
+  }
+
   const invalid = error ? true : undefined;
   return (
+    <>
+    {google && (
+      <>
+        <button type="button" className="btn block" disabled={busy} onClick={withGoogle}>Continue with Google</button>
+        <p className="muted auth-or">or</p>
+      </>
+    )}
     <form onSubmit={submit}>
       <div className="field">
         <label htmlFor="login-email">Email</label>
@@ -44,5 +61,6 @@ export function LoginForm() {
       {error && <p className="error" role="alert" id="login-error">{error}</p>}
       <button className="btn primary block" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
     </form>
+    </>
   );
 }

@@ -31,6 +31,10 @@ async function lockedOut(target: string): Promise<boolean> {
   return n >= MAX_FAILURES;
 }
 
+export function googleConfigured(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+}
+
 function build() {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret && process.env.NODE_ENV === "production") throw new Error("BETTER_AUTH_SECRET is not set");
@@ -41,6 +45,11 @@ function build() {
     trustedOrigins: [baseURL, ADMIN_URL],
     secret,
     database: drizzleAdapter(db, { provider: "pg", schema }),
+    // Google sign-in is for existing staff only: sign-up is off, and a Google login links to the Studio user with the same email.
+    socialProviders: googleConfigured()
+      ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, disableSignUp: true, prompt: "select_account" } }
+      : {},
+    account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
     emailAndPassword: {
       enabled: true,
       disableSignUp: true,
