@@ -17,7 +17,7 @@ const submit = (dispatch: (f: FormData) => void) => (e: React.FormEvent<HTMLForm
 };
 
 /** Sign In / Create Account tabs with forgot password (Stitch candidate_login_registration). */
-export function LoginPanel() {
+export function LoginPanel({ google = false, googleFailed = false }: { google?: boolean; googleFailed?: boolean }) {
   const [tab, setTab] = useState<"login" | "register">("login");
   const [loginState, login, loggingIn] = useActionState<FormState, FormData>(signIn, null);
   const [forgotState, forgot] = useActionState<FormState, FormData>(forgotPassword, null);
@@ -121,7 +121,13 @@ export function LoginPanel() {
         </button>
       </form>
 
-      <Notice state={tab === "register" ? regState : last === "forgot" ? forgotState : loginState} />
+      {google && (
+        <a href="/api/candidate/google" className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-DEFAULT border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container">
+          Continue with Google
+        </a>
+      )}
+
+      <Notice state={googleFailed && !loginState && !regState && !forgotState ? { error: "Google sign-in didn't work. Please try again or use your email and password." } : tab === "register" ? regState : last === "forgot" ? forgotState : loginState} />
     </>
   );
 }
