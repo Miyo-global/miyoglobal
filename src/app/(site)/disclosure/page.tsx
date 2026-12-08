@@ -38,7 +38,7 @@ export default function DisclosurePage() {
         lead="How commercial relationships affect what we publish."
         updated="November 2026"
         sections={sections}
-        ctaTitle="Questions about this disclosure?"
+        ctaTitle={null}
       />
     </>
   );
