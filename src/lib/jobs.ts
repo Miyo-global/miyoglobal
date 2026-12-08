@@ -67,7 +67,7 @@ export type Job = {
   derived: ("sector" | "type" | "level")[];
 };
 
-export type RawSheetJob = { jobId?: unknown; role?: unknown; location?: unknown; description?: unknown; status?: unknown; createdDate?: unknown; [k: string]: unknown };
+export type RawSheetJob = { jobId?: unknown; role?: unknown; location?: unknown; description?: unknown; status?: unknown; createdDate?: unknown; contractType?: unknown; [k: string]: unknown };
 
 const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v)).trim();
 
@@ -127,6 +127,14 @@ export function deriveType(title: string, description = ""): TypeSlug {
   if (/\b(full[- ]time|permanent)\b/.test(text)) return "permanent";
   if (/\bcontract(ual)?\b/.test(text)) return "contract";
   return "not-stated";
+}
+
+/** The ATS states the contract type (permanent / contract / c2h); the sheet does not. Unknown values return null. */
+export function statedType(contractType: unknown): TypeSlug | null {
+  const t = str(contractType).toLowerCase().replace(/[\s_]+/g, "-");
+  if (t === "permanent" || t === "contract") return t;
+  if (t === "c2h" || t === "contract-to-hire") return "contract-to-hire";
+  return null;
 }
 
 /** Seniority from words in the title only. */
@@ -211,7 +219,8 @@ export function normalizeSheetJobs(rows: RawSheetJob[]): Job[] {
     const n = (seen.get(base) ?? 0) + 1;
     seen.set(base, n);
     const location = cleanLocation(str(row.location));
-    const type = deriveType(title, description);
+    const stated = statedType(row.contractType);
+    const type = stated ?? deriveType(title, description);
     const level = deriveLevel(title);
     out.push({
       id: `${ref}-${n}`,
@@ -230,7 +239,7 @@ export function normalizeSheetJobs(rows: RawSheetJob[]): Job[] {
       responsibilities: [],
       requirements: [],
       isSample: false,
-      derived: ["sector", ...(type === "not-stated" ? [] : (["type"] as const)), ...(level === "not-stated" ? [] : (["level"] as const))],
+      derived: ["sector", ...(stated || type === "not-stated" ? [] : (["type"] as const)), ...(level === "not-stated" ? [] : (["level"] as const))],
     });
   }
   return out;

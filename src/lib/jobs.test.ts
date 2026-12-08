@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterJobs, filtersToQuery, normalizeSheetJobs, paginate, parseFilters, type RawSheetJob } from "./jobs";
+import { filterJobs, filtersToQuery, normalizeSheetJobs, paginate, parseFilters, statedType, type RawSheetJob } from "./jobs";
 
 // Shaped like real rows from the referral sheet (Apps Script getJobs).
 const rows: RawSheetJob[] = [
@@ -17,6 +17,39 @@ const rows: RawSheetJob[] = [
   { jobId: "DM056", role: "ORMB", location: "Pune / Mumbai /TVM /Remote", description: "Second opening.", status: "Open", createdDate: "" },
   { jobId: "DM057", role: "", location: "Pune", description: "No title", status: "Open", createdDate: "" },
 ];
+
+describe("normalizeSheetJobs with ATS rows", () => {
+  // Shaped like GET {ATS_URL}/api/site/jobs: the sheet's fields plus contractType and workMode, no hmEmail.
+  const ats: RawSheetJob[] = [
+    { jobId: "MG-1234", role: "Senior Java Developer", location: "Hyderabad", description: "Build services.", status: "Open", createdDate: "2026-12-01", contractType: "c2h", workMode: "hybrid" },
+    { jobId: "MG-1235", role: "Medical Coder", location: "Chennai", description: "Full-time role.", status: "Open", createdDate: "", contractType: "contract", workMode: "onsite" },
+    { jobId: "MG-1236", role: "Data Analyst", location: "Remote", description: "Contract role.", status: "Open", createdDate: "", contractType: "" },
+  ];
+  const jobs = normalizeSheetJobs(ats);
+
+  it("keeps the ATS reference as the job ref and slug suffix", () => {
+    expect(jobs.map((j) => j.ref)).toEqual(["MG-1234", "MG-1235", "MG-1236"]);
+    expect(jobs[0]).toMatchObject({ slug: "senior-java-developer-mg-1234", postedAt: "2026-12-01", cities: ["hyderabad"] });
+  });
+
+  it("uses the stated contract type over the description and does not mark it derived", () => {
+    expect(jobs[0]).toMatchObject({ type: "contract-to-hire", derived: ["sector", "level"] });
+    expect(jobs[1]).toMatchObject({ type: "contract", derived: ["sector"] });
+    expect(jobs[2]).toMatchObject({ type: "contract", derived: ["sector", "type"] });
+  });
+
+  it("maps contract types minimally", () => {
+    expect(["permanent", "Contract", "C2H", "contract-to-hire", "contract_to_hire", "freelance", null].map(statedType)).toEqual([
+      "permanent",
+      "contract",
+      "contract-to-hire",
+      "contract-to-hire",
+      "contract-to-hire",
+      null,
+      null,
+    ]);
+  });
+});
 
 describe("normalizeSheetJobs", () => {
   const jobs = normalizeSheetJobs(rows);
