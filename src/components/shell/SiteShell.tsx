@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CookieBar } from "@/components/cookie-bar";
 import { GoogleTag } from "@/components/google-tag";
+import { atsLinked } from "@/server/ats";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { TrackClicks } from "./TrackClicks";
@@ -15,7 +16,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader ats={atsLinked()} />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>

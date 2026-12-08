@@ -39,6 +39,8 @@ export async function proxy(req: NextRequest) {
     // Previews (*.vercel.app) and any other alias must never be indexed.
     const tag = <T extends NextResponse>(res: T) => (host === PUBLIC_HOST ? res : noindex(res));
     if (adminOnly.test(pathname)) return tag(notFound());
+    // Careers and the candidate portal exist only where the ATS is linked (staging); elsewhere they are the branded 404.
+    if (!process.env.ATS_URL && /^\/(careers|candidate)(\/|$)/i.test(pathname)) return noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
     // Every public page and blog URL is lower-case: send wrong-case links (/About, /Blog/Post) to the real URL instead of a 404.
     const lower = pathname.toLowerCase();
     if (lower !== pathname && (pagePaths.has(lower) || /^\/blog(\/|$)/.test(lower))) {
