@@ -3,7 +3,7 @@ import homeHero from "@/assets/photos/home-hero.webp";
 import staffing from "@/assets/photos/staffing.webp";
 import digital from "@/assets/photos/digital.webp";
 
-/** Stitch photo slots. Illustrative, AI-generated images supplied by MIYO on 2026-12-07; replace with real photos when available. */
+/** Stitch photo slots. Images supplied by MIYO on 2026-12-07. */
 export const PHOTOS = {
   homeHero: { src: homeHero, alt: "A team working together around a table in a bright, modern office" },
   homeDelivery: { src: homeDelivery, alt: "Three delivery leads reviewing charts on a large screen" },

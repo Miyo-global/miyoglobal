@@ -7,7 +7,7 @@ import { BTN_PRIMARY, CONTAINER, EYEBROW, TEXT_LINK } from "@/components/marketi
 import { SitePhoto } from "@/components/marketing/SitePhoto";
 import { PHOTOS } from "@/content/photos";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { CASES, DIGITAL_LINES, PRIME_LEARNING_URL, TRAINING, type Faq } from "@/content/site";
+import { DIGITAL_LINES, PRIME_LEARNING_URL, TRAINING, type Faq } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
 
 const def: PageDef = {
@@ -36,7 +36,6 @@ const LINE_UI: Record<(typeof DIGITAL_LINES)[number]["id"], { eyebrow: string; i
   "healthcare-ai": { eyebrow: "Clinician-led", icon: "health_and_safety" },
 };
 
-const aiData = CASES.find((c) => c.id === "ai-data")!;
 
 export default function DigitalSolutionsPage() {
   return (
@@ -70,37 +69,8 @@ export default function DigitalSolutionsPage() {
             </div>
           </div>
 
-          {/* Photo with the delivery-at-a-glance panel below it. */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="lg:col-span-5">
             <SitePhoto src={PHOTOS.digital.src} alt={PHOTOS.digital.alt} ratio="4/3" priority />
-            <div className="rounded-lg border border-outline-variant bg-primary text-on-primary p-6 flex flex-col gap-6">
-              <div className="flex items-center justify-between gap-4">
-                <p className="font-label text-label-sm uppercase text-accent">Managed delivery</p>
-                <Icon name="translate" className="size-6 text-accent" />
-              </div>
-              <p className="flex flex-col gap-1">
-                <span className="font-headline text-display-lg-mobile tabular-nums">120+</span>
-                <span className="font-body text-body-md text-primary-container">Languages in digital delivery</span>
-              </p>
-              <ul className="flex flex-col gap-2">
-                {DIGITAL_LINES.map((l) => (
-                  <li key={l.id} className="flex items-center gap-2 font-body text-body-md">
-                    <Icon name="check_circle" className="size-5 shrink-0 text-accent" />
-                    <a href={`#${l.id}`} className="hover:underline">
-                      {l.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <dl className="grid grid-cols-2 gap-4 pt-6 border-t border-on-primary/20">
-                {aiData.metrics.slice(0, 2).map((m) => (
-                  <div key={m.label} className="flex flex-col">
-                    <dt className="font-body text-body-sm text-primary-container">{m.label}</dt>
-                    <dd className="order-first font-headline text-title-lg tabular-nums">{m.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
           </div>
         </div>
       </section>

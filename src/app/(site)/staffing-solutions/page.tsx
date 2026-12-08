@@ -7,7 +7,7 @@ import { BTN_PRIMARY, CONTAINER, EYEBROW } from "@/components/marketing/styles";
 import { SitePhoto } from "@/components/marketing/SitePhoto";
 import { PHOTOS } from "@/content/photos";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { CAPABILITIES, COMPLIANCE_INDIA, DEPLOY_CLAIM, EMPLOYER_FAQ, INDIA_HUBS, MODELS, PRIME_LEARNING_STAFFING_URL } from "@/content/site";
+import { CAPABILITIES, EMPLOYER_FAQ, MODELS, PRIME_LEARNING_STAFFING_URL } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
 
 const def: PageDef = {
@@ -67,46 +67,8 @@ export default function StaffingSolutionsPage() {
             </div>
           </div>
 
-          {/* Photo with the coverage and compliance panel below it. */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="lg:col-span-5">
             <SitePhoto src={PHOTOS.staffing.src} alt={PHOTOS.staffing.alt} ratio="4/3" priority />
-            <div className="rounded-lg border border-outline-variant bg-primary text-on-primary p-6 flex flex-col gap-6">
-              <div className="flex items-center justify-between gap-4">
-                <p className="font-label text-label-sm uppercase text-accent">Built for India</p>
-                <Icon name="domain" className="size-6 text-accent" />
-              </div>
-              <dl className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                  <dt className="font-label text-label-sm uppercase text-primary-container">Tech hubs</dt>
-                  <dd>
-                    <ul className="flex flex-wrap gap-2">
-                      {INDIA_HUBS.map((h) => (
-                        <li key={h} className="px-3 py-1.5 rounded-DEFAULT border border-on-primary/20 font-label text-label-md">
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <dt className="font-label text-label-sm uppercase text-primary-container">Compliance</dt>
-                  <dd>
-                    <ul className="flex flex-col gap-2">
-                      {COMPLIANCE_INDIA.map((c) => (
-                        <li key={c} className="flex items-center gap-2 font-body text-body-md">
-                          <Icon name="check_circle" className="size-5 shrink-0 text-accent" />
-                          {c}
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
-              <p className="flex items-center gap-2 pt-6 border-t border-on-primary/20 font-body text-body-md">
-                <Icon name="schedule" className="size-5 shrink-0 text-accent" />
-                {DEPLOY_CLAIM}
-              </p>
-            </div>
           </div>
         </div>
       </section>
