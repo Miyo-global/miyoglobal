@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_MIME, resumeOk } from "@/lib/resume";
+import { atsLinked, atsUserError, sendToAts } from "@/server/ats";
 import { formsLive } from "@/server/forms";
 import { fetchJobs } from "@/server/jobs";
 import { allow, clientIp, sameOrigin, tooLarge } from "@/server/request";
@@ -43,6 +45,22 @@ export async function POST(req: Request) {
   if (!resumeOk(fields.resumeBase64, fields.resumeFileName)) {
     return json({ status: "error", message: "Resume must be a PDF or DOCX under 3MB" }, 422);
   }
+  // Staging with the ATS linked: the ATS takes the referral instead of the sheet (it rate-limits and stores).
+  if (atsLinked()) {
+    const r = await sendToAts({
+      kind: "referral",
+      submissionId: randomUUID(),
+      candidate: { fullName: fields.candidateName, email: fields.candidateEmail, phone: fields.candidatePhone, note: fields.jobApplied || undefined },
+      jobRef: fields.jobId,
+      referrer: { name: fields.referrerName, email: fields.referrerContact, phone: fields.referrerPhone },
+      cv: { fileName: fields.resumeFileName, mimeType: fields.resumeMimeType, base64: fields.resumeBase64 },
+    });
+    if (r.ok) return json({ status: "success", mode: "ats" });
+    const message = atsUserError(r);
+    if (message) return json({ status: "error", message }, r.status);
+    return json({ status: "error", message: "Could not submit right now" }, 502);
+  }
+
   // Staging: everything above ran, nothing below (sheet write, upload, email) does.
   if (!live) return json({ status: "success", mode: "dry-run" });
 

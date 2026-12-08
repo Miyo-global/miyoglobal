@@ -5,9 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { isActive, NAV } from "./nav";
+import { isActive, NAV, NAV_ATS } from "./nav";
 
-export function SiteHeader() {
+/** `ats` (staging with the ATS linked) switches to the careers nav and adds Candidate Login. */
+export function SiteHeader({ ats = false }: { ats?: boolean }) {
+  const nav = ats ? NAV_ATS : NAV;
   const path = usePathname() ?? "/";
   // The drawer remembers the path it was opened on, so navigating closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -20,8 +22,8 @@ export function SiteHeader() {
           <Image src="/images/logo-web.png" alt="MIYO Global" width={89} height={48} priority className="h-10 w-auto" />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
-          {NAV.map((n) =>
+        <nav className={`hidden lg:flex items-center ${ats ? "gap-6" : "gap-7"}`} aria-label="Primary">
+          {nav.map((n) =>
             isActive(n.href, path) ? (
               <Link key={n.href} href={n.href} aria-current="page" className="font-label text-label-md text-on-surface border-b-2 border-accent pb-1">
                 {n.label}
@@ -35,6 +37,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {ats && (
+            <Link
+              href="/candidate/login"
+              className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-md transition-colors duration-state-change hover:bg-surface-container-low"
+            >
+              Candidate Login
+            </Link>
+          )}
           <Link
             href="/contact"
             data-event="cta_lets_talk"
@@ -57,7 +67,7 @@ export function SiteHeader() {
 
       <div id="mobile-menu" hidden={!open} className="lg:hidden border-t border-outline-variant bg-surface px-6 py-4">
         <nav className="flex flex-col gap-3" aria-label="Mobile">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -67,6 +77,15 @@ export function SiteHeader() {
               {n.label}
             </Link>
           ))}
+          {ats && (
+            <Link
+              href="/candidate/login"
+              aria-current={isActive("/candidate", path) ? "page" : undefined}
+              className={`font-label py-1.5 ${isActive("/candidate", path) ? "text-label-lg text-on-surface" : "text-label-md text-on-surface-variant"}`}
+            >
+              Candidate Login
+            </Link>
+          )}
           <Link href="/contact" className="mt-2 inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-lg">
             Let&apos;s Talk
           </Link>

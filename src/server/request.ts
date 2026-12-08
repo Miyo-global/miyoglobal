@@ -3,7 +3,7 @@ import { and, count, eq, gt, lt } from "drizzle-orm";
 import { db } from "./db";
 import { contactRateLimit } from "./db/schema";
 
-export function sameOrigin(req: Request): boolean {
+export function sameOrigin(req: { headers: Pick<Headers, "get"> }): boolean {
   const origin = req.headers.get("origin");
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
   if (!origin || !host) return false;
@@ -18,7 +18,7 @@ export function tooLarge(req: Request, max: number): boolean {
   return Number(req.headers.get("content-length") ?? Infinity) > max;
 }
 
-export function clientIp(req: Request): string {
+export function clientIp(req: { headers: Pick<Headers, "get"> }): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
 }
 

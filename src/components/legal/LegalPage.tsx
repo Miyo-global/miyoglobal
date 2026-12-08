@@ -22,7 +22,8 @@ export function LegalPage({
   /** As printed on the page today, e.g. "July 2026". Omit when the page states no date. */
   updated?: string;
   sections: LegalSection[];
-  ctaTitle?: string;
+  /** null leaves the CTA band out (the newer Stitch disclosure design has none). */
+  ctaTitle?: string | null;
 }) {
   return (
     <>
@@ -55,7 +56,7 @@ export function LegalPage({
           </div>
         </div>
       </section>
-      <CtaBand title={ctaTitle} text={LEGAL_CTA.text} href={LEGAL_CTA.primary.href} label={LEGAL_CTA.primary.label} secondary={LEGAL_CTA.secondary} />
+      {ctaTitle !== null && <CtaBand title={ctaTitle} text={LEGAL_CTA.text} href={LEGAL_CTA.primary.href} label={LEGAL_CTA.primary.label} secondary={LEGAL_CTA.secondary} />}
     </>
   );
 }
