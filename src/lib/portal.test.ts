@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeSheetJobs } from "./jobs";
-import { expLabel, fmtSlot, fmtSlotRange, fmtUpdated, workModeLabel } from "./portal";
+import { expLabel, screeningAnswer, fmtSlot, fmtSlotRange, fmtUpdated, workModeLabel } from "./portal";
 
 describe("portal display helpers", () => {
   it("labels experience ranges", () => {
@@ -21,5 +21,18 @@ describe("portal display helpers", () => {
   it("carries the ATS feed's department, work mode and experience onto jobs", () => {
     const [job] = normalizeSheetJobs([{ jobId: "MG-1", role: "Data Engineer", location: "Bengaluru", status: "Open", department: "Engineering", workMode: "hybrid", expMin: 8 }]);
     expect(job).toMatchObject({ department: "Engineering", workMode: "Hybrid", experience: "8+ yrs" });
+  });
+});
+
+describe("screeningAnswer", () => {
+  const q = (kind: "text" | "number" | "yesno", required = true) => ({ id: "q1", question: "Q?", kind, required });
+  it("enforces required answers and kinds", () => {
+    expect(screeningAnswer(q("text"), "  five years ")).toBe("five years");
+    expect(screeningAnswer(q("text"), " ")).toBeNull();
+    expect(screeningAnswer(q("text", false), "")).toBe("");
+    expect(screeningAnswer(q("number"), "4.5")).toBe("4.5");
+    expect(screeningAnswer(q("number"), "four")).toBeNull();
+    expect(screeningAnswer(q("yesno"), "Yes")).toBe("Yes");
+    expect(screeningAnswer(q("yesno"), "maybe")).toBeNull();
   });
 });

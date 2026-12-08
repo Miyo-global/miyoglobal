@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { ScreeningQuestion } from "@/lib/portal";
 import type { JobsResult } from "./jobs";
 
 /**
@@ -114,7 +115,6 @@ export async function atsJob(ref: string): Promise<AtsJobDetail | null> {
   }
 }
 
-export type ScreeningQuestion = { id: string; question: string; kind: "text" | "number" | "yesno"; required: boolean };
 export type AtsJobDetail = {
   ref: string;
   title: string;

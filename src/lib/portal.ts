@@ -84,3 +84,14 @@ export function workModeLabel(mode: string | null | undefined) {
   if (m === "onsite") return "On-site";
   return m === "hybrid" ? "Hybrid" : m === "remote" ? "Remote" : mode!.trim();
 }
+
+export type ScreeningQuestion = { id: string; question: string; kind: "text" | "number" | "yesno"; required: boolean };
+
+/** Checks one screening answer against its question: the trimmed answer, "" for a skipped optional one, or null when invalid. */
+export function screeningAnswer(q: ScreeningQuestion, raw: string): string | null {
+  const a = raw.trim().slice(0, 2000);
+  if (!a) return q.required ? null : "";
+  if (q.kind === "number") return Number.isFinite(Number(a)) ? a : null;
+  if (q.kind === "yesno") return a === "Yes" || a === "No" ? a : null;
+  return a;
+}

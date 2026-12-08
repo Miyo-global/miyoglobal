@@ -3,7 +3,7 @@ import { and, count, eq, gt, lt } from "drizzle-orm";
 import { db } from "./db";
 import { contactRateLimit } from "./db/schema";
 
-export function sameOrigin(req: Request): boolean {
+export function sameOrigin(req: { headers: Pick<Headers, "get"> }): boolean {
   const origin = req.headers.get("origin");
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
   if (!origin || !host) return false;
