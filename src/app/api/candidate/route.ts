@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_ERROR, resumeBytesOk } from "@/lib/resume";
+import { atsLinked, atsUserError, sendToAts } from "@/server/ats";
 import { formsLive } from "@/server/forms";
 import { getBoard } from "@/server/job-board";
 import { sendMail } from "@/server/mail";
@@ -51,6 +53,22 @@ export async function POST(req: Request) {
     const { jobs } = await getBoard();
     job = jobs.find((j) => j.ref === d.job || j.id === d.job || j.slug === d.job) ?? null;
     if (!job) return json({ ok: false, error: "This role is no longer open." }, 410);
+  }
+
+  // Staging with the ATS linked: hand the submission to the ATS (it rate-limits and stores); no site DB row or email.
+  if (atsLinked()) {
+    const opt = (s: string) => s || undefined;
+    const r = await sendToAts({
+      kind: d.kind,
+      submissionId: randomUUID(),
+      candidate: { fullName: d.name, email: d.email, phone: opt(d.phone), location: opt(d.location), note: opt(d.note) },
+      jobRef: job?.ref,
+      cv: { fileName: file.name.slice(0, 120), mimeType: file.type || "application/octet-stream", base64: Buffer.from(bytes).toString("base64") },
+    });
+    if (r.ok) return json({ ok: true, mode: "ats" });
+    const error = atsUserError(r);
+    if (error) return json({ ok: false, error }, r.status);
+    return json({ ok: false, error: "Could not send right now. Please email staffing@miyoglobal.com directly." }, 502);
   }
 
   // Staging: validated end to end, nothing sent, written or uploaded.
