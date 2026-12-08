@@ -201,7 +201,7 @@ const googleNotes: Record<string, string> = {
   error: "Google didn't respond. Try again in a moment.",
 };
 
-/** "Continue with Google" link plus any error passed back from /auth/google/callback. */
+/** "Continue with Google" link plus any error passed back from /api/auth/callback/google. */
 export function GoogleSignIn({ as, next, status }: { as: "candidate" | "company" | "admin"; next?: string; status?: string }) {
   const q = new URLSearchParams({ as, ...(next ? { next } : {}) });
   return (

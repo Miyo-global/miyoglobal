@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     const url = new URL(as === "admin" ? "/admin/login" : "/auth/log-in", req.url);
     url.searchParams.set("google", reason);
     const res = NextResponse.redirect(url);
-    res.cookies.delete({ name: "miyo_g", path: "/auth/google" });
+    res.cookies.delete({ name: "miyo_g", path: "/" });
     return res;
   };
 
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
       code,
       client_id: process.env.GOOGLE_CLIENT_ID ?? "",
       client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-      redirect_uri: new URL("/auth/google/callback", req.url).toString(),
+      redirect_uri: new URL("/api/auth/callback/google", req.url).toString(),
       grant_type: "authorization_code",
     }),
     cache: "no-store",
@@ -52,6 +52,6 @@ export async function GET(req: NextRequest) {
   const dest = saved.next?.startsWith(prefix) ? saved.next : demoAccounts[as].home;
   const res = NextResponse.redirect(new URL(dest, req.url));
   res.cookies.set(COOKIE, as, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 8 });
-  res.cookies.delete({ name: "miyo_g", path: "/auth/google" });
+  res.cookies.delete({ name: "miyo_g", path: "/" });
   return res;
 }

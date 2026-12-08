@@ -16,7 +16,7 @@ export function GET(req: NextRequest) {
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
     client_id: id,
-    redirect_uri: new URL("/auth/google/callback", req.url).toString(),
+    redirect_uri: new URL("/api/auth/callback/google", req.url).toString(),
     response_type: "code",
     scope: "openid email profile",
     state,
@@ -27,7 +27,7 @@ export function GET(req: NextRequest) {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    path: "/auth/google",
+    path: "/",
     maxAge: 600,
   });
   return res;
