@@ -3,7 +3,7 @@ import "server-only";
 /** Candidate "Continue with Google": the site runs the OAuth code flow; the ATS only receives the confirmed email. */
 export const googleEnabled = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 export const GOOGLE_STATE_COOKIE = "mg_google_state";
-export const googleRedirectUri = (origin: string) => `${origin}/api/candidate/google/callback`;
+export const googleRedirectUri = (origin: string) => `${origin}/api/auth/callback/google`;
 
 export function googleAuthUrl(origin: string, state: string) {
   const q = new URLSearchParams({
