@@ -2,6 +2,7 @@
  * Job board model and pure helpers (no I/O, so they are unit-tested). Real roles come from the referral sheet
  * (src/server/jobs.ts); sample roles from src/server/sample-jobs.ts, only when NEXT_PUBLIC_SHOW_SAMPLE_JOBS=true.
  */
+import { expLabel, workModeLabel } from "./portal";
 
 export const SECTORS = [
   { slug: "technology", name: "Technology" },
@@ -65,10 +66,15 @@ export type Job = {
   isSample: boolean;
   /** Which fields were derived from the title or description rather than stated by the source. */
   derived: ("sector" | "type" | "level")[];
+  /** Stated by the ATS feed only (the sheet has none of these). */
+  department?: string;
+  workMode?: string;
+  experience?: string;
 };
 
 export type RawSheetJob = { jobId?: unknown; role?: unknown; location?: unknown; description?: unknown; status?: unknown; createdDate?: unknown; contractType?: unknown; [k: string]: unknown };
 
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v)).trim();
 
 export function slugify(s: string) {
@@ -222,6 +228,9 @@ export function normalizeSheetJobs(rows: RawSheetJob[]): Job[] {
     const stated = statedType(row.contractType);
     const type = stated ?? deriveType(title, description);
     const level = deriveLevel(title);
+    const department = str(row.department);
+    const workMode = workModeLabel(str(row.workMode));
+    const experience = expLabel(num(row.expMin), num(row.expMax));
     out.push({
       id: `${ref}-${n}`,
       ref,
@@ -239,6 +248,9 @@ export function normalizeSheetJobs(rows: RawSheetJob[]): Job[] {
       responsibilities: [],
       requirements: [],
       isSample: false,
+      ...(department ? { department } : {}),
+      ...(workMode ? { workMode } : {}),
+      ...(experience ? { experience } : {}),
       derived: ["sector", ...(stated || type === "not-stated" ? [] : (["type"] as const)), ...(level === "not-stated" ? [] : (["level"] as const))],
     });
   }
