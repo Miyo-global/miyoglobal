@@ -33,6 +33,13 @@ function doPost(e) {
 
 Keep the existing logic after each guard. Redeploy the web app as a new version, then rotate the old public URL by creating a new deployment and putting its `/exec` URL in `REFERRAL_SCRIPT_URL`.
 
+## ATS link (staging only)
+
+Set `ATS_URL` (e.g. `https://ats-staging.miyoglobal.com`) and `ATS_SITE_SECRET` (the same value as the ATS's site secret) on staging only. Never set them on production; with `ATS_URL` unset nothing below runs. Code: `src/server/ats.ts`.
+
+- Jobs: `fetchJobs()` reads `{ATS_URL}/api/site/jobs` (cached 5 minutes) instead of the sheet, and sample roles are not mixed in. The ATS `contractType` feeds the type filter.
+- `/api/candidate` and `/api/referral` validate as usual, then POST to `{ATS_URL}/api/site/intake`, signed with `x-site-timestamp` and `x-site-signature` (hex HMAC-SHA256 of `${timestamp}.${body}`). No email, sheet write or site database row (the ATS rate-limits). The response has `mode: "ats"`; the ATS's 409 (already applied) and 410 (role closed) messages are shown to the visitor, other failures get the usual generic error.
+
 ## Media (Cloudflare R2)
 
 Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_PUBLIC_BUCKET`. Uploads go through the S3 API. With `NEXT_PUBLIC_MEDIA_URL` set, images load from that host and it is added to the CSP; otherwise they are served from `/media/[key]`. `R2_PRIVATE_BUCKET` is reserved and unused. Uploads are capped at 4MB because Vercel functions accept bodies up to 4.5MB.
