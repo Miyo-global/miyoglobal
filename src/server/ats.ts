@@ -179,3 +179,12 @@ export const getMe = cache(async () => {
   if (!r.data) throw new Error(`ats: portal/me returned ${r.status}`);
   return r.data;
 });
+
+/** The signed-in candidate, or null when there is no cookie or the ATS no longer accepts it. */
+export const signedInCandidate = cache(async () => {
+  const session = await candidateSession();
+  return session ? (await atsJson<Me>("/api/site/portal/me", { session })).data : null;
+});
+
+/** With the ATS linked (staging), applying and referring need a candidate signed in with Google. */
+export const needsSignIn = async () => atsLinked() && !(await signedInCandidate());

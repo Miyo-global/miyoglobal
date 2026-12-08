@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/candidate/Logo";
 
-/** Stitch candidate_login_registration header and centred card area, shared by sign in, verify and reset. */
+/** Stitch candidate_login_registration header and centred card area, for candidate sign-in. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const ats = (process.env.ATS_URL ?? "").replace(/\/+$/, "");
   return (

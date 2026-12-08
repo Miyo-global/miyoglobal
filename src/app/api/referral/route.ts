@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_MIME, resumeOk } from "@/lib/resume";
-import { atsLinked, atsUserError, sendToAts } from "@/server/ats";
+import { atsLinked, atsUserError, needsSignIn, sendToAts } from "@/server/ats";
 import { formsLive } from "@/server/forms";
 import { fetchJobs } from "@/server/jobs";
 import { allow, clientIp, sameOrigin, tooLarge } from "@/server/request";
@@ -30,6 +30,7 @@ const json = (data: object, status = 200) => Response.json(data, { status });
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ status: "error", message: "Forbidden" }, 403);
+  if (await needsSignIn()) return json({ status: "error", message: "Please sign in with Google first." }, 401);
 
   if (tooLarge(req, 4_400_000)) return json({ status: "error", message: "Resume must be a PDF or DOCX under 3MB" }, 413);
   const live = formsLive();

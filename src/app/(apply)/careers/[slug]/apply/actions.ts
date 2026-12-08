@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { RESUME_ERROR, resumeBytesOk } from "@/lib/resume";
 import { screeningAnswer } from "@/lib/portal";
-import { atsJob, atsUserError, candidateSession, sendToAts } from "@/server/ats";
+import { atsJob, atsUserError, candidateSession, needsSignIn, sendToAts } from "@/server/ats";
 import { getJob } from "@/server/job-board";
 import { sameOrigin } from "@/server/request";
 
@@ -27,6 +27,7 @@ const fields = z.object({
 /** Validates the four-step form and forwards it to the ATS intake, attached to the signed-in candidate when there is one. */
 export async function submitApplication(_prev: ApplyState, form: FormData): Promise<ApplyState> {
   if (!sameOrigin({ headers: await headers() })) return { ok: false, error: "Forbidden" };
+  if (await needsSignIn()) return { ok: false, error: "Please sign in with Google first." };
   const str = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : "");
   const parsed = fields.safeParse(Object.fromEntries(["slug", "name", "email", "phone", "location", "experienceYears", "expectedCtc", "noticePeriodDays", "linkedinUrl", "consent"].map((k) => [k, str(k)])));
   if (!parsed.success) return { ok: false, error: "Please complete every required field with valid details and give your consent." };

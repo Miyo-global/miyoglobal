@@ -3,6 +3,11 @@ import "server-only";
 /** Candidate "Continue with Google": the site runs the OAuth code flow; the ATS only receives the confirmed email. */
 export const googleEnabled = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 export const GOOGLE_STATE_COOKIE = "mg_google_state";
+export const GOOGLE_NEXT_COOKIE = "mg_google_next";
+
+/** A same-site path to land on after sign-in; anything else (absolute or protocol-relative URLs) is dropped. */
+export const safeNext = (n: unknown) => (typeof n === "string" && /^\/(?![/\\])/.test(n) && n.length <= 300 ? n : null);
+export const loginUrl = (next: string) => `/candidate/login?next=${encodeURIComponent(next)}`;
 export const googleRedirectUri = (origin: string) => `${origin}/api/auth/callback/google`;
 
 export function googleAuthUrl(origin: string, state: string) {

@@ -4,6 +4,8 @@ import { PolicyButton, PolicyModal } from "@/components/referrals/PolicyModal";
 import { ReferralSection } from "@/components/referrals/ReferralSection";
 import { toRole } from "@/components/referrals/types";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { SignInPrompt } from "@/components/candidate/SignInPrompt";
+import { needsSignIn } from "@/server/ats";
 import { getBoard } from "@/server/job-board";
 
 const def: PageDef = {
@@ -38,7 +40,7 @@ const btnPrimary = "inline-flex items-center justify-center px-6 py-3 rounded-DE
 const btnSecondary = "inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change";
 
 export default async function ReferralsPage() {
-  const board = await getBoard();
+  const [board, gated] = await Promise.all([getBoard(), needsSignIn()]);
   const roles = board.jobs.map(toRole);
 
   return (
@@ -129,7 +131,7 @@ export default async function ReferralsPage() {
 
       {/* Open mandates and the referral form */}
       <section id="referral-form" className="bg-surface py-section border-b border-outline-variant" aria-label="Submit a referral">
-        <ReferralSection roles={roles} live={board.live} />
+        {gated ? <SignInPrompt next="/referrals#referral-form" text="Sign in with your Google account to refer a candidate and track your referrals." /> : <ReferralSection roles={roles} live={board.live} />}
       </section>
 
       {/* Closing CTA */}

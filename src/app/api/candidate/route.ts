@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_ERROR, resumeBytesOk } from "@/lib/resume";
-import { atsLinked, atsUserError, sendToAts } from "@/server/ats";
+import { atsLinked, atsUserError, needsSignIn, sendToAts } from "@/server/ats";
 import { formsLive } from "@/server/forms";
 import { getBoard } from "@/server/job-board";
 import { sendMail } from "@/server/mail";
@@ -27,6 +27,7 @@ const line = (s: string) => s.replace(/[\r\n]+/g, " ");
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ ok: false, error: "Forbidden" }, 403);
+  if (await needsSignIn()) return json({ ok: false, error: "Please sign in with Google first." }, 401);
   if (tooLarge(req, MAX_RESUME_BYTES + 64 * 1024)) return json({ ok: false, error: RESUME_ERROR }, 413);
   const live = formsLive();
   const ip = clientIp(req);
