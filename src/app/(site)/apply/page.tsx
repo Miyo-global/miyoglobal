@@ -5,6 +5,8 @@ import { Breadcrumb } from "@/components/marketing/Breadcrumb";
 import { BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2 } from "@/components/marketing/styles";
 import { toRole } from "@/components/referrals/types";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { SignInPrompt } from "@/components/candidate/SignInPrompt";
+import { needsSignIn } from "@/server/ats";
 import { getBoard } from "@/server/job-board";
 
 const def: PageDef = {
@@ -28,7 +30,7 @@ const STEPS = [
 ] as const;
 
 export default async function ApplyPage() {
-  const board = await getBoard();
+  const [board, gated] = await Promise.all([getBoard(), needsSignIn()]);
   const roles = board.jobs.map(toRole);
 
   return (
@@ -83,7 +85,7 @@ export default async function ApplyPage() {
       </section>
 
       <section id="apply-form" className="bg-surface py-section" aria-label="Open roles and application form">
-        <ApplySection roles={roles} live={board.live} />
+        {gated ? <SignInPrompt next="/apply#apply-form" text="Sign in with your Google account to apply and track your applications." /> : <ApplySection roles={roles} live={board.live} />}
       </section>
     </>
   );

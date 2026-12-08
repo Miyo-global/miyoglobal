@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ApplyJobForm } from "@/components/careers/ApplyJobForm";
 import { Logo } from "@/components/candidate/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { statedType, typeName } from "@/lib/jobs";
-import type { Me } from "@/lib/portal";
 import { workModeLabel } from "@/lib/portal";
 import { titleFor } from "@/lib/seo";
-import { atsJob, atsJson, candidateSession } from "@/server/ats";
+import { atsJob, atsLinked, signedInCandidate } from "@/server/ats";
+import { loginUrl } from "@/server/google";
 import { getJob } from "@/server/job-board";
 
 export const dynamic = "force-dynamic";
@@ -26,9 +26,8 @@ export default async function ApplyJobPage({ params }: Props) {
   const { slug } = await params;
   const job = await getJob(slug);
   if (!job) notFound();
-  const [detail, session] = await Promise.all([atsJob(job.ref), candidateSession()]);
-  // Signed in: prefill from the candidate's profile. A stale session just leaves the form empty.
-  const me = session ? (await atsJson<Me>("/api/site/portal/me", { session })).data : null;
+  const [detail, me] = await Promise.all([atsJob(job.ref), signedInCandidate()]);
+  if (atsLinked() && !me) redirect(loginUrl(`/careers/${slug}/apply`));
   const type = statedType(detail?.contractType) ?? (job.type === "not-stated" ? null : job.type);
   const facts = [detail?.city || job.location, type && typeName(type), workModeLabel(detail?.workMode) ?? job.workMode].filter(Boolean).join(" · ");
 
