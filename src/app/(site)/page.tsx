@@ -5,7 +5,7 @@ import { BTN_ACCENT, BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2, TEXT_LI
 import { SitePhoto } from "@/components/marketing/SitePhoto";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { PHOTOS } from "@/content/photos";
-import { APPROACH_POINTS, CASES, CTA_LINE, DEPLOY_CLAIM, HERO_LEAD, HOME_FAQ, INDIA_HUBS, OFFICES, POSITIONING, PROCESS, PROOF, WHY } from "@/content/site";
+import { CASES, CTA_LINE, HERO_LEAD, HOME_FAQ, POSITIONING, PROCESS, PROOF, WHY } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, type PageDef } from "@/lib/meta";
 
 const def: PageDef = {
@@ -56,8 +56,6 @@ const LINES: { title: string; text: string; icon: IconName; iconBox: string; poi
 
 const WHY_ICONS: IconName[] = ["bolt", "verified_user", "badge", "gavel"];
 
-const hq = OFFICES.find((o) => o.slug === "hyderabad")!;
-const uae = OFFICES.find((o) => o.slug === "ras-al-khaimah")!;
 
 export default function HomePage() {
   return (
@@ -83,41 +81,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Hero photo with the delivery footprint panel below it. */}
-          <div className="lg:col-span-6 flex flex-col gap-4">
+          <div className="lg:col-span-6">
             <SitePhoto src={PHOTOS.homeHero.src} alt={PHOTOS.homeHero.alt} ratio="video" priority />
-            <div className="rounded-lg border border-outline-variant bg-primary text-on-primary p-6 flex flex-col gap-6">
-              <div className="flex items-center justify-between gap-4">
-                <p className="font-label text-label-sm uppercase text-accent">Where we deliver</p>
-                <Icon name="public" className="size-6 text-accent" />
-              </div>
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="flex flex-col gap-1">
-                  <dt className="font-label text-label-sm uppercase text-primary-container">{hq.region}</dt>
-                  <dd className="font-headline text-title-lg">{hq.city}</dd>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <dt className="font-label text-label-sm uppercase text-primary-container">{uae.region}</dt>
-                  <dd className="font-headline text-title-lg">{uae.city}</dd>
-                </div>
-                <div className="sm:col-span-2 flex flex-col gap-2">
-                  <dt className="font-label text-label-sm uppercase text-primary-container">India tech hubs</dt>
-                  <dd>
-                    <ul className="flex flex-wrap gap-2">
-                      {INDIA_HUBS.map((h) => (
-                        <li key={h} className="px-3 py-1.5 rounded-DEFAULT border border-on-primary/20 font-label text-label-md">
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
-              <p className="flex items-center gap-2 pt-5 border-t border-on-primary/20 font-body text-body-md">
-                <Icon name="schedule" className="size-5 shrink-0 text-accent" />
-                {DEPLOY_CLAIM}
-              </p>
-            </div>
           </div>
         </div>
       </section>
@@ -245,14 +210,6 @@ export default function HomePage() {
                 Sourced, vetted, deployed, managed
               </h2>
               <p className="font-body text-body-md text-on-surface-variant">Named delivery ownership at every stage, from targeted sourcing to human-in-the-loop QA.</p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3" aria-label="Our approach">
-                {APPROACH_POINTS.map((a) => (
-                  <li key={a} className="flex items-start gap-2.5 font-body text-body-md text-on-surface">
-                    <Icon name="check_circle" className="size-5 shrink-0 mt-0.5 text-primary" />
-                    <span>{a}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
             <div className="lg:col-span-6">
               <SitePhoto src={PHOTOS.homeDelivery.src} alt={PHOTOS.homeDelivery.alt} ratio="video" />

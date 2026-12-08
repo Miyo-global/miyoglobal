@@ -1,7 +1,7 @@
 /**
  * Static blog covers, keyed by post slug. They take precedence over the cover set in Studio,
  * so the blog shows the same covers on every environment (staging has no media bucket).
- * Illustrative, AI-generated images supplied by MIYO on 2026-12-07; swap for real photos when available.
+ * Images supplied by MIYO on 2026-12-07.
  * Files: public/images/blog/<slug>.webp (1600x900) and public/images/blog/og/<slug>.jpg (1200x630).
  */
 export type StaticCover = { url: string; ogUrl: string; alt: string; width: number; height: number };
