@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+const requestHeaders = vi.hoisted(() => ({ current: null as Headers | null }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => undefined }),
+  headers: async () => {
+    if (!requestHeaders.current) throw new Error("outside a request");
+    return requestHeaders.current;
+  },
+}));
 const { atsLinked, atsUserError, sendToAts, signAts } = await import("./ats");
 
 const payload = {
@@ -44,6 +52,20 @@ describe("sendToAts", () => {
     expect(init.body).toBe(JSON.stringify(payload));
     expect(headers["x-site-timestamp"]).toMatch(/^\d{10}$/);
     expect(headers["x-site-signature"]).toBe(signAts("test-secret", headers["x-site-timestamp"], init.body as string));
+  });
+
+  it("sends the visitor IP outside the signature, and the candidate session when given", async () => {
+    vi.stubEnv("ATS_URL", "https://ats.test");
+    vi.stubEnv("ATS_SITE_SECRET", "test-secret");
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ ok: true, applicationCode: "APP-2026-1001" }));
+    vi.stubGlobal("fetch", fetchMock);
+    requestHeaders.current = new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" });
+    await expect(sendToAts(payload, "tok")).resolves.toMatchObject({ ok: true, applicationCode: "APP-2026-1001" });
+    requestHeaders.current = null;
+    const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+    expect(headers["x-site-client-ip"]).toBe("203.0.113.7");
+    expect(headers["x-candidate-session"]).toBe("tok");
+    expect(headers["x-site-signature"]).toBe(signAts("test-secret", headers["x-site-timestamp"], JSON.stringify(payload)));
   });
 
   it("passes on only the candidate-facing 409 / 410 messages", async () => {

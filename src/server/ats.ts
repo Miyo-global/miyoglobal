@@ -1,9 +1,11 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { ScreeningQuestion } from "@/lib/portal";
+import { cache } from "react";
+import type { Me, ScreeningQuestion } from "@/lib/portal";
 import type { JobsResult } from "./jobs";
+import { clientIp } from "./request";
 
 /**
  * Staging-only link to the ATS. With ATS_URL unset (production) nothing here runs and the site behaves as before.
@@ -48,6 +50,16 @@ export type AtsIntake = {
 
 export type AtsReply = { status: number; ok: boolean; error?: string; applicationCode?: string };
 
+/** The visitor's IP (for the ATS's per-visitor rate limits); null outside a request. Not part of the signed body. */
+async function visitorIp(): Promise<string | null> {
+  try {
+    const ip = clientIp({ headers: await headers() });
+    return ip === "unknown" ? null : ip;
+  } catch {
+    return null;
+  }
+}
+
 type Method = "GET" | "POST" | "PATCH";
 type CallOpts = { method?: Method; body?: unknown; session?: string };
 
@@ -60,6 +72,7 @@ export async function atsFetch(path: string, { method = "GET", body, session }: 
   }
   const raw = body === undefined ? "" : JSON.stringify(body);
   const ts = String(Math.floor(Date.now() / 1000));
+  const ip = await visitorIp();
   const res = await fetch(`${base()}${path}`, {
     method,
     headers: {
@@ -67,6 +80,7 @@ export async function atsFetch(path: string, { method = "GET", body, session }: 
       "x-site-timestamp": ts,
       "x-site-signature": signAts(secret, ts, raw),
       ...(session ? { "x-candidate-session": session } : {}),
+      ...(ip ? { "x-site-client-ip": ip } : {}),
     },
     body: raw || undefined,
     cache: "no-store",
@@ -158,3 +172,10 @@ export async function portal<T>(path: string, opts: Omit<CallOpts, "session"> = 
   if (r.status === 401) redirect("/candidate/login");
   return r;
 }
+
+/** The signed-in candidate's dashboard data, shared by the portal layout and page within one request. Throws when the ATS is down. */
+export const getMe = cache(async () => {
+  const r = await portal<Me>("/api/site/portal/me");
+  if (!r.data) throw new Error(`ats: portal/me returned ${r.status}`);
+  return r.data;
+});
