@@ -85,7 +85,7 @@ export default async function ApplyPage() {
       </section>
 
       <section id="apply-form" className="bg-surface py-section" aria-label="Open roles and application form">
-        {gated ? <SignInPrompt next="/apply#apply-form" text="Sign in with your Google account to apply and track your applications." /> : <ApplySection roles={roles} live={board.live} />}
+        {gated ? <SignInPrompt next="/apply#apply-form" text="Sign in with Google or your email to apply and track your applications." /> : <ApplySection roles={roles} live={board.live} />}
       </section>
     </>
   );

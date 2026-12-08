@@ -8,7 +8,7 @@ export function SignInPrompt({ next, text }: { next: string; text: string }) {
         <h2 className="font-headline text-title-lg text-on-surface">Sign in to continue</h2>
         <p className="font-body text-body-sm text-on-surface-variant">{text}</p>
         <a href={loginUrl(next)} className="inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
-          Continue with Google
+          Sign in
         </a>
       </div>
     </div>

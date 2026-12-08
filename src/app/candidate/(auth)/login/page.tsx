@@ -7,13 +7,13 @@ import { googleEnabled, safeNext } from "@/server/google";
 
 export const metadata: Metadata = { title: { absolute: "Candidate Login | MIYO Global" }, alternates: { canonical: "/candidate/login" } };
 
-export default async function CandidateLoginPage({ searchParams }: { searchParams: Promise<{ google?: string; next?: string }> }) {
-  const { google, next } = await searchParams;
+export default async function CandidateLoginPage({ searchParams }: { searchParams: Promise<{ google?: string; link?: string; next?: string }> }) {
+  const { google, link, next } = await searchParams;
   if (await signedInCandidate()) redirect(safeNext(next) ?? "/candidate");
   return (
     <>
       <AuthIntro title="Candidate Portal" text="Sign in to apply, refer, track applications, and manage your profile." />
-      <LoginPanel google={googleEnabled()} googleFailed={google === "failed"} next={safeNext(next)} />
+      <LoginPanel google={googleEnabled()} googleFailed={google === "failed"} linkFailed={link === "failed"} next={safeNext(next)} />
     </>
   );
 }

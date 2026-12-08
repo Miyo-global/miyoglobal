@@ -131,7 +131,7 @@ export default async function ReferralsPage() {
 
       {/* Open mandates and the referral form */}
       <section id="referral-form" className="bg-surface py-section border-b border-outline-variant" aria-label="Submit a referral">
-        {gated ? <SignInPrompt next="/referrals#referral-form" text="Sign in with your Google account to refer a candidate and track your referrals." /> : <ReferralSection roles={roles} live={board.live} />}
+        {gated ? <SignInPrompt next="/referrals#referral-form" text="Sign in with Google or your email to refer a candidate and track your referrals." /> : <ReferralSection roles={roles} live={board.live} />}
       </section>
 
       {/* Closing CTA */}
