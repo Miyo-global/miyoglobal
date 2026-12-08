@@ -95,3 +95,5 @@ export function screeningAnswer(q: ScreeningQuestion, raw: string): string | nul
   if (q.kind === "yesno") return a === "Yes" || a === "No" ? a : null;
   return a;
 }
+
+export const DOC_KIND: Record<string, string> = { cv: "Resume", cover_letter: "Cover Letter", certificate: "Certificate" };
