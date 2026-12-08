@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { FaqSection } from "@/components/marketing/FaqSection";
@@ -5,7 +6,7 @@ import { BTN_ACCENT, BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2, TEXT_LI
 import { SitePhoto } from "@/components/marketing/SitePhoto";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { PHOTOS } from "@/content/photos";
-import { CASES, CTA_LINE, HERO_LEAD, HOME_FAQ, POSITIONING, PROCESS, PROOF, WHY } from "@/content/site";
+import { CASES, CTA_LINE, HERO_LEAD, DEPLOY_CLAIM, HOME_FAQ, INDIA_HUBS, POSITIONING, PROCESS, PROOF, WHY } from "@/content/site";
 import { defineMeta, faqNode, pageGraph, type PageDef } from "@/lib/meta";
 
 const def: PageDef = {
@@ -18,6 +19,9 @@ const def: PageDef = {
 };
 
 export const metadata = defineMeta(def);
+
+/** Hero checklist: claims already stated elsewhere on the site. */
+const HERO_POINTS = ["GCC build-outs and technology talent", "Managed digital delivery with human-in-the-loop QA", "Under your brand, inside your process"];
 
 const CAPABILITY_CHIPS = [
   "GCC & Captive Centres",
@@ -63,14 +67,26 @@ export default function HomePage() {
       <JsonLd data={pageGraph(def, [faqNode(def.path, HOME_FAQ)])} />
 
       {/* Hero */}
-      <section className="bg-surface py-section lg:py-section-lg border-b border-outline-variant" aria-labelledby="home-title">
-        <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-12 items-center`}>
+      <section className="relative overflow-hidden bg-surface pt-section pb-12 lg:pt-section-lg lg:pb-16" aria-labelledby="home-title">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-0 h-[560px] w-[760px] rounded-full bg-accent/10 blur-3xl" />
+        <div className={`${CONTAINER} relative grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center`}>
           <div className="lg:col-span-6 flex flex-col gap-6">
-            <span className={EYEBROW}>{POSITIONING}</span>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-3 py-1.5 font-label text-label-sm text-on-surface">
+              <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+              {POSITIONING}
+            </span>
             <h1 id="home-title" className="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
               Build teams that own outcomes
             </h1>
             <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">{HERO_LEAD}</p>
+            <ul className="flex flex-col gap-3" aria-label="What we deliver">
+              {HERO_POINTS.map((p) => (
+                <li key={p} className="flex items-center gap-3 font-body text-body-md text-on-surface">
+                  <Icon name="check_circle" className="size-5 shrink-0 text-accent" />
+                  {p}
+                </li>
+              ))}
+            </ul>
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link href="/contact" data-event="cta_lets_talk" className={BTN_PRIMARY}>
                 Get started
@@ -79,10 +95,40 @@ export default function HomePage() {
                 Explore staffing solutions
               </Link>
             </div>
+            <p className="font-body text-body-sm text-on-surface-variant">Start with a pilot role, a managed pod, or a GCC conversation.</p>
           </div>
 
           <div className="lg:col-span-6">
-            <SitePhoto src={PHOTOS.homeHero.src} alt={PHOTOS.homeHero.alt} ratio="video" priority />
+            <div className="relative px-2 pt-16 pb-14 sm:px-6 sm:pt-6 sm:pb-8">
+              <div className="relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low shadow-xl aspect-[4/3]">
+                <Image src={PHOTOS.homeHero.src} alt={PHOTOS.homeHero.alt} fill priority placeholder="blur" sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+              </div>
+              <div className="absolute left-0 top-0 flex max-w-[10rem] flex-col gap-1 rounded-lg bg-primary p-3 sm:max-w-[13rem] sm:p-4 text-on-primary shadow-lg">
+                <Icon name="translate" className="hidden size-5 text-accent sm:block" />
+                <p className="font-headline text-headline-sm tabular-nums">120+</p>
+                <p className="font-body text-body-sm text-primary-container">Languages in digital delivery</p>
+              </div>
+              <div className="absolute bottom-0 right-0 flex max-w-[16rem] items-center gap-3 rounded-lg border border-outline-variant bg-surface p-3.5 shadow-lg">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15">
+                  <Icon name="schedule" className="size-5 text-on-surface" />
+                </span>
+                <p className="font-body text-body-sm text-on-surface">{DEPLOY_CLAIM}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Delivery locations strip (no client logos are published) */}
+        <div className={`${CONTAINER} relative mt-12 lg:mt-16`}>
+          <div className="flex flex-col items-center gap-5 border-t border-outline-variant pt-8 md:flex-row md:justify-between">
+            <p className="font-label text-label-sm uppercase text-on-surface-variant">Delivering from</p>
+            <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 md:gap-x-10">
+              {[...INDIA_HUBS, "Ras Al Khaimah"].map((c) => (
+                <li key={c} className="font-headline text-title-lg text-on-surface-variant">
+                  {c}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
