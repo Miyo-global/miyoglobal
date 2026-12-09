@@ -6,6 +6,7 @@ export const capabilities = {
   manageTaxonomy: ["admin", "editor"],
   deletePosts: ["admin"],
   customJsonLd: ["admin"],
+  customHtml: ["admin"],
   manageUsers: ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 

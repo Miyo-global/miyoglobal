@@ -18,6 +18,7 @@ import { checkLinksAction, deletePostAction, savePostAction } from "../../action
 import { useUi } from "../../../ui";
 import { useLeaveGuard } from "../../leave-guard";
 import { MediaPicker, type MediaItem } from "../../media-picker";
+import { HtmlBlock } from "./html-block";
 
 type Opt = { id: number; name: string };
 type Props = {
@@ -95,6 +96,7 @@ export function PostEditor(props: Props) {
       BodyImage,
       TableKit.configure({ table: { resizable: false } }),
       NoMarkCarry,
+      HtmlBlock.configure({ admin: props.isAdmin }),
     ],
     content: props.initial.content,
     // ponytail: fixed top margin keeps the caret clear of the sticky topbar + editor bar + toolbar; measure them if it ever falls short.
@@ -299,6 +301,7 @@ export function PostEditor(props: Props) {
               {btn("Link", !!tb?.link, editLink)}
               {btn("Image", false, () => setPicker("body"))}
               {btn("Table", !!table, () => setTable(table ? null : { rows: 3, cols: 3, header: true }))}
+              {props.isAdmin && btn("HTML", false, () => editor?.chain().focus().insertContent({ type: "htmlBlock", attrs: { code: "<!-- HTML, CSS and JavaScript -->\n" } }).run(), "Custom HTML / Script block")}
               {btn("Undo", false, () => editor?.chain().focus().undo().run())}
               {btn("Redo", false, () => editor?.chain().focus().redo().run())}
             </div>

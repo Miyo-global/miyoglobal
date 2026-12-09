@@ -6,6 +6,9 @@ import { headingIds, renderHtml, wordCount, type Doc } from "@/lib/content";
 import { absolute, jsonLdScript, parseCustomJsonLd, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { related, type PostData } from "@/server/services/public";
 
+// Grows each custom HTML frame to the height its content reports (see htmlBlockFrame); only the frame's own window counts.
+const FRAME_RESIZE = `addEventListener("message",function(e){var h=e.data&&e.data.miyoHtmlHeight;if(typeof h!=="number")return;document.querySelectorAll("iframe.b-html").forEach(function(f){if(f.contentWindow===e.source)f.style.height=Math.min(Math.max(h,40),20000)+"px"})})`;
+
 /** `preview`: rendered on the admin host, so site links point at NEXT_PUBLIC_SITE_URL instead of relative paths. */
 export async function PostView({ data, preview = false }: { data: PostData; preview?: boolean }) {
   const { post, author, reviewer, cover, categoryName, categorySlug, tags } = data;
@@ -100,6 +103,7 @@ export async function PostView({ data, preview = false }: { data: PostData; prev
             <div className="b-quick"><b>Quick answer</b>{post.quickAnswer}</div>
           )}
           <div className="b-body" dangerouslySetInnerHTML={{ __html: html }} />
+          {html.includes('class="b-html"') && <script dangerouslySetInnerHTML={{ __html: FRAME_RESIZE }} />}
           {post.faq.length > 0 && (
             <section className="b-box b-faq" aria-labelledby="faq">
               <h2 id="faq">Frequently asked questions</h2>

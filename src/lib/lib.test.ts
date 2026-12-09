@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseBlogPath } from "./blog-path";
-import { canonical, headingIds, isPublished, readingMinutes, renderHtml, safeUrl, sanitizeDoc, wordCount, type Doc } from "./content";
+import { canonical, headingIds, htmlBlocks, isPublished, readingMinutes, renderHtml, safeUrl, sanitizeDoc, wordCount, type Doc } from "./content";
 import { checkHealth } from "./health";
 import { planRedirect } from "./redirects";
 import { fromIstInput, toIstInput } from "./ist";
@@ -262,5 +262,26 @@ describe("blog name (MG-217)", () => {
   it("uses one name for the title and structured data", () => {
     expect(BLOG_NAME).toBe("MIYO Journal");
     expect(BLOG_TITLE).toBe("MIYO Journal | MIYO Global");
+  });
+});
+
+describe("custom HTML block", () => {
+  const block = (code: unknown) => ({ type: "doc", content: [{ type: "htmlBlock", attrs: { code, evil: 1 } }] });
+  it("survives sanitize (save + reload) with its code intact", () => {
+    const code = '<div id="x"></div><style>#x{color:red}</style><script>document.getElementById("x").textContent="hi"</script>';
+    expect(sanitizeDoc(block(code))).toEqual({ type: "doc", content: [{ type: "htmlBlock", attrs: { code } }] });
+    expect(sanitizeDoc(block("  "))).toEqual({ type: "doc", content: [] });
+  });
+  it("lists block code so the save gate can spot changes", () => {
+    expect(htmlBlocks(block("<b>a</b>") as Doc)).toEqual(["<b>a</b>"]);
+    expect(htmlBlocks({ type: "doc", content: [] })).toEqual([]);
+  });
+  it("renders as a sandboxed srcdoc iframe without same-origin, code escaped", () => {
+    const html = renderHtml(block('<script>alert("x")</script>') as Doc);
+    expect(html).toMatch(/^<iframe class="b-html"[^>]* sandbox="allow-scripts [^"]*"[^>]* srcdoc="/);
+    expect(html).not.toContain("allow-same-origin");
+    expect(html).not.toContain("allow-top-navigation");
+    expect(html).not.toContain("<script>alert");
+    expect(html).toContain("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;");
   });
 });

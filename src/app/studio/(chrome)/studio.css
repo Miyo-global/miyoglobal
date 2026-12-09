@@ -301,3 +301,9 @@
   .studio .editor-bar .row.nowrap{flex-wrap:wrap}
   .studio .cards{grid-template-columns:1fr}
 }
+
+/* Custom HTML / Script block in the post editor */
+.tiptap .html-block { margin: 16px 0; padding: 12px; border: 1px dashed currentColor; border-radius: 8px; }
+.tiptap .html-block-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; font-size: 13px; }
+.tiptap .html-block-head span { opacity: 0.7; flex: 1; }
+.tiptap .html-block.ProseMirror-selectednode { outline: 2px solid #c9a227; }
