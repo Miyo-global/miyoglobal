@@ -1,0 +1,76 @@
+import { redirect } from 'next/navigation'
+import { pageUser } from '@/server/auth/session'
+import { homeFor } from '@/server/auth/token'
+import { onboardingState } from '@/server/services/onboarding'
+import { db } from '@/server/db'
+import { DemoBanner } from '@/components/ui/DemoBanner'
+import { ToastProvider } from '@/components/ui/Toast'
+import { Wordmark } from '@/components/shell/Wordmark'
+import { CandidateOnboarding } from './CandidateOnboarding'
+import { CompanyOnboarding } from './CompanyOnboarding'
+
+export const metadata = { title: 'Set up' }
+export const dynamic = 'force-dynamic'
+
+export default async function OnboardingPage() {
+  const u = await pageUser(undefined, { allowOnboarding: true })
+  if (u.role === 'ADMIN') redirect('/admin')
+  if (u.onboardingStep === 'DONE') redirect(homeFor(u.role))
+  if (u.role === 'RECRUITER' && (await db.companyMember.findFirst({ where: { userId: u.id } })))
+    redirect('/r/home')
+  const state = await onboardingState(u)
+  const skills = await db.skill.findMany({
+    orderBy: { name: 'asc' },
+    select: { id: true, name: true, hasExam: true },
+  })
+  return (
+    <ToastProvider>
+      <DemoBanner name={u.fullName} role={u.role} />
+      <header className="mx-auto flex h-14 max-w-candidate items-center px-4">
+        <Wordmark href="/onboarding" />
+      </header>
+      <main id="main" className="mx-auto max-w-candidate px-4 pb-16 pt-4">
+        {u.role === 'CANDIDATE' ? (
+          <CandidateOnboarding
+            initialStep={state.step}
+            fullName={u.fullName}
+            draft={
+              'draft' in state && state.draft
+                ? {
+                    firstName: state.draft.firstName,
+                    lastName: state.draft.lastName,
+                    currentTitle: state.draft.currentTitle,
+                    roleFamily: state.draft.roleFamily,
+                    yearsExperience: state.draft.yearsExperience,
+                    city: state.draft.city,
+                    country: state.draft.country,
+                    openTo: (() => {
+                      const o = (state.draft.openToCountries as string[]) ?? []
+                      return o.length > 1 ? 'BOTH' : (o[0] ?? state.draft.country)
+                    })(),
+                    skills: state.draft.skills.map((s) => ({
+                      skillId: s.skillId,
+                      name: s.skill.name,
+                      hasExam: s.skill.hasExam,
+                      level: s.level,
+                      years: s.years,
+                    })),
+                    payCurrency: state.draft.expectedPayCurrency,
+                  }
+                : null
+            }
+            catalog={skills}
+          />
+        ) : (
+          <CompanyOnboarding
+            email={u.email}
+            domain={'domain' in state ? (state.domain ?? '') : ''}
+            freeMail={'freeMail' in state ? !!state.freeMail : false}
+            taken={'taken' in state ? (state.taken ?? null) : null}
+            defaultCountry={u.country === 'AE' ? 'AE' : 'IN'}
+          />
+        )}
+      </main>
+    </ToastProvider>
+  )
+}

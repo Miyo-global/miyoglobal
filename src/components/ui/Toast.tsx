@@ -16,11 +16,22 @@ type Ctx = { show: (text: string, opts?: Partial<Omit<Toast, 'id' | 'text'>>) =>
 const ToastCtx = createContext<Ctx>({ show: () => {} })
 export const useToast = () => useContext(ToastCtx)
 
+export function flashNext(text: string) {
+  sessionStorage.setItem('miyo_flash', text)
+}
+
 /** One toast at a time; 4 s, errors stay until dismissed (DESIGN_SYSTEM §7.12). */
 export function ToastProvider({ children, initial }: { children: React.ReactNode; initial?: string | null }) {
   const [toast, setToast] = useState<Toast | null>(initial ? { id: 1, text: initial, tone: 'info' } : null)
   const show = useCallback<Ctx['show']>((text, opts = {}) => {
     setToast({ id: Date.now(), text, tone: opts.tone ?? 'info', action: opts.action, ms: opts.ms })
+  }, [])
+  useEffect(() => {
+    const flash = sessionStorage.getItem('miyo_flash')
+    if (flash) {
+      sessionStorage.removeItem('miyo_flash')
+      setToast({ id: Date.now(), text: flash, tone: 'info' })
+    }
   }, [])
   useEffect(() => {
     if (!toast || toast.tone === 'error') return

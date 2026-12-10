@@ -55,33 +55,24 @@ export function ScoreCard({
       </div>
       {s.answeredInText && <p className="mt-1 text-body-sm text-stone-600">Answered in text</p>}
       {s.rubric && s.rubric.length > 0 && (
-        <table className="mt-4 w-full text-left text-body-sm">
-          <thead className="sr-only">
-            <tr>
-              <th>Criterion</th>
-              <th>Score out of 5</th>
-              <th>Evidence</th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.rubric.map((r) => (
-              <tr key={r.key} className="border-t border-stone-200 align-top">
-                <td className="w-40 py-3 pr-3 font-medium text-stone-800">{r.label}</td>
-                <td className="w-24 py-3 pr-3">
-                  <span className="flex gap-1" aria-label={`${r.score} of 5`}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <span
-                        key={n}
-                        className={cn('h-2 w-2', n <= r.score ? 'bg-navy-900' : 'bg-stone-200')}
-                      />
-                    ))}
-                  </span>
-                </td>
-                <td className="py-3 text-stone-700">&ldquo;{r.evidence}&rdquo;</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <dl className="mt-4">
+          {s.rubric.map((r) => (
+            <div
+              key={r.key}
+              className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-stone-200 py-3 sm:grid-cols-[160px_72px_1fr]"
+            >
+              <dt className="text-body-sm font-medium text-stone-800">{r.label}</dt>
+              <dd className="flex items-center gap-1 sm:pt-1.5" aria-label={`${r.score} of 5`}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <span key={n} className={cn('h-2 w-2', n <= r.score ? 'bg-navy-900' : 'bg-stone-200')} />
+                ))}
+              </dd>
+              <dd className="col-span-2 text-body-sm text-stone-700 sm:col-span-1">
+                &ldquo;{r.evidence}&rdquo;
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
       {(integrity || footer) && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-stone-200 pt-3 text-body-sm">
