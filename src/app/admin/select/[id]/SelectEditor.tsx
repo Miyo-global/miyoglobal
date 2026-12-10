@@ -230,7 +230,7 @@ function EntryEditor({
     else toast.show(`${e.name} saved.`)
   }
   return (
-    <Card>
+    <Card testId="entry-editor">
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-mono text-h3 text-stone-600">#{v.rank}</span>
         <p className="font-semibold text-ink">{e.name}</p>

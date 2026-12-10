@@ -143,7 +143,7 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
       {ready && (
         <section className="space-y-4">
           <div className="rounded-lg border border-gold-300 bg-gold-50 p-4">
-            <p className="text-overline uppercase text-gold-700">
+            <p className="text-overline uppercase text-stone-700">
               MIYO SELECT · Shortlist for {r.role.title}
             </p>
             <p className="text-body-sm text-stone-700">

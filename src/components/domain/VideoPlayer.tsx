@@ -211,7 +211,7 @@ export function VideoPlayer({
           <Captions size={18} strokeWidth={1.5} />
         </button>
         <button
-          aria-label={`Playback speed ${rate}x`}
+          aria-label={`Playback speed ${rate}×`}
           className="h-11 w-11 rounded-md font-mono text-[12px] hover:bg-white/10"
           onClick={() => setRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
         >

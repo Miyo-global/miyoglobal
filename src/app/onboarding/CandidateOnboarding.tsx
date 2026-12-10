@@ -282,7 +282,7 @@ export function CandidateOnboarding({
                       }}
                     >
                       {s.name}
-                      {s.hasExam && <span className="text-body-sm text-gold-700">Exam available</span>}
+                      {s.hasExam && <span className="text-body-sm text-stone-700">Exam available</span>}
                     </button>
                   </li>
                 ))
@@ -296,7 +296,7 @@ export function CandidateOnboarding({
                   <p className="font-semibold text-ink">
                     {s.name}{' '}
                     {s.hasExam && (
-                      <span className="ml-1 text-body-sm font-normal text-gold-700">Exam available</span>
+                      <span className="ml-1 text-body-sm font-normal text-stone-700">Exam available</span>
                     )}
                   </p>
                   <button

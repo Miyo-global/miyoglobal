@@ -115,7 +115,7 @@ export function SwipeCard({
               {card.displayName}
             </button>
             {card.interested && (
-              <span className="inline-flex h-6 items-center rounded-sm border border-gold-600 px-2 text-label text-gold-700">
+              <span className="inline-flex h-6 items-center rounded-sm border border-gold-600 px-2 text-label text-navy-900">
                 Interested in this role
               </span>
             )}

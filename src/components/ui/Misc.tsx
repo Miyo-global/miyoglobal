@@ -5,13 +5,20 @@ export function Card({
   children,
   className,
   as: As = 'section',
+  testId,
 }: {
   children: React.ReactNode
   className?: string
   as?: 'section' | 'div' | 'article'
+  testId?: string
 }) {
   return (
-    <As className={cn('rounded-lg border border-stone-200 bg-white p-4 sm:p-6', className)}>{children}</As>
+    <As
+      data-testid={testId}
+      className={cn('rounded-lg border border-stone-200 bg-white p-4 sm:p-6', className)}
+    >
+      {children}
+    </As>
   )
 }
 

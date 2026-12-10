@@ -38,7 +38,7 @@ export default function Landing() {
       <PublicHeader />
       <main id="main">
         <section className="mx-auto max-w-content px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
-          <p className="text-overline uppercase text-gold-700">MIYO beta · India and the UAE</p>
+          <p className="text-overline uppercase text-stone-600">MIYO beta · India and the UAE</p>
           <h1 className="mt-3 max-w-3xl font-serif text-display-xl-m text-navy-900 sm:text-display-xl">
             Hire from a 60-second pitch, not a CV.
           </h1>
@@ -64,7 +64,7 @@ export default function Landing() {
               <ol className="mt-6 space-y-6">
                 {STEPS_C.map(([t, d], i) => (
                   <li key={t} className="flex gap-4">
-                    <span className="font-mono text-h3 text-gold-700">{i + 1}</span>
+                    <span className="font-mono text-h3 text-navy-900">{i + 1}</span>
                     <div>
                       <h3 className="text-h3 text-ink">{t}</h3>
                       <p className="mt-1 max-w-prose text-body text-stone-700">{d}</p>

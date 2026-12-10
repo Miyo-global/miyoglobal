@@ -1,4 +1,11 @@
-import { test as base, expect, type APIRequestContext, type Browser, type Page, type TestInfo } from '@playwright/test'
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type Page,
+  type TestInfo,
+} from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { PrismaClient } from '@prisma/client'
 import { mkdirSync } from 'node:fs'

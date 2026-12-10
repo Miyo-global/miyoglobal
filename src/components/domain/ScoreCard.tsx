@@ -64,10 +64,12 @@ export function ScoreCard({
               className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-stone-200 py-3 sm:grid-cols-[160px_72px_1fr]"
             >
               <dt className="text-body-sm font-medium text-stone-800">{r.label}</dt>
-              <dd className="flex items-center gap-1 sm:pt-1.5" aria-label={`${r.score} of 5`}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <span key={n} className={cn('h-2 w-2', n <= r.score ? 'bg-navy-900' : 'bg-stone-200')} />
-                ))}
+              <dd className="sm:pt-1.5">
+                <span role="img" className="flex items-center gap-1" aria-label={`${r.score} of 5`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <span key={n} className={cn('h-2 w-2', n <= r.score ? 'bg-navy-900' : 'bg-stone-200')} />
+                  ))}
+                </span>
               </dd>
               <dd className="col-span-2 text-body-sm text-stone-700 sm:col-span-1">
                 &ldquo;{r.evidence}&rdquo;

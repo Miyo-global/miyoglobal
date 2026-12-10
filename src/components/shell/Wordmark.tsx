@@ -23,7 +23,7 @@ export function Wordmark({
       <span
         className={cn(
           'font-sans text-label font-medium uppercase tracking-[0.08em]',
-          light ? 'text-gold-300' : 'text-gold-700',
+          light ? 'text-gold-300' : 'text-stone-600',
         )}
       >
         beta

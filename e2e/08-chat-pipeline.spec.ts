@@ -22,7 +22,9 @@ test('M3 reply timer, first message and live delivery', async ({ page, browser }
   await page.getByLabel('Message').fill('Hi Karthik, Sneha here. Free for a call on Thursday?')
   await page.getByRole('button', { name: 'Send' }).click()
   await expect(banner).toHaveCount(0)
-  await expect(cand.getByRole('log').getByText('Hi Karthik, Sneha here. Free for a call on Thursday?')).toBeVisible({ timeout: 5_000 })
+  await expect(
+    cand.getByRole('log').getByText('Hi Karthik, Sneha here. Free for a call on Thursday?'),
+  ).toBeVisible({ timeout: 5_000 })
   const m = await db.match.findUniqueOrThrow({ where: { id: m3 } })
   expect(m.stage).toBe('CHATTING')
   expect(m.companyFirstReplyAt).not.toBeNull()
@@ -35,9 +37,16 @@ test('video question from Omar, answered by Aisha on camera', async ({ page, bro
   await loginAs(page, 'rec-omar')
   await page.goto(`/r/matches/${m7}`)
   await page.getByRole('button', { name: 'Video question' }).click()
-  await page.getByRole('dialog').getByLabel('Question').fill('Show us how you would structure a Playwright suite for a warehouse app.')
+  await page
+    .getByRole('dialog')
+    .getByLabel('Question')
+    .fill('Show us how you would structure a Playwright suite for a warehouse app.')
   await page.getByRole('dialog').getByRole('button', { name: 'Send question' }).click()
-  await expect(page.getByRole('log').getByText('Show us how you would structure a Playwright suite for a warehouse app.')).toBeVisible()
+  await expect(
+    page
+      .getByRole('log')
+      .getByText('Show us how you would structure a Playwright suite for a warehouse app.'),
+  ).toBeVisible()
   const aisha = await newPage(browser)
   await loginAs(aisha, 'cand-aisha')
   await aisha.goto(`/c/matches/${m7}`)
@@ -72,7 +81,9 @@ test('interview proposal, slot pick, .ics and IST system message', async ({ page
   await priya.goto(`/c/matches/${m10}`)
   await priya.getByTestId('interview-card').getByRole('radio').last().check()
   await priya.getByRole('button', { name: 'Pick this time' }).click()
-  await expect(priya.getByRole('log').getByText(/Interview confirmed: \w{3} \d+ \w{3}, 15:30 IST, 45 min, video call\./)).toBeVisible()
+  await expect(
+    priya.getByRole('log').getByText(/Interview confirmed: \w{3} \d+ \w{3}, 15:30 IST, 45 min, video call\./),
+  ).toBeVisible()
   const dl = priya.waitForEvent('download')
   await priya.getByRole('link', { name: 'Add to calendar (.ics)' }).click()
   expect((await dl).suggestedFilename()).toBe('miyo-interview-MG-0103.ics')
@@ -90,13 +101,18 @@ test('pipeline moves by drag on desktop and by menu on mobile', async ({ page },
   await page.goto('/r/pipeline')
   await shot(page, ti, 'recruiter', '05-pipeline-board')
   if (isMobile(ti)) {
-    await page.getByTestId(`pipeline-card-${m7}`).getByLabel(/Move .* to/).selectOption('INTERVIEWED')
+    await page
+      .getByTestId(`pipeline-card-${m7}`)
+      .getByLabel(/Move .* to/)
+      .selectOption('INTERVIEWED')
     await page.getByRole('dialog').getByRole('button', { name: 'Move' }).click()
   } else {
     await page.getByTestId(`pipeline-card-${m7}`).dragTo(page.getByTestId('stage-column-INTERVIEWED'))
     await expect(page.getByText('Aisha Siddiqui moved to Interviewed.')).toBeVisible()
   }
-  await expect.poll(async () => (await db.match.findUniqueOrThrow({ where: { id: m7 } })).stage).toBe('INTERVIEWED')
+  await expect
+    .poll(async () => (await db.match.findUniqueOrThrow({ where: { id: m7 } })).stage)
+    .toBe('INTERVIEWED')
   await page.goto('/r/pipeline?view=list')
   await shot(page, ti, 'recruiter', '06-pipeline-list')
 })

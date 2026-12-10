@@ -53,10 +53,10 @@ export function SkillBadge({
     <span
       title={source}
       aria-label={source ? `${name} verified. ${source}` : `${name} verified`}
-      className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-sm border border-gold-300 bg-gold-100 px-2 text-label text-gold-700"
+      className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-sm border border-gold-300 bg-gold-100 px-2 text-label text-ink"
     >
       {name}
-      <Check size={16} strokeWidth={1.5} aria-hidden />
+      <Check size={16} strokeWidth={1.5} className="text-gold-700" aria-hidden />
     </span>
   )
 }

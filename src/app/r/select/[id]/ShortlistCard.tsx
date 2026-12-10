@@ -61,7 +61,7 @@ export function ShortlistCard({
     window.location.reload()
   }
   return (
-    <Card>
+    <Card testId="shortlist-card">
       <div className="grid gap-5 md:grid-cols-[220px_1fr]">
         <VideoPlayer
           src={v.pitch?.videoUrl ?? null}

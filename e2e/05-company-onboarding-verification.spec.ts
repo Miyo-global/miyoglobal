@@ -16,7 +16,10 @@ test('Fatima creates Dunecrest and auto-passes with RAK DAO', async ({ page }, t
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByRole('button', { name: 'Start verification' }).click()
   await page.waitForURL(/\/r\/company\/verify$/)
-  const c = await db.company.findUniqueOrThrow({ where: { domain: 'dunecrest.example' }, include: { subscription: { include: { plan: true } } } })
+  const c = await db.company.findUniqueOrThrow({
+    where: { domain: 'dunecrest.example' },
+    include: { subscription: { include: { plan: true } } },
+  })
   expect(c.entityType).toBe('UAE_FREE_ZONE')
   expect(c.billingCurrency).toBe('AED')
   expect(c.subscription?.plan.code).toBe('FREE')
@@ -38,7 +41,10 @@ test('Fatima creates Dunecrest and auto-passes with RAK DAO', async ({ page }, t
   await expect(page.getByTestId('unlocks-remaining')).toHaveText('5')
 })
 
-test('a cancelled GSTIN goes to manual review; a short GSTIN shows the exact error', async ({ page, request }, ti) => {
+test('a cancelled GSTIN goes to manual review; a short GSTIN shows the exact error', async ({
+  page,
+  request,
+}, ti) => {
   const email = `owner.${ti.project.name}@cancelledtraders.example`
   await db.user.deleteMany({ where: { email } })
   await db.company.deleteMany({ where: { domain: 'cancelledtraders.example' } })
@@ -59,11 +65,17 @@ test('a cancelled GSTIN goes to manual review; a short GSTIN shows the exact err
   await page.getByLabel('GSTIN').fill('27AAACX0000X1Z')
   await page.getByLabel('CIN').fill('U74999MH2010PTC000002')
   await page.getByRole('button', { name: 'Run checks' }).click()
-  await expect(page.getByText('A GSTIN has 15 characters: 2-digit state code, 10-character PAN, 3 more. You entered 14.').first()).toBeVisible()
+  await expect(
+    page
+      .getByText('A GSTIN has 15 characters: 2-digit state code, 10-character PAN, 3 more. You entered 14.')
+      .first(),
+  ).toBeVisible()
   await shot(page, ti, 'recruiter', '04-form-india')
   await page.getByLabel('GSTIN').fill('27AAACX0000X1Z5')
   await page.getByRole('button', { name: 'Run checks' }).click()
-  await expect(page.getByText('A MIYO reviewer is checking your registration')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('A MIYO reviewer is checking your registration')).toBeVisible({
+    timeout: 20_000,
+  })
   await expect(page.getByText('The GST register shows this GSTIN as cancelled.')).toBeVisible()
   await shot(page, ti, 'recruiter', '07-manual-review')
   void request
@@ -78,12 +90,18 @@ test('a second account on a taken domain sees the join banner', async ({ page },
   await page.getByRole('button', { name: 'Create a company account' }).click()
   await page.getByLabel('Full name').fill('Test Person')
   await page.getByRole('button', { name: 'Create company account' }).click()
-  await expect(page.getByText('Northbridge Systems already uses northbridgesystems.example. Ask Kavya Reddy to add you, or request to join.')).toBeVisible()
+  await expect(
+    page.getByText(
+      'Northbridge Systems already uses northbridgesystems.example. Ask Kavya Reddy to add you, or request to join.',
+    ),
+  ).toBeVisible()
 })
 
 test('Rahul in manual review; Divya approves; Rahul publishes MG-0109', async ({ page, browser }, ti) => {
   await loginAs(page, 'rec-rahul')
-  await expect(page.getByText("The legal name on your GSTIN doesn't match the name you entered.").first()).toBeVisible()
+  await expect(
+    page.getByText("The legal name on your GSTIN doesn't match the name you entered.").first(),
+  ).toBeVisible()
   const role = await db.role.findUniqueOrThrow({ where: { ref: 'MG-0109' } })
   await page.goto(`/r/roles/${role.id}/edit`)
   await expect(page.getByRole('button', { name: 'Publish role' })).toBeDisabled()
@@ -121,7 +139,11 @@ test('request-info path with a PDF returns the case to the queue', async ({ page
   await loginAs(page, 'rec-sneha')
   await page.goto('/r/company/verify')
   await expect(page.getByText('Please upload your GST certificate.').first()).toBeVisible()
-  await page.getByTestId('verification-document').setInputFiles({ name: 'gst-certificate.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 demo certificate') })
+  await page.getByTestId('verification-document').setInputFiles({
+    name: 'gst-certificate.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 demo certificate'),
+  })
   await page.getByRole('button', { name: 'Upload' }).click()
   await expect(page.getByText('Document uploaded.')).toBeVisible()
   await page.getByRole('button', { name: 'Update details' }).click()

@@ -120,7 +120,9 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
         <span className="font-mono">{Math.max(total, 5)}</span>
       </p>
       <div className="rounded-lg border border-stone-200 bg-white p-5" data-testid="interview-question">
-        {item.kind === 'FOLLOW_UP' && <p className="mb-1 text-overline uppercase text-gold-700">Follow-up</p>}
+        {item.kind === 'FOLLOW_UP' && (
+          <p className="mb-1 text-overline uppercase text-stone-700">Follow-up</p>
+        )}
         <h1 className="text-body-lg text-ink">{item.prompt}</h1>
       </div>
       {err && (

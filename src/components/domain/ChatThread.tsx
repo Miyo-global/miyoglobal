@@ -239,7 +239,7 @@ export function ChatThread({
             return (
               <div key={m.id} className={cn('flex flex-col', m.mine ? 'items-end' : 'items-start')}>
                 <div className="max-w-[85%] rounded-lg border border-gold-300 bg-gold-50 p-3 sm:max-w-[70%]">
-                  <p className="text-overline uppercase text-gold-700">Video question</p>
+                  <p className="text-overline uppercase text-stone-700">Video question</p>
                   <p className="mt-1 text-body text-ink">{m.body}</p>
                   {side === 'CANDIDATE' && !readOnly && !answered.has(m.id) && (
                     <Button size="sm" variant="primary" className="mt-2" onClick={() => setAnswerFor(m)}>
