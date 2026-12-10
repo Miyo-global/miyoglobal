@@ -20,7 +20,6 @@ export function flashNext(text: string) {
   sessionStorage.setItem('miyo_flash', text)
 }
 
-/** One toast at a time; 4 s, errors stay until dismissed (DESIGN_SYSTEM §7.12). */
 export function ToastProvider({ children, initial }: { children: React.ReactNode; initial?: string | null }) {
   const [toast, setToast] = useState<Toast | null>(initial ? { id: 1, text: initial, tone: 'info' } : null)
   const show = useCallback<Ctx['show']>((text, opts = {}) => {

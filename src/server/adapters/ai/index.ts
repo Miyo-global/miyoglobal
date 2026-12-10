@@ -75,7 +75,6 @@ const STOP = new Set([
 const mock: Ai = {
   name: 'mock',
   async generateInterviewQuestions({ title, roleFamily, bank }) {
-    // Deterministic: pick 4 of the family's 6 questions, ordered by a hash of the title.
     return [...bank]
       .map((q, i) => ({ q, k: hash(`${roleFamily}|${title}|${i}`) }))
       .sort((a, b) => a.k - b.k)

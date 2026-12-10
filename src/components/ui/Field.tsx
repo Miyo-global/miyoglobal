@@ -29,7 +29,6 @@ type FieldProps = {
   children: (props: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }) => React.ReactNode
 }
 
-/** Label above, helper below; an error replaces the helper (DESIGN_SYSTEM §7.2). */
 export function Field({ label, helper, error, id, className, counter, children }: FieldProps) {
   const auto = useId()
   const fid = id ?? auto
@@ -125,7 +124,6 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
   },
 )
 
-/** Currency input with a fixed mono prefix (₹ or AED) and an optional unit suffix. */
 export const CurrencyInput = forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement> & { prefix: string; suffix?: string }

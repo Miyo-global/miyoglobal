@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* DESIGN_SYSTEM §2: every colour lives here as a CSS variable (RGB channels so Tailwind opacity works). */
 :root {
   --navy-950: 6 15 29;
   --navy-900: 11 25 47;

@@ -1,4 +1,3 @@
-// PRD_02 §7.1 profile strength and next best action.
 export type StrengthInput = {
   pitchApproved: boolean
   headline?: string | null

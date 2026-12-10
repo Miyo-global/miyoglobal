@@ -4,7 +4,6 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { X } from '@/components/icons'
 import { cn } from '@/lib/cn'
 
-/** Modal on desktop, bottom sheet on mobile. Title (h2), one paragraph, max two buttons. */
 export function Sheet({
   open,
   onOpenChange,

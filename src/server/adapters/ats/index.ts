@@ -20,7 +20,6 @@ export interface Ats {
 
 const mock: Ats = {
   async sendHire(payload, timestamp) {
-    // No network call in mock mode: the caller stores the payload and signature.
     return { status: 'MOCK_SENT', signature: signWebhook(timestamp, JSON.stringify(payload)) }
   },
 }

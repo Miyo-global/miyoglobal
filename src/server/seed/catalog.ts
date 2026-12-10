@@ -1,5 +1,3 @@
-// Skills, plans, companies and roles (SEED_DATA §1, §3, §4).
-
 export const SKILLS: { name: string; category: string; hasExam?: boolean }[] = [
   { name: 'React', category: 'Frontend', hasExam: true },
   { name: 'TypeScript', category: 'Languages', hasExam: true },

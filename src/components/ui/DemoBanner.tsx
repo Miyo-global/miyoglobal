@@ -6,7 +6,6 @@ const ROLE_LABEL: Record<string, string> = {
   ADMIN: 'MIYO desk',
 }
 
-/** DESIGN_SYSTEM §7.13: 32 px strip, navy-950, navy-300 text, mono role label. */
 export function DemoBanner({ name, role, org }: { name: string; role: string; org?: string | null }) {
   return (
     <div

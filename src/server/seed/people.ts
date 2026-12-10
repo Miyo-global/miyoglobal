@@ -1,5 +1,3 @@
-// Fictional people (SEED_DATA §2). Emails use the reserved .example TLD.
-
 export type SeedSkill = [
   name: string,
   level: number,
@@ -25,7 +23,7 @@ export type SeedCandidate = {
   country: 'IN' | 'AE'
   openTo: ('IN' | 'AE')[]
   years: number
-  pay: { amount: number; currency: 'INR' | 'AED'; period: 'YEAR' | 'MONTH' } // INR YEAR in lakh, AED MONTH in dirhams
+  pay: { amount: number; currency: 'INR' | 'AED'; period: 'YEAR' | 'MONTH' }
   notice: number
   modes: ('ONSITE' | 'HYBRID' | 'REMOTE')[]
   visibility: 'PUBLISHED' | 'IN_REVIEW'
@@ -1198,7 +1196,6 @@ export const RECRUITERS = [
   },
 ]
 
-// Extra sentences per prompt so each transcript lands in the 110–150 word range (SEED_DATA §2).
 const EXTRA: Record<string, [string, string, string]> = {
   'cand-ananya': [
     'We measured every step with real user timings.',

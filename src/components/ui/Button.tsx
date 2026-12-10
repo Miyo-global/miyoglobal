@@ -42,7 +42,6 @@ type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
   size?: ButtonSize
   loading?: boolean
-  /** Shown as a tooltip and to screen readers when the button is disabled. */
   disabledReason?: string | null
   full?: boolean
 }

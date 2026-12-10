@@ -1,4 +1,3 @@
-// Small client fetch helper: returns { data } or { error } without throwing on 4xx.
 export type ApiError = {
   code: string
   message: string

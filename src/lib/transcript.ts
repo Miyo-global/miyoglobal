@@ -21,7 +21,6 @@ export function splitSentences(text: string): string[] {
   return (text.match(/[^.!?]+[.!?]+/g) ?? [text]).map((s) => s.trim()).filter(Boolean)
 }
 
-/** PRD_02 §7.3 ranking: has a number +2, 8..22 words +1, starts with "I " +1. Stable on ties. */
 export function rankPullQuotes(transcript: string): string[] {
   return splitSentences(transcript)
     .map((s, i) => {
@@ -39,7 +38,6 @@ const ts = (sec: number) => {
   return `00:${String(m).padStart(2, '0')}:${s.toFixed(3).padStart(6, '0')}`
 }
 
-/** Even timing of sentences inside each prompt range. `segments` holds one transcript chunk per prompt. */
 export function buildVtt(segments: string[], prompts: PromptRange[]): string {
   const out = ['WEBVTT', '']
   segments.forEach((seg, pi) => {
@@ -54,7 +52,6 @@ export function buildVtt(segments: string[], prompts: PromptRange[]): string {
   return out.join('\n')
 }
 
-/** Normalised edit distance ratio, used to cap transcript edits at 10%. */
 export function changeRatio(a: string, b: string): number {
   if (a === b) return 0
   const n = a.length

@@ -1,9 +1,5 @@
 const warned = new Set<string>()
 
-/**
- * Adapter factory helper (TECH_STACK §4). Returns the mock unless a real provider is selected
- * and its key is present. This beta ships no real providers, so a selected one logs once and falls back.
- */
 export function pick<T>(
   name: string,
   envVar: string,

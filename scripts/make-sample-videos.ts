@@ -1,6 +1,3 @@
-// SEED_DATA §6: renders a 540x960 H.264 pitch clip, a poster JPG and a WebVTT file per seeded candidate.
-// No faces or voices: navy background, the first initial and the prompt label. Captions come from the
-// WebVTT file in the player (not burned in, so they never show twice).
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -135,9 +132,7 @@ async function placeholder(ffmpeg: string | null, i: number) {
         '1',
         `${base}.jpg`,
       ])
-    } catch {
-      /* poster optional */
-    }
+    } catch {}
   }
 }
 

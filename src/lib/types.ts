@@ -1,4 +1,3 @@
-// Enum-like values (DATA_MODEL). Stored as String in SQLite, validated with Zod at the edges.
 export const ROLES = ['CANDIDATE', 'RECRUITER', 'ADMIN'] as const
 export type UserRole = (typeof ROLES)[number]
 export type Country = 'IN' | 'AE'

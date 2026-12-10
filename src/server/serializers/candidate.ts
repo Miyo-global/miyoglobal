@@ -73,10 +73,6 @@ export function visibleScores(c: CandidateFull, at: Date) {
   )
 }
 
-/**
- * The one serializer for candidate data. `revealed: false` is the blind view: no last name, email,
- * phone, LinkedIn, resume or employer names, whatever the caller passes in.
- */
 export function toCandidateView(
   c: CandidateFull,
   opts: { revealed: boolean; at: Date; self?: boolean; publicMedia?: boolean },

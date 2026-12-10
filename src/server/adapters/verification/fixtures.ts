@@ -1,4 +1,3 @@
-// Mock registry (SEED_DATA §5). All numbers are invented and format-valid. Anything else returns NOT_FOUND.
 export const GSTIN_FIXTURES: Record<
   string,
   { status: string; legalName: string; state: string; pan: string }

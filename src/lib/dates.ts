@@ -10,34 +10,27 @@ export function zoneFor(country?: string | null): Zone {
 
 const d = (x: Date | string | number) => (x instanceof Date ? x : new Date(x))
 
-/** "14:20 IST" */
 export function formatTime(x: Date | string | number, zone: Zone = IST): string {
   return `${formatInTimeZone(d(x), zone.tz, 'HH:mm')} ${zone.label}`
 }
-/** "10 Dec 2026" */
 export function formatDate(x: Date | string | number, zone: Zone = IST): string {
   return formatInTimeZone(d(x), zone.tz, 'd MMM yyyy')
 }
-/** "12 Dec, 14:20 IST" */
 export function formatDateTime(x: Date | string | number, zone: Zone = IST): string {
   return `${formatInTimeZone(d(x), zone.tz, 'd MMM, HH:mm')} ${zone.label}`
 }
-/** "12 Dec 2026, 14:20 IST" */
 export function formatDateTimeLong(x: Date | string | number, zone: Zone = IST): string {
   return `${formatInTimeZone(d(x), zone.tz, 'd MMM yyyy, HH:mm')} ${zone.label}`
 }
-/** "Fri 12 Dec, 15:30 IST" */
 export function formatSlot(x: Date | string | number, zone: Zone = IST): string {
   return `${formatInTimeZone(d(x), zone.tz, 'EEE d MMM, HH:mm')} ${zone.label}`
 }
-/** "15:30 IST (14:00 GST)" when the two zones differ. */
 export function formatDualTime(x: Date | string | number, primary: Zone, secondary?: Zone): string {
   const main = formatSlot(x, primary)
   if (!secondary || secondary.tz === primary.tz) return main
   return `${main} (${formatTime(x, secondary)})`
 }
 
-/** "38h 12m", "12m 05s" under an hour, "Expired" at or below 0. */
 export function formatRemaining(ms: number): string {
   if (ms <= 0) return 'Expired'
   const totalSec = Math.floor(ms / 1000)

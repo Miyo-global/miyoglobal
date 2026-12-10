@@ -1,4 +1,3 @@
-/** PRD_06 §7.6 recomputeReliability, as a pure function. null below 3 accepted matches (shown as "New"). */
 export function reliabilityFrom(
   accepted: { companyFirstReplyAt: Date | null; companyReplyBy: Date | null }[],
 ): number | null {

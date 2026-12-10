@@ -1,4 +1,3 @@
-// Enforces DESIGN_SYSTEM §10 on src/ (and prisma/seed.ts). Exits 1 with a list of findings.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 
@@ -69,7 +68,6 @@ function escapeRe(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/** Blank out comments so rules only see code and strings. Keeps line numbers. */
 export function stripComments(src: string): string {
   return src
     .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
@@ -88,18 +86,14 @@ export function lintSource(file: string, raw: string): Finding[] {
       out.push({ file, line: i + 1, rule, text: text.trim().slice(0, 120) })
 
     if (isCode) {
-      // 1. banned words (allow "My journey", the named profile block)
       const probe = line.replace(/my journey/gi, '')
       for (const p of BANNED_PHRASES) {
         const re = new RegExp(`(^|[^A-Za-z0-9_-])${escapeRe(p)}(?=$|[^A-Za-z0-9_-])`, 'i')
         if (re.test(probe)) at('banned-word', `"${p}": ${line}`)
       }
-      // 2. emoji
       if (/\p{Extended_Pictographic}/u.test(line)) at('emoji', line)
-      // 4. lucide imports
       if (/from ['"]lucide-react['"]/.test(line) && base !== 'icons.ts') at('lucide-import', line)
     }
-    // 3. banned colour classes and gradients
     if (base !== 'VideoScrim.tsx') {
       if (
         /\b(?:bg|text|border|from|to|via|ring|fill|stroke)-(purple|violet|indigo|fuchsia|pink)\b/.test(line)
@@ -108,7 +102,6 @@ export function lintSource(file: string, raw: string): Finding[] {
       if (/bg-gradient-to|bg-linear-to|linear-gradient|radial-gradient/.test(line)) at('gradient', line)
       if (/backdrop-blur|backdrop-filter/.test(line)) at('glass', line)
     }
-    // 5. fonts
     for (const f of BANNED_FONTS) {
       if (
         new RegExp(`font-?family[^\\n]*\\b${escapeRe(f)}\\b|fontFamily[^\\n]*\\b${escapeRe(f)}\\b`).test(line)
@@ -121,7 +114,6 @@ export function lintSource(file: string, raw: string): Finding[] {
         if (name && !ALLOWED_GOOGLE_FONTS.includes(name)) at('font', line)
       }
     }
-    // 6. raw hex
     if (base !== 'globals.css' && /(^|[^&\w])#[0-9a-fA-F]{3,8}\b/.test(line)) at('raw-hex', line)
   })
 

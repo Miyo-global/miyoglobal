@@ -23,7 +23,6 @@ export async function clearSessionCookie() {
   ;(await cookies()).delete(SESSION_COOKIE)
 }
 
-/** Current user (or null). Cached per request. Suspended or deleted users have no session. */
 export const currentUser = cache(async () => {
   const claims = await verifySession((await cookies()).get(SESSION_COOKIE)?.value)
   if (!claims) return null
@@ -34,7 +33,6 @@ export const currentUser = cache(async () => {
 
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>
 
-/** For pages: redirect when missing or wrong role. */
 export async function pageUser(
   role?: 'CANDIDATE' | 'RECRUITER' | 'ADMIN',
   opts: { allowOnboarding?: boolean } = {},
@@ -48,7 +46,6 @@ export async function pageUser(
   return u
 }
 
-/** For route handlers: throws AppError instead of redirecting. */
 export async function apiUser(role?: 'CANDIDATE' | 'RECRUITER' | 'ADMIN') {
   const u = await currentUser()
   if (!u) return fail('UNAUTHENTICATED', 'Sign in to continue.')

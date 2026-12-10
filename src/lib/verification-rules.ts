@@ -128,7 +128,6 @@ const opt = (k: FieldKey, extra: Partial<FieldSpec> = {}): FieldSpec => ({
   ...extra,
 })
 
-/** PRD_04 §6.1. DPIIT needs GSTIN or CIN: both optional in the form, enforced in validateInputs. */
 export function fieldsFor(country: string, entityType: string): FieldSpec[] {
   switch (entityType) {
     case 'PRIVATE_LTD':
@@ -190,7 +189,6 @@ export const FORMATS: Partial<Record<FieldKey, RegExp>> = {
   trn: /^[0-9]{15}$/,
 }
 
-/** Specific, human error per field (DESIGN_SYSTEM §8.1 rule 4). Returns null when valid. */
 export function formatError(key: FieldKey, value: string): string | null {
   const v = value.trim().toUpperCase()
   if (key === 'gstin') {
@@ -283,7 +281,6 @@ export const FLAG_LABEL: Record<string, string> = {
   STAFFING_NAME: 'Name suggests a staffing firm',
 }
 
-/** Plain-words reason for the manual review banner. */
 export function flagSentence(flag: string): string {
   switch (flag) {
     case 'NAME_MISMATCH':

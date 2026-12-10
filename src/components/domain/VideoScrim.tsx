@@ -1,4 +1,3 @@
-/** The only gradient allowed in the product: navy-950 from 0% to 70% so captions stay legible. */
 export function VideoScrim({ className = '' }: { className?: string }) {
   return (
     <div

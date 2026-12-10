@@ -1,4 +1,3 @@
-// The only place lucide-react is imported (DESIGN_SYSTEM §6). Banned icons are not exported.
 export {
   X,
   Bookmark,

@@ -21,7 +21,6 @@ export async function setSetting(key: string, value: string, tx: Tx = db) {
   await tx.setting.upsert({ where: { key }, create: { key, value }, update: { value } })
 }
 
-/** Atomic increment inside the caller's transaction (SQLite serialises writes). */
 export async function nextSeq(key: string, tx: Tx): Promise<number> {
   const cur = Number(await getSetting(key, tx))
   const n = cur + 1

@@ -1,4 +1,3 @@
-// Error codes returned as { error: { code, message } } (TECH_STACK §3).
 export const ERROR_STATUS = {
   VALIDATION: 422,
   UNAUTHENTICATED: 401,

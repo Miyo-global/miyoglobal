@@ -92,7 +92,6 @@ export function EmptyState({
   )
 }
 
-/** Navy square with the first initial in Serif gold-300 (DESIGN_SYSTEM §6). */
 export function Monogram({
   text,
   size = 40,
@@ -116,7 +115,6 @@ export function Monogram({
   )
 }
 
-/** Company monogram: two letters, navy on white. */
 export function CompanyMark({ text, size = 40 }: { text: string; size?: number }) {
   return (
     <span

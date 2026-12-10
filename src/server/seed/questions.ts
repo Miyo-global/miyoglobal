@@ -1,6 +1,3 @@
-// Question bank (SEED_DATA §7). 12 MCQs (4 easy, 4 medium, 4 hard) and 2 short tasks per exam skill,
-// and 6 interview questions per role family.
-
 export type Mcq = { q: string; o: [string, string, string, string]; a: 0 | 1 | 2 | 3; d: 1 | 2 | 3 }
 export type Task = { q: string; keywords: string[] }
 

@@ -8,7 +8,6 @@ const GUARDS: { prefix: string; role?: 'CANDIDATE' | 'RECRUITER' | 'ADMIN' }[] =
   { prefix: '/onboarding' },
 ]
 
-/** Role guard (AUTH_QUICK_LOGIN §Session). Pages re-check the user against the database. */
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
   const guard = GUARDS.find((g) => pathname === g.prefix.replace(/\/$/, '') || pathname.startsWith(g.prefix))

@@ -5,7 +5,6 @@ const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
-    // Only design-system colours exist. Tailwind's default palette is removed on purpose.
     colors: {
       transparent: 'transparent',
       current: 'currentColor',

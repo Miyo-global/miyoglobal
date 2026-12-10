@@ -11,7 +11,6 @@ export type FitCandidate = {
   expectedPayCurrency: Currency
   expectedPayPeriod: PayPeriod
   skills: { skillId: string; name: string; level: number; verifiedBy: VerifiedBy | string }[]
-  /** Published, unexpired, SCORED assessments only. */
   scores: { type: 'EXAM' | 'INTERVIEW' | string; skillId?: string | null; score: number }[]
 }
 
@@ -35,7 +34,6 @@ export type FitResult = {
 
 const COUNTRY_NAME: Record<string, string> = { IN: 'India', AE: 'UAE' }
 
-/** PRD_06 §7.1. */
 export function fitScore(c: FitCandidate, r: FitRole, inrPerAed?: number): FitResult {
   const req = r.skills.filter((s) => s.required)
   const nice = r.skills.filter((s) => !s.required)

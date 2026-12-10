@@ -4,7 +4,6 @@ export const DEFAULT_INR_PER_AED = 22.7
 
 type Pay = { minor: number; currency: Currency; period: PayPeriod }
 
-/** Convert a pay amount into the role's currency and period (PRD_06 §7.2). */
 export function toRoleUnits(
   pay: Pay,
   roleCurrency: Currency,

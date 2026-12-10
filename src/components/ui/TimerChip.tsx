@@ -5,11 +5,6 @@ import { Clock } from '@/components/icons'
 import { cn } from '@/lib/cn'
 import { formatRemaining } from '@/lib/dates'
 
-/**
- * Countdown chip (DESIGN_SYSTEM §7.11). `deadline` and `serverNow` come from the server so the demo clock applies.
- * Over 12 h neutral, under 12 h warning, expired danger. Updates every 60 s, every second under 1 h.
- * Announces politely only at 24 h, 12 h, 1 h and expiry.
- */
 export function TimerChip({
   deadline,
   serverNow,

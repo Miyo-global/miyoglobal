@@ -1,4 +1,3 @@
-// Shapes sent to the UI. Candidate views come only from src/server/serializers/candidate.ts.
 import type { PayBand } from './types'
 
 export type PitchView = {

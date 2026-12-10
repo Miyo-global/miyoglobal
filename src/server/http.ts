@@ -33,7 +33,6 @@ export function errorResponse(e: unknown) {
   )
 }
 
-/** Route handler wrapper: parse → (caller checks session) → service → response; errors become JSON. */
 export function route<P = Record<string, string>>(fn: (req: Request, params: P) => Promise<Response>) {
   return async (req: Request, ctx: Ctx<P>) => {
     try {
@@ -56,7 +55,6 @@ export async function body<T>(req: Request, schema: ZodType<T>): Promise<T> {
 }
 
 const buckets = new Map<string, number[]>()
-/** In-memory limiter: `limit` hits per minute per key (TECH_STACK §8). */
 export function rateLimit(key: string, limit = 10) {
   const t = Date.now()
   const hits = (buckets.get(key) ?? []).filter((x) => t - x < 60_000)

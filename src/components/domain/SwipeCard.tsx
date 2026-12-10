@@ -20,7 +20,6 @@ export function skillSource(s: { verifiedBy: string; source?: string }) {
   )
 }
 
-/** Company deck card (DESIGN_SYSTEM §7.4). Drag left = pass, drag right = shortlist. Request is never a gesture. */
 export function SwipeCard({
   card,
   watermark,

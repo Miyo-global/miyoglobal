@@ -4,7 +4,6 @@ export const roundHalfUp = (x: number) => Math.floor(x + 0.5)
 
 export type TaxLine = { label: string; rateBp: number; amountMinor: number }
 
-/** PRD_08 §7 taxFor. INR: CGST+SGST when the buyer GSTIN starts with 36 (Telangana), else IGST. AED: VAT 5%. */
 export function taxFor(currency: Currency, taxId: string | null | undefined, amountMinor: number) {
   if (currency === 'INR') {
     const total = roundHalfUp((amountMinor * 1800) / 10000)
@@ -40,7 +39,6 @@ export function daysInMonthUTC(d: Date) {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()
 }
 
-/** Pro-rated upgrade amount for the rest of the month, including today (PRD_08 §7 quoteUpgrade). */
 export function proRate(diffMinor: number, at: Date) {
   const days = daysInMonthUTC(at)
   const left = days - at.getUTCDate() + 1

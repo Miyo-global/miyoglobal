@@ -9,7 +9,6 @@ import { useSwipe } from './useSwipe'
 
 const MODE: Record<string, string> = { ONSITE: 'onsite', HYBRID: 'hybrid', REMOTE: 'remote' }
 
-/** Candidate deck card (DESIGN_SYSTEM §7.5). Drag left = not for me, right = interested. */
 export function RoleCard({
   role,
   onLeft,

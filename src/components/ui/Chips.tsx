@@ -38,7 +38,6 @@ export function PayBandChip({ band }: { band: PayBand }) {
   )
 }
 
-/** Verified skill: gold-100 background, gold-700 text, gold-300 border. Source goes in the tooltip. */
 export function SkillBadge({
   name,
   source,
@@ -108,7 +107,6 @@ const DOT: Record<Tone, string> = {
   gold: 'bg-gold-500',
 }
 
-/** Neutral outline with a 6 px status dot (DESIGN_SYSTEM §7.3). */
 export function StatusChip({
   tone = 'neutral',
   children,

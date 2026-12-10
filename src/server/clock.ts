@@ -1,6 +1,5 @@
 import { getSetting } from './settings'
 
-/** Demo clock (TECH_STACK §5): real time plus an admin-controlled offset. */
 export async function now(): Promise<Date> {
   const offsetHours = Number((await getSetting('demo_clock_offset_hours')) || 0)
   return new Date(Date.now() + offsetHours * 3600_000)

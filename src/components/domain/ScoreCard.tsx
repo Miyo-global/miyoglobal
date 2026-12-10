@@ -13,7 +13,6 @@ export function verdictWord(score: number) {
   return score >= 85 ? 'Strong' : score >= 70 ? 'Solid' : score >= 50 ? 'Mixed' : 'Needs work'
 }
 
-/** DESIGN_SYSTEM §7.8. Candidate's own view never uses red for low scores. */
 export function ScoreCard({
   s,
   integrity,

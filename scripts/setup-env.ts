@@ -1,7 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 
-// Creates .env.local from .env.example with a random SESSION_SECRET, and .env for Prisma CLI.
 if (!existsSync('.env.local')) {
   const example = readFileSync('.env.example', 'utf8')
   const secret = randomBytes(32).toString('hex')

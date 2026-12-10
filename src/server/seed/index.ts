@@ -1,4 +1,3 @@
-// Idempotent demo seed (SEED_DATA.md). Wipes every table, then writes the exact demo state relative to T.
 import { copyFile, mkdir, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
@@ -32,7 +31,6 @@ const D = 24 * H
 const IST_OFFSET = 5.5 * H
 const GST_OFFSET = 4 * H
 
-/** A wall-clock time (hh:mm) `days` days after T in a zone, returned as UTC. */
 function atLocal(T: Date, days: number, hh: number, mm: number, offsetMs: number) {
   const local = new Date(T.getTime() + offsetMs + days * D)
   const utc = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), hh, mm) - offsetMs
@@ -85,14 +83,12 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
   const log = (m: string) => !opts.quiet && console.log(m)
   const rnd = mulberry32(RNG_SEED)
 
-  // ---------- wipe ----------
   for (const t of TABLES) {
     await (db[t] as unknown as { deleteMany: () => Promise<unknown> }).deleteMany()
   }
   await rm(STORAGE_ROOT, { recursive: true, force: true })
   await mkdir(STORAGE_ROOT, { recursive: true })
 
-  // ---------- settings, plans, skills, bank ----------
   for (const [key, value] of Object.entries(SETTING_DEFAULTS))
     await db.setting.create({ data: { key, value } })
   const plans: Record<string, { id: string; unlocks: number }> = {}
@@ -144,7 +140,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
   }
   await db.questionBankItem.createMany({ data: bankRows })
 
-  // ---------- users ----------
   const user: Record<string, string> = {}
   for (const a of ADMINS) {
     const u = await db.user.create({
@@ -197,7 +192,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
   })
   user['cand-sameer'] = sameer.id
 
-  // ---------- companies ----------
   const company: Record<
     string,
     {
@@ -306,7 +300,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     })
   }
 
-  // ---------- roles ----------
   const role: Record<string, { id: string; company: string; title: string; ref: string }> = {}
   for (const r of ROLES) {
     const minor = (n: number) =>
@@ -349,7 +342,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     role[r.ref] = { id: row.id, company: r.company, title: r.title, ref: r.ref }
   }
 
-  // ---------- candidates ----------
   const cand: Record<string, { id: string; seed: (typeof CANDIDATES)[number] }> = {}
   const hasMedia = existsSync(path.join(process.cwd(), 'public', 'seed-media', 'cand-ananya.mp4'))
   for (const [i, c] of CANDIDATES.entries()) {
@@ -410,7 +402,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     })
     cand[c.seedKey] = { id: p.id, seed: c }
 
-    // Pitch media into local storage.
     const dur = 54 + (i % 7)
     const prompts = [
       { key: 'win', label: '1 · A recent win', startSec: 0, endSec: 20 },
@@ -468,7 +459,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     },
   })
 
-  // Certificates: verified ones back CERT skills; one pending for the desk queue.
   const certs: [string, string, string, string, string][] = [
     [
       'cand-mohammed',
@@ -510,7 +500,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     })
   }
 
-  // ---------- assessments ----------
   type A = [string, 'EXAM' | 'INTERVIEW', string, string, number, boolean, number]
   const ASSESS: A[] = [
     ['cand-ananya', 'EXAM', 'React', 'SCORED', 91, true, 12],
@@ -636,7 +625,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     })
   }
 
-  // ---------- swipes ----------
   const sw = async (side: 'COMPANY' | 'CANDIDATE', ref: string, k: string, action: string, actor: string) =>
     db.swipe.create({
       data: { side, roleId: role[ref].id, candidateId: cand[k].id, actorUserId: user[actor], action },
@@ -646,7 +634,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
   await sw('CANDIDATE', 'MG-0101', 'cand-harini', 'INTERESTED', 'cand-harini')
   await sw('CANDIDATE', 'MG-0104', 'cand-rohan', 'NOT_FOR_ME', 'cand-rohan')
 
-  // ---------- matches and ledger ----------
   const curKey = monthKey(T)
   const grants = new Map<string, Set<string>>()
   const grant = async (co: string, key: string) => {
@@ -945,7 +932,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     }
   }
 
-  // ---------- messages ----------
   const fmtIST = (d: Date) => {
     const l = new Date(d.getTime() + IST_OFFSET)
     const mon = l.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })
@@ -991,7 +977,7 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
   }
   const M1 = MATCHES[0]
   const m1a = at(M1.accepted)!.getTime()
-  const slot1 = atLocal(T, 2, 10, 0, IST_OFFSET) // 15:30 IST = 10:00 UTC
+  const slot1 = atLocal(T, 2, 10, 0, IST_OFFSET)
   const ivM1 = await db.interview.create({
     data: {
       matchId: matchId.M1,
@@ -1182,7 +1168,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     },
   })
 
-  // M8 (Select) chat and onsite interview at T+1 d 10:00 GST.
   const M8 = MATCHES[7]
   const m8a = at(M8.accepted)!.getTime()
   const ivM8 = await db.interview.create({
@@ -1228,7 +1213,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     ],
   })
 
-  // ---------- payments and invoices ----------
   const seq: Record<'INR' | 'AED', number> = { INR: 0, AED: 0 }
   const pay = async (
     co: string,
@@ -1337,7 +1321,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     },
   })
 
-  // ---------- MIYO Select ----------
   const s1 = await db.selectRequest.create({
     data: {
       companyId: company.AN.id,
@@ -1443,7 +1426,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     },
   })
 
-  // ---------- notifications ----------
   const note = (
     k: string,
     kind: string,
@@ -1510,7 +1492,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     2 * D,
   )
 
-  // ---------- report ----------
   await db.report.create({
     data: {
       reporterUserId: user['cand-joseph'],
@@ -1522,7 +1503,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     },
   })
 
-  // ---------- reliability ----------
   for (const co of ['NS', 'KF', 'AN', 'HH']) {
     const accepted = await db.match.findMany({
       where: { companyId: company[co].id, acceptedAt: { gte: new Date(T.getTime() - 90 * D) } },
@@ -1533,7 +1513,6 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     })
   }
 
-  // ---------- synthetic analytics, 60 days ----------
   const rows: Prisma.EventCreateManyInput[] = []
   const daily: [string, number, Record<string, unknown>][] = [
     ['auth_login', 40, { method: 'quick' }],

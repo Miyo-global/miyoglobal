@@ -15,10 +15,6 @@ export function useReducedMotion() {
   return reduced
 }
 
-/**
- * DESIGN_SYSTEM §5: follows the pointer 1:1, rotates up to 8° at 160 px, commits at 120 px or a flick
- * faster than 0.5 px/ms, otherwise springs back in 200 ms. Reduced motion: no rotation, no follow; fade out.
- */
 export function useSwipe(onLeft: () => void, onRight: () => void, enabled = true) {
   const reduced = useReducedMotion()
   const [dx, setDx] = useState(0)

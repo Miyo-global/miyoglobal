@@ -20,10 +20,6 @@ function pickMime() {
 export const fmtClock = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.max(0, Math.floor(s % 60))).padStart(2, '0')}`
 
-/**
- * DESIGN_SYSTEM §7.7 recorder. Records one take per prompt, each up to `maxSec`, with retake.
- * Calls onComplete with one Blob per prompt. Upload fallback hands back a File.
- */
 export function Recorder({
   prompts,
   onComplete,
