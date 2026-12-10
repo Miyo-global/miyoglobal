@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* DESIGN_SYSTEM §2: every colour lives here as a CSS variable (RGB channels so Tailwind opacity works). */
+:root {
+  --navy-950: 6 15 29;
+  --navy-900: 11 25 47;
+  --navy-800: 19 40 74;
+  --navy-700: 29 58 102;
+  --navy-600: 43 80 136;
+  --navy-500: 74 111 165;
+  --navy-300: 159 179 207;
+  --navy-100: 227 233 242;
+  --navy-50: 242 245 249;
+  --gold-700: 156 118 40;
+  --gold-600: 199 154 60;
+  --gold-500: 224 180 88;
+  --gold-300: 238 211 154;
+  --gold-100: 249 238 214;
+  --gold-50: 253 248 236;
+  --paper: 248 247 244;
+  --white: 255 255 255;
+  --stone-100: 239 237 232;
+  --stone-200: 226 223 216;
+  --stone-300: 203 199 190;
+  --stone-400: 163 158 148;
+  --stone-500: 122 117 108;
+  --stone-600: 92 88 80;
+  --stone-700: 68 65 59;
+  --stone-800: 44 42 38;
+  --ink: 26 25 22;
+  --success-text: 31 122 77;
+  --success-bg: 230 244 236;
+  --success-border: 168 213 188;
+  --warning-text: 154 91 0;
+  --warning-bg: 253 241 220;
+  --warning-border: 240 207 145;
+  --danger-text: 180 35 24;
+  --danger-bg: 253 236 234;
+  --danger-border: 243 180 174;
+  --info-text: 43 80 136;
+  --info-bg: 232 238 247;
+  --info-border: 185 201 226;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-slow: cubic-bezier(0.3, 0, 0, 1);
+}
+
+html {
+  background: rgb(var(--paper));
+  color: rgb(var(--stone-700));
+}
+
+body {
+  font-family: var(--font-sans), serif;
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.font-serif {
+  font-family: var(--font-serif), serif;
+}
+
+.font-mono,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--gold-500));
+  outline-offset: 2px;
+}
+
+.on-navy :focus-visible,
+.on-navy:focus-visible {
+  outline-color: rgb(var(--gold-300));
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.skeleton {
+  background: rgb(var(--stone-100));
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .spinner {
+    animation: none;
+  }
+  * {
+    transition-duration: 0ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: rgb(var(--white));
+  }
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+}
+
+video::-webkit-media-controls-download-button {
+  display: none;
+}
+
+::cue {
+  font-family: var(--font-sans), serif;
+  font-size: 15px;
+  background: rgb(var(--navy-950) / 0.7);
+  color: rgb(var(--white));
+}
