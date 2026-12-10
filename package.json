@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e"
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e",
+    "build:vercel": "node --import tsx scripts/vercel-build.ts"
   },
   "prisma": {
     "seed": "node --import tsx prisma/seed.ts"

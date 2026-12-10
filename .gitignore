@@ -6,7 +6,7 @@ out/
 .env
 .env.*
 !.env.example
-storage/
+/storage/
 public/seed-media/
 qa/screenshots/
 qa/playwright-report/
@@ -22,3 +22,6 @@ AGENTS.md
 .crawl.mjs
 vitest.db*
 .axe.mjs
+.walk.mjs
+qa/walk/
+.ovf.mjs

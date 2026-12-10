@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   serverExternalPackages: ['@prisma/client', 'ffmpeg-static'],
+  outputFileTracingIncludes: {
+    '/**': [
+      './prisma/beta.db',
+      './storage/**/*',
+      './public/seed-media/**/*',
+      './node_modules/ffmpeg-static/ffmpeg',
+    ],
+  },
   async headers() {
     return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
   },
