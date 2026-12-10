@@ -17,6 +17,8 @@ export default defineConfig([
   },
   globalIgnores([
     '.next/**',
+    '.visit.mjs',
+    '.crawl.mjs',
     'out/**',
     'build/**',
     'next-env.d.ts',

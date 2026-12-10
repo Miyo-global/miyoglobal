@@ -31,9 +31,12 @@ export function ResultActions({
           disabled={!canPublish}
           onChange={async (e) => {
             const v = e.target.checked
-            const r = await api(`/api/assessments/${id}/publish`, { json: { published: v } })
-            if (r.error) return toast.show(r.error.message, { tone: 'error' })
             setOn(v)
+            const r = await api(`/api/assessments/${id}/publish`, { json: { published: v } })
+            if (r.error) {
+              setOn(!v)
+              return toast.show(r.error.message, { tone: 'error' })
+            }
             toast.show(v ? 'Companies can now see this score.' : 'Score hidden from companies.')
           }}
         />

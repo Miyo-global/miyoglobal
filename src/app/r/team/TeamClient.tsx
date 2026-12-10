@@ -63,9 +63,12 @@ export function TeamClient({
                   disabled={!canEdit || m.role === 'OWNER'}
                   onChange={async (e) => {
                     const v = e.target.checked
+                    setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, seat: v } : x)))
                     const r = await api(`/api/team/${m.id}`, { method: 'PATCH', json: { hasSeat: v } })
-                    if (r.error) return toast.show(r.error.message, { tone: 'error' })
-                    setMembers(members.map((x) => (x.id === m.id ? { ...x, seat: v } : x)))
+                    if (r.error) {
+                      setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, seat: !v } : x)))
+                      return toast.show(r.error.message, { tone: 'error' })
+                    }
                     toast.show(v ? `${m.name} has a seat.` : `${m.name}'s seat is free.`)
                   }}
                 />

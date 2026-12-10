@@ -7,7 +7,7 @@ import { Chip, SkillBadge, StatusChip } from '@/components/ui/Chips'
 import { Checkbox, CurrencyInput, Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { Card, Meter } from '@/components/ui/Misc'
 import { Sheet } from '@/components/ui/Sheet'
-import { useToast } from '@/components/ui/Toast'
+import { flashNext } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
 import { NOTICE_OPTIONS, SKILL_LEVEL_LABEL } from '@/lib/types'
 
@@ -70,7 +70,6 @@ const VIS: Record<string, [string, 'success' | 'info' | 'neutral' | 'warning']> 
 }
 
 function useSaver() {
-  const toast = useToast()
   const [busy, setBusy] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const run = async (key: string, url: string, init: Parameters<typeof api>[1], ok = 'Saved.') => {
@@ -82,7 +81,7 @@ function useSaver() {
       setErrors((e) => ({ ...e, [key]: r.error!.message }))
       return false
     }
-    toast.show(ok)
+    flashNext(ok)
     return true
   }
   return { busy, errors, run }

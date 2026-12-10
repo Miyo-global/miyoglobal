@@ -28,19 +28,21 @@ export function ProfileView({
   fit,
   worthAsking,
   aside,
+  stacked,
 }: {
   v: CandidateView
   watermark: string
   fit?: FitView | null
   worthAsking?: string[]
   aside?: React.ReactNode
+  stacked?: boolean
 }) {
   const [player, setPlayer] = useState<PlayerHandle | null>(null)
   const segments = v.pitch?.prompts ?? []
   const parts =
     v.pitch?.transcript.match(/[^.!?]+[.!?]+/g) ?? (v.pitch?.transcript ? [v.pitch.transcript] : [])
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+    <div className={stacked ? 'grid gap-6' : 'grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]'}>
       <div className="space-y-4">
         <VideoPlayer
           src={v.pitch?.videoUrl ?? null}

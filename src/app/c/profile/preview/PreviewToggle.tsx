@@ -43,7 +43,7 @@ export function PreviewToggle({
         ))}
       </div>
       <Banner tone="info">This is what {company} would see.</Banner>
-      <ProfileView v={v} watermark={watermark} />
+      <ProfileView v={v} watermark={watermark} stacked />
     </div>
   )
 }

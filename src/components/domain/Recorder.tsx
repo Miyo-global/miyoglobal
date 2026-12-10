@@ -188,7 +188,8 @@ export function Recorder({
         type="file"
         accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
         className="sr-only"
-        aria-label={uploadLabel}
+        aria-hidden
+        tabIndex={-1}
         data-testid="pitch-upload-input"
         onChange={(e) => pickFile(e.target.files?.[0])}
       />
