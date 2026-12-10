@@ -10,3 +10,4 @@ prisma/migrations
 package-lock.json
 *.md
 .omc
+.visit.mjs
