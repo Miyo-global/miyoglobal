@@ -187,6 +187,8 @@ export function ChatThread({
       <div
         className="flex-1 space-y-3 rounded-lg border border-stone-200 bg-paper p-3 sm:p-4"
         aria-live="polite"
+        role="log"
+        aria-label="Conversation"
       >
         {msgs.map((m) => {
           if (m.kind === 'SYSTEM') return <SystemLine key={m.id}>{m.body}</SystemLine>

@@ -1,4 +1,4 @@
-import { test as base, expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test'
+import { test as base, expect, type APIRequestContext, type Browser, type Page, type TestInfo } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { PrismaClient } from '@prisma/client'
 import { mkdirSync } from 'node:fs'
@@ -45,6 +45,12 @@ export const test = base.extend<{ guard: void }>({
 })
 
 export { expect }
+
+export async function newPage(browser: Browser) {
+  const ctx = await browser.newContext({ permissions: ['camera', 'microphone'] })
+  await ctx.addInitScript(fakeMicrophone)
+  return ctx.newPage()
+}
 
 export async function resetDb(request: APIRequestContext) {
   const r = await request.post('/api/dev/reset', { timeout: 60_000 })

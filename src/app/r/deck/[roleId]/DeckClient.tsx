@@ -131,7 +131,9 @@ export function DeckClient({
   }, [key, load])
 
   useEffect(() => {
-    if (confirmId && top?.candidateId === confirmId && !block) setConfirm(top)
+    if (!confirmId || top?.candidateId !== confirmId || block) return
+    if (initialUnlocks.total <= 0) setPayOpen(true)
+    else setConfirm(top)
   }, [confirmId])
 
   useEffect(() => {

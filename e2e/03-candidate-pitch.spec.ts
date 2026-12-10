@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import ffmpeg from 'ffmpeg-static'
-import { test, expect, resetDb, loginAs, shot, db, captureApi, ids } from './fixtures'
+import { newPage, test, expect, resetDb, loginAs, shot, db, captureApi, ids } from './fixtures'
 import { asUser, assertBlindJson, onboardSameerViaApi, recordPitch } from './helpers'
 
 test.describe.configure({ timeout: 240_000 })
@@ -80,7 +80,7 @@ test('record, review, retake, approve, publish, pause and resume', async ({ page
   )
   await shot(page, ti, 'candidate', '05-submitted')
 
-  const desk = await browser.newPage()
+  const desk = await newPage(browser)
   await loginAs(desk, 'admin-divya')
   await desk.goto('/admin/pitches')
   const card = desk.locator('section', { hasText: 'Sameer Patel' })

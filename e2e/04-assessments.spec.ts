@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { test, expect, resetDb, loginAs, shot, db, ids } from './fixtures'
+import { newPage, test, expect, resetDb, loginAs, shot, db, ids } from './fixtures'
 import { onboardSameerViaApi } from './helpers'
 
 test.describe.configure({ timeout: 300_000 })
@@ -150,7 +150,7 @@ test('exam end to end, auto-submit, integrity flag, interview and human review',
   await page.getByRole('dialog').getByRole('button', { name: 'Send request' }).click()
   await expect(page.getByText('You asked for a human review.')).toBeVisible()
 
-  const desk = await browser.newPage()
+  const desk = await newPage(browser)
   await loginAs(desk, 'admin-divya')
   await desk.goto('/admin/assessments')
   const row = desk.locator('section', { hasText: 'Sameer Patel · AI interview' })

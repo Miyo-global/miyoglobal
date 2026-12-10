@@ -281,7 +281,7 @@ export async function currentCase(companyId: string) {
   })
 }
 
-async function evaluate(caseId: string) {
+async function evaluate(caseId: string, forceReview = false) {
   const vc = await db.verificationCase.findUniqueOrThrow({
     where: { id: caseId },
     include: { company: true },
@@ -319,7 +319,7 @@ async function evaluate(caseId: string) {
         checkedAt: t,
       },
     })
-  const pass = !flags.length && score >= 40
+  const pass = !forceReview && !flags.length && score >= 40
   await db.verificationCase.update({
     where: { id: caseId },
     data: { score, tierComputed: tier, redFlags: flags, status: pass ? 'AUTO_PASSED' : 'MANUAL_REVIEW' },
@@ -412,10 +412,7 @@ export async function respondToInfo(
     data: { inputs, ownerResponse: raw.message?.trim() || vc.ownerResponse, status: 'PENDING' },
   })
   await track('verification_info_responded', {}, { userId, companyId })
-  const out = await evaluate(caseId)
-  if (out && out.status === 'AUTO_PASSED') return out
-  await db.verificationCase.update({ where: { id: caseId }, data: { status: 'MANUAL_REVIEW' } })
-  return currentCase(companyId)
+  return evaluate(caseId, true)
 }
 
 export async function addDocument(
