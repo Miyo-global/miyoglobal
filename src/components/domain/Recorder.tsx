@@ -33,6 +33,7 @@ export function Recorder({
   onStart,
   onRetake,
   compact,
+  canRetake = true,
 }: {
   prompts: RecorderPrompt[]
   onComplete: (takes: Blob[], mime: string) => void
@@ -42,6 +43,7 @@ export function Recorder({
   onStart?: () => void
   onRetake?: (promptIndex: number) => void
   compact?: boolean
+  canRetake?: boolean
 }) {
   const [phase, setPhase] = useState<Phase>('permission-needed')
   const [idx, setIdx] = useState(0)
@@ -327,9 +329,11 @@ export function Recorder({
             aria-label="Your take"
           />
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button variant="secondary" size="lg" full onClick={retake}>
-              Retake this prompt
-            </Button>
+            {canRetake && (
+              <Button variant="secondary" size="lg" full onClick={retake}>
+                Retake this prompt
+              </Button>
+            )}
             <Button variant="primary" size="lg" full onClick={useTake}>
               Use this take
             </Button>
