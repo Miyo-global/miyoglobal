@@ -36,7 +36,7 @@ export function promptsFor(duration: number): PromptRange[] {
 
 const esc = (p: string) => p.replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'")
 
-async function render(ffmpeg: string, i: number) {
+async function render(ffmpeg: string, i: number, withText: boolean) {
   const c = CANDIDATES[i]
   const dur = durationFor(i)
   const prompts = promptsFor(dur)
@@ -49,14 +49,16 @@ async function render(ffmpeg: string, i: number) {
     writeFileSync(f, text)
     return esc(f)
   }
-  filters.push(
-    `drawtext=fontfile='${esc(SERIF)}':textfile='${tf('initial', c.first[0])}':fontsize=280:fontcolor=${GOLD300}:x=(w-text_w)/2:y=h/3-text_h/2`,
-  )
-  prompts.forEach((p, pi) => {
+  if (withText)
     filters.push(
-      `drawtext=fontfile='${esc(SANS)}':textfile='${tf(`p${pi}`, p.label)}':fontsize=30:fontcolor=white:x=40:y=60:enable='between(t,${p.startSec},${p.endSec})'`,
+      `drawtext=fontfile='${esc(SERIF)}':textfile='${tf('initial', c.first[0])}':fontsize=280:fontcolor=${GOLD300}:x=(w-text_w)/2:y=h/3-text_h/2`,
     )
-  })
+  if (withText)
+    prompts.forEach((p, pi) => {
+      filters.push(
+        `drawtext=fontfile='${esc(SANS)}':textfile='${tf(`p${pi}`, p.label)}':fontsize=30:fontcolor=white:x=40:y=60:enable='between(t,${p.startSec},${p.endSec})'`,
+      )
+    })
   filters.push(`drawbox=x=0:y=ih-4:w=iw*t/${dur}:h=4:color=${GOLD500}:t=fill`)
 
   await run(
@@ -140,6 +142,7 @@ async function main() {
   mkdirSync(TMP, { recursive: true })
   const ffmpeg = ffmpegStatic as unknown as string | null
   const usable = ffmpeg && existsSync(ffmpeg) ? ffmpeg : null
+  const withText = !!usable && (await run(usable, ['-hide_banner', '-filters'])).stdout.includes(' drawtext ')
   let failed = 0
   const queue = CANDIDATES.map((_, i) => i)
   const worker = async () => {
@@ -147,11 +150,18 @@ async function main() {
       const i = queue.shift()!
       try {
         if (!usable) throw new Error('ffmpeg-static binary missing')
-        await render(usable, i)
+        await render(usable, i, withText)
         process.stdout.write('.')
       } catch (e) {
         failed++
-        console.warn(`\n${CANDIDATES[i].seedKey}: ${e instanceof Error ? e.message.split('\n')[0] : e}`)
+        const stderr = String((e as { stderr?: string }).stderr ?? '')
+          .trim()
+          .split('\n')
+          .slice(-2)
+          .join(' ')
+        console.warn(
+          `\n${CANDIDATES[i].seedKey}: ${stderr || (e instanceof Error ? e.message.split('\n')[0] : e)}`,
+        )
         await placeholder(usable, i)
       }
     }
