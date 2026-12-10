@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "setup": "npm install && node --import tsx scripts/setup-env.ts && prisma migrate dev --name init --skip-seed && npm run media && npm run seed",
+    "setup": "npm install && node --import tsx scripts/setup-env.ts && prisma migrate deploy && npm run media && npm run seed",
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
-    "db:reset": "prisma migrate reset --force --skip-seed && npm run seed",
+    "db:reset": "node --import tsx scripts/db-reset.ts",
     "seed": "node --import tsx prisma/seed.ts",
     "media": "node --import tsx scripts/make-sample-videos.ts",
     "lint": "eslint . && prettier --check . && node --import tsx scripts/design-lint.ts",

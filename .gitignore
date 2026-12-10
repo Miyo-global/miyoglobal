@@ -19,3 +19,5 @@ next-env.d.ts
 .omc/
 .visit.mjs
 AGENTS.md
+.crawl.mjs
+vitest.db*

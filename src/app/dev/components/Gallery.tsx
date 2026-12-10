@@ -279,7 +279,11 @@ function Inner({ serverNow }: { serverNow: string }) {
             src={null}
             transcriptFallback="Hi, I am Ananya. I lead frontend at a payments company in Hyderabad."
           />
-          <VideoPlayer src="/missing.mp4" watermark="Viewed by Northbridge Systems · 10 Dec 2026" />
+          <VideoPlayer
+            src={null}
+            forceState="error"
+            watermark="Viewed by Northbridge Systems · 10 Dec 2026"
+          />
         </div>
       </Section>
 

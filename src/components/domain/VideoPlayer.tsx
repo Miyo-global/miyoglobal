@@ -22,6 +22,7 @@ export function VideoPlayer({
   aspect = 'aspect-[9/16]',
   onReady,
   transcriptFallback,
+  forceState,
 }: {
   src: string | null
   poster?: string | null
@@ -33,11 +34,12 @@ export function VideoPlayer({
   aspect?: string
   onReady?: (h: PlayerHandle) => void
   transcriptFallback?: string
+  forceState?: 'error' | 'loading'
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
-  const [loading, setLoading] = useState(!!src)
-  const [error, setError] = useState(false)
+  const [loading, setLoading] = useState(!!src || forceState === 'loading')
+  const [error, setError] = useState(forceState === 'error')
   const [t, setT] = useState(0)
   const [dur, setDur] = useState(durationSec ?? 0)
   const [muted, setMuted] = useState(!!autoPlayMuted)
@@ -80,7 +82,7 @@ export function VideoPlayer({
     })
   }, [onReady])
 
-  if (!src) {
+  if (!src && !forceState) {
     return (
       <div
         className={cn(
@@ -103,7 +105,7 @@ export function VideoPlayer({
       <video
         key={attempt}
         ref={ref}
-        src={src}
+        src={src ?? undefined}
         poster={poster ?? undefined}
         className="h-full w-full object-contain"
         playsInline
