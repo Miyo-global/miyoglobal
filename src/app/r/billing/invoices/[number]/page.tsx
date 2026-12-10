@@ -1,0 +1,139 @@
+import { redirect } from 'next/navigation'
+import { pageUser } from '@/server/auth/session'
+import { db, json } from '@/server/db'
+import { recruiterContext } from '@/server/services/company'
+import { track } from '@/server/events'
+import { formatDate } from '@/lib/dates'
+import { formatMoney } from '@/lib/money'
+import { PrintButton } from './PrintButton'
+
+export const metadata = { title: 'Invoice' }
+
+export default async function InvoicePage({ params }: { params: Promise<{ number: string }> }) {
+  const { number } = await params
+  const u = await pageUser('RECRUITER')
+  const ctx = await recruiterContext(u.id)
+  if (!ctx) redirect('/onboarding')
+  const inv = await db.invoice.findFirst({
+    where: { number, payment: { companyId: ctx.company.id } },
+    include: { payment: true },
+  })
+  if (!inv)
+    return (
+      <div className="py-16 text-center">
+        <h1 className="font-serif text-h1-m text-navy-900">Invoice not found.</h1>
+      </div>
+    )
+  await track('invoice_viewed', {}, { userId: u.id, companyId: ctx.company.id })
+  const cur = inv.payment.currency as 'INR' | 'AED'
+  const lines = json<{ description: string; amountMinor: number; tax?: boolean }[]>(inv.lines, [])
+  const billed = json<{ name: string; address: string; taxId: string | null }>(inv.billedTo, {
+    name: '',
+    address: '',
+    taxId: null,
+  })
+  const m = (x: number) => formatMoney(x, cur, { decimals: true })
+  const seller =
+    cur === 'INR'
+      ? {
+          name: 'Miyo Global Private Limited',
+          addr: 'Hyderabad, Telangana, India',
+          id: 'GSTIN to be confirmed',
+        }
+      : {
+          name: 'Prime Assets Education & Training Ltd.',
+          addr: 'Ras Al Khaimah, United Arab Emirates',
+          id: 'TRN to be confirmed',
+        }
+  return (
+    <div className="mx-auto max-w-[800px] space-y-4">
+      <div className="no-print flex justify-end">
+        <PrintButton />
+      </div>
+      <article className="rounded-lg border border-stone-200 bg-white p-8 print:border-0 print:p-0">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-200 pb-6">
+          <div>
+            <p className="font-serif text-h2 font-bold text-navy-900">MIYO Global</p>
+            <p className="text-body-sm text-stone-700">{seller.name}</p>
+            <p className="text-body-sm text-stone-700">{seller.addr}</p>
+            <p className="font-mono text-body-sm text-stone-700">{seller.id}</p>
+          </div>
+          <div className="text-right">
+            <h1 className="font-serif text-h1 text-navy-900">
+              {inv.taxType === 'GST' ? 'Tax invoice' : 'Tax invoice (VAT)'}
+            </h1>
+            <p className="font-mono text-body">{inv.number}</p>
+            <p className="text-body-sm text-stone-700">Issued {formatDate(inv.issuedAt)}</p>
+            {inv.payment.status === 'REFUNDED' && (
+              <p className="mt-1 text-body-sm font-semibold text-danger">
+                Refunded {inv.payment.refundedAt ? formatDate(inv.payment.refundedAt) : ''}
+              </p>
+            )}
+          </div>
+        </header>
+        <section className="mt-6">
+          <p className="text-overline uppercase text-stone-600">Billed to</p>
+          <p className="mt-1 text-body font-semibold text-ink">{billed.name}</p>
+          <p className="text-body-sm text-stone-700">{billed.address}</p>
+          {billed.taxId && (
+            <p className="font-mono text-body-sm text-stone-700">
+              {cur === 'INR' ? 'GSTIN' : 'TRN'} {billed.taxId}
+            </p>
+          )}
+        </section>
+        <table className="mt-6 w-full text-body-sm">
+          <thead>
+            <tr className="border-b border-stone-200 text-left text-stone-600">
+              <th className="py-2 font-medium">Description</th>
+              <th className="py-2 text-right font-medium">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((l, i) => (
+              <tr key={i} className="border-b border-stone-100">
+                <td className={l.tax ? 'py-2 text-stone-600' : 'py-2 text-stone-800'}>{l.description}</td>
+                <td className="py-2 text-right font-mono">{m(l.amountMinor)}</td>
+              </tr>
+            ))}
+            {inv.payment.status === 'REFUNDED' && (
+              <tr className="border-b border-stone-100">
+                <td className="py-2 text-danger">
+                  Credit note: refund {inv.payment.refundNote ? `(${inv.payment.refundNote})` : ''}
+                </td>
+                <td className="py-2 text-right font-mono text-danger">-{m(inv.payment.totalMinor)}</td>
+              </tr>
+            )}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td className="pt-3 text-stone-700">Subtotal</td>
+              <td className="pt-3 text-right font-mono">{m(inv.payment.amountMinor)}</td>
+            </tr>
+            <tr>
+              <td className="text-stone-700">
+                {inv.taxType} {inv.taxRateBp / 100}%
+              </td>
+              <td className="text-right font-mono">{m(inv.payment.taxMinor)}</td>
+            </tr>
+            <tr className="text-body font-semibold text-ink">
+              <td className="pt-2">Total</td>
+              <td className="pt-2 text-right font-mono">{m(inv.payment.totalMinor)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p className="mt-6 text-body-sm text-stone-700">
+          Paid by{' '}
+          {inv.payment.method === 'CARD'
+            ? `card ending ${inv.payment.methodLast4OrHandle}`
+            : inv.payment.method === 'UPI'
+              ? `UPI ${inv.payment.methodLast4OrHandle}`
+              : 'bank transfer'}
+          {inv.payment.paidAt ? ` on ${formatDate(inv.payment.paidAt)}` : ''}.
+        </p>
+        <p className="mt-1 text-body-sm text-stone-600">
+          Demo invoice generated by the MIYO beta. Seller tax numbers are placeholders.
+        </p>
+      </article>
+    </div>
+  )
+}
