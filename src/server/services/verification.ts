@@ -137,31 +137,27 @@ async function runChecks(
   }
   if (inputs.dpiitNumber)
     tasks.push(
-      verifier
-        .checkDpiit(inputs.dpiitNumber)
-        .then(
-          (r) =>
-            ({
-              kind: 'DPIIT',
-              result: r.found ? 'PASS' : 'NOT_FOUND',
-              points: r.found ? POINTS.IN.DPIIT : 0,
-              detail: r.found ? { name: r.name, validTo: r.validTo } : {},
-            }) as CheckResult,
-        ),
+      verifier.checkDpiit(inputs.dpiitNumber).then(
+        (r) =>
+          ({
+            kind: 'DPIIT',
+            result: r.found ? 'PASS' : 'NOT_FOUND',
+            points: r.found ? POINTS.IN.DPIIT : 0,
+            detail: r.found ? { name: r.name, validTo: r.validTo } : {},
+          }) as CheckResult,
+      ),
     )
   if (inputs.udyamNumber)
     tasks.push(
-      verifier
-        .checkUdyam(inputs.udyamNumber)
-        .then(
-          (r) =>
-            ({
-              kind: 'UDYAM',
-              result: r.found ? 'PASS' : 'NOT_FOUND',
-              points: r.found ? POINTS.IN.UDYAM : 0,
-              detail: r.found ? { name: r.name } : {},
-            }) as CheckResult,
-        ),
+      verifier.checkUdyam(inputs.udyamNumber).then(
+        (r) =>
+          ({
+            kind: 'UDYAM',
+            result: r.found ? 'PASS' : 'NOT_FOUND',
+            points: r.found ? POINTS.IN.UDYAM : 0,
+            detail: r.found ? { name: r.name } : {},
+          }) as CheckResult,
+      ),
     )
   if (inputs.linkedinUrl)
     tasks.push(
