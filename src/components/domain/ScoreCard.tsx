@@ -20,12 +20,14 @@ export function ScoreCard({
   pending,
   footer,
   className,
+  compact,
 }: {
   s: ScoreView
   integrity?: string | null
   pending?: boolean
   footer?: React.ReactNode
   className?: string
+  compact?: boolean
 }) {
   return (
     <section
@@ -54,7 +56,7 @@ export function ScoreCard({
         )}
       </div>
       {s.answeredInText && <p className="mt-1 text-body-sm text-stone-600">Answered in text</p>}
-      {s.rubric && s.rubric.length > 0 && (
+      {!compact && s.rubric && s.rubric.length > 0 && (
         <dl className="mt-4">
           {s.rubric.map((r) => (
             <div

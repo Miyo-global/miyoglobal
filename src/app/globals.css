@@ -138,3 +138,7 @@ video::-webkit-media-controls-download-button {
   background: rgb(var(--navy-950) / 0.7);
   color: rgb(var(--white));
 }
+
+video::-webkit-media-text-track-container {
+  transform: translateY(-52px);
+}

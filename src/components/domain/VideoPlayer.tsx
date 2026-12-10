@@ -187,7 +187,7 @@ export function VideoPlayer({
           className="h-1 min-w-0 flex-1 cursor-pointer accent-gold-500"
           style={{ accentColor: 'rgb(var(--gold-500))' }}
         />
-        <span className="w-[76px] text-center font-mono text-[12px] tabular">
+        <span className="whitespace-nowrap px-1 text-center font-mono text-[12px] tabular">
           {fmt(t)} / {fmt(dur)}
         </span>
         <button
