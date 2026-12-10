@@ -10,7 +10,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 export type PlayerHandle = { toggle: () => void; seek: (t: number) => void }
 
-/** DESIGN_SYSTEM §7.6: custom controls over native video, captions on, no download, watermark layer. */
 export function VideoPlayer({
   src,
   poster,
@@ -139,7 +138,7 @@ export function VideoPlayer({
       </video>
       <VideoScrim />
       {watermark && (
-        <span className="pointer-events-none absolute bottom-14 left-3 font-mono text-wm text-white/60">
+        <span className="pointer-events-none absolute left-3 top-12 font-mono text-wm text-white/60">
           {watermark}
         </span>
       )}

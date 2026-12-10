@@ -11,7 +11,12 @@ export function Table({
   label?: string
 }) {
   return (
-    <div className={cn('overflow-x-auto rounded-lg border border-stone-200 bg-white', className)}>
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={label ?? 'Table'}
+      className={cn('relative overflow-x-auto rounded-lg border border-stone-200 bg-white', className)}
+    >
       <table className="w-full border-collapse text-left text-body-sm" aria-label={label}>
         {children}
       </table>
@@ -166,7 +171,7 @@ export function Tabs({
   items: { href: string; label: string; active: boolean; count?: number }[]
 }) {
   return (
-    <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-stone-200" aria-label="Sections">
+    <nav className="relative mb-4 flex gap-1 overflow-x-auto border-b border-stone-200" aria-label="Sections">
       {items.map((t) => (
         <Link
           key={t.href}

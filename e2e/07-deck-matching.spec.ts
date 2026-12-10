@@ -46,11 +46,13 @@ test('keyboard shortcuts and undo, or drag on mobile', async ({ page }, ti) => {
   const first = await card.getAttribute('data-candidate')
   if (isMobile(ti)) {
     const box = (await card.boundingBox())!
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 60)
-    await page.mouse.down()
-    await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height - 60, { steps: 5 })
-    await page.mouse.move(box.x + box.width / 2 + 180, box.y + box.height - 60, { steps: 5 })
-    await page.mouse.up()
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 3
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 10; i++)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i * 20, y }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(card).not.toHaveAttribute('data-candidate', first!)
     expect(
       await db.swipe.count({ where: { side: 'COMPANY', candidateId: first!, action: 'SHORTLIST' } }),
@@ -227,7 +229,7 @@ test('Roles for you: verified companies only, swipe to empty', async ({ page }, 
   expect(await db.swipe.count({ where: { side: 'CANDIDATE', candidate: { firstName: 'Vikram' } } })).toBe(n)
 })
 
-test('an unverified company previews its draft deck without requests', async ({ page }, ti) => {
+test('an unverified company previews its draft deck without requests', async ({ page }) => {
   await loginAs(page, 'rec-fatima')
   await page.request.post('/api/onboarding/company', {
     data: {

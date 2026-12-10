@@ -10,7 +10,7 @@ export function NotificationBell({ href, count, light }: { href: string; count: 
     >
       <Bell size={20} strokeWidth={1.5} />
       {count > 0 && (
-        <span className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gold-500 px-1 font-mono text-[11px] text-navy-900">
+        <span className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gold-500 px-1 font-mono text-label text-navy-900">
           {count}
         </span>
       )}

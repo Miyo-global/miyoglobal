@@ -160,7 +160,12 @@ export function PricingClient({
       </p>
       <section>
         <h2 className="mb-4 font-serif text-h2 text-navy-900">Compare plans</h2>
-        <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Plan comparison"
+          className="relative overflow-x-auto rounded-lg border border-stone-200 bg-white"
+        >
           <table className="w-full text-left text-body-sm">
             <thead>
               <tr className="border-b border-stone-200">

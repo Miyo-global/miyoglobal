@@ -92,7 +92,12 @@ export function Board({
       </Table>
     )
   return (
-    <div className="flex gap-3 overflow-x-auto pb-4">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label="Pipeline stages"
+      className="relative flex gap-3 overflow-x-auto pb-4"
+    >
       {STAGES.map((s) => {
         const col = cards.filter((c) => c.stage === s)
         return (
