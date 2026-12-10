@@ -3,28 +3,28 @@
 Source: `docs/prd/00_README.md` build order. Each step ends with `npm run lint && npm run typecheck && npm test` and a local commit.
 
 ## Step 1 · Scaffold
-- [ ] Next.js 16 (App Router) + TypeScript strict + Tailwind 3 (tokens in `globals.css` as CSS variables, mapped in `tailwind.config.ts`)
-- [ ] Fonts via `next/font/google`: Source Serif 4, IBM Plex Sans, IBM Plex Mono
-- [ ] `src/components/icons.ts` (only lucide import point)
-- [ ] ESLint, Prettier, `scripts/design-lint.ts` (DESIGN_SYSTEM §10), `npm run lint` runs all three
-- [ ] `.gitignore` (`.claude/`, `.env*` except example, `storage/`, `public/seed-media/`, `qa/screenshots/`, `qa/playwright-report/`, `*.db`), `.env.example` (TECH_STACK §6 names)
+- [x] Next.js 16 (App Router) + TypeScript strict + Tailwind 3 (tokens in `globals.css` as CSS variables, mapped in `tailwind.config.ts`)
+- [x] Fonts via `next/font/google`: Source Serif 4, IBM Plex Sans, IBM Plex Mono
+- [x] `src/components/icons.ts` (only lucide import point)
+- [x] ESLint, Prettier, `scripts/design-lint.ts` (DESIGN_SYSTEM §10), `npm run lint` runs all three
+- [x] `.gitignore` (`.claude/`, `.env*` except example, `storage/`, `public/seed-media/`, `qa/screenshots/`, `qa/playwright-report/`, `*.db`), `.env.example` (TECH_STACK §6 names)
 - Tests: design-lint self-check
 
 ## Step 2 · UI primitives and domain components
-- [ ] `src/components/ui/`: Button (5 variants, 3 sizes, loading, disabled+reason), Input, Textarea, Select, CurrencyInput, Chip, PayBandChip, SkillBadge, TrustBadge, StatusChip, TimerChip, Toast, Banner, Sheet/Modal, Table, Skeleton, Tabs, DemoBanner, EmptyState
-- [ ] `src/components/domain/`: SwipeCard, RoleCard, VideoPlayer (+ VideoScrim), Recorder, ScoreCard, ChatThread
-- [ ] Route `/dev/components` (only when `DEMO_TOOLS_ENABLED=true`)
+- [x] `src/components/ui/`: Button (5 variants, 3 sizes, loading, disabled+reason), Input, Textarea, Select, CurrencyInput, Chip, PayBandChip, SkillBadge, TrustBadge, StatusChip, TimerChip, Toast, Banner, Sheet/Modal, Table, Skeleton, Tabs, DemoBanner, EmptyState
+- [x] `src/components/domain/`: SwipeCard, RoleCard, VideoPlayer (+ VideoScrim), Recorder, ScoreCard, ChatThread
+- [x] Route `/dev/components` (only when `DEMO_TOOLS_ENABLED=true`)
 
 ## Step 3 · Data, adapters, seed
-- [ ] `prisma/schema.prisma`: every entity in DATA_MODEL §2 (incl. `Setting`, `MatchNote`, `CheckoutSession`, `Role.hires`, `CandidateProfile.autoReveal`)
-- [ ] `src/server/clock.ts` (demo clock), `events.ts` (`track()`), `audit.ts`
-- [ ] Adapters (mock default + env factory with fallback): ai, verification (+fixtures), payments, storage (local, signed URLs), ats, notifications
-- [ ] `scripts/make-sample-videos.ts` (ffmpeg-static) and full seed (`src/server/seed/*`), `npm run db:reset`, `/api/dev/reset`, `/api/dev/clock`
+- [x] `prisma/schema.prisma`: every entity in DATA_MODEL §2 (incl. `Setting`, `MatchNote`, `CheckoutSession`, `Role.hires`, `CandidateProfile.autoReveal`)
+- [x] `src/server/clock.ts` (demo clock), `events.ts` (`track()`), `audit.ts`
+- [x] Adapters (mock default + env factory with fallback): ai, verification (+fixtures), payments, storage (local, signed URLs), ats, notifications
+- [x] `scripts/make-sample-videos.ts` (ffmpeg-static) and full seed (`src/server/seed/*`), `npm run db:reset`, `/api/dev/reset`, `/api/dev/clock`
 - Tests: mock AI determinism, verification fixtures
 
 ## Step 4 · Quick login and shells
 - Routes: `/login`; API `/api/auth/quick-login|email|signup|logout|me`
-- [ ] jose HS256 cookie `miyo_session`, role guard in middleware/proxy, demo banner, candidate tab bar, recruiter sidebar, admin sidebar
+- [x] jose HS256 cookie `miyo_session`, role guard in middleware/proxy, demo banner, candidate tab bar, recruiter sidebar, admin sidebar
 - Tests: e2e `01-auth`
 
 ## Step 5 · Onboarding (PRD_01)
@@ -71,5 +71,5 @@ Source: `docs/prd/00_README.md` build order. Each step ends with `npm run lint &
 - Tests: e2e `00-smoke`
 
 ## Step 14 · QA
-- [ ] Vitest unit suite, Playwright specs 00–12 (desktop + mobile), axe, design checks
-- [ ] `npm run verify` green, manual click-through of 9 journeys, `qa/QA_REPORT.md`
+- [x] Vitest unit suite, Playwright specs 00–12 (desktop + mobile), axe, design checks
+- [x] `npm run verify` green, manual click-through of 9 journeys, `qa/QA_REPORT.md`
