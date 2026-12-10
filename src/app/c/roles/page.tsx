@@ -1,0 +1,26 @@
+import { redirect } from 'next/navigation'
+import { pageUser } from '@/server/auth/session'
+import { db } from '@/server/db'
+import { buildRoleDeck } from '@/server/services/matching'
+import { Banner } from '@/components/ui/Misc'
+import { RoleDeckClient } from './RoleDeckClient'
+
+export const metadata = { title: 'Roles for you' }
+
+export default async function RolesForYou() {
+  const u = await pageUser('CANDIDATE')
+  const p = await db.candidateProfile.findUnique({ where: { userId: u.id } })
+  if (!p) redirect('/onboarding')
+  if (p.visibility !== 'PUBLISHED') {
+    return (
+      <div className="space-y-4">
+        <h1 className="font-serif text-h1-m text-navy-900">Roles for you</h1>
+        <Banner tone="info">
+          Roles appear here once your pitch is published
+          {p.visibility === 'PAUSED' ? ' and your profile is live again' : ''}.
+        </Banner>
+      </div>
+    )
+  }
+  return <RoleDeckClient initial={await buildRoleDeck(p.id)} />
+}

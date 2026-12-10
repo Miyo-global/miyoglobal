@@ -1,0 +1,14 @@
+.next
+node_modules
+.npm-cache
+qa
+storage
+public/seed-media
+test-results
+docs/prd
+prisma/migrations
+package-lock.json
+*.md
+.omc
+.visit.mjs
+.crawl.mjs

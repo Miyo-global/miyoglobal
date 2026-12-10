@@ -1,20 +1,28 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from 'next/server'
+import { SESSION_COOKIE, homeFor, verifySession } from './server/auth/token'
 
-const gates: [string, string, string[]][] = [
-  ["/c", "candidate", []],
-  ["/r", "recruiter", ["/r/sign-up"]],
-  ["/admin", "admin", ["/admin/login"]],
-];
+const GUARDS: { prefix: string; role?: 'CANDIDATE' | 'RECRUITER' | 'ADMIN' }[] = [
+  { prefix: '/c/', role: 'CANDIDATE' },
+  { prefix: '/r/', role: 'RECRUITER' },
+  { prefix: '/admin', role: 'ADMIN' },
+  { prefix: '/onboarding' },
+]
 
-export function proxy(req: NextRequest) {
-  const { pathname, search } = req.nextUrl;
-  const gate = gates.find(([p]) => pathname === p || pathname.startsWith(p + "/"));
-  if (!gate || gate[2].includes(pathname)) return NextResponse.next();
-  if (req.cookies.get("miyo_role")?.value === gate[1]) return NextResponse.next();
-  const url = req.nextUrl.clone();
-  url.pathname = gate[1] === "admin" ? "/admin/login" : "/auth/log-in";
-  url.search = `?next=${encodeURIComponent(pathname + search)}&as=${gate[1]}`;
-  return NextResponse.redirect(url);
+export async function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl
+  const guard = GUARDS.find((g) => pathname === g.prefix.replace(/\/$/, '') || pathname.startsWith(g.prefix))
+  if (!guard) return NextResponse.next()
+  const claims = await verifySession(req.cookies.get(SESSION_COOKIE)?.value)
+  if (!claims) {
+    const url = new URL('/login', req.url)
+    url.searchParams.set('next', pathname + search)
+    return NextResponse.redirect(url)
+  }
+  if (guard.role && claims.role !== guard.role)
+    return NextResponse.redirect(new URL(homeFor(claims.role), req.url))
+  return NextResponse.next()
 }
 
-export const config = { matcher: ["/c/:path*", "/r/:path*", "/admin/:path*"] };
+export const config = {
+  matcher: ['/c/:path*', '/r/:path*', '/admin/:path*', '/admin', '/onboarding/:path*', '/onboarding'],
+}

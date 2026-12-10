@@ -1,0 +1,208 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { Recorder } from '@/components/domain/Recorder'
+import { Button } from '@/components/ui/Button'
+import { Field, Textarea } from '@/components/ui/Field'
+import { Banner } from '@/components/ui/Misc'
+import { api } from '@/lib/api'
+
+type Item = {
+  id: string
+  order: number
+  kind: string
+  prompt: string
+  hasVideo: boolean
+  response: string | null
+}
+
+export function InterviewClient({ id, title, items: initial }: { id: string; title: string; items: Item[] }) {
+  const [items, setItems] = useState(initial)
+  const [idx, setIdx] = useState(() =>
+    Math.max(
+      0,
+      initial.findIndex((i) => !i.hasVideo && !i.response),
+    ),
+  )
+  const [phase, setPhase] = useState<'think' | 'answer' | 'saving' | 'scoring' | 'failed'>('think')
+  const [think, setThink] = useState(30)
+  const [text, setText] = useState('')
+  const [textMode, setTextMode] = useState(false)
+  const [retakes, setRetakes] = useState(1)
+  const [err, setErr] = useState<string | null>(null)
+  const pendingBlob = useRef<Blob | null>(null)
+  const started = useRef(Date.now())
+  const integ = useRef({ tabSwitches: 0, pastes: 0, fullscreenExits: 0 })
+  const total = items.length + (items.some((i) => i.kind === 'FOLLOW_UP') ? 0 : 1)
+  const item = items[idx]
+
+  useEffect(() => {
+    const vis = () => document.hidden && (integ.current.tabSwitches += 1)
+    document.addEventListener('visibilitychange', vis)
+    const t = setInterval(() => void api(`/api/assessments/${id}/integrity`, { json: integ.current }), 10_000)
+    return () => {
+      document.removeEventListener('visibilitychange', vis)
+      clearInterval(t)
+    }
+  }, [id])
+
+  useEffect(() => {
+    if (phase !== 'think') return
+    setThink(30)
+    const t = setInterval(() => setThink((s) => (s <= 1 ? (clearInterval(t), 0) : s - 1)), 1000)
+    return () => clearInterval(t)
+  }, [phase, idx])
+
+  useEffect(() => {
+    if (phase === 'think' && think === 0) setPhase('answer')
+  }, [think, phase])
+
+  const next = async () => {
+    const r = await api<{ items: Item[] }>(`/api/assessments/${id}`)
+    const fresh = r.data?.items ?? items
+    setItems(fresh)
+    const n = fresh.findIndex((i) => !i.hasVideo && !i.response)
+    if (n === -1) {
+      setPhase('scoring')
+      await api(`/api/assessments/${id}/submit`, { json: integ.current })
+      await new Promise((res) => setTimeout(res, 2000))
+      window.location.href = `/c/assessments/${id}/result`
+      return
+    }
+    setIdx(n)
+    setRetakes(1)
+    setText('')
+    started.current = Date.now()
+    setPhase('think')
+  }
+
+  const saveVideo = async (blob: Blob, mime: string) => {
+    pendingBlob.current = blob
+    setPhase('saving')
+    setErr(null)
+    const f = new FormData()
+    f.append('file', blob, `answer.${mime.includes('mp4') ? 'mp4' : 'webm'}`)
+    f.append('timeSpentSec', String(Math.round((Date.now() - started.current) / 1000)))
+    const r = await api(`/api/assessments/${id}/items/${item.id}`, { method: 'PUT', body: f })
+    if (r.error) {
+      setPhase('failed')
+      setErr(r.status === 0 ? 'Upload stopped. Check your connection and try again.' : r.error.message)
+      return
+    }
+    await next()
+  }
+
+  const saveText = async () => {
+    setPhase('saving')
+    const r = await api(`/api/assessments/${id}/items/${item.id}`, {
+      method: 'PUT',
+      json: { response: text, timeSpentSec: Math.round((Date.now() - started.current) / 1000) },
+    })
+    if (r.error) {
+      setPhase('answer')
+      return setErr(r.error.message)
+    }
+    await next()
+  }
+
+  if (phase === 'scoring')
+    return (
+      <div className="py-16 text-center" role="status">
+        <h1 className="font-serif text-h1-m text-navy-900">Scoring your interview</h1>
+        <p className="mt-2 text-body text-stone-700">Scoring your interview. This takes under a minute.</p>
+      </div>
+    )
+
+  return (
+    <div className="space-y-4">
+      <p className="text-overline uppercase text-stone-600">
+        AI interview · {title} · question <span className="font-mono">{idx + 1}</span> of{' '}
+        <span className="font-mono">{Math.max(total, 5)}</span>
+      </p>
+      <div className="rounded-lg border border-stone-200 bg-white p-5" data-testid="interview-question">
+        {item.kind === 'FOLLOW_UP' && (
+          <p className="mb-1 text-overline uppercase text-stone-700">Follow-up</p>
+        )}
+        <h1 className="text-body-lg text-ink">{item.prompt}</h1>
+      </div>
+      {err && (
+        <Banner
+          tone="danger"
+          action={
+            phase === 'failed' && pendingBlob.current ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => saveVideo(pendingBlob.current!, pendingBlob.current!.type)}
+              >
+                Try again
+              </Button>
+            ) : undefined
+          }
+        >
+          {err}
+        </Banner>
+      )}
+      {phase === 'think' && (
+        <div className="space-y-3">
+          <p className="text-body text-stone-700">
+            Take <span className="font-mono">{think}</span> seconds to think. Recording opens after that.
+          </p>
+          <Button variant="secondary" onClick={() => setPhase('answer')}>
+            I&apos;m ready
+          </Button>
+        </div>
+      )}
+      {phase === 'answer' &&
+        (textMode ? (
+          <div className="space-y-3">
+            <Field
+              label="Your answer"
+              helper="Answered in text. The score card will say so."
+              counter={{ value: text.length, max: 2000 }}
+            >
+              {(p) => (
+                <Textarea
+                  {...p}
+                  value={text}
+                  maxLength={2000}
+                  rows={8}
+                  onChange={(e) => setText(e.target.value)}
+                />
+              )}
+            </Field>
+            <Button variant="primary" disabled={text.trim().length < 10} onClick={saveText}>
+              Save and continue
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Recorder
+              key={item.id}
+              compact
+              prompts={[
+                {
+                  key: item.id,
+                  label: `Question ${idx + 1}`,
+                  ask: 'Answer in up to 2 minutes.',
+                  maxSec: 120,
+                },
+              ]}
+              onComplete={(blobs, mime) => saveVideo(blobs[0], mime)}
+              canRetake={retakes > 0}
+              onRetake={() => setRetakes((r) => Math.max(0, r - 1))}
+            />
+            <p className="text-body-sm text-stone-600">Retake ({retakes} left) before you use the take.</p>
+            <Button variant="ghost" size="sm" onClick={() => setTextMode(true)}>
+              Camera not working? Answer in text
+            </Button>
+          </div>
+        ))}
+      {phase === 'saving' && (
+        <p className="text-body text-stone-700" role="status">
+          Saving your answer
+        </p>
+      )}
+    </div>
+  )
+}

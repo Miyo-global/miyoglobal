@@ -1,5 +1,10 @@
-import { PublicPage } from "@/components/public";
+import { PublicFooter } from '@/components/shell/PublicShell'
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <PublicPage>{children}</PublicPage>;
+export default function PublicLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      {children}
+      <PublicFooter />
+    </>
+  )
 }

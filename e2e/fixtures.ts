@@ -1,0 +1,137 @@
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type Page,
+  type TestInfo,
+} from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { PrismaClient } from '@prisma/client'
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+
+export const db = new PrismaClient({ datasourceUrl: 'file:./dev.db' })
+
+function fakeMicrophone() {
+  const md = navigator.mediaDevices
+  if (!md || (md as unknown as { __miyo?: boolean }).__miyo) return
+  ;(md as unknown as { __miyo?: boolean }).__miyo = true
+  const orig = md.getUserMedia.bind(md)
+  md.getUserMedia = async (c?: MediaStreamConstraints) => {
+    const base = await orig({ video: c?.video ?? false })
+    if (!c?.audio) return base
+    const ac = new AudioContext()
+    const osc = ac.createOscillator()
+    const dest = ac.createMediaStreamDestination()
+    osc.connect(dest)
+    osc.start()
+    return new MediaStream([...base.getVideoTracks(), ...dest.stream.getAudioTracks()])
+  }
+}
+
+const NETWORK_LOG = /Failed to load resource: the server responded with a status of 4\d\d/
+
+export const test = base.extend<{ guard: void }>({
+  guard: [
+    async ({ page }, use) => {
+      await page.context().addInitScript(fakeMicrophone)
+      const problems: string[] = []
+      page.on('console', (m) => {
+        if (m.type() === 'error' && !NETWORK_LOG.test(m.text())) problems.push(`console: ${m.text()}`)
+      })
+      page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
+      page.on('response', (r) => {
+        if (r.status() >= 500) problems.push(`5xx: ${r.status()} ${r.url()}`)
+      })
+      await use()
+      expect(problems, problems.join('\n')).toEqual([])
+    },
+    { auto: true },
+  ],
+})
+
+export { expect }
+
+export async function newPage(browser: Browser) {
+  const ctx = await browser.newContext({ permissions: ['camera', 'microphone'] })
+  await ctx.addInitScript(fakeMicrophone)
+  return ctx.newPage()
+}
+
+export async function resetDb(request: APIRequestContext) {
+  const r = await request.post('/api/dev/reset', { timeout: 60_000 })
+  expect(r.ok()).toBeTruthy()
+}
+
+export async function advanceClock(request: APIRequestContext, hours: number) {
+  const r = await request.post('/api/dev/clock', { data: { addHours: hours } })
+  expect(r.ok()).toBeTruthy()
+}
+
+export async function loginAs(page: Page, seedKey: string) {
+  const u = await db.user.findUniqueOrThrow({ where: { seedKey } })
+  await page.goto('/login')
+  const card = page.getByTestId(`quick-login-${seedKey}`)
+  if (await card.count()) await card.click()
+  else {
+    await page.getByLabel('Email').fill(u.email)
+    await page.getByRole('button', { name: 'Continue' }).click()
+  }
+  await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 30_000 })
+  return u
+}
+
+export async function loginApi(request: APIRequestContext, seedKey: string) {
+  const u = await db.user.findUniqueOrThrow({ where: { seedKey } })
+  const r = await request.post('/api/auth/quick-login', { data: { userId: u.id } })
+  expect(r.ok()).toBeTruthy()
+  return u
+}
+
+export async function shot(page: Page, testInfo: TestInfo, role: string, name: string) {
+  const dir = path.join('qa', 'screenshots', testInfo.project.name, role)
+  mkdirSync(dir, { recursive: true })
+  await page.waitForLoadState('networkidle').catch(() => {})
+  await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true })
+}
+
+export async function expectNoA11yViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .exclude('nextjs-portal')
+    .analyze()
+  const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  expect(
+    bad.map(
+      (v) =>
+        `${v.id}: ${v.nodes
+          .map((n) => n.target.join(' '))
+          .slice(0, 3)
+          .join(', ')}`,
+    ),
+  ).toEqual([])
+}
+
+export function captureApi(page: Page, pattern: RegExp) {
+  const bodies: string[] = []
+  page.on('response', async (r) => {
+    if (pattern.test(r.url()) && (r.headers()['content-type'] ?? '').includes('json')) {
+      try {
+        bodies.push(await r.text())
+      } catch {}
+    }
+  })
+  return bodies
+}
+
+export async function ids() {
+  const role = async (ref: string) => (await db.role.findUniqueOrThrow({ where: { ref } })).id
+  const cand = async (first: string) =>
+    (await db.candidateProfile.findFirstOrThrow({ where: { firstName: first } })).id
+  const match = async (ref: string, first: string) =>
+    (await db.match.findFirstOrThrow({ where: { role: { ref }, candidate: { firstName: first } } })).id
+  return { role, cand, match }
+}
+
+export const isMobile = (testInfo: TestInfo) => testInfo.project.name === 'mobile'

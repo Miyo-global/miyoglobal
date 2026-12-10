@@ -1,31 +1,33 @@
-import type { Metadata, Viewport } from "next";
-import { Figtree, IBM_Plex_Mono, Syne } from "next/font/google";
-import { CookieBanner } from "@/components/client";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next'
+import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from 'next/font/google'
+import './globals.css'
 
-const display = Syne({ subsets: ["latin"], weight: ["500", "600", "700"], display: "swap", variable: "--f-display" });
-const sans = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--f-sans" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "swap", variable: "--f-mono" });
+const serif = Source_Serif_4({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-serif',
+  display: 'swap',
+})
+const sans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-sans',
+  display: 'swap',
+})
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['500'], variable: '--font-mono', display: 'swap' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://beta.miyoglobal.com"),
-  title: { default: "MIYO Global Beta · Hiring, shown not told", template: "%s · MIYO Global Beta" },
-  description: "Video-first, blind-first hiring for India and the UAE. Beta with sample data.",
+  title: { default: 'MIYO beta', template: '%s · MIYO beta' },
+  description: 'Video pitches, blind-first matching and verified companies for hiring in India and the UAE.',
   robots: { index: false, follow: false },
-};
+}
 
-export const viewport: Viewport = { themeColor: "#101114", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body>
-        <a href="#main" className="skip">
-          Skip to content
-        </a>
-        {children}
-        <CookieBanner />
-      </body>
+    <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+      <body className="min-h-screen bg-paper font-sans text-stone-700">{children}</body>
     </html>
-  );
+  )
 }

@@ -1,0 +1,142 @@
+import type { Page } from '@playwright/test'
+import { test, expect, resetDb, loginAs, shot, expectNoA11yViolations, ids, isMobile } from './fixtures'
+
+test.describe.configure({ timeout: 300_000 })
+test.beforeAll(async ({ request }) => resetDb(request))
+
+const BANNED = [
+  'seamless',
+  'seamlessly',
+  'effortless',
+  'unlock the power',
+  'unlock your potential',
+  'revolutionize',
+  'revolutionary',
+  'game-changer',
+  'game-changing',
+  'cutting-edge',
+  'next-gen',
+  'supercharge',
+  'elevate',
+  'empower',
+  'leverage',
+  'delve',
+  'harness',
+  'journey',
+  'magic',
+  'magical',
+  'ai-powered',
+  'powered by ai',
+  'smart matching',
+  'world-class',
+  'best-in-class',
+  'robust',
+  'oops',
+  'whoops',
+  "let's get started!",
+  'welcome aboard',
+  "in today's fast-paced world",
+]
+
+async function designChecks(page: Page) {
+  const text = (await page.locator('body').innerText()).toLowerCase().replace(/my journey/g, '')
+  for (const w of BANNED)
+    expect(
+      new RegExp(`(^|[^a-z-])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z-])`).test(text),
+      `banned word "${w}"`,
+    ).toBe(false)
+  expect(
+    /\p{Extended_Pictographic}/u.test(await page.locator('body').innerText()),
+    'emoji in page text',
+  ).toBe(false)
+  const gradients = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('body *')]
+      .filter((e) => getComputedStyle(e).backgroundImage.includes('gradient'))
+      .filter((e) => !(e.getAttribute('aria-hidden') === 'true' && e.parentElement?.querySelector('video')))
+      .map((e) => e.className.toString().slice(0, 80)),
+  )
+  expect(gradients).toEqual([])
+}
+
+test('key pages have no serious axe violations and follow the design rules', async ({ page }) => {
+  const { role, match } = await ids()
+  const visit = async (who: string, paths: string[]) => {
+    await page.context().clearCookies()
+    if (who !== 'none') await loginAs(page, who)
+    for (const p of paths) {
+      await page.goto(p)
+      await page.waitForLoadState('networkidle')
+      await expectNoA11yViolations(page)
+      await designChecks(page)
+    }
+  }
+  await visit('none', ['/login', '/', '/pricing'])
+  await visit('cand-ananya', [
+    '/c/home',
+    '/c/profile',
+    '/c/assessments',
+    `/c/matches/${await match('MG-0101', 'Ananya')}`,
+  ])
+  await visit('cand-sameer', ['/onboarding'])
+  await visit('rec-kavya', [
+    '/r/roles',
+    '/r/roles/new',
+    `/r/deck/${await role('MG-0101')}`,
+    `/r/matches/${await match('MG-0101', 'Ananya')}`,
+    '/r/billing',
+  ])
+  const r = await page.request.post('/api/billing/checkout', {
+    data: { purpose: 'EXTRA_UNLOCKS', quantity: 1 },
+  })
+  await page.goto((await r.json()).data.url)
+  await expectNoA11yViolations(page)
+  await visit('admin-divya', ['/admin', '/admin/verification'])
+})
+
+test('the recorder passes axe once the camera is on', async ({ page }) => {
+  await loginAs(page, 'cand-neha')
+  await page.goto('/c/pitch')
+  await expectNoA11yViolations(page)
+})
+
+test('keyboard-only deck and confirm sheet', async ({ page }, ti) => {
+  test.skip(isMobile(ti), 'Keyboard run on desktop')
+  const { role } = await ids()
+  await loginAs(page, 'rec-kavya')
+  await page.goto(`/r/deck/${await role('MG-0101')}`)
+  await page.locator('h1').click()
+  const card = page.getByTestId('swipe-card')
+  const first = await card.getAttribute('data-candidate')
+  await page.keyboard.press('ArrowRight')
+  await expect(card).not.toHaveAttribute('data-candidate', first!)
+  await page.keyboard.press('Enter')
+  const dlg = page.getByRole('dialog', { name: 'Request a match' })
+  await expect(dlg).toBeVisible()
+  await expect(dlg.getByRole('button', { name: 'Send request' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dlg).toHaveCount(0)
+})
+
+test('reduced motion: no rotation while dragging', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const { role } = await ids()
+  await loginAs(page, 'rec-kavya')
+  await page.goto(`/r/deck/${await role('MG-0101')}`)
+  const card = page.getByTestId('swipe-card')
+  const box = (await card.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 40)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height - 40, { steps: 4 })
+  const transform = await card.evaluate((e) => getComputedStyle(e).transform)
+  expect(transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)').toBe(true)
+  await page.mouse.up()
+})
+
+test('component gallery renders every component', async ({ page }, ti) => {
+  await page.goto('/dev/components')
+  await expect(page.getByRole('heading', { name: 'Components' })).toBeVisible()
+  await designChecks(page)
+  if (!isMobile(ti))
+    await page.screenshot({ path: 'qa/screenshots/desktop/system/components.png', fullPage: true })
+  else await shot(page, ti, 'system', 'components')
+})
