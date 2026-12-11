@@ -160,7 +160,7 @@ export function ProfileEditor({
   const [vLabel, vTone] = VIS[data.visibility] ?? VIS.DRAFT
 
   return (
-    <div className="space-y-4">
+    <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:[&>*:first-child]:col-span-2">
       <Card>
         <div className="flex items-start justify-between gap-3">
           <div>

@@ -29,7 +29,7 @@ export function RoleDeckClient({ initial }: { initial: RoleCardView[] }) {
     )
   }
   return (
-    <div className="flex flex-col gap-lg">
+    <div className="flex w-full flex-col gap-lg lg:mx-auto lg:max-w-[420px]">
       <div className="flex items-center justify-between">
         <h1 className="text-label-md text-text-secondary">
           Roles for you · <span className="font-mono">{cards.length}</span> left today

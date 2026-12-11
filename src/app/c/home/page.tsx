@@ -275,59 +275,61 @@ export default async function CandidateHome() {
         </Card>
       )}
 
-      <Card className="p-lg sm:p-lg">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-title text-title-lg font-semibold text-primary">Skill assessments</h2>
-          <Link href="/c/assessments" className="text-label-md text-primary underline">
-            View all
-          </Link>
-        </div>
-        {unverifiedExams.length ? (
-          <ul className="mt-md flex flex-col divide-y divide-outline">
-            {unverifiedExams.map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-md py-sm">
-                <span className="text-label-lg text-on-surface">{e.skill.name} exam</span>
-                <span className="font-mono text-mono-sm text-text-secondary">20 min</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-sm text-body-sm text-on-surface">
-            Take the AI interview for your title. Companies read the score card in 30 seconds.
-          </p>
-        )}
-        <div className="mt-md">
-          <LinkButton href="/c/assessments" variant="secondary" full>
-            See exams and the AI interview
-          </LinkButton>
-        </div>
-      </Card>
-
-      <section className="flex flex-col gap-md">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-title text-title-lg font-semibold text-primary">Roles for you</h2>
-          {profile.visibility === 'PUBLISHED' && (
-            <Link href="/c/roles" className="text-label-md text-primary underline">
-              Open deck ({deck.length})
+      <div className="grid gap-lg lg:grid-cols-2 lg:items-start">
+        <Card className="p-lg sm:p-lg">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-title text-title-lg font-semibold text-primary">Skill assessments</h2>
+            <Link href="/c/assessments" className="text-label-md text-primary underline">
+              View all
             </Link>
-          )}
-        </div>
-        {profile.visibility === 'PUBLISHED' ? (
-          <Card className="p-lg sm:p-lg">
-            <p className="text-body-md text-on-surface">
-              <span className="font-mono">{deck.length}</span> {deck.length === 1 ? 'role fits' : 'roles fit'}{' '}
-              your profile today.
+          </div>
+          {unverifiedExams.length ? (
+            <ul className="mt-md flex flex-col divide-y divide-outline">
+              {unverifiedExams.map((e) => (
+                <li key={e.id} className="flex items-center justify-between gap-md py-sm">
+                  <span className="text-label-lg text-on-surface">{e.skill.name} exam</span>
+                  <span className="font-mono text-mono-sm text-text-secondary">20 min</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-sm text-body-sm text-on-surface">
+              Take the AI interview for your title. Companies read the score card in 30 seconds.
             </p>
-            <div className="mt-md">
-              <LinkButton href="/c/roles" variant="secondary" full>
-                Open roles for you
-              </LinkButton>
-            </div>
-          </Card>
-        ) : (
-          <p className="text-body-sm text-on-surface">Roles appear here once your pitch is published.</p>
-        )}
-      </section>
+          )}
+          <div className="mt-md">
+            <LinkButton href="/c/assessments" variant="secondary" full>
+              See exams and the AI interview
+            </LinkButton>
+          </div>
+        </Card>
+
+        <section className="flex flex-col gap-md">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-title text-title-lg font-semibold text-primary">Roles for you</h2>
+            {profile.visibility === 'PUBLISHED' && (
+              <Link href="/c/roles" className="text-label-md text-primary underline">
+                Open deck ({deck.length})
+              </Link>
+            )}
+          </div>
+          {profile.visibility === 'PUBLISHED' ? (
+            <Card className="p-lg sm:p-lg">
+              <p className="text-body-md text-on-surface">
+                <span className="font-mono">{deck.length}</span>{' '}
+                {deck.length === 1 ? 'role fits' : 'roles fit'} your profile today.
+              </p>
+              <div className="mt-md">
+                <LinkButton href="/c/roles" variant="secondary" full>
+                  Open roles for you
+                </LinkButton>
+              </div>
+            </Card>
+          ) : (
+            <p className="text-body-sm text-on-surface">Roles appear here once your pitch is published.</p>
+          )}
+        </section>
+      </div>
     </div>
   )
 }
