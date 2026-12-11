@@ -7,9 +7,9 @@ import { recruiterContext } from '@/server/services/company'
 import { currentCase } from '@/server/services/verification'
 import { expireDueRecords, payRangeFor } from '@/server/services/matching'
 import { unlockBalance } from '@/server/services/ledger'
-import { Card, PageHeader, EmptyState } from '@/components/ui/Misc'
+import { EmptyState } from '@/components/ui/Misc'
 import { LinkButton } from '@/components/ui/Button'
-import { StatusChip, TrustBadge } from '@/components/ui/Chips'
+import { TrustBadge } from '@/components/ui/Chips'
 import { TimerChip } from '@/components/ui/TimerChip'
 import { CompanyBanner } from '@/components/recruiter/CompanyBanner'
 import { Briefcase } from '@/components/icons'
@@ -39,18 +39,31 @@ export default async function RecruiterHome() {
       include: { role: true },
     }),
   ])
-  const drafts = await db.role.count({ where: { companyId: c.id, status: 'DRAFT' } })
+  const [drafts, interviews] = await Promise.all([
+    db.role.count({ where: { companyId: c.id, status: 'DRAFT' } }),
+    db.interview.findMany({
+      where: { match: { companyId: c.id }, chosenSlot: { gte: t } },
+      include: { match: { include: { candidate: true, role: true } } },
+      orderBy: { chosenSlot: 'asc' },
+      take: 3,
+    }),
+  ])
+  const verified = c.verificationStatus === 'VERIFIED'
+  const nextSelect = selects[0]
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={`Hello ${u.fullName.split(' ')[0]}`}
-        kicker={c.displayName}
-        actions={
-          <LinkButton href="/r/roles/new" variant="secondary">
-            Post a role
-          </LinkButton>
-        }
-      />
+    <div className="flex flex-col gap-2xl">
+      <header className="flex flex-wrap items-center justify-between gap-md">
+        <div>
+          <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+            Recruiter overview
+          </h1>
+          <p className="text-body-sm text-text-secondary">
+            Time-sensitive replies, active candidate decks, and upcoming interviews.
+          </p>
+        </div>
+        <LinkButton href="/r/roles/new">Post a role</LinkButton>
+      </header>
+
       <CompanyBanner
         status={c.verificationStatus}
         flags={json<string[]>(vc?.redFlags, [])}
@@ -58,131 +71,166 @@ export default async function RecruiterHome() {
         adminNote={vc?.adminNote}
       />
 
-      {due.length > 0 && (
-        <Card className="border-brand-gold">
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Reply due</p>
-          <ul className="mt-3 divide-y divide-outline">
-            {due.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <Link href={`/r/matches/${m.id}`} className="font-semibold text-primary underline">
-                    {m.candidate.firstName} {m.candidate.lastName}
-                  </Link>
-                  <p className="text-body-sm text-text-secondary">
-                    {m.role.title} · reply by {formatDateTime(m.companyReplyBy!, zone)}
-                  </p>
-                </div>
-                <TimerChip
-                  deadline={m.companyReplyBy!.toISOString()}
-                  serverNow={t.toISOString()}
-                  suffix=" left to reply"
-                />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Verification</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <StatusChip
-              tone={
-                c.verificationStatus === 'VERIFIED'
-                  ? 'success'
-                  : c.verificationStatus === 'REJECTED'
-                    ? 'danger'
-                    : 'warning'
-              }
-            >
-              {c.verificationStatus === 'VERIFIED'
-                ? 'Verified'
-                : c.verificationStatus === 'MANUAL_REVIEW'
-                  ? 'In manual review'
-                  : c.verificationStatus === 'REJECTED'
-                    ? 'Not approved'
-                    : 'Not verified'}
-            </StatusChip>
-            <TrustBadge tier={c.trustTier} />
-          </div>
-          <p className="mt-2 text-body-sm text-on-surface">
-            Reliability{' '}
-            <span className="font-mono">
-              {c.reliabilityScore === null ? 'New' : `${c.reliabilityScore}%`}
+      <section className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Verification status">
+          <span className="text-title-md text-primary">
+            {verified
+              ? 'Verified'
+              : c.verificationStatus === 'MANUAL_REVIEW'
+                ? 'In manual review'
+                : c.verificationStatus === 'REJECTED'
+                  ? 'Not approved'
+                  : 'Not verified'}
+          </span>
+          <span className="flex flex-wrap items-center gap-xs">
+            <span className={`font-mono text-mono-sm ${verified ? 'text-success' : 'text-warning'}`}>
+              {c.reliabilityScore === null ? 'New company' : `${c.reliabilityScore}% Reliability`}
             </span>
-          </p>
-          <Link
-            href={c.verificationStatus === 'VERIFIED' ? '/r/company' : '/r/company/verify'}
-            className="mt-2 inline-block text-body-sm text-primary underline"
+            <TrustBadge tier={c.trustTier} />
+          </span>
+        </Stat>
+        <Stat label="Available unlocks">
+          <span
+            className="font-mono text-headline-md tabular-nums text-primary"
+            data-testid="unlocks-remaining"
           >
-            {c.verificationStatus === 'VERIFIED' ? 'Company profile' : 'Verify your company'}
-          </Link>
-        </Card>
-        <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Unlocks</p>
-          <p className="mt-2 font-mono text-mono-lg text-on-surface" data-testid="unlocks-remaining">
             {unlocks.total}
-          </p>
-          <p className="text-body-sm text-on-surface">
-            {unlocks.planLeft} of {unlocks.planAllowance === -1 ? 'custom' : unlocks.planAllowance} plan
-            unlocks left · {unlocks.purchased} purchased
-          </p>
-          <p className="text-body-sm text-text-secondary">Resets {formatDate(unlocks.resetsAt, zone)}</p>
-          <Link href="/r/billing" className="mt-2 inline-block text-body-sm text-primary underline">
-            Billing
-          </Link>
-        </Card>
-        <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">MIYO Select</p>
-          {selects.length ? (
-            <ul className="mt-2 space-y-1 text-body-sm">
-              {selects.map((s) => (
-                <li key={s.id}>
-                  <Link href={`/r/select/${s.id}`} className="text-primary underline">
-                    {s.role.title}
-                  </Link>{' '}
-                  ·{' '}
-                  {s.status === 'SHORTLIST_READY'
-                    ? 'shortlist ready'
-                    : s.dueAt
-                      ? `due ${formatDate(s.dueAt, zone)}`
-                      : 'awaiting payment'}
-                </li>
-              ))}
-            </ul>
+          </span>
+          <span className="text-label-sm text-text-secondary">
+            {ctx.plan?.name ?? 'No'} plan ·{' '}
+            {unlocks.planAllowance === -1 ? 'custom' : `${unlocks.planAllowance}/mo`} · resets{' '}
+            {formatDate(unlocks.resetsAt, zone)}
+          </span>
+        </Stat>
+        <Stat label="Active roles">
+          <span className="font-mono text-headline-md tabular-nums text-primary">{roles.length}</span>
+          <span className="text-label-sm text-text-secondary">
+            {drafts} draft {drafts === 1 ? 'role' : 'roles'}
+          </span>
+        </Stat>
+        <Stat label="MIYO Select">
+          <span className="text-title-md text-primary">
+            {selects.length} active {selects.length === 1 ? 'brief' : 'briefs'}
+          </span>
+          <span className="text-label-sm text-on-gold-container">
+            {nextSelect
+              ? nextSelect.status === 'SHORTLIST_READY'
+                ? 'Shortlist ready'
+                : nextSelect.dueAt
+                  ? `Due ${formatDate(nextSelect.dueAt, zone)}`
+                  : 'Awaiting payment'
+              : 'Shortlist of 3 to 5 in 7 days'}
+          </span>
+        </Stat>
+      </section>
+
+      <div className="grid grid-cols-1 gap-xl lg:grid-cols-12">
+        <section className="flex flex-col gap-md rounded-md border border-outline bg-surface-card p-xl lg:col-span-7">
+          <div className="flex items-center justify-between">
+            <h2 className="text-title-md text-primary">Matches needing a first reply (48h SLA)</h2>
+            <Link href="/r/matches" className="text-label-md text-primary underline">
+              Open inbox
+            </Link>
+          </div>
+          {due.length ? (
+            due.map((m) => (
+              <div
+                key={m.id}
+                className="flex flex-wrap items-center justify-between gap-md rounded border border-brand-gold bg-surface p-md"
+              >
+                <div className="min-w-0">
+                  <div className="text-label-lg font-semibold text-primary">
+                    {m.candidate.firstName} {m.candidate.lastName} · {m.role.title}
+                  </div>
+                  <div className="text-body-sm text-text-secondary">
+                    Reply by {formatDateTime(m.companyReplyBy!, zone)}
+                  </div>
+                </div>
+                <div className="flex items-center gap-sm">
+                  <TimerChip
+                    deadline={m.companyReplyBy!.toISOString()}
+                    serverNow={t.toISOString()}
+                    suffix=" left"
+                  />
+                  <LinkButton href={`/r/matches/${m.id}`} size="sm">
+                    Reply now
+                  </LinkButton>
+                </div>
+              </div>
+            ))
           ) : (
-            <p className="mt-2 text-body-sm text-on-surface">
-              Let the MIYO desk deliver a shortlist of 3 to 5 in 7 days.
+            <p className="text-body-sm text-text-secondary">
+              No replies due. New mutual matches appear here with their 48-hour clock.
             </p>
           )}
-          <Link href="/r/select" className="mt-2 inline-block text-body-sm text-primary underline">
-            MIYO Select
-          </Link>
-        </Card>
+        </section>
+        <section className="flex flex-col gap-md rounded-md border border-outline bg-surface-card p-xl lg:col-span-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-title-md text-primary">Upcoming interviews</h2>
+            <Link href="/r/pipeline" className="text-label-md text-primary underline">
+              Pipeline
+            </Link>
+          </div>
+          {interviews.length ? (
+            interviews.map((iv) => (
+              <Link
+                key={iv.id}
+                href={`/r/matches/${iv.matchId}`}
+                className="flex flex-col gap-xs rounded border border-outline bg-surface p-md hover:bg-surface-container"
+              >
+                <span className="text-label-lg font-semibold text-primary">
+                  {iv.match.candidate.firstName} {iv.match.candidate.lastName} · {iv.match.role.title}
+                </span>
+                <span className="font-mono text-mono-sm text-text-secondary">
+                  {formatDateTime(iv.chosenSlot!, zone)} · {iv.mode.toLowerCase().replace('_', ' ')}
+                </span>
+              </Link>
+            ))
+          ) : (
+            <p className="text-body-sm text-text-secondary">No interviews booked yet.</p>
+          )}
+          <div className="flex items-center justify-between gap-md border-t border-outline pt-md">
+            <div>
+              <div className="text-label-sm text-text-secondary">Match reliability</div>
+              <div className="font-mono text-mono-md tabular-nums text-success">
+                {c.reliabilityScore === null ? 'New' : `${c.reliabilityScore}%`}
+              </div>
+            </div>
+            <Link href="/r/analytics" className="text-label-md text-primary underline">
+              Analytics
+            </Link>
+          </div>
+        </section>
       </div>
 
-      <Card>
-        <h2 className="font-headline text-headline-md text-primary">Open roles</h2>
+      <section className="flex flex-col gap-md rounded-md border border-outline bg-surface-card p-xl">
+        <div className="flex items-center justify-between">
+          <h2 className="text-title-md text-primary">Open candidate decks</h2>
+          <LinkButton href="/r/roles/new" size="sm">
+            Create role
+          </LinkButton>
+        </div>
         {roles.length ? (
-          <ul className="mt-3 divide-y divide-outline">
+          <div className="grid grid-cols-1 gap-md md:grid-cols-2">
             {roles.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <Link href={`/r/roles/${r.id}`} className="font-semibold text-on-surface hover:underline">
+              <div
+                key={r.id}
+                className="flex items-center justify-between gap-md rounded border border-outline bg-surface p-lg"
+              >
+                <div className="min-w-0">
+                  <Link href={`/r/roles/${r.id}`} className="text-title-md text-primary hover:underline">
                     {r.title}
                   </Link>
-                  <p className="text-body-sm text-text-secondary">
-                    <span className="font-mono">{r.ref}</span> · {r.city} ·{' '}
-                    <span className="font-mono">{payRangeFor(r)}</span>
-                  </p>
+                  <div className="font-mono text-body-sm text-text-secondary">
+                    {r.ref} · {r.city} · {payRangeFor(r)}
+                  </div>
                 </div>
-                <LinkButton href={`/r/deck/${r.id}`} variant="primary" size="sm">
+                <LinkButton href={`/r/deck/${r.id}`} size="sm" className="shrink-0">
                   Open deck
                 </LinkButton>
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
           <EmptyState
             icon={Briefcase}
@@ -197,7 +245,16 @@ export default async function RecruiterHome() {
               : 'No open roles yet. A role takes about 4 minutes and decides who appears in your deck.'}
           </EmptyState>
         )}
-      </Card>
+      </section>
+    </div>
+  )
+}
+
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg">
+      <span className="text-label-sm text-text-secondary">{label}</span>
+      {children}
     </div>
   )
 }
