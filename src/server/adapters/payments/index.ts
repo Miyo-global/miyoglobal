@@ -62,7 +62,8 @@ const mock: Payments = {
   },
 }
 
-export const payments: Payments = pick('payments', 'PAYMENTS_PROVIDER', mock, {
-  razorpay: { keyVar: 'RAZORPAY_KEY_SECRET' },
-  stripe: { keyVar: 'STRIPE_SECRET_KEY' },
-})
+/**
+ * The beta never talks to a real payment gateway: every charge, refund and transfer is simulated.
+ * A live provider can implement `Payments` later and be selected here behind PAYMENTS_PROVIDER.
+ */
+export const payments: Payments = pick('payments', 'PAYMENTS_PROVIDER', mock)
