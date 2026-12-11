@@ -17,64 +17,50 @@ function isActive(pathname: string, item: NavItem) {
   return pathname === base || pathname.startsWith(base + '/')
 }
 
-function Items({
-  groups,
-  pathname,
-  compact,
-  onNav,
-}: {
-  groups: NavGroup[]
-  pathname: string
-  compact?: boolean
-  onNav?: () => void
-}) {
+function Items({ groups, pathname, onNav }: { groups: NavGroup[]; pathname: string; onNav?: () => void }) {
   return (
-    <nav aria-label="Main" className="space-y-5">
+    <nav aria-label="Main" className="flex flex-col gap-lg text-body-sm">
       {groups.map((g, gi) => (
-        <div key={gi}>
+        <div key={gi} className="flex flex-col gap-xs">
           {g.label && (
-            <p
-              className={cn('mb-1 px-3 text-overline uppercase text-navy-300', compact && 'lg:block hidden')}
-            >
+            <span className="px-sm text-label-sm uppercase tracking-wider text-outline-strong">
               {g.label}
-            </p>
+            </span>
           )}
-          <ul className="space-y-0.5">
-            {g.items.map((it) => {
-              const Icon = NAV_ICONS[it.icon]
-              const active = isActive(pathname, it)
-              return (
-                <li key={it.href}>
-                  <Link
-                    href={it.href}
-                    onClick={onNav}
-                    aria-current={active ? 'page' : undefined}
-                    title={it.label}
-                    className={cn(
-                      'flex h-11 items-center gap-3 rounded-md px-3 text-body-sm font-medium transition-colors duration-fast',
-                      active
-                        ? 'bg-navy-800 text-white'
-                        : 'text-navy-100 hover:bg-navy-800/60 hover:text-white',
-                      compact && 'justify-center lg:justify-start',
-                    )}
-                  >
-                    {Icon && <Icon size={20} strokeWidth={1.5} aria-hidden className="shrink-0" />}
-                    <span className={cn(compact && 'hidden lg:inline')}>{it.label}</span>
-                    {!!it.count && (
-                      <span
-                        className={cn(
-                          'ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white px-1.5 font-mono text-[12px] text-navy-900',
-                          compact && 'hidden lg:inline-flex',
-                        )}
-                      >
-                        {it.count}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          {g.items.map((it) => {
+            const Icon = NAV_ICONS[it.icon]
+            const active = isActive(pathname, it)
+            return (
+              <Link
+                key={it.href + it.label}
+                href={it.href}
+                onClick={onNav}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex min-h-[40px] items-center justify-between gap-sm rounded px-sm py-sm transition-colors duration-state-change',
+                  active
+                    ? 'bg-secondary-navy font-semibold text-on-primary'
+                    : 'text-outline-strong hover:bg-secondary-navy hover:text-on-primary',
+                )}
+              >
+                <span className="flex items-center gap-sm">
+                  {Icon && (
+                    <Icon
+                      aria-hidden
+                      strokeWidth={1.75}
+                      className={cn('h-4 w-4 shrink-0', active && 'text-brand-gold')}
+                    />
+                  )}
+                  {it.label}
+                </span>
+                {!!it.count && (
+                  <span className="rounded bg-secondary-navy px-xs font-mono text-mono-sm tabular-nums text-brand-gold">
+                    {it.count}
+                  </span>
+                )}
+              </Link>
+            )
+          })}
         </div>
       ))}
     </nav>
@@ -84,51 +70,62 @@ function Items({
 export function SideNav({
   groups,
   home,
+  title = 'MIYO Global',
+  subtitle,
   footer,
 }: {
   groups: NavGroup[]
   home: string
-  footer?: React.ReactNode
+  title?: string
+  subtitle?: React.ReactNode
+  footer?: { name: string; detail?: React.ReactNode }
 }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const foot = footer && (
+    <div className="border-t border-secondary-navy p-lg text-label-sm">
+      <div className="font-medium text-on-primary">{footer.name}</div>
+      {footer.detail && <div className="text-outline-strong">{footer.detail}</div>}
+    </div>
+  )
   return (
     <>
-      <aside className="on-navy sticky top-0 hidden h-[calc(100vh-32px)] w-16 shrink-0 flex-col overflow-y-auto bg-navy-900 px-2 py-4 md:flex lg:w-60 lg:px-3">
-        <div className="mb-6 px-2">
-          <Wordmark href={home} light className="hidden lg:inline-flex" />
-          <Wordmark href={home} light className="text-[16px] lg:hidden" />
+      <aside className="on-navy sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between overflow-y-auto border-r border-secondary-navy bg-primary text-on-primary md:flex">
+        <div className="flex flex-col gap-xl p-lg">
+          <Wordmark href={home} light title={title} subtitle={subtitle} />
+          <Items groups={groups} pathname={pathname} />
         </div>
-        <Items groups={groups} pathname={pathname} compact />
-        {footer && <div className="mt-auto hidden pt-6 lg:block">{footer}</div>}
+        {foot}
       </aside>
-      <div className="on-navy sticky top-0 z-30 flex h-14 items-center justify-between bg-navy-900 px-4 md:hidden">
-        <Wordmark href={home} light />
+      <div className="on-navy sticky top-0 z-30 flex h-14 items-center justify-between bg-primary px-lg md:hidden">
+        <Wordmark href={home} light title={title} />
         <button
           aria-label="Open menu"
           aria-expanded={open}
           onClick={() => setOpen(true)}
-          className="-mr-2 flex h-11 w-11 items-center justify-center text-white"
+          className="-mr-2 flex h-11 w-11 items-center justify-center text-on-primary"
         >
-          <Menu size={22} strokeWidth={1.5} />
+          <Menu size={22} strokeWidth={1.75} />
         </button>
       </div>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-navy-950/50" onClick={() => setOpen(false)} />
-          <div className="on-navy absolute inset-y-0 left-0 w-72 overflow-y-auto bg-navy-900 px-3 py-4">
-            <div className="mb-6 flex items-center justify-between px-2">
-              <Wordmark href={home} light />
-              <button
-                aria-label="Close menu"
-                onClick={() => setOpen(false)}
-                className="flex h-11 w-11 items-center justify-center text-white"
-              >
-                <X size={22} strokeWidth={1.5} />
-              </button>
+          <div className="absolute inset-0 bg-deep-navy/50" onClick={() => setOpen(false)} />
+          <div className="on-navy absolute inset-y-0 left-0 flex w-72 flex-col justify-between overflow-y-auto bg-primary">
+            <div className="flex flex-col gap-xl p-lg">
+              <div className="flex items-center justify-between">
+                <Wordmark href={home} light title={title} subtitle={subtitle} />
+                <button
+                  aria-label="Close menu"
+                  onClick={() => setOpen(false)}
+                  className="flex h-11 w-11 items-center justify-center text-on-primary"
+                >
+                  <X size={22} strokeWidth={1.75} />
+                </button>
+              </div>
+              <Items groups={groups} pathname={pathname} onNav={() => setOpen(false)} />
             </div>
-            <Items groups={groups} pathname={pathname} onNav={() => setOpen(false)} />
-            {footer && <div className="pt-6">{footer}</div>}
+            {foot}
           </div>
         </div>
       )}
