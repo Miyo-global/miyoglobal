@@ -168,15 +168,15 @@ export function ChatThread({
       {awaitingReply && replyBy && side !== 'CANDIDATE' && !readOnly && (
         <div
           className={cn(
-            'mb-3 flex flex-wrap items-center gap-3 rounded-lg border p-3',
+            'mb-3 flex flex-wrap items-center gap-3 rounded-md border p-3',
             new Date(replyBy).getTime() - now < 12 * 3600_000
-              ? 'border-warning-border bg-warning-bg'
-              : 'border-stone-200 bg-white',
+              ? 'border-warning-container bg-warning-container'
+              : 'border-outline bg-surface-card',
           )}
           data-testid="reply-banner"
         >
           <TimerChip deadline={replyBy} serverNow={serverNow} suffix=" left to reply" size="lg" />
-          <p className="text-body-sm text-stone-800">{replyBanner}</p>
+          <p className="text-body-sm text-on-surface">{replyBanner}</p>
         </div>
       )}
       {readOnly && (
@@ -185,7 +185,7 @@ export function ChatThread({
         </Banner>
       )}
       <div
-        className="flex-1 space-y-3 rounded-lg border border-stone-200 bg-paper p-3 sm:p-4"
+        className="flex-1 space-y-3 rounded-md border border-outline bg-surface p-3 sm:p-4"
         aria-live="polite"
         role="log"
         aria-label="Conversation"
@@ -197,7 +197,7 @@ export function ChatThread({
             return (
               <div
                 key={m.id}
-                className="mx-auto max-w-md rounded-lg border border-success-border bg-success-bg p-3 text-center text-body-sm text-stone-800"
+                className="mx-auto max-w-md rounded-md border border-success-container bg-success-container p-3 text-center text-body-sm text-on-surface"
               >
                 <p>
                   {iv?.chosenSlot
@@ -210,7 +210,7 @@ export function ChatThread({
                 {iv && (
                   <a
                     href={`/api/interviews/${iv.id}/ics`}
-                    className="mt-2 inline-flex items-center gap-1 text-navy-600 underline"
+                    className="mt-2 inline-flex items-center gap-1 text-primary underline"
                     download
                   >
                     <Download size={14} strokeWidth={1.5} /> Add to calendar (.ics)
@@ -238,17 +238,17 @@ export function ChatThread({
           if (m.kind === 'VIDEO_QUESTION') {
             return (
               <div key={m.id} className={cn('flex flex-col', m.mine ? 'items-end' : 'items-start')}>
-                <div className="max-w-[85%] rounded-lg border border-gold-300 bg-gold-50 p-3 sm:max-w-[70%]">
-                  <p className="text-overline uppercase text-stone-700">Video question</p>
-                  <p className="mt-1 text-body text-ink">{m.body}</p>
+                <div className="max-w-[85%] rounded-md border border-brand-gold bg-gold-container p-3 sm:max-w-[70%]">
+                  <p className="text-label-sm tracking-wider uppercase text-on-surface">Video question</p>
+                  <p className="mt-1 text-body-md text-on-surface">{m.body}</p>
                   {side === 'CANDIDATE' && !readOnly && !answered.has(m.id) && (
                     <Button size="sm" variant="primary" className="mt-2" onClick={() => setAnswerFor(m)}>
                       <Video size={16} strokeWidth={1.5} /> Record an answer
                     </Button>
                   )}
-                  {answered.has(m.id) && <p className="mt-1 text-body-sm text-stone-600">Answered</p>}
+                  {answered.has(m.id) && <p className="mt-1 text-body-sm text-text-secondary">Answered</p>}
                 </div>
-                <span className="mt-1 font-mono text-[12px] text-stone-600">
+                <span className="mt-1 font-mono text-[12px] text-text-secondary">
                   {formatTime(m.createdAt, zone)}
                 </span>
               </div>
@@ -261,19 +261,19 @@ export function ChatThread({
                 className={cn('flex flex-col', m.mine ? 'items-end' : 'items-start')}
                 data-testid="video-answer"
               >
-                <div className="w-full max-w-[260px] overflow-hidden rounded-lg border border-stone-200 bg-white">
+                <div className="w-full max-w-[260px] overflow-hidden rounded-md border border-outline bg-surface-card">
                   {m.videoUrl && (
                     <video
                       src={m.videoUrl}
                       controls
                       playsInline
                       controlsList="nodownload"
-                      className="aspect-[9/16] w-full bg-navy-950"
+                      className="aspect-[9/16] w-full bg-deep-navy"
                     />
                   )}
-                  <p className="p-2 text-body-sm text-stone-700">{m.body}</p>
+                  <p className="p-2 text-body-sm text-on-surface">{m.body}</p>
                 </div>
-                <span className="mt-1 font-mono text-[12px] text-stone-600">
+                <span className="mt-1 font-mono text-[12px] text-text-secondary">
                   {formatTime(m.createdAt, zone)}
                 </span>
               </div>
@@ -298,7 +298,7 @@ export function ChatThread({
 
       {!readOnly && (
         <form
-          className="sticky bottom-0 mt-3 space-y-2 bg-paper pb-[env(safe-area-inset-bottom)]"
+          className="sticky bottom-0 mt-3 space-y-2 bg-surface pb-[env(safe-area-inset-bottom)]"
           onSubmit={async (e) => {
             e.preventDefault()
             if (!text.trim() || sending) return
@@ -354,13 +354,13 @@ export function ChatThread({
                 )}
               </>
             )}
-            <span className="ml-auto font-mono text-[12px] text-stone-600">{text.length}/2000</span>
+            <span className="ml-auto font-mono text-[12px] text-text-secondary">{text.length}/2000</span>
             <Button type="submit" variant="primary" size="md" disabled={!text.trim()}>
               <Send size={16} strokeWidth={1.5} /> Send
             </Button>
           </div>
           {side !== 'CANDIDATE' && !videoQuestions.allowed && videoQuestions.lockText && (
-            <p className="text-body-sm text-stone-600">{videoQuestions.lockText}</p>
+            <p className="text-body-sm text-text-secondary">{videoQuestions.lockText}</p>
           )}
         </form>
       )}
@@ -419,7 +419,7 @@ export function ChatThread({
         description={answerFor?.body}
       >
         {uploading ? (
-          <p className="text-body text-stone-700" role="status">
+          <p className="text-body-md text-on-surface" role="status">
             Sending your answer
           </p>
         ) : (
@@ -461,16 +461,16 @@ function ProposalCard({
   if (!iv) return <SystemLine>{m.body}</SystemLine>
   return (
     <div className={cn('flex flex-col', m.mine ? 'items-end' : 'items-start')} data-testid="interview-card">
-      <div className="w-full max-w-md rounded-lg border border-stone-200 bg-white p-4">
-        <p className="text-overline uppercase text-stone-600">
+      <div className="w-full max-w-md rounded-md border border-outline bg-surface-card p-4">
+        <p className="text-label-sm tracking-wider uppercase text-text-secondary">
           Interview · {MODE[iv.mode]} · {iv.durationMin} min
         </p>
         {iv.status === 'CONFIRMED' && iv.chosenSlot ? (
-          <p className="mt-2 text-body text-ink">
+          <p className="mt-2 text-body-md text-on-surface">
             Confirmed for {formatDualTime(iv.chosenSlot, zone, other.tz !== zone.tz ? other : undefined)}
           </p>
         ) : iv.status === 'CANCELLED' ? (
-          <p className="mt-2 text-body text-stone-700">These times did not work.</p>
+          <p className="mt-2 text-body-md text-on-surface">These times did not work.</p>
         ) : (
           <>
             <ul className="mt-2 space-y-1.5">
@@ -481,10 +481,10 @@ function ProposalCard({
                     {side === 'CANDIDATE' && !readOnly ? (
                       <label
                         className={cn(
-                          'flex min-h-[44px] items-center gap-3 rounded-md border px-3',
+                          'flex min-h-[44px] items-center gap-3 rounded border px-3',
                           past
-                            ? 'border-stone-200 text-stone-500'
-                            : 'cursor-pointer border-stone-300 has-[:checked]:border-navy-900',
+                            ? 'border-outline text-text-secondary'
+                            : 'cursor-pointer border-outline has-[:checked]:border-primary',
                         )}
                       >
                         <input
@@ -495,13 +495,13 @@ function ProposalCard({
                           onChange={() => setSel(s)}
                           className="accent-navy-900"
                         />
-                        <span className="text-body">
+                        <span className="text-body-md">
                           {formatDualTime(s, zone, other.tz !== zone.tz ? other : undefined)}
                         </span>
                         {past && <span className="ml-auto text-body-sm">This time has passed</span>}
                       </label>
                     ) : (
-                      <span className="block text-body text-stone-800">
+                      <span className="block text-body-md text-on-surface">
                         {formatDualTime(s, zone, other.tz !== zone.tz ? other : undefined)}
                       </span>
                     )}
@@ -510,7 +510,7 @@ function ProposalCard({
               })}
             </ul>
             {iv.locationOrLink && (
-              <p className="mt-2 break-all text-body-sm text-stone-600">{iv.locationOrLink}</p>
+              <p className="mt-2 break-all text-body-sm text-text-secondary">{iv.locationOrLink}</p>
             )}
             {side === 'CANDIDATE' && !readOnly && (
               <div className="mt-3 space-y-2">
@@ -548,12 +548,16 @@ function ProposalCard({
               </div>
             )}
             {side !== 'CANDIDATE' && (
-              <p className="mt-2 text-body-sm text-stone-600">Waiting for the candidate to pick a time.</p>
+              <p className="mt-2 text-body-sm text-text-secondary">
+                Waiting for the candidate to pick a time.
+              </p>
             )}
           </>
         )}
       </div>
-      <span className="mt-1 font-mono text-[12px] text-stone-600">{formatDateTime(m.createdAt, zone)}</span>
+      <span className="mt-1 font-mono text-[12px] text-text-secondary">
+        {formatDateTime(m.createdAt, zone)}
+      </span>
     </div>
   )
 }

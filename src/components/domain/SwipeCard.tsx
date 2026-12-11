@@ -54,7 +54,7 @@ export function SwipeCard({
       data-candidate={card.candidateId}
       aria-label={`${card.displayName}, ${card.title}`}
       className={cn(
-        'relative w-full max-w-[420px] select-none rounded-xl border border-stone-200 bg-white',
+        'relative w-full max-w-[420px] select-none rounded-xl border border-outline bg-surface-card',
         top ? 'shadow-3' : 'shadow-1',
       )}
       style={top ? style : undefined}
@@ -62,7 +62,7 @@ export function SwipeCard({
     >
       {top && dx < -20 && (
         <span
-          className="pointer-events-none absolute left-5 top-24 z-20 -rotate-12 rounded-md border-2 border-stone-700 px-3 py-1 font-mono text-h3 text-stone-700"
+          className="pointer-events-none absolute left-5 top-24 z-20 -rotate-12 rounded border-2 border-stone-700 px-3 py-1 font-mono text-title-md text-on-surface"
           aria-hidden
         >
           PASS
@@ -70,7 +70,7 @@ export function SwipeCard({
       )}
       {top && dx > 20 && (
         <span
-          className="pointer-events-none absolute right-5 top-24 z-20 rotate-12 rounded-md border-2 border-navy-900 px-3 py-1 font-mono text-h3 text-navy-900"
+          className="pointer-events-none absolute right-5 top-24 z-20 rotate-12 rounded border-2 border-primary px-3 py-1 font-mono text-title-md text-primary"
           aria-hidden
         >
           SHORTLIST
@@ -90,14 +90,14 @@ export function SwipeCard({
           className="rounded-b-none"
         />
         {card.pitch && (
-          <span className="absolute left-3 top-3 rounded-full bg-navy-950/70 px-2 py-0.5 font-mono text-[12px] text-white">
+          <span className="absolute left-3 top-3 rounded-full bg-navy-950/70 px-2 py-0.5 font-mono text-[12px] text-on-primary">
             {durLabel(card.pitch.durationSec)}
           </span>
         )}
         <span
           data-testid="fit-score"
           title="Fit score for this role"
-          className="absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full bg-navy-900 font-mono text-body text-white"
+          className="absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary font-mono text-body-md text-on-primary"
           style={{ boxShadow: '0 0 0 1.5px rgb(var(--gold-500))' }}
         >
           {card.fit.total}
@@ -109,22 +109,22 @@ export function SwipeCard({
             <button
               type="button"
               onClick={onOpen}
-              className="text-left font-serif text-[22px] font-semibold leading-7 text-navy-900 hover:underline"
+              className="text-left font-headline text-[22px] font-semibold leading-7 text-primary hover:underline"
             >
               {card.displayName}
             </button>
             {card.interested && (
-              <span className="inline-flex h-6 items-center rounded-sm border border-gold-600 px-2 text-label text-navy-900">
+              <span className="inline-flex h-6 items-center rounded-sm border border-brand-gold px-2 text-label-md text-primary">
                 Interested in this role
               </span>
             )}
           </div>
-          <p className="text-body-sm text-stone-600">
+          <p className="text-body-sm text-text-secondary">
             {card.title} · {card.city}
           </p>
         </div>
         {card.pullQuote && (
-          <p className="line-clamp-2 border-l-2 border-gold-500 pl-3 text-body-lg text-stone-800">
+          <p className="line-clamp-2 border-l-2 border-brand-gold pl-3 text-body-lg text-on-surface">
             {card.pullQuote}
           </p>
         )}
@@ -143,7 +143,9 @@ export function SwipeCard({
             </Chip>
           )}
         </div>
-        {card.fit.why.length > 0 && <p className="text-body-sm text-stone-600">{card.fit.why.join(' · ')}</p>}
+        {card.fit.why.length > 0 && (
+          <p className="text-body-sm text-text-secondary">{card.fit.why.join(' · ')}</p>
+        )}
       </div>
     </article>
   )

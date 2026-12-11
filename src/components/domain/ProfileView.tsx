@@ -15,8 +15,8 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-t border-stone-200 pt-5">
-      <h2 className="mb-2 text-h3 text-ink">{title}</h2>
+    <section className="border-t border-outline pt-5">
+      <h2 className="mb-2 text-title-md text-on-surface">{title}</h2>
       {children}
     </section>
   )
@@ -54,8 +54,8 @@ export function ProfileView({
           transcriptFallback={v.pitch?.transcript}
         />
         {v.pitch && (
-          <details className="rounded-lg border border-stone-200 bg-white p-4" open>
-            <summary className="cursor-pointer text-h3 text-ink">Transcript</summary>
+          <details className="rounded-md border border-outline bg-surface-card p-4" open>
+            <summary className="cursor-pointer text-title-md text-on-surface">Transcript</summary>
             <ol className="mt-3 space-y-2">
               {parts.map((s, i) => {
                 const total = v.pitch!.durationSec || 60
@@ -64,13 +64,13 @@ export function ProfileView({
                 return (
                   <li key={i} className="flex gap-3 text-body-sm">
                     <button
-                      className="shrink-0 font-mono text-navy-600 underline"
+                      className="shrink-0 font-mono text-primary underline"
                       onClick={() => player?.seek(at)}
                       aria-label={`Play from ${fmt(at)}${seg ? `, ${seg.label}` : ''}`}
                     >
                       {fmt(at)}
                     </button>
-                    <span className="text-stone-800">{s.trim()}</span>
+                    <span className="text-on-surface">{s.trim()}</span>
                   </li>
                 )
               })}
@@ -82,12 +82,14 @@ export function ProfileView({
         <header className="flex items-start gap-4">
           <Monogram text={v.initial} size={56} />
           <div className="min-w-0">
-            <h1 className="font-serif text-h1-m text-navy-900 sm:text-h1">{v.displayName}</h1>
-            <p className="text-body text-stone-700">
+            <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+              {v.displayName}
+            </h1>
+            <p className="text-body-md text-on-surface">
               {v.title} · {v.city} · {v.years} yrs ·{' '}
               {v.noticeDays === 0 ? 'Immediate joiner' : `${v.noticeDays} days notice`}
             </p>
-            {v.headline && <p className="mt-1 text-body-lg text-stone-800">{v.headline}</p>}
+            {v.headline && <p className="mt-1 text-body-lg text-on-surface">{v.headline}</p>}
             <div className="mt-2 flex flex-wrap gap-2">
               {fit && <PayBandChip band={fit.band} />}
               {fit && (
@@ -99,37 +101,37 @@ export function ProfileView({
               {!v.revealed && !v.payDisplay && <Chip>Pay: band only</Chip>}
             </div>
             {fit && fit.why.length > 0 && (
-              <p className="mt-2 text-body-sm text-stone-600">{fit.why.join(' · ')}</p>
+              <p className="mt-2 text-body-sm text-text-secondary">{fit.why.join(' · ')}</p>
             )}
           </div>
         </header>
         {aside}
         {v.contact ? (
-          <section className="rounded-lg border border-stone-200 bg-white p-4">
-            <h2 className="mb-2 text-h3 text-ink">Contact</h2>
-            <ul className="space-y-1.5 text-body">
+          <section className="rounded-md border border-outline bg-surface-card p-4">
+            <h2 className="mb-2 text-title-md text-on-surface">Contact</h2>
+            <ul className="space-y-1.5 text-body-md">
               <li className="flex items-center gap-2">
-                <Mail size={18} strokeWidth={1.5} className="text-stone-500" aria-hidden />
-                <a href={`mailto:${v.contact.email}`} className="text-navy-600 underline">
+                <Mail size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
+                <a href={`mailto:${v.contact.email}`} className="text-primary underline">
                   {v.contact.email}
                 </a>
               </li>
               {v.contact.phone && (
                 <li className="flex items-center gap-2">
-                  <Phone size={18} strokeWidth={1.5} className="text-stone-500" aria-hidden />
+                  <Phone size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
                   <span className="font-mono">{v.contact.phone}</span>
                 </li>
               )}
               {v.contact.linkedinUrl && (
                 <li className="flex items-center gap-2">
-                  <LinkIcon size={18} strokeWidth={1.5} className="text-stone-500" aria-hidden />
+                  <LinkIcon size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
                   <span className="break-all">{v.contact.linkedinUrl}</span>
                 </li>
               )}
               {v.contact.resumeUrl && (
                 <li className="flex items-center gap-2">
-                  <Download size={18} strokeWidth={1.5} className="text-stone-500" aria-hidden />
-                  <a href={v.contact.resumeUrl} className="text-navy-600 underline">
+                  <Download size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
+                  <a href={v.contact.resumeUrl} className="text-primary underline">
                     Download resume
                   </a>
                 </li>
@@ -137,13 +139,13 @@ export function ProfileView({
             </ul>
           </section>
         ) : (
-          <p className="rounded-lg border border-stone-200 bg-white p-4 text-body-sm text-stone-700">
+          <p className="rounded-md border border-outline bg-surface-card p-4 text-body-sm text-on-surface">
             Name, contact details and employer names are shared when {v.firstName} accepts a match.
           </p>
         )}
         {worthAsking && worthAsking.length > 0 && (
           <Block title="Worth asking">
-            <ul className="list-disc space-y-1 pl-5 text-body text-stone-800">
+            <ul className="list-disc space-y-1 pl-5 text-body-md text-on-surface">
               {worthAsking.map((w) => (
                 <li key={w}>{w}</li>
               ))}
@@ -152,17 +154,17 @@ export function ProfileView({
         )}
         {v.whatIBring && (
           <Block title="What I bring">
-            <p className="max-w-prose text-body text-stone-800">{v.whatIBring}</p>
+            <p className="max-w-prose text-body-md text-on-surface">{v.whatIBring}</p>
           </Block>
         )}
         {v.projectProud && (
           <Block title="A project I'm proud of">
-            <p className="max-w-prose text-body text-stone-800">{v.projectProud}</p>
+            <p className="max-w-prose text-body-md text-on-surface">{v.projectProud}</p>
           </Block>
         )}
         {v.myJourney && (
           <Block title="My journey">
-            <p className="max-w-prose text-body text-stone-800">{v.myJourney}</p>
+            <p className="max-w-prose text-body-md text-on-surface">{v.myJourney}</p>
           </Block>
         )}
         <Block title="Skills">
@@ -188,30 +190,30 @@ export function ProfileView({
               ))}
             </div>
           ) : (
-            <p className="text-body text-stone-700">No published scores yet.</p>
+            <p className="text-body-md text-on-surface">No published scores yet.</p>
           )}
         </Block>
         <Block title="Experience">
           <ol className="space-y-3">
             {v.experiences.map((e, i) => (
-              <li key={i} className="text-body">
-                <p className="font-semibold text-ink">{e.title}</p>
-                <p className="text-body-sm text-stone-600">
+              <li key={i} className="text-body-md">
+                <p className="font-semibold text-on-surface">{e.title}</p>
+                <p className="text-body-sm text-text-secondary">
                   {v.contact?.employers.find((x) => x.title === e.title)?.org ?? e.orgDescriptor} ·{' '}
                   {formatDate(e.start).slice(-8)} to {e.end ? formatDate(e.end).slice(-8) : 'now'}
                 </p>
-                {e.summary && <p className="text-body-sm text-stone-800">{e.summary}</p>}
+                {e.summary && <p className="text-body-sm text-on-surface">{e.summary}</p>}
               </li>
             ))}
-            {!v.experiences.length && <p className="text-body text-stone-700">No experience added.</p>}
+            {!v.experiences.length && <p className="text-body-md text-on-surface">No experience added.</p>}
           </ol>
         </Block>
         {v.certificates.length > 0 && (
           <Block title="Certificates">
-            <ul className="space-y-1 text-body text-stone-800">
+            <ul className="space-y-1 text-body-md text-on-surface">
               {v.certificates.map((c) => (
                 <li key={c.name}>
-                  {c.name} <span className="text-stone-600">· {c.issuer}</span>
+                  {c.name} <span className="text-text-secondary">· {c.issuer}</span>
                 </li>
               ))}
             </ul>

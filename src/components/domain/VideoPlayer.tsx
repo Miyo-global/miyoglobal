@@ -85,20 +85,22 @@ export function VideoPlayer({
     return (
       <div
         className={cn(
-          'relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-xl bg-navy-950 p-6 text-center',
+          'relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-xl bg-deep-navy p-6 text-center',
           aspect,
           className,
         )}
       >
-        <p className="text-body-sm text-navy-300">Sample video not generated on this machine.</p>
-        {transcriptFallback && <p className="line-clamp-6 text-body-sm text-white">{transcriptFallback}</p>}
+        <p className="text-body-sm text-outline-strong">Sample video not generated on this machine.</p>
+        {transcriptFallback && (
+          <p className="line-clamp-6 text-body-sm text-on-primary">{transcriptFallback}</p>
+        )}
       </div>
     )
   }
 
   return (
     <div
-      className={cn('group relative overflow-hidden rounded-xl bg-navy-950', aspect, className)}
+      className={cn('group relative overflow-hidden rounded-xl bg-deep-navy', aspect, className)}
       onContextMenu={(e) => e.preventDefault()}
     >
       <video
@@ -143,15 +145,15 @@ export function VideoPlayer({
         </span>
       )}
       {loading && !error && (
-        <span className="absolute inset-0 flex items-center justify-center text-white">
+        <span className="absolute inset-0 flex items-center justify-center text-on-primary">
           <Spinner className="h-6 w-6" />
         </span>
       )}
       {error && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-navy-950 p-6 text-center">
-          <p className="text-body-sm text-white">This pitch could not load. Try again</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-deep-navy p-6 text-center">
+          <p className="text-body-sm text-on-primary">This pitch could not load. Try again</p>
           <button
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-white px-4 text-body-sm font-medium text-navy-900"
+            className="inline-flex h-10 items-center gap-2 rounded bg-surface-card px-4 text-body-sm font-medium text-primary"
             onClick={() => {
               setError(false)
               setLoading(true)
@@ -162,10 +164,10 @@ export function VideoPlayer({
           </button>
         </div>
       )}
-      <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 px-2 pb-2 text-white">
+      <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 px-2 pb-2 text-on-primary">
         <button
           aria-label={playing ? 'Pause' : 'Play'}
-          className="flex h-11 w-11 items-center justify-center rounded-md hover:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded hover:bg-white/10"
           onClick={() => {
             const v = ref.current
             if (!v) return
@@ -193,7 +195,7 @@ export function VideoPlayer({
         </span>
         <button
           aria-label={muted ? 'Unmute' : 'Mute'}
-          className="flex h-11 w-9 items-center justify-center rounded-md hover:bg-white/10"
+          className="flex h-11 w-9 items-center justify-center rounded hover:bg-white/10"
           onClick={() => setMuted((m) => !m)}
         >
           {muted ? <VolumeX size={18} strokeWidth={1.5} /> : <Volume2 size={18} strokeWidth={1.5} />}
@@ -202,7 +204,7 @@ export function VideoPlayer({
           aria-label={captions ? 'Turn captions off' : 'Turn captions on'}
           aria-pressed={captions}
           className={cn(
-            'flex h-11 w-9 items-center justify-center rounded-md hover:bg-white/10',
+            'flex h-11 w-9 items-center justify-center rounded hover:bg-white/10',
             !captions && 'opacity-60',
           )}
           onClick={() => setCaptions((c) => !c)}
@@ -211,14 +213,14 @@ export function VideoPlayer({
         </button>
         <button
           aria-label={`Playback speed ${rate}×`}
-          className="h-11 w-11 rounded-md font-mono text-[12px] hover:bg-white/10"
+          className="h-11 w-11 rounded font-mono text-[12px] hover:bg-white/10"
           onClick={() => setRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
         >
           {rate}×
         </button>
         <button
           aria-label="Full screen"
-          className="hidden h-11 w-9 items-center justify-center rounded-md hover:bg-white/10 sm:flex"
+          className="hidden h-11 w-9 items-center justify-center rounded hover:bg-white/10 sm:flex"
           onClick={() => void ref.current?.parentElement?.requestFullscreen?.().catch(() => {})}
         >
           <Maximize size={18} strokeWidth={1.5} />

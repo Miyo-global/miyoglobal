@@ -209,12 +209,12 @@ export function Recorder({
               key={x.key}
               aria-current={i === idx ? 'step' : undefined}
               className={cn(
-                'rounded-md border px-2 py-2 text-label',
+                'rounded border px-2 py-2 text-label-md',
                 i === idx
-                  ? 'border-navy-900 bg-navy-900 text-white'
+                  ? 'border-primary bg-primary text-on-primary'
                   : i < idx
-                    ? 'border-stone-300 bg-stone-100 text-stone-700'
-                    : 'border-stone-200 bg-white text-stone-600',
+                    ? 'border-outline bg-surface-container text-on-surface'
+                    : 'border-outline bg-surface-card text-text-secondary',
               )}
             >
               {x.label}
@@ -224,15 +224,15 @@ export function Recorder({
       )}
 
       {phase !== 'permission-denied' && phase !== 'unsupported' && (
-        <div className="rounded-lg border border-stone-200 bg-white p-4">
-          <p className="text-overline uppercase text-stone-600">{p.label}</p>
-          <p className="mt-1 text-body-lg text-ink">{p.ask}</p>
+        <div className="rounded-md border border-outline bg-surface-card p-4">
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">{p.label}</p>
+          <p className="mt-1 text-body-lg text-on-surface">{p.ask}</p>
         </div>
       )}
 
       {phase === 'permission-needed' && (
         <div className="space-y-3">
-          <p className="text-body text-stone-700">
+          <p className="text-body-md text-on-surface">
             We need your camera and microphone to record. Nothing is sent until you choose to submit.
           </p>
           <Button variant="primary" size="lg" full onClick={allow}>
@@ -271,7 +271,7 @@ export function Recorder({
         <div className="space-y-3">
           <div
             className={cn(
-              'relative mx-auto overflow-hidden rounded-xl bg-navy-950',
+              'relative mx-auto overflow-hidden rounded-xl bg-deep-navy',
               compact ? 'aspect-video max-w-md' : 'aspect-[9/16] max-h-[56vh]',
             )}
           >
@@ -283,20 +283,20 @@ export function Recorder({
               aria-label="Camera preview"
             />
             {phase === 'recording' && (
-              <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-navy-950/70 px-3 py-1 text-body-sm text-white">
+              <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-navy-950/70 px-3 py-1 text-body-sm text-on-primary">
                 <span className="h-2.5 w-2.5 rounded-full bg-danger" aria-hidden />
                 Recording
               </span>
             )}
             <span
-              className="absolute right-3 top-3 rounded-full bg-navy-950/70 px-3 py-1 font-mono text-body text-white"
+              className="absolute right-3 top-3 rounded-full bg-navy-950/70 px-3 py-1 font-mono text-body-md text-on-primary"
               aria-label="Time left"
             >
               {fmtClock(phase === 'recording' ? Math.ceil(left) : p.maxSec)}
             </span>
             {phase === 'recording' && (
               <div className="absolute inset-x-0 bottom-0 h-1 bg-navy-950/40">
-                <div className="h-1 bg-gold-500" style={{ width: `${100 - (left / p.maxSec) * 100}%` }} />
+                <div className="h-1 bg-brand-gold" style={{ width: `${100 - (left / p.maxSec) * 100}%` }} />
               </div>
             )}
           </div>
@@ -320,7 +320,7 @@ export function Recorder({
             controls
             playsInline
             className={cn(
-              'mx-auto rounded-xl bg-navy-950',
+              'mx-auto rounded-xl bg-deep-navy',
               compact ? 'aspect-video w-full max-w-md' : 'aspect-[9/16] max-h-[56vh]',
             )}
             aria-label="Your take"

@@ -30,7 +30,7 @@ export function RoleCard({
       data-testid="role-card"
       aria-label={`${role.title} at ${role.company.name}`}
       className={cn(
-        'relative w-full max-w-[420px] rounded-xl border border-stone-200 bg-white p-5',
+        'relative w-full max-w-[420px] rounded-xl border border-outline bg-surface-card p-5',
         top ? 'shadow-3' : 'shadow-1',
         className,
       )}
@@ -39,7 +39,7 @@ export function RoleCard({
     >
       {draggable && dx < -20 && (
         <span
-          className="pointer-events-none absolute right-5 top-5 rounded-md border-2 border-stone-700 px-3 py-1 font-mono text-label text-stone-700"
+          className="pointer-events-none absolute right-5 top-5 rounded border-2 border-stone-700 px-3 py-1 font-mono text-label-md text-on-surface"
           aria-hidden
         >
           NOT FOR ME
@@ -47,7 +47,7 @@ export function RoleCard({
       )}
       {draggable && dx > 20 && (
         <span
-          className="pointer-events-none absolute right-5 top-5 rounded-md border-2 border-navy-900 px-3 py-1 font-mono text-label text-navy-900"
+          className="pointer-events-none absolute right-5 top-5 rounded border-2 border-primary px-3 py-1 font-mono text-label-md text-primary"
           aria-hidden
         >
           INTERESTED
@@ -56,11 +56,11 @@ export function RoleCard({
       <div className="flex items-center gap-3">
         <CompanyMark text={role.company.monogram} />
         <div className="min-w-0">
-          <p className="truncate text-body font-semibold text-ink">{role.company.name}</p>
+          <p className="truncate text-body-md font-semibold text-on-surface">{role.company.name}</p>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
             <TrustBadge tier={role.company.tier} tooltip={role.company.tierTooltip} />
             <span
-              className="text-body-sm text-stone-600"
+              className="text-body-sm text-text-secondary"
               title="Share of matches where this company replied within 48 hours, last 90 days."
             >
               Reliability{' '}
@@ -71,13 +71,13 @@ export function RoleCard({
           </div>
         </div>
       </div>
-      <h2 className="mt-4 font-serif text-h2 text-navy-900">{role.title}</h2>
-      <p className="mt-1 text-body-sm text-stone-600">
+      <h2 className="mt-4 font-headline text-headline-md text-primary">{role.title}</h2>
+      <p className="mt-1 text-body-sm text-text-secondary">
         <span className="font-mono">{role.ref}</span> · {role.city} ({MODE[role.workMode] ?? role.workMode}) ·{' '}
         {EMPLOYMENT_LABEL[role.employmentType as keyof typeof EMPLOYMENT_LABEL] ?? 'Full-time'}
       </p>
-      <p className="mt-3 font-mono text-h3 text-ink">{role.payRange}</p>
-      {role.paidInNote && <p className="text-body-sm text-stone-600">{role.paidInNote}</p>}
+      <p className="mt-3 font-mono text-title-md text-on-surface">{role.payRange}</p>
+      {role.paidInNote && <p className="text-body-sm text-text-secondary">{role.paidInNote}</p>}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {role.skills.map((s) =>
           s.mine ? (
@@ -88,8 +88,8 @@ export function RoleCard({
         )}
         <Chip>Notice up to {role.noticeMaxDays === 0 ? 'immediate' : `${role.noticeMaxDays} days`}</Chip>
       </div>
-      <p className="mt-3 line-clamp-2 text-body text-stone-700">{role.summary}</p>
-      {role.fit && <p className="mt-2 text-body-sm text-stone-600">{role.fit.why.join(' · ')}</p>}
+      <p className="mt-3 line-clamp-2 text-body-md text-on-surface">{role.summary}</p>
+      {role.fit && <p className="mt-2 text-body-sm text-text-secondary">{role.fit.why.join(' · ')}</p>}
     </article>
   )
 }

@@ -65,25 +65,25 @@ export function ChartCard({
   return (
     <Card>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-h3 text-ink">{title}</h2>
+        <h2 className="text-title-md text-on-surface">{title}</h2>
         <div className="flex items-center gap-3 text-body-sm">
-          <button className="text-navy-600 underline" onClick={() => setTable((x) => !x)}>
+          <button className="text-primary underline" onClick={() => setTable((x) => !x)}>
             {table ? 'Chart' : 'Table'}
           </button>
           {csvHref && (
-            <a href={csvHref} className="inline-flex items-center gap-1 text-navy-600 underline" download>
+            <a href={csvHref} className="inline-flex items-center gap-1 text-primary underline" download>
               <Download size={14} strokeWidth={1.5} /> CSV
             </a>
           )}
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-body text-stone-700">No events in this range.</p>
+        <p className="py-10 text-center text-body-md text-on-surface">No events in this range.</p>
       ) : table ? (
         <div className="max-h-[300px] overflow-auto">
           <table className="w-full text-body-sm">
             <thead>
-              <tr className="text-left text-stone-600">
+              <tr className="text-left text-text-secondary">
                 <th className="py-1">{spec.x}</th>
                 {spec.series.map((s) => (
                   <th key={s.key} className="py-1 text-right">
@@ -94,7 +94,7 @@ export function ChartCard({
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={i} className="border-t border-stone-200">
+                <tr key={i} className="border-t border-outline">
                   <td className="py-1">{r[spec.x]}</td>
                   {spec.series.map((s) => (
                     <td key={s.key} className="py-1 text-right font-mono">
@@ -178,7 +178,7 @@ export function ChartCard({
           </ResponsiveContainer>
         </div>
       )}
-      {note && <p className="mt-2 text-body-sm text-stone-600">{note}</p>}
+      {note && <p className="mt-2 text-body-sm text-text-secondary">{note}</p>}
     </Card>
   )
 }
