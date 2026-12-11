@@ -11,7 +11,10 @@ import { PrismaClient } from '@prisma/client'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-export const db = new PrismaClient({ datasourceUrl: 'file:./dev.db' })
+// Hosted-beta mode (BETA_DATABASE_URL) runs the suite against Postgres; otherwise the local SQLite file.
+export const db = process.env.BETA_DATABASE_URL
+  ? new PrismaClient()
+  : new PrismaClient({ datasourceUrl: 'file:./dev.db' })
 
 function fakeMicrophone() {
   const md = navigator.mediaDevices
