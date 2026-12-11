@@ -26,10 +26,15 @@ export default async function OnboardingPage() {
   return (
     <ToastProvider>
       <DemoBanner name={u.fullName} role={u.role} />
-      <header className="mx-auto flex h-14 max-w-candidate items-center px-4">
+      <header
+        className={`mx-auto flex h-14 items-center px-4 ${u.role === 'CANDIDATE' ? 'max-w-candidate' : 'max-w-[760px]'}`}
+      >
         <Wordmark href="/onboarding" />
       </header>
-      <main id="main" className="mx-auto max-w-candidate px-4 pb-16 pt-4">
+      <main
+        id="main"
+        className={`mx-auto px-4 pb-16 pt-4 ${u.role === 'CANDIDATE' ? 'max-w-candidate' : 'max-w-[760px]'}`}
+      >
         {u.role === 'CANDIDATE' ? (
           <CandidateOnboarding
             initialStep={state.step}

@@ -150,14 +150,14 @@ export function CompanyOnboarding({
       {step === 1 ? (
         <form
           noValidate
-          className="space-y-4"
+          className="grid gap-md rounded-md border border-outline bg-surface-card p-lg sm:grid-cols-2 sm:p-xl [&>*]:min-w-0"
           onSubmit={(e) => {
             e.preventDefault()
             if (validate()) setStep(2)
           }}
         >
-          <h1 className="font-headline text-headline-lg-mobile text-primary">Your company</h1>
-          <p className="text-body-sm text-text-secondary">
+          <h1 className="font-headline text-headline-lg text-primary sm:col-span-2">Your company</h1>
+          <p className="text-body-sm text-text-secondary sm:col-span-2">
             Company domain: <span className="font-mono">{domain}</span> (from your email)
           </p>
           <Field label="Company name candidates see" error={errors.displayName}>
@@ -183,7 +183,7 @@ export function CompanyOnboarding({
             )}
           </Field>
           {f.country === 'OTHER' && (
-            <p className="text-body-sm text-text-secondary">
+            <p className="text-body-sm text-text-secondary sm:col-span-2">
               Billing in INR for now. AED and USD billing for other countries is coming.
             </p>
           )}
@@ -223,10 +223,12 @@ export function CompanyOnboarding({
           <Field label="Your job title" error={errors.title}>
             {(p) => <Input {...p} value={f.title} onChange={set('title')} placeholder="e.g. Founder" />}
           </Field>
-          <Button type="submit" variant="primary" size="lg" full>
-            Continue
-          </Button>
-          <p className="text-body-sm text-text-secondary">Signed in as {email}.</p>
+          <div className="sm:col-span-2">
+            <Button type="submit" variant="primary" size="lg" full>
+              Continue
+            </Button>
+          </div>
+          <p className="text-body-sm text-text-secondary sm:col-span-2">Signed in as {email}.</p>
         </form>
       ) : (
         <div className="space-y-5">
