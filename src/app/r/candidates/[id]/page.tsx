@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { ArrowLeft } from '@/components/icons'
 import { notFound, redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
@@ -55,30 +57,36 @@ export default async function CandidateForRecruiter({
     if (card.fit.band === 'OUT_OF_BAND') worth.push('Pay ask is above the band')
   }
   return (
-    <div className="space-y-4 pb-24">
-      {role && (
-        <p className="text-body-sm text-text-secondary">
-          For {role.title} (<span className="font-mono">{role.ref}</span>)
-        </p>
-      )}
+    <div className="flex flex-col gap-xl">
+      <header className="-mx-lg -mt-lg flex flex-wrap items-center justify-between gap-md border-b border-outline bg-surface-card px-lg py-md sm:-mx-2xl sm:-mt-2xl sm:px-xl">
+        <div className="flex min-w-0 flex-wrap items-center gap-sm">
+          {role && (
+            <Link
+              href={`/r/deck/${role.id}`}
+              className="inline-flex items-center gap-xs text-label-md text-primary"
+            >
+              <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Back to deck
+            </Link>
+          )}
+          <h1 className="font-headline text-title-lg text-primary">
+            {v.displayName} · {v.revealed ? 'Profile' : 'Pre-match profile'}
+          </h1>
+          {role && (
+            <span className="w-full text-body-sm text-text-secondary">
+              For {role.title} (<span className="font-mono">{role.ref}</span>)
+            </span>
+          )}
+        </div>
+        {role && role.status === 'OPEN' && (
+          <LinkButton href={`/r/deck/${role.id}?confirm=${c.id}`}>Request match (1 unlock)</LinkButton>
+        )}
+      </header>
       <ProfileView
         v={v}
         fit={card?.fit}
         worthAsking={worth}
         watermark={`Viewed by ${ctx.company.displayName} · ${formatDate(t)}`}
       />
-      {role && role.status === 'OPEN' && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-outline bg-surface p-3 md:left-16 lg:left-60">
-          <div className="mx-auto flex max-w-content justify-end gap-2 px-4">
-            <LinkButton href={`/r/deck/${role.id}`} variant="secondary">
-              Back to deck
-            </LinkButton>
-            <LinkButton href={`/r/deck/${role.id}?confirm=${c.id}`} variant="accent">
-              Request match
-            </LinkButton>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
