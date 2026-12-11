@@ -69,7 +69,7 @@ export function BillingActions({
   return (
     <>
       {canPay ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-sm">
           <Button variant="primary" onClick={() => setChange(true)}>
             Change plan
           </Button>
@@ -261,7 +261,7 @@ export function BillingDetails({
   const toast = useToast()
   return (
     <Card>
-      <h2 className="font-headline text-headline-md text-primary">Billing details</h2>
+      <h2 className="text-title-md text-primary">Billing details</h2>
       <p className="text-body-sm text-text-secondary">Printed on every invoice.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Field label="Billing name" error={err.billingName}>

@@ -41,12 +41,12 @@ export default async function BillingPage({
   const seatsLimit = o.plan.seats
   const resets = new Date(o.unlocks.resetsAt)
   return (
-    <div className="space-y-6">
-      <PageHeader title="Billing" kicker={ctx.company.displayName} />
-      <div className="grid gap-4 md:grid-cols-2">
+    <div className="flex flex-col gap-xl">
+      <PageHeader title="Billing & unlocks" kicker={ctx.company.displayName} />
+      <div className="grid gap-lg md:grid-cols-3">
         <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Plan</p>
-          <p className="mt-1 font-headline text-headline-md text-primary">{o.plan.name}</p>
+          <p className="text-label-sm text-text-secondary">Current plan</p>
+          <p className="mt-xs text-title-lg text-primary">{o.plan.name}</p>
           <p className="font-mono text-body-md text-on-surface">
             {price
               ? `${formatMoney(price, cur)} / month + ${cur === 'INR' ? '18% GST' : '5% VAT'}`
@@ -82,8 +82,11 @@ export default async function BillingPage({
           </dl>
         </Card>
         <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Unlocks</p>
-          <p className="mt-1 font-mono text-mono-lg text-on-surface" data-testid="unlocks-remaining">
+          <p className="text-label-sm text-text-secondary">Unlock balance</p>
+          <p
+            className="mt-xs font-mono text-headline-md tabular-nums text-primary"
+            data-testid="unlocks-remaining"
+          >
             {o.unlocks.total}
           </p>
           <p className="text-body-sm text-on-surface">
@@ -98,30 +101,33 @@ export default async function BillingPage({
             Extra unlocks: {formatMoney(unit, cur)} each + {taxWord}. Purchased unlocks don&apos;t expire.
           </p>
         </Card>
+        <Card className="flex flex-col justify-between gap-md">
+          <p className="text-label-sm text-text-secondary">Need more unlocks or a different plan?</p>
+          <BillingActions
+            canPay={ctx.canAdminBilling}
+            currency={cur}
+            current={o.plan.code}
+            openChange={sp.change === '1'}
+            openBuy={sp.buy === '1'}
+            unit={unit}
+            plans={plans.map((p) => ({
+              code: p.code,
+              name: p.name,
+              price: priceOf(p, cur),
+              unlocks: p.unlocksPerMonth,
+              roles: p.openRoles,
+              seats: p.seats,
+            }))}
+            taxPreview={[1, 5, 10, 25].map((q) => ({
+              q,
+              amount: unit * q,
+              tax: taxFor(cur, ctx.company.taxId, unit * q).total,
+            }))}
+          />
+        </Card>
       </div>
-      <BillingActions
-        canPay={ctx.canAdminBilling}
-        currency={cur}
-        current={o.plan.code}
-        openChange={sp.change === '1'}
-        openBuy={sp.buy === '1'}
-        unit={unit}
-        plans={plans.map((p) => ({
-          code: p.code,
-          name: p.name,
-          price: priceOf(p, cur),
-          unlocks: p.unlocksPerMonth,
-          roles: p.openRoles,
-          seats: p.seats,
-        }))}
-        taxPreview={[1, 5, 10, 25].map((q) => ({
-          q,
-          amount: unit * q,
-          tax: taxFor(cur, ctx.company.taxId, unit * q).total,
-        }))}
-      />
       <section>
-        <h2 className="mb-3 font-headline text-headline-md text-primary">Payments</h2>
+        <h2 className="mb-md text-title-md text-primary">Payment history</h2>
         <Table label="Payment history">
           <thead>
             <tr>
