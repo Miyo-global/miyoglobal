@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Field, Input, Select, Textarea } from '@/components/ui/Field'
+import { Field, Input, Textarea } from '@/components/ui/Field'
 import { Card } from '@/components/ui/Misc'
 import { Sheet } from '@/components/ui/Sheet'
 import { flashNext, useToast } from '@/components/ui/Toast'
@@ -216,17 +216,33 @@ export function BillingActions({
         }
       >
         {err && <p className="mb-2 text-body-sm text-danger">{err}</p>}
-        <Field label="Quantity">
-          {(f) => (
-            <Select {...f} value={qty} onChange={(e) => setQty(Number(e.target.value))}>
-              {[1, 5, 10, 25].map((n) => (
-                <option key={n} value={n}>
-                  {n} {n === 1 ? 'unlock' : 'unlocks'}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <fieldset>
+          <legend className="mb-sm text-label-md text-on-surface">Quantity</legend>
+          <div className="grid grid-cols-2 gap-sm sm:grid-cols-4">
+            {[1, 5, 10, 25].map((n) => (
+              <label
+                key={n}
+                className={cn(
+                  'flex min-h-[64px] cursor-pointer flex-col items-center justify-center rounded border px-sm text-center',
+                  qty === n
+                    ? 'border-primary bg-navy-50'
+                    : 'border-outline bg-surface-card hover:border-navy-300',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="unlock-qty"
+                  className="sr-only"
+                  checked={qty === n}
+                  onChange={() => setQty(n)}
+                  aria-label={`${n} ${n === 1 ? 'unlock' : 'unlocks'}`}
+                />
+                <span className="font-mono text-title-md text-primary">{n}</span>
+                <span className="text-label-sm text-text-secondary">{n === 1 ? 'unlock' : 'unlocks'}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <dl className="mt-3 space-y-1 font-mono text-body-sm">
           <div className="flex justify-between">
             <dt>Unlocks</dt>
@@ -242,6 +258,45 @@ export function BillingActions({
           </div>
         </dl>
       </Sheet>
+    </>
+  )
+}
+
+export function CancelDowngrade({ to, keep }: { to: string; keep: string }) {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const toast = useToast()
+  return (
+    <>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+        Cancel downgrade
+      </Button>
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+        title={`Stay on ${keep}?`}
+        description={`The move to ${to} is cancelled. ${keep} renews as normal at the start of next month.`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              Keep the downgrade
+            </Button>
+            <Button
+              loading={busy}
+              onClick={async () => {
+                setBusy(true)
+                const r = await api('/api/billing/downgrade', { method: 'DELETE' })
+                setBusy(false)
+                if (r.error) return toast.show(r.error.message, { tone: 'error' })
+                flashNext(`Downgrade cancelled. You stay on ${keep}.`)
+                location.reload()
+              }}
+            >
+              Stay on {keep}
+            </Button>
+          </>
+        }
+      />
     </>
   )
 }

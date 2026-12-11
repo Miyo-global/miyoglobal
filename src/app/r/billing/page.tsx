@@ -11,7 +11,7 @@ import { formatDate, formatDateTime, zoneFor } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
 import { taxFor } from '@/lib/billing-math'
 import type { Currency } from '@/lib/types'
-import { BillingActions, BillingDetails } from './BillingClient'
+import { BillingActions, BillingDetails, CancelDowngrade } from './BillingClient'
 
 export const metadata = { title: 'Billing' }
 
@@ -43,89 +43,129 @@ export default async function BillingPage({
   return (
     <div className="flex flex-col gap-xl">
       <PageHeader title="Billing & unlocks" kicker={ctx.company.displayName} />
-      <div className="grid gap-lg md:grid-cols-3">
-        <Card>
-          <p className="text-label-sm text-text-secondary">Current plan</p>
-          <p className="mt-xs text-title-lg text-primary">{o.plan.name}</p>
-          <p className="font-mono text-body-md text-on-surface">
-            {price
-              ? `${formatMoney(price, cur)} / month + ${cur === 'INR' ? '18% GST' : '5% VAT'}`
-              : o.plan.code === 'ENTERPRISE'
-                ? 'Custom'
-                : 'Free'}
-          </p>
-          <p className="mt-1 text-body-sm text-on-surface">
-            Period {formatDate(o.sub.currentPeriodStart, zone).replace(/ \d{4}$/, '')}–
-            {formatDate(o.sub.currentPeriodEnd, zone)} · renews{' '}
-            {formatDate(new Date(o.sub.currentPeriodEnd.getTime() + 1000), zone)}
-          </p>
+      <div className="grid gap-lg lg:grid-cols-3">
+        <Card className="flex flex-col gap-md lg:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-md">
+            <div>
+              <p className="text-label-sm text-text-secondary">Current plan</p>
+              <p className="mt-xs font-headline text-headline-md text-primary">{o.plan.name}</p>
+              <p className="font-mono text-body-md text-on-surface">
+                {price
+                  ? `${formatMoney(price, cur)} / month + ${cur === 'INR' ? '18% GST' : '5% VAT'}`
+                  : o.plan.code === 'ENTERPRISE'
+                    ? 'Custom'
+                    : 'Free'}
+              </p>
+              <p className="mt-1 text-body-sm text-on-surface">
+                Period {formatDate(o.sub.currentPeriodStart, { tz: 'UTC', label: 'UTC' }).replace(/ \d{4}$/, '')}–
+                {formatDate(o.sub.currentPeriodEnd, { tz: 'UTC', label: 'UTC' })} · renews{' '}
+                {formatDate(new Date(o.sub.currentPeriodEnd.getTime() + 1000), zone)}
+              </p>
+            </div>
+            <div className="flex flex-col items-start gap-sm sm:items-end">
+              <BillingActions
+                canPay={ctx.canAdminBilling}
+                currency={cur}
+                current={o.plan.code}
+                openChange={sp.change === '1'}
+                openBuy={sp.buy === '1'}
+                unit={unit}
+                plans={plans.map((p) => ({
+                  code: p.code,
+                  name: p.name,
+                  price: priceOf(p, cur),
+                  unlocks: p.unlocksPerMonth,
+                  roles: p.openRoles,
+                  seats: p.seats,
+                }))}
+                taxPreview={[1, 5, 10, 25].map((q) => ({
+                  q,
+                  amount: unit * q,
+                  tax: taxFor(cur, ctx.company.taxId, unit * q).total,
+                }))}
+              />
+            </div>
+          </div>
           {o.pending && (
-            <p className="mt-2 text-body-sm text-warning">
-              You&apos;ll move to {o.pending.name} on{' '}
-              {formatDate(new Date(o.sub.currentPeriodEnd.getTime() + 1000), zone)}. You keep {o.plan.name}{' '}
-              until then.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-md rounded border border-warning-container bg-warning-container/40 p-md">
+              <p className="text-body-sm text-on-surface">
+                You&apos;ll move to {o.pending.name} on{' '}
+                {formatDate(new Date(o.sub.currentPeriodEnd.getTime() + 1000), zone)}. You keep {o.plan.name}{' '}
+                until then.
+              </p>
+              {ctx.canAdminBilling && <CancelDowngrade to={o.pending.name} keep={o.plan.name} />}
+            </div>
           )}
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-body-sm">
-            <div>
-              <dt className="text-text-secondary">Open roles</dt>
-              <dd className="font-mono text-on-surface">
-                {o.open} of {o.plan.openRoles === -1 ? 'unlimited' : o.plan.openRoles}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-text-secondary">Seats</dt>
-              <dd className="font-mono text-on-surface">
-                {o.seats} of {seatsLimit === -1 ? 'unlimited' : seatsLimit}
-              </dd>
-            </div>
-          </dl>
         </Card>
-        <Card>
-          <p className="text-label-sm text-text-secondary">Unlock balance</p>
-          <p
-            className="mt-xs font-mono text-headline-md tabular-nums text-primary"
-            data-testid="unlocks-remaining"
-          >
+        <Card className="flex flex-col gap-xs">
+          <p className="text-label-sm text-text-secondary">Unlocks available now</p>
+          <p className="font-mono text-display-md tabular-nums text-primary" data-testid="unlocks-remaining">
             {o.unlocks.total}
           </p>
           <p className="text-body-sm text-on-surface">
-            {o.unlocks.planLeft} of {o.unlocks.planAllowance === -1 ? 'custom' : o.unlocks.planAllowance} plan
-            unlocks left · {o.unlocks.purchased} purchased · resets{' '}
-            {formatDateTime(resets, zone).replace(',', ` ${resets.getUTCFullYear()},`)}
+            <span className="font-mono">{o.unlocks.planLeft}</span> from your plan ·{' '}
+            <span className="font-mono">{o.unlocks.purchased}</span> purchased
           </p>
-          <div className="mt-3">
-            <Meter value={usedPlan} max={Math.max(1, o.unlocks.planAllowance)} label="Plan unlocks used" />
-          </div>
-          <p className="mt-2 text-body-sm text-text-secondary">
-            Extra unlocks: {formatMoney(unit, cur)} each + {taxWord}. Purchased unlocks don&apos;t expire.
+          <p className="text-body-sm text-text-secondary">
+            One match request uses one unlock. Passing and shortlisting are free.
           </p>
-        </Card>
-        <Card className="flex flex-col justify-between gap-md">
-          <p className="text-label-sm text-text-secondary">Need more unlocks or a different plan?</p>
-          <BillingActions
-            canPay={ctx.canAdminBilling}
-            currency={cur}
-            current={o.plan.code}
-            openChange={sp.change === '1'}
-            openBuy={sp.buy === '1'}
-            unit={unit}
-            plans={plans.map((p) => ({
-              code: p.code,
-              name: p.name,
-              price: priceOf(p, cur),
-              unlocks: p.unlocksPerMonth,
-              roles: p.openRoles,
-              seats: p.seats,
-            }))}
-            taxPreview={[1, 5, 10, 25].map((q) => ({
-              q,
-              amount: unit * q,
-              tax: taxFor(cur, ctx.company.taxId, unit * q).total,
-            }))}
-          />
         </Card>
       </div>
+      <section aria-labelledby="usage-h" className="flex flex-col gap-md">
+        <h2 id="usage-h" className="text-title-md text-primary">
+          Usage this period
+        </h2>
+        <div className="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+          <Card className="flex flex-col gap-sm">
+            <p className="text-label-sm text-text-secondary">Monthly plan unlocks</p>
+            <p className="font-mono text-title-lg tabular-nums text-primary">
+              {usedPlan} of {o.unlocks.planAllowance === -1 ? 'custom' : o.unlocks.planAllowance} used
+            </p>
+            <Meter value={usedPlan} max={Math.max(1, o.unlocks.planAllowance)} label="Plan unlocks used" />
+            <p className="text-body-sm text-text-secondary">
+              {o.unlocks.planLeft} left · resets{' '}
+              {formatDateTime(resets, zone).replace(',', ` ${resets.getUTCFullYear()},`)}. Unused plan unlocks
+              don&apos;t roll over.
+            </p>
+          </Card>
+          <Card className="flex flex-col gap-sm">
+            <p className="text-label-sm text-text-secondary">Purchased unlocks</p>
+            <p className="font-mono text-title-lg tabular-nums text-primary">{o.unlocks.purchased} left</p>
+            <p className="text-body-sm text-text-secondary">
+              {formatMoney(unit, cur)} each + {taxWord}. Purchased unlocks don&apos;t expire and are used
+              after your plan unlocks.
+            </p>
+          </Card>
+          <Card className="flex flex-col gap-sm">
+            <p className="text-label-sm text-text-secondary">Open roles</p>
+            <p className="font-mono text-title-lg tabular-nums text-primary">
+              {o.open} of {o.plan.openRoles === -1 ? 'unlimited' : o.plan.openRoles}
+            </p>
+            {o.plan.openRoles !== -1 && (
+              <Meter value={o.open} max={o.plan.openRoles} label="Open roles used" />
+            )}
+            <p className="text-body-sm text-text-secondary">
+              Paused, draft and closed roles don&apos;t count.{' '}
+              <Link href="/r/roles" className="text-primary underline">
+                Manage roles
+              </Link>
+            </p>
+          </Card>
+          <Card className="flex flex-col gap-sm">
+            <p className="text-label-sm text-text-secondary">Recruiter seats</p>
+            <p className="font-mono text-title-lg tabular-nums text-primary">
+              {o.seats} of {seatsLimit === -1 ? 'unlimited' : seatsLimit}
+            </p>
+            {seatsLimit !== -1 && <Meter value={o.seats} max={seatsLimit} label="Seats used" />}
+            <p className="text-body-sm text-text-secondary">
+              A seat lets a teammate publish roles and request matches.{' '}
+              <Link href="/r/team" className="text-primary underline">
+                Manage team
+              </Link>
+            </p>
+          </Card>
+        </div>
+      </section>
       <section>
         <h2 className="mb-md text-title-md text-primary">Payment history</h2>
         <Table label="Payment history">
