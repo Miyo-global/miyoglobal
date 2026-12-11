@@ -57,7 +57,8 @@ export default async function BillingPage({
                     : 'Free'}
               </p>
               <p className="mt-1 text-body-sm text-on-surface">
-                Period {formatDate(o.sub.currentPeriodStart, { tz: 'UTC', label: 'UTC' }).replace(/ \d{4}$/, '')}–
+                Period{' '}
+                {formatDate(o.sub.currentPeriodStart, { tz: 'UTC', label: 'UTC' }).replace(/ \d{4}$/, '')}–
                 {formatDate(o.sub.currentPeriodEnd, { tz: 'UTC', label: 'UTC' })} · renews{' '}
                 {formatDate(new Date(o.sub.currentPeriodEnd.getTime() + 1000), zone)}
               </p>
