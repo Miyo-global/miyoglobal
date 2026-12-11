@@ -16,7 +16,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-t border-outline pt-5">
-      <h2 className="mb-2 text-title-md text-on-surface">{title}</h2>
+      <h2 className="mb-2 text-title-md text-primary">{title}</h2>
       {children}
     </section>
   )
@@ -55,7 +55,7 @@ export function ProfileView({
         />
         {v.pitch && (
           <details className="rounded-md border border-outline bg-surface-card p-4" open>
-            <summary className="cursor-pointer text-title-md text-on-surface">Transcript</summary>
+            <summary className="cursor-pointer text-title-md text-primary">Transcript</summary>
             <ol className="mt-3 space-y-2">
               {parts.map((s, i) => {
                 const total = v.pitch!.durationSec || 60
@@ -108,7 +108,7 @@ export function ProfileView({
         {aside}
         {v.contact ? (
           <section className="rounded-md border border-outline bg-surface-card p-4">
-            <h2 className="mb-2 text-title-md text-on-surface">Contact</h2>
+            <h2 className="mb-2 text-title-md text-primary">Contact</h2>
             <ul className="space-y-1.5 text-body-md">
               <li className="flex items-center gap-2">
                 <Mail size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
