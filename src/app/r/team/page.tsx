@@ -19,8 +19,11 @@ export default async function Team() {
     orderBy: { createdAt: 'asc' },
   })
   return (
-    <div className="space-y-6">
-      <PageHeader title="Team" kicker={ctx.company.displayName}>
+    <div className="flex flex-col gap-xl">
+      <PageHeader
+        title={`Team (${members.filter((m) => m.hasSeat).length} of ${plan.seats === -1 ? 'unlimited' : plan.seats} seats used)`}
+        kicker={ctx.company.displayName}
+      >
         <span className="font-mono">{members.filter((m) => m.hasSeat).length}</span> of{' '}
         <span className="font-mono">{plan.seats === -1 ? 'unlimited' : plan.seats}</span> seats in use on{' '}
         {plan.name}. A seat lets someone request matches and move candidates.

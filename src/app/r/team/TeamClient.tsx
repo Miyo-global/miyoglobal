@@ -49,10 +49,10 @@ export function TeamClient({
         <tbody>
           {members.map((m) => (
             <Tr key={m.id}>
-              <Td>
+              <Td className="font-semibold text-primary">
                 {m.name}
                 {m.userId === me && <span className="text-text-secondary"> (you)</span>}
-                <span className="block text-body-sm text-text-secondary">{m.title}</span>
+                <span className="block text-body-sm font-normal text-text-secondary">{m.title}</span>
               </Td>
               <Td className="font-mono text-[13px]">{m.email}</Td>
               <Td>{ROLE[m.role]}</Td>
@@ -79,7 +79,7 @@ export function TeamClient({
       </Table>
       {canEdit && (
         <Card>
-          <h2 className="font-headline text-headline-md text-primary">Invite a colleague</h2>
+          <h2 className="text-title-md text-primary">Invite a colleague</h2>
           <p className="text-body-sm text-text-secondary">
             They sign in with their email at /login. Use an @{domain} address.
           </p>
