@@ -59,7 +59,7 @@ test('unknown email creates a candidate account; free mail cannot create a compa
 
 test('logout clears the session', async ({ page }) => {
   await loginAs(page, 'rec-kavya')
-  await page.getByRole('button', { name: 'Switch account' }).click()
+  await page.getByRole('button', { name: 'Switch persona' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/r/home')
   await expect(page).toHaveURL(/\/login/)
