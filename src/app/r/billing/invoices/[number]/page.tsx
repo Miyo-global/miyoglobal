@@ -68,11 +68,6 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
             </h1>
             <p className="font-mono text-body-md">{inv.number}</p>
             <p className="text-body-sm text-on-surface">Issued {formatDate(inv.issuedAt)}</p>
-            {inv.payment.status === 'REFUNDED' && (
-              <p className="mt-1 text-body-sm font-semibold text-danger">
-                Refunded {inv.payment.refundedAt ? formatDate(inv.payment.refundedAt) : ''}
-              </p>
-            )}
           </div>
         </header>
         <section className="mt-6">
@@ -127,6 +122,40 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
             </tr>
           </tfoot>
         </table>
+        {inv.payment.status === 'REFUNDED' && (
+          <section
+            aria-labelledby="cn-h"
+            className="mt-6 rounded border border-danger/40 p-4 print:break-inside-avoid"
+            data-testid="credit-note"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="cn-h" className="text-title-md text-primary">
+                Credit note <span className="font-mono">CN-{inv.number}</span>
+              </h2>
+              {inv.payment.refundedAt && (
+                <span className="font-mono text-mono-sm text-text-secondary">
+                  Issued {formatDate(inv.payment.refundedAt)}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-body-sm text-on-surface">
+              Against invoice <span className="font-mono">{inv.number}</span>
+              {inv.payment.refundNote ? `. Reason: ${inv.payment.refundNote}` : ''}.
+            </p>
+            <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-body-sm">
+              <dt>Credit, before tax</dt>
+              <dd className="text-right font-mono">-{m(inv.payment.amountMinor)}</dd>
+              <dt>
+                {inv.taxType} {inv.taxRateBp / 100}% reversed
+              </dt>
+              <dd className="text-right font-mono">-{m(inv.payment.taxMinor)}</dd>
+              <dt className="font-semibold">Total credited</dt>
+              <dd className="text-right font-mono font-semibold text-danger">-{m(inv.payment.totalMinor)}</dd>
+              <dt className="font-semibold">Balance after credit</dt>
+              <dd className="text-right font-mono font-semibold">{m(0)}</dd>
+            </dl>
+          </section>
+        )}
         <p className="mt-6 text-body-sm text-on-surface">
           Paid by{' '}
           {inv.payment.method === 'CARD'
