@@ -22,7 +22,19 @@ export async function roleFormContext(ctx: RecruiterCtx, roleId?: string) {
           : 'talk to us about Enterprise'
     publishBlock = `${plan.name} includes ${lim.limit} open ${lim.limit === 1 ? 'role' : 'roles'} and you have ${lim.open}. Close one, or ${next}.`
   }
+  const canPublish =
+    ctx.member.memberRole === 'OWNER' ||
+    ctx.member.memberRole === 'ADMIN' ||
+    (ctx.member.memberRole === 'HIRING_MANAGER' && ctx.hasSeat)
   return {
+    publishChecks: {
+      verified: ctx.company.verificationStatus === 'VERIFIED',
+      canPublish,
+      open: lim.open,
+      limit: lim.limit,
+      planName: plan.name,
+      thisOpen,
+    },
     catalog,
     members: members.map((m) => ({ id: m.userId, name: m.user.fullName })),
     company: {

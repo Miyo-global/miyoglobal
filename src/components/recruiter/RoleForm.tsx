@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Lock, Plus, X } from '@/components/icons'
+import { CircleCheck, CircleX, Lock, Plus, X } from '@/components/icons'
 import { RoleCard } from '@/components/domain/RoleCard'
 import { Button } from '@/components/ui/Button'
 import { CurrencyInput, ErrorSummary, Field, Input, Select, Textarea } from '@/components/ui/Field'
@@ -57,6 +57,37 @@ type Props = {
   company: { name: string; monogram: string; tier: string; reliability: number | null; verified: boolean }
   asyncAllowed: boolean
   publishBlock: string | null
+  publishChecks?: {
+    verified: boolean
+    canPublish: boolean
+    open: number
+    limit: number
+    planName: string
+    thisOpen: boolean
+  }
+}
+
+const SECTIONS = [
+  { n: 1, label: 'Basics' },
+  { n: 2, label: 'Skills' },
+  { n: 3, label: 'Pay & location' },
+  { n: 4, label: 'Details' },
+] as const
+
+function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-sm text-body-sm">
+      {ok ? (
+        <CircleCheck size={16} strokeWidth={1.75} className="mt-[2px] shrink-0 text-success" aria-hidden />
+      ) : (
+        <CircleX size={16} strokeWidth={1.75} className="mt-[2px] shrink-0 text-danger" aria-hidden />
+      )}
+      <span className="text-on-surface">
+        <span className="sr-only">{ok ? 'Done: ' : 'Needed: '}</span>
+        {children}
+      </span>
+    </li>
+  )
 }
 
 function Lines({
@@ -118,6 +149,7 @@ export function RoleForm({
   company,
   asyncAllowed,
   publishBlock,
+  publishChecks,
 }: Props) {
   const [v, setV] = useState<RoleFormValue>(initial)
   const [dirty, setDirty] = useState(false)
@@ -141,6 +173,13 @@ export function RoleForm({
     setDirty(true)
   }
   const name = (id: string) => catalog.find((c) => c.id === id)?.name ?? ''
+  const done: Record<number, boolean> = {
+    1: !!v.title.trim() && !!v.hiringManagerId,
+    2: v.requiredSkills.length > 0,
+    3: Number(v.payMin) > 0 && Number(v.payMax) >= Number(v.payMin) && !!v.city.trim(),
+    4: !!v.summary.trim(),
+  }
+
   const warnings = useMemo(
     () => copyWarnings([v.title, v.summary, ...v.responsibilities, ...v.mustHaves, ...v.niceToHaves]),
     [v],
@@ -288,6 +327,35 @@ export function RoleForm({
           className={cn('flex flex-col gap-xl', tab === 'preview' && 'hidden lg:block')}
           onSubmit={(e) => e.preventDefault()}
         >
+          <nav
+            aria-label="Role form sections"
+            className="rounded-md border border-outline bg-surface-card p-sm"
+          >
+            <ol className="grid grid-cols-2 gap-xs sm:grid-cols-4">
+              {SECTIONS.map((x) => (
+                <li key={x.n}>
+                  <a
+                    href={`#rf-sec-${x.n}`}
+                    className="flex min-h-[44px] items-center gap-sm rounded px-sm text-label-md text-on-surface hover:bg-surface-container"
+                  >
+                    <span
+                      className={cn(
+                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm',
+                        done[x.n]
+                          ? 'bg-success-container text-on-success-container'
+                          : 'bg-surface-container text-text-secondary',
+                      )}
+                      aria-hidden
+                    >
+                      {done[x.n] ? '✓' : x.n}
+                    </span>
+                    {x.label}
+                    <span className="sr-only">{done[x.n] ? ', complete' : ', not complete'}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
           <ErrorSummary errors={errorList} />
           {serverError && <Banner tone="danger">{serverError}</Banner>}
           {warnings.length > 0 && (
@@ -299,7 +367,10 @@ export function RoleForm({
               </ul>
             </Banner>
           )}
-          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
+          <section
+            id="rf-sec-1"
+            className="flex scroll-mt-24 flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl"
+          >
             <div>
               <h2 className="text-title-md text-primary">1. Basics</h2>
               <p className="text-body-sm text-text-secondary">What the role is and who decides.</p>
@@ -402,7 +473,10 @@ export function RoleForm({
             </div>
           </section>
 
-          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
+          <section
+            id="rf-sec-2"
+            className="flex scroll-mt-24 flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl"
+          >
             <div>
               <h2 className="text-title-md text-primary">2. Required &amp; preferred skills</h2>
               <p className="text-body-sm text-text-secondary">
@@ -543,7 +617,10 @@ export function RoleForm({
             </div>
           </section>
 
-          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
+          <section
+            id="rf-sec-3"
+            className="flex scroll-mt-24 flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl"
+          >
             <div>
               <h2 className="text-title-md text-primary">3. Pay &amp; location</h2>
               <p className="text-body-sm text-text-secondary">
@@ -646,7 +723,10 @@ export function RoleForm({
             </div>
           </section>
 
-          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
+          <section
+            id="rf-sec-4"
+            className="flex scroll-mt-24 flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl"
+          >
             <div>
               <h2 className="text-title-md text-primary">4. Details</h2>
               <p className="text-body-sm text-text-secondary">Short and specific. One line each.</p>
@@ -718,6 +798,53 @@ export function RoleForm({
           </div>
         </form>
         <aside className={cn('lg:sticky lg:top-6 lg:self-start', tab === 'form' && 'hidden lg:block')}>
+          {publishChecks && status !== 'OPEN' && (
+            <div
+              className="mb-lg rounded-md border border-outline bg-surface-card p-lg"
+              data-testid="publish-checklist"
+            >
+              <h2 className="text-title-md text-primary">Before you publish</h2>
+              <ul className="mt-sm flex flex-col gap-sm">
+                <Check ok={publishChecks.verified}>
+                  {publishChecks.verified ? 'Company verified' : 'Verify your company to publish roles.'}
+                </Check>
+                <Check ok={publishChecks.canPublish}>
+                  {publishChecks.canPublish
+                    ? 'You can publish roles'
+                    : 'Ask the company owner for a seat to publish roles.'}
+                </Check>
+                <Check
+                  ok={
+                    publishChecks.thisOpen ||
+                    publishChecks.limit === -1 ||
+                    publishChecks.open < publishChecks.limit
+                  }
+                >
+                  Open roles:{' '}
+                  <span className="font-mono">
+                    {publishChecks.open} of {publishChecks.limit === -1 ? 'unlimited' : publishChecks.limit}
+                  </span>{' '}
+                  on {publishChecks.planName}
+                  {publishChecks.limit !== -1 &&
+                    publishChecks.open >= publishChecks.limit &&
+                    !publishChecks.thisOpen && (
+                      <>
+                        {' '}
+                        ·{' '}
+                        <a href="/r/billing?change=1" className="text-primary underline">
+                          Change plan
+                        </a>
+                      </>
+                    )}
+                </Check>
+                {SECTIONS.map((x) => (
+                  <Check key={x.n} ok={done[x.n]}>
+                    {x.label} {done[x.n] ? 'complete' : 'needs filling in'}
+                  </Check>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="mb-sm font-mono text-mono-sm uppercase text-on-gold-container">
             Live candidate card preview
           </p>
