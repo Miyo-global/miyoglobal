@@ -25,8 +25,8 @@ export default async function Result({ params }: { params: Promise<{ id: string 
   const expired = a.status === 'EXPIRED' || (!!a.expiresAt && a.expiresAt <= t)
   const s = scoreView({ ...a, skill: a.skill } as Parameters<typeof scoreView>[0])
   return (
-    <div className="space-y-4">
-      <h1 className="font-headline text-headline-lg-mobile text-primary">
+    <div className="flex flex-col gap-lg">
+      <h1 className="font-title text-title-lg font-semibold text-primary">
         {a.type === 'EXAM' ? `${a.skill?.name} exam` : `AI interview: ${a.targetRoleTitle}`}
       </h1>
       {a.status === 'SUBMITTED' && (
