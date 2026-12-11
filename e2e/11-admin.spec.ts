@@ -15,7 +15,7 @@ const PAGES: [string, string, string][] = [
   ['/admin/certificates', 'Candidate certificate review', '08-certificates'],
   ['/admin/users', 'User directory', '09-users'],
   ['/admin/companies', 'Company directory', '10-companies'],
-  ['/admin/roles', 'Roles', '11-roles'],
+  ['/admin/roles', 'Marketplace roles', '11-roles'],
   ['/admin/payments', 'Payments', '12-payments'],
   ['/admin/webhooks', 'ATS webhooks', '13-webhooks'],
   ['/admin/plans', 'Plans', '14-plans'],
