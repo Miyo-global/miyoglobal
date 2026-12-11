@@ -22,6 +22,7 @@ export {
   SlidersHorizontal,
   Info,
   TriangleAlert,
+  ShieldAlert,
   CircleCheck,
   CircleX,
   Upload,

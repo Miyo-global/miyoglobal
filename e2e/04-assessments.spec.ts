@@ -153,6 +153,7 @@ test('exam end to end, auto-submit, integrity flag, interview and human review',
   const desk = await newPage(browser)
   await loginAs(desk, 'admin-divya')
   await desk.goto('/admin/assessments')
+  await desk.getByRole('link', { name: /Sameer Patel/ }).click()
   const row = desk.locator('section', { hasText: 'Sameer Patel · AI interview' })
   await row
     .getByLabel('Note to the candidate')
