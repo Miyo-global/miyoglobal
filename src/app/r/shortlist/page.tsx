@@ -115,6 +115,7 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
                   <ShortlistActions
                     roleId={role.id}
                     candidateId={card.candidateId}
+                    candidateName={card.displayName}
                     canShare={!!ctx.features.shareLinks}
                   />
                   {role.status === 'OPEN' && (

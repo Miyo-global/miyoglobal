@@ -1,46 +1,60 @@
 'use client'
 
+import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
+import { ShareLinkButton } from '@/components/recruiter/ShareLinkButton'
 import { api } from '@/lib/api'
 
 export function ShortlistActions({
   roleId,
   candidateId,
+  candidateName,
   canShare,
 }: {
   roleId: string
   candidateId: string
+  candidateName: string
   canShare: boolean
 }) {
   const toast = useToast()
+  const ref = useRef<HTMLSpanElement>(null)
+  const [busy, setBusy] = useState(false)
+  const row = () => ref.current?.closest('tr') as HTMLElement | null
   return (
     <>
+      <span ref={ref} className="hidden" />
       <Button
         size="sm"
         variant="ghost"
+        loading={busy}
         onClick={async () => {
-          await api(`/api/deck/${roleId}/swipe`, { json: { candidateId, action: 'REMOVE' } })
-          window.location.reload()
+          setBusy(true)
+          const r = await api(`/api/deck/${roleId}/swipe`, { json: { candidateId, action: 'REMOVE' } })
+          setBusy(false)
+          if (r.error) return toast.show(r.error.message, { tone: 'error' })
+          const tr = row()
+          if (tr) tr.hidden = true
+          toast.show(`${candidateName} removed from the shortlist.`, {
+            ms: 10_000,
+            action: {
+              label: 'Undo',
+              onClick: async () => {
+                const u = await api(`/api/deck/${roleId}/swipe`, {
+                  json: { candidateId, action: 'SHORTLIST' },
+                })
+                if (u.error) return toast.show(u.error.message, { tone: 'error' })
+                if (tr) tr.hidden = false
+                toast.show(`${candidateName} is back on the shortlist.`)
+              },
+            },
+          })
         }}
       >
         Remove
       </Button>
       {canShare && (
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={async () => {
-            const r = await api<{ url: string }>(`/api/roles/${roleId}/share-links`, {
-              json: { candidateId },
-            })
-            if (r.error) return toast.show(r.error.message, { tone: 'error' })
-            await navigator.clipboard?.writeText(r.data!.url).catch(() => {})
-            toast.show(`Share link copied. It expires in 7 days.`)
-          }}
-        >
-          Share link
-        </Button>
+        <ShareLinkButton roleId={roleId} candidateId={candidateId} candidateName={candidateName} />
       )}
     </>
   )
