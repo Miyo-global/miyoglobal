@@ -9,7 +9,7 @@ import { RoleCard } from '@/components/domain/RoleCard'
 import { CandidateRequest } from '@/components/match/CandidateRequest'
 import { ThreadMenu } from '@/components/match/ThreadMenu'
 import { Card, CompanyMark } from '@/components/ui/Misc'
-import { StatusChip, TrustBadge, Overline } from '@/components/ui/Chips'
+import { TrustBadge, Overline } from '@/components/ui/Chips'
 import { TimerChip } from '@/components/ui/TimerChip'
 import { ArrowLeft } from '@/components/icons'
 import { formatDateTime, zoneFor } from '@/lib/dates'
@@ -97,25 +97,30 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
     )
   }
   return (
-    <div className="space-y-3">
-      {back}
-      <header className="flex items-start gap-3">
-        <CompanyMark text={m.company.logoMonogram} />
+    <div className="flex flex-col gap-md">
+      <header className="-mx-lg -mt-xl flex items-center gap-sm border-b border-outline bg-surface-card px-md py-sm">
+        <Link
+          href="/c/matches?tab=active"
+          aria-label="Back to matches"
+          className="flex size-10 shrink-0 items-center justify-center rounded text-primary hover:bg-surface-container"
+        >
+          <ArrowLeft size={20} strokeWidth={1.75} />
+        </Link>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-headline text-headline-md text-primary">{m.company.displayName}</h1>
+          <div className="flex items-center gap-sm">
+            <h1 className="truncate font-title text-title-md font-semibold text-primary">
+              {m.company.displayName}
+            </h1>
             <TrustBadge tier={m.company.trustTier} tooltip={d.tierTooltip} />
           </div>
-          <p className="text-body-sm text-text-secondary">
-            {m.role.title} · <span className="font-mono">{m.role.ref}</span> · Reliability{' '}
+          <p className="truncate text-body-sm text-text-secondary">
+            {m.role.title} · {m.status === 'ACTIVE' ? STAGE_LABEL[m.stage as Stage] : m.status.toLowerCase()}{' '}
+            · Reliability{' '}
             <span className="font-mono">
               {m.company.reliabilityScore === null ? 'New' : `${m.company.reliabilityScore}%`}
             </span>
           </p>
         </div>
-        <StatusChip tone={m.status === 'ACTIVE' ? 'success' : m.status === 'HIRED' ? 'gold' : 'neutral'}>
-          {m.status === 'ACTIVE' ? STAGE_LABEL[m.stage as Stage] : m.status.toLowerCase()}
-        </StatusChip>
         <ThreadMenu
           matchId={m.id}
           side="CANDIDATE"
