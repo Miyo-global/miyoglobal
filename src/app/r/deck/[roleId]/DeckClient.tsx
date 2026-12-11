@@ -303,9 +303,9 @@ export function DeckClient({
   const left = `${unlocks.total} left this month`
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="min-w-0">
-        <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="grid grid-cols-1 items-start gap-xl lg:grid-cols-12">
+      <div className="min-w-0 lg:col-span-8">
+        <header className="mb-xl flex flex-wrap items-end justify-between gap-md">
           <div className="min-w-0">
             <p className="text-label-sm tracking-wider uppercase text-text-secondary">
               Your deck · <span className="font-mono">{role.ref}</span>
@@ -380,7 +380,7 @@ export function DeckClient({
           </Card>
         )}
 
-        <div className="mx-auto w-full max-w-[420px] pb-28 lg:pb-0">
+        <div className="w-full">
           {error ? (
             <Banner
               tone="danger"
@@ -393,20 +393,9 @@ export function DeckClient({
               We couldn&apos;t load candidates. Try again.
             </Banner>
           ) : loading ? (
-            <div className="skeleton h-[560px] rounded-xl" aria-label="Loading" role="status" />
+            <div className="skeleton h-[560px] rounded-lg" aria-label="Loading" role="status" />
           ) : top ? (
             <div className="relative">
-              {cards.slice(1, 3).map((c, i) => (
-                <div
-                  key={c.candidateId}
-                  aria-hidden
-                  className="absolute inset-x-0 top-0 h-full rounded-xl border border-outline bg-surface-card shadow-1"
-                  style={{
-                    transform: `translateY(${(i + 1) * 8}px) scale(${i === 0 ? 0.96 : 0.92})`,
-                    zIndex: -1 - i,
-                  }}
-                />
-              ))}
               <SwipeCard
                 key={top.candidateId}
                 card={top}
@@ -415,6 +404,36 @@ export function DeckClient({
                 onShortlist={() => swipe('SHORTLIST')}
                 onOpen={() => (window.location.href = `/r/candidates/${top.candidateId}?role=${role.id}`)}
                 onPlayer={(h) => (player.current = h)}
+                footer={
+                  <div className="grid grid-cols-3 gap-md border-t border-outline pt-md">
+                    <button
+                      type="button"
+                      onClick={() => swipe('PASS')}
+                      aria-keyshortcuts="ArrowLeft"
+                      className="flex min-h-[48px] items-center justify-center gap-xs rounded border border-outline text-label-lg text-text-secondary hover:bg-surface-container"
+                    >
+                      <X size={16} strokeWidth={1.75} aria-hidden /> Pass (Free)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => swipe('SHORTLIST')}
+                      aria-keyshortcuts="ArrowRight"
+                      className="flex min-h-[48px] items-center justify-center gap-xs rounded border border-primary text-label-lg text-primary hover:bg-surface-container"
+                    >
+                      <Bookmark size={16} strokeWidth={1.75} aria-hidden /> Shortlist (Free)
+                    </button>
+                    <Button
+                      size="lg"
+                      className="h-auto flex-col gap-0 py-xs font-semibold leading-tight"
+                      disabledReason={requestDisabled}
+                      onClick={openRequest}
+                      aria-keyshortcuts="Enter"
+                    >
+                      Request match
+                      <span className="text-label-sm font-normal">1 unlock · {left}</span>
+                    </Button>
+                  </div>
+                }
               />
             </div>
           ) : cards.length === 0 && hidden === 0 && isDefault && initial.cards.length === 0 ? (
@@ -449,43 +468,9 @@ export function DeckClient({
             </Card>
           )}
         </div>
-
-        {top && (
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-outline bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-auto lg:mt-4 lg:max-w-[420px] lg:border-0 lg:bg-transparent lg:p-0">
-            <div className="mx-auto grid max-w-[420px] grid-cols-[1fr_1fr_1.4fr] gap-2">
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => swipe('PASS')}
-                aria-keyshortcuts="ArrowLeft"
-              >
-                <X size={18} strokeWidth={1.5} /> Pass
-              </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => swipe('SHORTLIST')}
-                aria-keyshortcuts="ArrowRight"
-              >
-                <Bookmark size={18} strokeWidth={1.5} /> Shortlist
-              </Button>
-              <Button
-                variant="accent"
-                size="lg"
-                className="h-auto min-h-12 flex-col gap-0 py-1 leading-tight"
-                disabledReason={requestDisabled}
-                onClick={openRequest}
-                aria-keyshortcuts="Enter"
-              >
-                Request match
-                <span className="text-[12px] font-normal">1 unlock · {left}</span>
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
-      <aside className="hidden space-y-4 lg:block">
+      <aside className="hidden flex-col gap-lg lg:col-span-4 lg:flex">
         <Card>
           <p className="text-label-sm tracking-wider uppercase text-text-secondary">Role summary</p>
           <p className="mt-2 font-mono text-body-md text-on-surface">{role.payRange}</p>
@@ -499,16 +484,16 @@ export function DeckClient({
           </Link>
         </Card>
         <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Today</p>
-          <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+          <h3 className="mb-xs text-label-md font-semibold text-primary">Today&apos;s deck activity</h3>
+          <dl className="flex flex-col gap-xs text-body-sm">
             {[
-              ['Viewed', today.viewed],
-              ['Shortlisted', today.shortlisted],
-              ['Requested', today.requested],
+              ['Reviewed', today.viewed],
+              ['Shortlisted (Free)', today.shortlisted],
+              ['Match requests', today.requested],
             ].map(([k, n]) => (
-              <div key={k as string}>
-                <dd className="font-mono text-headline-md text-on-surface">{n}</dd>
-                <dt className="text-body-sm text-text-secondary">{k}</dt>
+              <div key={k as string} className="flex justify-between">
+                <dt>{k}</dt>
+                <dd className="font-mono tabular-nums">{n}</dd>
               </div>
             ))}
           </dl>

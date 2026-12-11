@@ -286,7 +286,7 @@ test('end of deck explains what to change', async ({ page }, ti) => {
   await page.goto(`/r/deck/${await role('MG-0102')}`)
   let n = 0
   while ((await page.getByTestId('swipe-card').count()) && n < 25) {
-    await page.getByRole('button', { name: 'Pass', exact: true }).click()
+    await page.getByRole('button', { name: 'Pass (Free)', exact: true }).click()
     n++
     await page.waitForTimeout(150)
   }
