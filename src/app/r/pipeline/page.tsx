@@ -6,6 +6,7 @@ import { recruiterContext } from '@/server/services/company'
 import { PageHeader } from '@/components/ui/Misc'
 import { FilterChip, Toolbar } from '@/components/ui/Table'
 import { Board } from './Board'
+import { STAGES, STAGE_LABEL } from '@/lib/types'
 
 export const metadata = { title: 'Pipeline' }
 
@@ -54,7 +55,38 @@ export default async function Pipeline({
     `/r/pipeline?${new URLSearchParams(Object.entries({ role: sp.role, view, ...o }).filter(([, v]) => v) as [string, string][])}`
   return (
     <div>
-      <PageHeader title="Pipeline" />
+      <PageHeader title="Hiring pipeline" />
+      <section className="mb-xl flex flex-col gap-md rounded-md border border-outline bg-surface-card p-lg">
+        <div className="flex flex-wrap items-center justify-between gap-sm">
+          <div>
+            <h2 className="text-title-md text-primary">Stage conversion</h2>
+            <p className="text-body-sm text-text-secondary">
+              Share of active matches that reached each stage
+            </p>
+          </div>
+          <span className="font-mono text-mono-sm text-success">{cards.length} in pipeline</span>
+        </div>
+        <div className="grid grid-cols-2 gap-md sm:grid-cols-3 lg:grid-cols-6">
+          {STAGES.map((st, i) => {
+            const reached = cards.filter((c) => (STAGES as readonly string[]).indexOf(c.stage) >= i).length
+            const pct = cards.length ? Math.round((reached / cards.length) * 100) : 0
+            return (
+              <div key={st} className="flex flex-col gap-xs">
+                <div className="h-1.5 rounded-full bg-surface-container">
+                  <div
+                    className={`h-1.5 rounded-full ${st === 'OFFER' ? 'bg-brand-gold' : st === 'HIRED' ? 'bg-success' : 'bg-primary'}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-label-sm">
+                  <span>{STAGE_LABEL[st]}</span>
+                  <span className="font-mono text-text-secondary">{pct}%</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
       <Toolbar count={`${cards.length} in pipeline`}>
         <FilterChip href={q({ role: undefined })} active={!sp.role}>
           All roles
@@ -64,7 +96,7 @@ export default async function Pipeline({
             {r.title}
           </FilterChip>
         ))}
-        <span className="mx-2 h-6 w-px bg-stone-300" aria-hidden />
+        <span className="mx-sm h-6 w-px bg-outline" aria-hidden />
         <FilterChip href={q({ view: 'board' })} active={view === 'board'}>
           Board
         </FilterChip>

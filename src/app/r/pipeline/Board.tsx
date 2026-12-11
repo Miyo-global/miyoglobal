@@ -96,7 +96,7 @@ export function Board({
       tabIndex={0}
       role="region"
       aria-label="Pipeline stages"
-      className="relative flex gap-3 overflow-x-auto pb-4"
+      className="relative grid auto-cols-[minmax(150px,1fr)] grid-flow-col gap-md overflow-x-auto pb-lg"
     >
       {STAGES.map((s) => {
         const col = cards.filter((c) => c.stage === s)
@@ -117,31 +117,37 @@ export function Board({
               void drop(e.dataTransfer.getData('text/plain'), s)
             }}
             className={cn(
-              'w-64 shrink-0 rounded-md border bg-surface-container p-2',
-              over === s ? 'border-primary outline outline-2 outline-navy-900' : 'border-outline',
+              'min-h-[96px] rounded-md bg-surface-container p-sm',
+              over === s ? 'outline outline-2 outline-primary' : '',
             )}
           >
-            <h2 className="mb-2 flex items-center justify-between px-1 text-label-md text-on-surface">
-              {STAGE_LABEL[s]} <span className="font-mono text-text-secondary">{col.length}</span>
+            <h2 className="mb-sm px-xs text-label-md font-semibold text-primary">
+              {STAGE_LABEL[s]} ({col.length})
             </h2>
-            <ul className="space-y-2">
+            <ul className="flex flex-col gap-sm">
               {col.map((c) => (
                 <li
                   key={c.id}
                   draggable={canMove && s !== 'HIRED'}
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', c.id)}
-                  className="cursor-grab rounded border border-outline bg-surface-card p-3 shadow-1"
+                  className={cn(
+                    'cursor-grab rounded border bg-surface-card p-sm',
+                    s === 'INTERVIEW_SCHEDULED' ? 'border-brand-gold' : 'border-outline',
+                  )}
                   data-testid={`pipeline-card-${c.id}`}
                 >
-                  <Link href={`/r/matches/${c.id}`} className="font-semibold text-on-surface hover:underline">
+                  <Link
+                    href={`/r/matches/${c.id}`}
+                    className="text-label-md font-semibold text-primary hover:underline"
+                  >
                     {c.name}
                   </Link>
-                  <p className="text-body-sm text-text-secondary">{c.role}</p>
-                  <p className="mt-1 font-mono text-[12px] text-text-secondary">
-                    Fit {c.fit} · {c.days}d in stage
+                  <p className="font-mono text-mono-sm text-success">
+                    {c.fit}% Fit · {c.days}d
                   </p>
+                  <p className="text-body-sm text-text-secondary">{c.role}</p>
                   {canMove && s !== 'HIRED' && (
-                    <div className="mt-2">
+                    <div className="mt-sm">
                       <StageMenu
                         matchId={c.id}
                         stage={c.stage}
@@ -153,7 +159,7 @@ export function Board({
                   )}
                 </li>
               ))}
-              {!col.length && <li className="px-1 py-2 text-body-sm text-text-secondary">None</li>}
+              {!col.length && <li className="sr-only">None</li>}
             </ul>
           </section>
         )
