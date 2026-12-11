@@ -110,7 +110,7 @@ test('Rahul in manual review; Divya approves; Rahul publishes MG-0109', async ({
   await loginAs(desk, 'admin-divya')
   await desk.goto('/admin/verification')
   await shot(desk, ti, 'admin', '08-admin-queue')
-  await desk.getByRole('link', { name: 'Halvorsen Health Technologies India' }).click()
+  await desk.getByRole('link', { name: 'Open case for Halvorsen Health Technologies India' }).click()
   await expect(desk.getByText('Entered vs registry')).toBeVisible()
   await shot(desk, ti, 'admin', '09-admin-case')
   await desk.getByLabel('Approve as').selectOption('VERIFIED')
