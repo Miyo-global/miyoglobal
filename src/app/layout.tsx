@@ -14,7 +14,12 @@ const sans = IBM_Plex_Sans({
   variable: '--font-sans',
   display: 'swap',
 })
-const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['500'], variable: '--font-mono', display: 'swap' })
+const mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: { default: 'MIYO beta', template: '%s · MIYO beta' },
@@ -27,7 +32,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="min-h-screen bg-paper font-sans text-stone-700">{children}</body>
+      <body className="min-h-screen bg-surface font-body text-on-surface antialiased">{children}</body>
     </html>
   )
 }

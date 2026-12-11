@@ -46,8 +46,8 @@
 }
 
 html {
-  background: rgb(var(--paper));
-  color: rgb(var(--stone-700));
+  background: #f8f7f4;
+  color: #1a1916;
 }
 
 body {
@@ -57,8 +57,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
 .font-serif {
   font-family: var(--font-serif), serif;
 }
