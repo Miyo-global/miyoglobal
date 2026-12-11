@@ -184,12 +184,7 @@ export function ChatThread({
           {readOnly}
         </Banner>
       )}
-      <div
-        className="flex-1 space-y-3 rounded-md border border-outline bg-surface p-3 sm:p-4"
-        aria-live="polite"
-        role="log"
-        aria-label="Conversation"
-      >
+      <div className="flex flex-1 flex-col gap-md" aria-live="polite" role="log" aria-label="Conversation">
         {msgs.map((m) => {
           if (m.kind === 'SYSTEM') return <SystemLine key={m.id}>{m.body}</SystemLine>
           if (m.kind === 'INTERVIEW_CONFIRMED') {
@@ -238,8 +233,8 @@ export function ChatThread({
           if (m.kind === 'VIDEO_QUESTION') {
             return (
               <div key={m.id} className={cn('flex flex-col', m.mine ? 'items-end' : 'items-start')}>
-                <div className="max-w-[85%] rounded-md border border-brand-gold bg-gold-container p-3 sm:max-w-[70%]">
-                  <p className="text-label-sm tracking-wider uppercase text-on-surface">Video question</p>
+                <div className="flex max-w-[85%] flex-col gap-sm rounded-md border border-outline bg-surface-card p-md sm:max-w-[75%]">
+                  <p className="text-label-md font-semibold text-primary">Video question from employer</p>
                   <p className="mt-1 text-body-md text-on-surface">{m.body}</p>
                   {side === 'CANDIDATE' && !readOnly && !answered.has(m.id) && (
                     <Button size="sm" variant="primary" className="mt-2" onClick={() => setAnswerFor(m)}>
@@ -248,7 +243,7 @@ export function ChatThread({
                   )}
                   {answered.has(m.id) && <p className="mt-1 text-body-sm text-text-secondary">Answered</p>}
                 </div>
-                <span className="mt-1 font-mono text-[12px] text-text-secondary">
+                <span className="mt-1 font-mono text-mono-sm text-text-secondary">
                   {formatTime(m.createdAt, zone)}
                 </span>
               </div>
@@ -273,7 +268,7 @@ export function ChatThread({
                   )}
                   <p className="p-2 text-body-sm text-on-surface">{m.body}</p>
                 </div>
-                <span className="mt-1 font-mono text-[12px] text-text-secondary">
+                <span className="mt-1 font-mono text-mono-sm text-text-secondary">
                   {formatTime(m.createdAt, zone)}
                 </span>
               </div>
@@ -298,7 +293,7 @@ export function ChatThread({
 
       {!readOnly && (
         <form
-          className="sticky bottom-0 mt-3 space-y-2 bg-surface pb-[env(safe-area-inset-bottom)]"
+          className="sticky bottom-0 mt-lg flex flex-col gap-sm rounded-md border border-outline bg-surface-card p-md pb-[max(12px,env(safe-area-inset-bottom))]"
           onSubmit={async (e) => {
             e.preventDefault()
             if (!text.trim() || sending) return
@@ -354,7 +349,7 @@ export function ChatThread({
                 )}
               </>
             )}
-            <span className="ml-auto font-mono text-[12px] text-text-secondary">{text.length}/2000</span>
+            <span className="ml-auto font-mono text-mono-sm text-text-secondary">{text.length}/2000</span>
             <Button type="submit" variant="primary" size="md" disabled={!text.trim()}>
               <Send size={16} strokeWidth={1.5} /> Send
             </Button>
@@ -461,7 +456,7 @@ function ProposalCard({
   if (!iv) return <SystemLine>{m.body}</SystemLine>
   return (
     <div className={cn('flex flex-col', m.mine ? 'items-end' : 'items-start')} data-testid="interview-card">
-      <div className="w-full max-w-md rounded-md border border-outline bg-surface-card p-4">
+      <div className="w-full max-w-md rounded-md border-2 border-brand-gold bg-surface-card p-md">
         <p className="text-label-sm tracking-wider uppercase text-text-secondary">
           Interview · {MODE[iv.mode]} · {iv.durationMin} min
         </p>
@@ -493,7 +488,7 @@ function ProposalCard({
                           disabled={past}
                           checked={sel === s}
                           onChange={() => setSel(s)}
-                          className="accent-navy-900"
+                          className="accent-primary"
                         />
                         <span className="text-body-md">
                           {formatDualTime(s, zone, other.tz !== zone.tz ? other : undefined)}
@@ -555,7 +550,7 @@ function ProposalCard({
           </>
         )}
       </div>
-      <span className="mt-1 font-mono text-[12px] text-text-secondary">
+      <span className="mt-1 font-mono text-mono-sm text-text-secondary">
         {formatDateTime(m.createdAt, zone)}
       </span>
     </div>
