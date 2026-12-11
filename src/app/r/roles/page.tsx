@@ -50,7 +50,8 @@ export default async function RolesPage({
   return (
     <div>
       <PageHeader title="Roles" actions={<LinkButton href="/r/roles/new">Create role</LinkButton>}>
-        Manage open roles, transparent salary bands, and candidate decks. <span className="font-mono">{lim.open}</span> of{' '}
+        Manage open roles, transparent salary bands, and candidate decks.{' '}
+        <span className="font-mono">{lim.open}</span> of{' '}
         <span className="font-mono">{lim.limit === -1 ? 'unlimited' : lim.limit}</span> open roles on{' '}
         {lim.planName}
       </PageHeader>

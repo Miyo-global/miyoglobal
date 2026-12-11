@@ -65,7 +65,9 @@ export default async function AdminSelect() {
                   </span>
                 </Td>
                 <Td>
-                  <span className="font-mono text-mono-md">{formatMoney(r.feeMinor, r.feeCurrency as Currency)}</span>
+                  <span className="font-mono text-mono-md">
+                    {formatMoney(r.feeMinor, r.feeCurrency as Currency)}
+                  </span>
                 </Td>
                 <Td>
                   <span className="flex flex-col items-start gap-xs">
