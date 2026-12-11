@@ -2,10 +2,11 @@ import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { recruiterContext } from '@/server/services/company'
-import { DemoBanner } from '@/components/ui/DemoBanner'
+import Link from 'next/link'
+import { unlockBalance } from '@/server/services/ledger'
+import { TopBar } from '@/components/shell/TopBar'
 import { ToastProvider } from '@/components/ui/Toast'
 import { SideNav } from '@/components/shell/SideNav'
-import { NotificationBell } from '@/components/shell/NotificationBell'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,39 +18,68 @@ export default async function RecruiterLayout({ children }: { children: React.Re
     db.notification.count({ where: { userId: u.id, readAt: null } }),
     db.match.count({ where: { companyId: ctx.company.id, status: 'ACTIVE', companyFirstReplyAt: null } }),
   ])
+  const [unlocks, firstRole] = await Promise.all([
+    unlockBalance(ctx.company.id),
+    db.role.findFirst({ where: { companyId: ctx.company.id, status: 'OPEN' }, orderBy: { ref: 'asc' } }),
+  ])
   const groups = [
+    { label: 'Overview', items: [{ href: '/r/home', label: 'Home', icon: 'dashboard' }] },
     {
+      label: 'Recruitment',
       items: [
-        { href: '/r/home', label: 'Home', icon: 'home' },
         { href: '/r/roles', label: 'Roles', icon: 'roles' },
+        {
+          href: firstRole ? `/r/deck/${firstRole.id}` : '/r/roles',
+          label: 'Candidate decks',
+          icon: 'deck',
+          match: '/r/deck',
+        },
         { href: '/r/shortlist', label: 'Shortlist', icon: 'shortlist' },
         { href: '/r/matches', label: 'Matches', icon: 'matches', count: replyDue },
-        { href: '/r/pipeline', label: 'Pipeline', icon: 'pipeline' },
+        { href: '/r/pipeline', label: 'Pipeline', icon: 'columns' },
         { href: '/r/select', label: 'MIYO Select', icon: 'select' },
       ],
     },
     {
-      label: 'Company',
+      label: 'Organisation',
       items: [
         { href: '/r/company', label: 'Company', icon: 'company' },
-        { href: '/r/billing', label: 'Billing', icon: 'billing' },
         { href: '/r/team', label: 'Team', icon: 'team' },
+        { href: '/r/billing', label: 'Billing', icon: 'billing' },
         { href: '/r/analytics', label: 'Analytics', icon: 'analytics' },
-        { href: '/r/notifications', label: 'Notifications', icon: 'bell', count: unread },
       ],
     },
   ]
+  const c = ctx.company
+  const status =
+    c.verificationStatus === 'VERIFIED'
+      ? `Verified · ${c.reliabilityScore}% Reliability`
+      : c.verificationStatus === 'REVOKED'
+        ? 'Verification revoked'
+        : 'Verification pending'
   return (
     <ToastProvider>
-      <DemoBanner name={u.fullName} role="RECRUITER" org={ctx.company.displayName} />
       <div className="md:flex">
-        <SideNav groups={groups} home="/r/home" />
-        <div className="min-w-0 flex-1">
-          <div className="hidden h-14 items-center justify-end gap-2 border-b border-outline bg-surface px-6 md:flex">
-            <span className="text-body-sm text-text-secondary">{ctx.company.displayName}</span>
-            <NotificationBell href="/r/notifications" count={unread} />
-          </div>
-          <main id="main" className="mx-auto w-full max-w-content px-4 pb-16 pt-6 sm:px-6">
+        <SideNav
+          groups={groups}
+          home="/r/home"
+          subtitle={c.displayName}
+          footer={{
+            name: u.fullName,
+            detail: `${ctx.plan?.name ?? 'No'} plan · ${unlocks.total} unlocks`,
+          }}
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar
+            right={
+              <Link href="/r/notifications" className="text-primary underline">
+                Notifications ({unread})
+              </Link>
+            }
+          >
+            Demo · {c.displayName} ({status}) · {u.fullName}
+          </TopBar>
+          <main id="main" className="flex w-full max-w-[1160px] flex-1 flex-col p-lg sm:p-2xl">
             {children}
           </main>
         </div>
