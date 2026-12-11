@@ -44,7 +44,7 @@ test('record, review, retake, approve, publish, pause and resume', async ({ page
   await onboardSameerViaApi(page)
   await page.goto('/c/home')
   await expect(
-    page.getByText('Record your 60-second pitch. Companies see it before your name.'),
+    page.getByText("Companies can't see you until your pitch is published. It takes about five minutes."),
   ).toBeVisible()
   await shot(page, ti, 'candidate', '01-home-empty')
   await page.goto('/c/pitch')

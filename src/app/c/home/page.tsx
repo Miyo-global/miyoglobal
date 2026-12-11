@@ -164,14 +164,37 @@ export default async function CandidateHome() {
       )}
 
       {!latest ? (
-        <Card className="p-lg sm:p-lg">
-          <h2 className="font-title text-title-lg font-semibold text-primary">Your pitch</h2>
+        <Card className="p-lg sm:p-lg" data-testid="get-started">
+          <h2 className="font-title text-title-lg font-semibold text-primary">Get into company decks</h2>
           <p className="mt-2 text-body-md text-on-surface">
-            Record your 60-second pitch. Companies see it before your name.
+            Companies can&apos;t see you until your pitch is published. It takes about five minutes.
           </p>
-          <div className="mt-4">
+          <ol className="mt-md flex flex-col gap-sm">
+            {[
+              ['Record your pitch', 'Three guided prompts, 20 seconds each. Retake any prompt.'],
+              ['MIYO desk review', 'Within one working day, usually by 18:00 IST.'],
+              ['Publish', 'You choose when your approved pitch goes live.'],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-md">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm ${i === 0 ? 'bg-brand-gold text-on-brand-gold' : 'bg-surface-container text-text-secondary'}`}
+                  aria-hidden
+                >
+                  {i + 1}
+                </span>
+                <span className="text-body-sm">
+                  <span className="block font-semibold text-on-surface">{t}</span>
+                  <span className="text-text-secondary">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 flex flex-col gap-sm sm:flex-row">
             <LinkButton href="/c/pitch" variant="accent" size="lg" full>
               Record my pitch
+            </LinkButton>
+            <LinkButton href="/c/assessments" variant="secondary" size="lg" full>
+              Take a skill exam first
             </LinkButton>
           </div>
         </Card>
