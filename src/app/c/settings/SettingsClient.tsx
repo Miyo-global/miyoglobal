@@ -22,10 +22,10 @@ export function SettingsClient({
   const [confirm, setConfirm] = useState('')
   const [err, setErr] = useState<string | null>(null)
   return (
-    <div className="space-y-4">
-      <h1 className="font-headline text-headline-lg-mobile text-primary">Settings</h1>
-      <Card>
-        <h2 className="text-title-md text-on-surface">Matching</h2>
+    <div className="flex flex-col gap-lg">
+      <h1 className="sr-only">Settings</h1>
+      <Card className="p-lg sm:p-lg">
+        <h2 className="font-title text-title-md font-semibold text-primary">Matching</h2>
         <Checkbox
           label="Reveal me automatically when a company I marked Interested requests a match"
           checked={reveal}
@@ -38,8 +38,8 @@ export function SettingsClient({
           }}
         />
       </Card>
-      <Card>
-        <h2 className="text-title-md text-on-surface">Blocked companies</h2>
+      <Card className="p-lg sm:p-lg">
+        <h2 className="font-title text-title-md font-semibold text-primary">Blocked companies</h2>
         {list.length ? (
           <ul className="mt-2 divide-y divide-outline">
             {list.map((b) => (
@@ -65,26 +65,36 @@ export function SettingsClient({
           </p>
         )}
       </Card>
-      <Card>
-        <h2 className="text-title-md text-on-surface">Notifications</h2>
+      <Card className="p-lg sm:p-lg">
+        <h2 className="font-title text-title-md font-semibold text-primary">Notifications</h2>
         <p className="mt-1 text-body-md text-on-surface">
           In the beta, notifications appear inside MIYO only. Email and WhatsApp come later.
         </p>
       </Card>
-      <Card>
-        <h2 className="text-title-md text-on-surface">Your data</h2>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+      <Card className="p-lg sm:p-lg">
+        <h2 className="font-title text-title-md font-semibold text-primary">Your data</h2>
+        <div className="mt-md">
           <a
             href="/api/candidate/export"
-            className="inline-flex h-10 items-center justify-center rounded border border-outline bg-surface-card px-4 text-body-sm font-medium text-primary hover:bg-surface-container"
+            className="inline-flex min-h-[40px] w-full items-center justify-center rounded border border-outline bg-surface-container px-lg text-label-lg font-semibold text-primary hover:bg-surface"
           >
             Download my data
           </a>
-          <Button variant="danger" onClick={() => setDel(true)}>
-            Delete my account
-          </Button>
         </div>
       </Card>
+      <section className="rounded-md border border-danger bg-danger-container/50 p-lg">
+        <h2 className="font-title text-title-md font-semibold text-danger">Delete account</h2>
+        <p className="mt-xs text-body-sm text-on-danger-container">
+          Removes your pitch, assessment scores and active matches. This cannot be undone.
+        </p>
+        <button
+          type="button"
+          onClick={() => setDel(true)}
+          className="mt-md inline-flex min-h-[40px] w-full items-center justify-center rounded bg-danger px-lg text-label-lg font-semibold text-on-primary hover:opacity-90"
+        >
+          Delete my account
+        </button>
+      </section>
       <Sheet
         open={del}
         onOpenChange={setDel}
