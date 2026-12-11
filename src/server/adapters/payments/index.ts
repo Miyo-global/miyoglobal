@@ -19,6 +19,9 @@ export interface Payments {
 
 const ref = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 10).toUpperCase()}`
 
+// The beta never charges real money: only these published test numbers are accepted.
+const TEST_CARDS = ['4242424242424242', '4000000000000002']
+
 const mock: Payments = {
   name: 'mock',
   async confirm(_sessionId, input) {
@@ -31,6 +34,16 @@ const mock: Payments = {
           handle: last4,
           providerRef: '',
           fieldError: { field: 'number', message: "That card number isn't valid. Check the 16 digits." },
+        }
+      if (!TEST_CARDS.includes(digits))
+        return {
+          status: 'FAILED',
+          handle: '',
+          providerRef: '',
+          fieldError: {
+            field: 'number',
+            message: 'This beta takes test cards only. Use 4242 4242 4242 4242.',
+          },
         }
       if (digits === '4000000000000002')
         return { status: 'FAILED', reason: 'Card declined by bank', handle: last4, providerRef: ref('pay') }

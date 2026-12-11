@@ -171,19 +171,19 @@ export function CheckoutClient({
                   <Field
                     label="Card number"
                     error={fieldErr.number}
-                    helper="Test card 4242 4242 4242 4242 succeeds; 4000 0000 0000 0002 is declined."
+                    helper="Test cards only: 4242 4242 4242 4242 succeeds, 4000 0000 0000 0002 is declined. Never enter a real card."
                   >
                     {(p) => (
                       <Input
                         {...p}
                         inputMode="numeric"
-                        autoComplete="cc-number"
+                        autoComplete="off"
                         className="font-mono"
                         value={card.number}
                         onChange={(e) =>
                           setCard({ ...card, number: e.target.value.replace(/[^\d ]/g, '').slice(0, 23) })
                         }
-                        placeholder="1234 1234 1234 1234"
+                        placeholder="4242 4242 4242 4242"
                       />
                     )}
                   </Field>
@@ -193,7 +193,7 @@ export function CheckoutClient({
                         <Input
                           {...p}
                           inputMode="numeric"
-                          autoComplete="cc-exp"
+                          autoComplete="off"
                           className="font-mono"
                           value={card.expiry}
                           onChange={(e) => setCard({ ...card, expiry: e.target.value.slice(0, 7) })}
@@ -206,7 +206,7 @@ export function CheckoutClient({
                         <Input
                           {...p}
                           inputMode="numeric"
-                          autoComplete="cc-csc"
+                          autoComplete="off"
                           className="font-mono"
                           value={card.cvc}
                           onChange={(e) =>
