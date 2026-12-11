@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { LogOut } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
+import { LogoutLink } from '@/components/ui/LogoutLink'
 import { Checkbox, Field, Input } from '@/components/ui/Field'
 import { Card } from '@/components/ui/Misc'
 import { Sheet } from '@/components/ui/Sheet'
@@ -85,6 +87,14 @@ export function SettingsClient({
             Download my data
           </a>
         </div>
+      </Card>
+      <Card className="p-lg sm:p-lg">
+        <h2 className="font-title text-title-md font-semibold text-primary">Session</h2>
+        <p className="mt-xs text-body-sm text-text-secondary">Sign out of MIYO on this device.</p>
+        <LogoutLink className="mt-md inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded border border-outline bg-surface-container px-lg text-label-lg font-semibold text-primary hover:bg-surface">
+          <LogOut size={16} strokeWidth={1.75} aria-hidden />
+          Sign out
+        </LogoutLink>
       </Card>
       <section className="rounded-md border border-danger bg-danger-container/50 p-lg">
         <h2 className="font-title text-title-md font-semibold text-danger">Delete account</h2>
