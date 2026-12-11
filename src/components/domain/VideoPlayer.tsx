@@ -51,7 +51,7 @@ export function VideoPlayer({
     if (!captionsVtt) return
     const url = URL.createObjectURL(new Blob([captionsVtt], { type: 'text/vtt' }))
     setVttUrl(url)
-    return () => URL.revokeObjectURL(url)
+    return () => void setTimeout(() => URL.revokeObjectURL(url), 1000)
   }, [captionsVtt])
 
   useEffect(() => {

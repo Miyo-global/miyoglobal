@@ -79,7 +79,8 @@ export function Recorder({
     }
     const u = URL.createObjectURL(current)
     setCurrentUrl(u)
-    return () => URL.revokeObjectURL(u)
+    // Revoke after the video element has moved to the new URL, so it never fetches a revoked one.
+    return () => void setTimeout(() => URL.revokeObjectURL(u), 1000)
   }, [current])
 
   const allow = async () => {
