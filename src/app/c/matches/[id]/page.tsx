@@ -89,7 +89,7 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
             />
           </div>
           <div className="mt-4">
-            <CandidateRequest matchId={m.id} company={m.company.displayName} />
+            <CandidateRequest matchId={m.id} company={m.company.displayName} companyId={m.companyId} />
           </div>
         </Card>
         <RoleCard role={card} />
