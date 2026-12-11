@@ -15,7 +15,7 @@ export function Card({
   return (
     <As
       data-testid={testId}
-      className={cn('rounded-lg border border-stone-200 bg-white p-4 sm:p-6', className)}
+      className={cn('rounded-md border border-outline bg-surface-card p-lg sm:p-xl', className)}
     >
       {children}
     </As>
@@ -37,10 +37,16 @@ export function SkeletonRows({ rows = 6 }: { rows?: number }) {
 }
 
 const BANNER: Record<string, { cls: string; Icon: LucideIcon }> = {
-  info: { cls: 'border-info-border bg-info-bg text-info', Icon: Info },
-  warning: { cls: 'border-warning-border bg-warning-bg text-warning', Icon: TriangleAlert },
-  danger: { cls: 'border-danger-border bg-danger-bg text-danger', Icon: CircleX },
-  success: { cls: 'border-success-border bg-success-bg text-success', Icon: CircleCheck },
+  info: { cls: 'border-info-container bg-info-container text-on-info-container', Icon: Info },
+  warning: {
+    cls: 'border-warning-container bg-warning-container text-on-warning-container',
+    Icon: TriangleAlert,
+  },
+  danger: { cls: 'border-danger-container bg-danger-container text-on-danger-container', Icon: CircleX },
+  success: {
+    cls: 'border-success-container bg-success-container text-on-success-container',
+    Icon: CircleCheck,
+  },
 }
 
 export function Banner({
@@ -60,12 +66,12 @@ export function Banner({
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={cn('flex gap-3 rounded-lg border p-4', cls, className)}
+      className={cn('flex gap-md rounded-md border p-lg', cls, className)}
     >
-      <Icon size={20} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />
+      <Icon size={20} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1 text-body-sm">
         {title && <p className="font-semibold">{title}</p>}
-        {children && <div className={cn(title && 'mt-1', 'text-stone-800')}>{children}</div>}
+        {children && <div className={cn(title && 'mt-1')}>{children}</div>}
       </div>
       {action && <div className="shrink-0 self-center">{action}</div>}
     </div>
@@ -84,9 +90,14 @@ export function EmptyState({
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-col items-center gap-3 px-4 py-10 text-center', className)}>
-      {Icon && <Icon size={32} strokeWidth={1.5} className="text-stone-400" aria-hidden />}
-      <p className="max-w-prose text-body text-stone-700">{children}</p>
+    <div
+      className={cn(
+        'flex flex-col items-center gap-xs rounded-md border border-outline bg-surface-card p-xl text-center',
+        className,
+      )}
+    >
+      {Icon && <Icon size={24} strokeWidth={1.75} className="text-text-secondary" aria-hidden />}
+      <p className="max-w-prose text-body-sm text-text-secondary">{children}</p>
       {action}
     </div>
   )
@@ -105,7 +116,7 @@ export function Monogram({
     <span
       aria-hidden
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-md bg-navy-900 font-serif font-semibold text-gold-300',
+        'inline-flex shrink-0 items-center justify-center rounded-full bg-primary font-headline font-semibold text-brand-gold',
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.45) }}
@@ -119,7 +130,7 @@ export function CompanyMark({ text, size = 40 }: { text: string; size?: number }
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-md border border-stone-200 bg-white font-serif font-semibold text-navy-900"
+      className="inline-flex shrink-0 items-center justify-center rounded border border-outline bg-surface-container font-headline font-semibold text-primary"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
     >
       {text}
@@ -139,13 +150,15 @@ export function PageHeader({
   children?: React.ReactNode
 }) {
   return (
-    <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-2xl flex flex-wrap items-center justify-between gap-md">
       <div className="min-w-0">
-        {kicker && <p className="mb-1 text-overline uppercase text-stone-600">{kicker}</p>}
-        <h1 className="font-serif text-h1-m text-navy-900 sm:text-h1">{title}</h1>
-        {children && <div className="mt-2 text-body-sm text-stone-600">{children}</div>}
+        {kicker && (
+          <p className="mb-xs text-label-sm uppercase tracking-wider text-text-secondary">{kicker}</p>
+        )}
+        <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">{title}</h1>
+        {children && <div className="mt-xs text-body-sm text-text-secondary">{children}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-sm">{actions}</div>}
     </header>
   )
 }
@@ -159,9 +172,9 @@ export function Meter({ value, max = 100, label }: { value: number; max?: number
       aria-valuemin={0}
       aria-valuemax={max}
       aria-label={label}
-      className="h-2 w-full rounded-full bg-stone-200"
+      className="h-2 w-full rounded-full bg-surface-container"
     >
-      <div className="h-2 rounded-full bg-navy-900" style={{ width: `${pct}%` }} />
+      <div className="h-2 rounded-full bg-primary" style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -171,8 +184,8 @@ export function DefList({ items }: { items: [string, React.ReactNode][] }) {
     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-[160px_1fr]">
       {items.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-body-sm text-stone-600">{k}</dt>
-          <dd className="text-body text-stone-800">{v}</dd>
+          <dt className="text-label-md text-text-secondary">{k}</dt>
+          <dd className="text-body-sm text-on-surface">{v}</dd>
         </div>
       ))}
     </dl>
