@@ -65,7 +65,7 @@ export function ChartCard({
   return (
     <Card>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-title-md text-on-surface">{title}</h2>
+        <h2 className="font-headline text-title-lg text-primary">{title}</h2>
         <div className="flex items-center gap-3 text-body-sm">
           <button className="text-primary underline" onClick={() => setTable((x) => !x)}>
             {table ? 'Chart' : 'Table'}

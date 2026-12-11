@@ -1,4 +1,4 @@
-import { adminCharts } from '@/server/services/analytics'
+import { adminCharts, adminOverview } from '@/server/services/analytics'
 import { PageHeader } from '@/components/ui/Misc'
 import { FilterChip, Toolbar } from '@/components/ui/Table'
 import { ChartCard } from '@/components/charts/Charts'
@@ -14,9 +14,34 @@ export default async function AdminAnalytics({
   const range = [7, 30, 90].includes(r) ? r : 30
   const d = await adminCharts(range)
   const csv = (c: string) => `/api/admin/analytics/${c}.csv?range=${range}`
+  const { kpis: k } = await adminOverview()
+  const kpis: [string, string, string][] = [
+    ['Match acceptance (7d)', k.acceptance === null ? '-' : `${k.acceptance}%`, 'Mutual consent'],
+    [
+      'Median time to respond',
+      k.responseHours === null ? '-' : `${Math.round(k.responseHours)} h`,
+      'Within 48h candidate SLA',
+    ],
+    ['Match requests (7d)', String(k.req7), `${k.reqDelta >= 0 ? '+' : ''}${k.reqDelta} vs prior 7d`],
+    ['Hires (30d)', String(k.hires30), `${k.openRoles} open roles`],
+  ]
   return (
-    <div className="space-y-4">
-      <PageHeader title="Analytics" kicker="Overview" />
+    <div className="flex flex-col gap-xl">
+      <PageHeader title="Marketplace analytics">
+        Funnel conversion, mutual-consent acceptance and market-separated revenue.
+      </PageHeader>
+      <section className="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map(([label, value, sub]) => (
+          <div
+            key={label}
+            className="flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg"
+          >
+            <p className="text-label-md text-text-secondary">{label}</p>
+            <p className="font-mono text-mono-lg text-primary">{value}</p>
+            <p className="text-body-sm text-text-secondary">{sub}</p>
+          </div>
+        ))}
+      </section>
       <Toolbar>
         {[7, 30, 90].map((n) => (
           <FilterChip key={n} href={`/admin/analytics?range=${n}`} active={range === n}>
@@ -24,7 +49,7 @@ export default async function AdminAnalytics({
           </FilterChip>
         ))}
       </Toolbar>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-xl xl:grid-cols-2">
         <ChartCard
           title="Match requests and accepted, per day"
           rows={d.requests}
