@@ -12,11 +12,14 @@ test('public pages load with noindex and brand fonts and colours', async ({ page
     'IBM Plex Sans',
   )
   expect(
-    await page.getByRole('link', { name: 'Sign in' }).evaluate((e) => getComputedStyle(e).backgroundColor),
+    await page
+      .getByRole('link', { name: 'Start hiring' })
+      .first()
+      .evaluate((e) => getComputedStyle(e).backgroundColor),
   ).toBe('rgb(11, 25, 47)')
   expect(
     await page
-      .getByRole('link', { name: 'Try the demo' })
+      .getByRole('link', { name: 'Explore MIYO Select' })
       .evaluate((e) => getComputedStyle(e).backgroundColor),
   ).toBe('rgb(224, 180, 88)')
   expect(

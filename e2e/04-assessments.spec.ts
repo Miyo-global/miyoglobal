@@ -22,6 +22,7 @@ async function startExam(page: Page, skill: string, query = '') {
   await page.getByLabel('I understand AI will score this and I can ask for a human review.').check()
   await page.getByRole('button', { name: 'Start now' }).click()
   await page.waitForURL(/\/exam$/)
+  await page.waitForLoadState('networkidle')
 }
 
 test('Karthik sees the Node.js retake lock', async ({ page }, ti) => {
@@ -153,7 +154,7 @@ test('exam end to end, auto-submit, integrity flag, interview and human review',
   const desk = await newPage(browser)
   await loginAs(desk, 'admin-divya')
   await desk.goto('/admin/assessments')
-  await desk.getByRole('link', { name: /Sameer Patel/ }).click()
+  await desk.getByRole('link', { name: /Sameer Patel.*AI interview/ }).click()
   const row = desk.locator('section', { hasText: 'Sameer Patel · AI interview' })
   await row
     .getByLabel('Note to the candidate')

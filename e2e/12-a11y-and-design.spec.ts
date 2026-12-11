@@ -135,6 +135,7 @@ test('reduced motion: no rotation while dragging', async ({ page }) => {
 test('component gallery renders every component', async ({ page }, ti) => {
   await page.goto('/dev/components')
   await expect(page.getByRole('heading', { name: 'MIYO Global component library' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
   await designChecks(page)
   if (!isMobile(ti))
     await page.screenshot({ path: 'qa/screenshots/desktop/system/components.png', fullPage: true })

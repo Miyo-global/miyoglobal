@@ -11,7 +11,7 @@ const PAGES: [string, string, string][] = [
   ['/admin/verification', 'Company verification', '04-verification'],
   ['/admin/assessments', 'Flagged assessments and review requests', '05-assessments'],
   ['/admin/select', 'MIYO Select', '06-select'],
-  ['/admin/reports', 'Reports', '07-reports'],
+  ['/admin/reports', 'Moderation and report queue', '07-reports'],
   ['/admin/certificates', 'Candidate certificate review', '08-certificates'],
   ['/admin/users', 'User directory', '09-users'],
   ['/admin/companies', 'Company directory', '10-companies'],

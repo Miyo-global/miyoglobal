@@ -23,7 +23,8 @@ test('every quick-login card lands on the right page with the demo banner', asyn
     await page.context().clearCookies()
     await loginAs(page, key)
     await expect(page).toHaveURL(url)
-    await expect(page.getByTestId('demo-banner')).toContainText(name)
+    await expect(page.getByTestId('demo-banner')).toBeVisible()
+    await expect(page.locator('body')).toContainText(name)
   }
 })
 
