@@ -78,15 +78,15 @@ export function PricingClient({
     <div className="space-y-12">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-serif text-display-lg-m text-navy-900 sm:text-display-lg">Pricing</h1>
-          <p className="mt-2 max-w-prose text-body-lg text-stone-700">
+          <h1 className="font-headline text-display-md-mobile text-primary sm:text-display-lg">Pricing</h1>
+          <p className="mt-2 max-w-prose text-body-lg text-on-surface">
             Pay for matches, not job posts. Candidates are always free.
           </p>
         </div>
         <div
           role="radiogroup"
           aria-label="Currency"
-          className="inline-flex rounded-md border border-stone-300 bg-white p-1"
+          className="inline-flex rounded border border-outline bg-surface-card p-1"
         >
           {(['INR', 'AED'] as const).map((c) => (
             <button
@@ -96,7 +96,7 @@ export function PricingClient({
               onClick={() => setCur(c)}
               className={cn(
                 'h-9 rounded-sm px-4 font-mono text-body-sm',
-                cur === c ? 'bg-navy-900 text-white' : 'text-stone-700',
+                cur === c ? 'bg-primary text-on-primary' : 'text-on-surface',
               )}
             >
               {c}
@@ -109,23 +109,23 @@ export function PricingClient({
           <li
             key={p.code}
             className={cn(
-              'flex flex-col rounded-lg border bg-white p-6',
-              p.code === 'GROWTH' ? 'border-navy-900' : 'border-stone-200',
+              'flex flex-col rounded-md border bg-surface-card p-6',
+              p.code === 'GROWTH' ? 'border-primary' : 'border-outline',
             )}
             data-testid={`plan-${p.code}`}
           >
-            <h2 className="text-h3 text-ink">{p.name}</h2>
-            <p className="mt-3 font-mono text-h1 text-ink" data-testid={`price-${p.code}`}>
+            <h2 className="text-title-md text-on-surface">{p.name}</h2>
+            <p className="mt-3 font-mono text-headline-lg text-on-surface" data-testid={`price-${p.code}`}>
               {price(p)}
             </p>
-            <p className="text-body-sm text-stone-600">
+            <p className="text-body-sm text-text-secondary">
               {p.code === 'ENTERPRISE'
                 ? 'Priced with you'
                 : p.code === 'FREE'
                   ? 'No card needed'
                   : `/ month + ${tax}`}
             </p>
-            <ul className="mt-4 flex-1 space-y-1.5 text-body-sm text-stone-800">
+            <ul className="mt-4 flex-1 space-y-1.5 text-body-sm text-on-surface">
               <li>{p.unlocks === -1 ? 'Custom match requests' : `${p.unlocks} match requests a month`}</li>
               <li>
                 {p.roles === -1
@@ -138,7 +138,7 @@ export function PricingClient({
               {p.code === 'ENTERPRISE' ? (
                 <a
                   href="mailto:beta@miyoglobal.com"
-                  className="inline-flex h-10 w-full items-center justify-center rounded-md border border-stone-300 bg-white text-body-sm font-medium text-navy-900 hover:bg-stone-100"
+                  className="inline-flex h-10 w-full items-center justify-center rounded border border-outline bg-surface-card text-body-sm font-medium text-primary hover:bg-surface-container"
                 >
                   Talk to us
                 </a>
@@ -151,7 +151,7 @@ export function PricingClient({
           </li>
         ))}
       </ul>
-      <p className="text-body text-stone-700">
+      <p className="text-body-md text-on-surface">
         Extra unlocks:{' '}
         <span className="font-mono">
           {cur === 'INR' ? formatMoney(extraInr, 'INR') : formatMoney(extraAed, 'AED')}
@@ -159,19 +159,19 @@ export function PricingClient({
         each + {tax}. Purchased unlocks don&apos;t expire. Candidates: always free.
       </p>
       <section>
-        <h2 className="mb-4 font-serif text-h2 text-navy-900">Compare plans</h2>
+        <h2 className="mb-4 font-headline text-headline-md text-primary">Compare plans</h2>
         <div
           tabIndex={0}
           role="region"
           aria-label="Plan comparison"
-          className="relative overflow-x-auto rounded-lg border border-stone-200 bg-white"
+          className="relative overflow-x-auto rounded-md border border-outline bg-surface-card"
         >
           <table className="w-full text-left text-body-sm">
             <thead>
-              <tr className="border-b border-stone-200">
-                <th className="px-4 py-3 font-medium text-stone-600">Feature</th>
+              <tr className="border-b border-outline">
+                <th className="px-4 py-3 font-medium text-text-secondary">Feature</th>
                 {plans.map((p) => (
-                  <th key={p.code} className="px-4 py-3 font-medium text-stone-800">
+                  <th key={p.code} className="px-4 py-3 font-medium text-on-surface">
                     {p.name}
                   </th>
                 ))}
@@ -179,8 +179,8 @@ export function PricingClient({
             </thead>
             <tbody>
               {rows.map(([label, get]) => (
-                <tr key={label} className="border-b border-stone-200 last:border-0">
-                  <td className="px-4 py-3 text-stone-800">{label}</td>
+                <tr key={label} className="border-b border-outline last:border-0">
+                  <td className="px-4 py-3 text-on-surface">{label}</td>
                   {plans.map((p) => {
                     const v = get(p)
                     return (
@@ -191,7 +191,7 @@ export function PricingClient({
                           <X
                             size={18}
                             strokeWidth={1.5}
-                            className="text-stone-400"
+                            className="text-text-secondary"
                             aria-label="Not included"
                           />
                         ) : (
@@ -207,12 +207,12 @@ export function PricingClient({
         </div>
       </section>
       <section>
-        <h2 className="mb-4 font-serif text-h2 text-navy-900">Questions</h2>
+        <h2 className="mb-4 font-headline text-headline-md text-primary">Questions</h2>
         <dl className="grid gap-6 md:grid-cols-2">
           {FAQ.map(([q, a]) => (
             <div key={q}>
-              <dt className="text-h3 text-ink">{q}</dt>
-              <dd className="mt-1 max-w-prose text-body text-stone-700">{a}</dd>
+              <dt className="text-title-md text-on-surface">{q}</dt>
+              <dd className="mt-1 max-w-prose text-body-md text-on-surface">{a}</dd>
             </div>
           ))}
         </dl>

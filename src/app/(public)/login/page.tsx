@@ -24,8 +24,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     return (
       <main className="mx-auto max-w-candidate px-4 py-16">
         <Wordmark />
-        <h1 className="mt-10 font-serif text-h1-m text-navy-900 sm:text-h1">Sign in to the MIYO beta</h1>
-        <p className="mt-3 text-body text-stone-700">Sign-in is closed on this build.</p>
+        <h1 className="mt-10 font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+          Sign in to the MIYO beta
+        </h1>
+        <p className="mt-3 text-body-md text-on-surface">Sign-in is closed on this build.</p>
       </main>
     )
   }

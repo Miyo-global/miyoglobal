@@ -38,11 +38,13 @@ export default function Landing() {
       <PublicHeader />
       <main id="main">
         <section className="mx-auto max-w-content px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
-          <p className="text-overline uppercase text-stone-600">MIYO beta · India and the UAE</p>
-          <h1 className="mt-3 max-w-3xl font-serif text-display-xl-m text-navy-900 sm:text-display-xl">
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">
+            MIYO beta · India and the UAE
+          </p>
+          <h1 className="mt-3 max-w-3xl font-headline text-display-lg-mobile text-primary sm:text-display-lg">
             Hire from a 60-second pitch, not a CV.
           </h1>
-          <p className="mt-5 max-w-prose text-body-lg text-stone-700">
+          <p className="mt-5 max-w-prose text-body-lg text-on-surface">
             Candidates record a short video and prove skills with timed exams. Companies swipe a blind, ranked
             deck and pay only to request a match. The MIYO staffing desk reviews every pitch and every
             company.
@@ -56,35 +58,39 @@ export default function Landing() {
             </LinkButton>
           </div>
         </section>
-        <section className="border-y border-stone-200 bg-white">
+        <section className="border-y border-outline bg-surface-card">
           <div className="mx-auto grid max-w-content gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
             <div>
-              <h2 className="font-serif text-h1-m text-navy-900 sm:text-h1">For candidates</h2>
-              <p className="mt-1 text-body text-stone-600">Always free.</p>
+              <h2 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+                For candidates
+              </h2>
+              <p className="mt-1 text-body-md text-text-secondary">Always free.</p>
               <ol className="mt-6 space-y-6">
                 {STEPS_C.map(([t, d], i) => (
                   <li key={t} className="flex gap-4">
-                    <span className="font-mono text-h3 text-navy-900">{i + 1}</span>
+                    <span className="font-mono text-title-md text-primary">{i + 1}</span>
                     <div>
-                      <h3 className="text-h3 text-ink">{t}</h3>
-                      <p className="mt-1 max-w-prose text-body text-stone-700">{d}</p>
+                      <h3 className="text-title-md text-on-surface">{t}</h3>
+                      <p className="mt-1 max-w-prose text-body-md text-on-surface">{d}</p>
                     </div>
                   </li>
                 ))}
               </ol>
             </div>
             <div>
-              <h2 className="font-serif text-h1-m text-navy-900 sm:text-h1">For companies</h2>
-              <p className="mt-1 text-body text-stone-600">
+              <h2 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+                For companies
+              </h2>
+              <p className="mt-1 text-body-md text-text-secondary">
                 ₹12,500 / month + 18% GST on Growth. Free Trial for 5 requests a month.
               </p>
               <ol className="mt-6 space-y-6">
                 {STEPS_R.map(([t, d], i) => (
                   <li key={t} className="flex gap-4">
-                    <span className="font-mono text-h3 text-navy-600">{i + 1}</span>
+                    <span className="font-mono text-title-md text-primary">{i + 1}</span>
                     <div>
-                      <h3 className="text-h3 text-ink">{t}</h3>
-                      <p className="mt-1 max-w-prose text-body text-stone-700">{d}</p>
+                      <h3 className="text-title-md text-on-surface">{t}</h3>
+                      <p className="mt-1 max-w-prose text-body-md text-on-surface">{d}</p>
                     </div>
                   </li>
                 ))}
@@ -95,11 +101,11 @@ export default function Landing() {
         <section className="mx-auto max-w-content px-4 py-16 sm:px-6">
           <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
             <div>
-              <p className="text-overline uppercase text-stone-600">MIYO Select</p>
-              <h2 className="mt-2 font-serif text-h1-m text-navy-900 sm:text-h1">
+              <p className="text-label-sm tracking-wider uppercase text-text-secondary">MIYO Select</p>
+              <h2 className="mt-2 font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
                 Or let our desk build the shortlist.
               </h2>
-              <p className="mt-3 max-w-prose text-body text-stone-700">
+              <p className="mt-3 max-w-prose text-body-md text-on-surface">
                 For ₹25,000 + GST per role, MIYO recruiters search, call and screen candidates, then deliver 3
                 to 5 people who have confirmed interest, with notes on why we picked each one. Shortlist in 7
                 days, or your fee back.
@@ -112,9 +118,9 @@ export default function Landing() {
                 ['70', 'exam score for a verified skill badge'],
                 ['7 days', 'for a MIYO Select shortlist'],
               ].map(([n, l]) => (
-                <div key={l} className="rounded-lg border border-stone-200 bg-white p-4">
-                  <dt className="font-mono text-h2 text-ink">{n}</dt>
-                  <dd className="mt-1 text-body-sm text-stone-700">{l}</dd>
+                <div key={l} className="rounded-md border border-outline bg-surface-card p-4">
+                  <dt className="font-mono text-headline-md text-on-surface">{n}</dt>
+                  <dd className="mt-1 text-body-sm text-on-surface">{l}</dd>
                 </div>
               ))}
             </dl>
