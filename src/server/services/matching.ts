@@ -506,7 +506,8 @@ export async function respondToMatch(
     where: { id: matchId, candidateId },
     include: { company: true, role: true, candidate: true },
   })
-  if (!m || m.status !== 'REQUESTED') {
+  if (!m) return fail('NOT_FOUND', 'Request not found.')
+  if (m.status !== 'REQUESTED') {
     const z = zoneFor(m?.candidate.country)
     return fail(
       'MATCH_NOT_PENDING',
