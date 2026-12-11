@@ -8,10 +8,10 @@ export const metadata = { title: 'Plans' }
 export default async function Plans() {
   const plans = await db.plan.findMany({ orderBy: { unlocksPerMonth: 'asc' } })
   return (
-    <div>
-      <PageHeader title="Plans">
-        INR prices follow the live pricing page and are fixed here. AED prices and the extra-unlock price
-        apply to new checkouts only.
+    <div className="flex flex-col gap-xl">
+      <PageHeader title="Subscription and unlock pricing">
+        Set UAE plan and extra-unlock prices in AED. Changes apply to new checkouts only; India INR pricing is
+        fixed.
       </PageHeader>
       <PlansEditor
         plans={plans.map((p) => ({

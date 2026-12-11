@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { CurrencyInput } from '@/components/ui/Field'
-import { Table, Td, Th, Tr } from '@/components/ui/Table'
 import { useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
 import { formatMoney } from '@/lib/money'
@@ -33,56 +32,48 @@ export function PlansEditor({
   const [extra, setExtra] = useState(String(extraAed / 100))
   const [busy, setBusy] = useState(false)
   const toast = useToast()
+  const card = 'flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-xl'
+  const label = (p: (typeof plans)[number]) =>
+    `${p.name} (${p.unlocks === -1 ? 'custom' : p.unlocks} unlocks/mo)`
   return (
-    <div className="space-y-4">
-      <Table label="Plans">
-        <thead>
-          <tr>
-            <Th>Plan</Th>
-            <Th num>INR / month</Th>
-            <Th>AED / month</Th>
-            <Th num>Unlocks</Th>
-            <Th num>Open roles</Th>
-            <Th num>Seats</Th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="grid items-start gap-xl lg:grid-cols-2">
+      <section className={card}>
+        <div className="flex items-center justify-between gap-md">
+          <h2 className="font-headline text-title-lg text-primary">UAE market (AED · 5% VAT)</h2>
+          <span className="rounded-sm bg-gold-container px-sm py-[2px] text-label-sm text-on-gold-container">
+            Editable
+          </span>
+        </div>
+        <ul className="flex flex-col gap-md">
           {plans.map((p) => (
-            <Tr key={p.code}>
-              <Td>{p.name}</Td>
-              <Td num>{p.code === 'ENTERPRISE' ? 'Custom' : formatMoney(p.inr, 'INR')}</Td>
-              <Td>
-                {['GROWTH', 'TEAM'].includes(p.code) ? (
-                  <CurrencyInput
-                    aria-label={`${p.name} AED price`}
-                    prefix="AED"
-                    value={aed[p.code]}
-                    onChange={(e) => setAed({ ...aed, [p.code]: e.target.value.replace(/[^\d.]/g, '') })}
-                    className="w-40"
-                  />
-                ) : (
-                  <span className="font-mono">{p.code === 'ENTERPRISE' ? 'Custom' : 'AED 0'}</span>
-                )}
-              </Td>
-              <Td num>{p.unlocks === -1 ? 'Custom' : p.unlocks}</Td>
-              <Td num>{p.roles === -1 ? 'Unlimited' : p.roles}</Td>
-              <Td num>{p.seats === -1 ? 'Unlimited' : p.seats}</Td>
-            </Tr>
+            <li key={p.code} className="flex items-center justify-between gap-md text-label-lg">
+              <span>{label(p)}</span>
+              {['GROWTH', 'TEAM'].includes(p.code) ? (
+                <CurrencyInput
+                  aria-label={`${p.name} AED price`}
+                  prefix="AED"
+                  value={aed[p.code]}
+                  onChange={(e) => setAed({ ...aed, [p.code]: e.target.value.replace(/[^\d.]/g, '') })}
+                  className="w-36"
+                />
+              ) : (
+                <span className="font-mono">{p.code === 'ENTERPRISE' ? 'Custom' : 'AED 0'}</span>
+              )}
+            </li>
           ))}
-        </tbody>
-      </Table>
-      <div className="flex flex-wrap items-end gap-3">
-        <p className="text-body-sm text-on-surface">
-          Extra unlock: <span className="font-mono">{formatMoney(extraInr, 'INR')}</span> (fixed) ·
-        </p>
-        <CurrencyInput
-          aria-label="Extra unlock AED price"
-          prefix="AED"
-          value={extra}
-          onChange={(e) => setExtra(e.target.value.replace(/[^\d.]/g, ''))}
-          className="w-36"
-        />
+        </ul>
+        <div className="flex items-center justify-between gap-md border-t border-outline pt-md text-label-lg">
+          <span>Additional unlock (per unlock)</span>
+          <CurrencyInput
+            aria-label="Extra unlock AED price"
+            prefix="AED"
+            value={extra}
+            onChange={(e) => setExtra(e.target.value.replace(/[^\d.]/g, ''))}
+            className="w-36"
+          />
+        </div>
         <Button
+          full
           loading={busy}
           onClick={async () => {
             setBusy(true)
@@ -103,7 +94,32 @@ export function PlansEditor({
         >
           Save AED prices
         </Button>
-      </div>
+      </section>
+      <section className={card}>
+        <div className="flex items-center justify-between gap-md">
+          <h2 className="font-headline text-title-lg text-primary">India market (INR · 18% GST)</h2>
+          <span className="rounded-sm bg-surface-container px-sm py-[2px] text-label-sm text-text-secondary">
+            Read-only
+          </span>
+        </div>
+        <ul className="flex flex-col gap-sm">
+          {plans.map((p) => (
+            <li key={p.code} className="flex items-center justify-between gap-md text-label-lg">
+              <span>{label(p)}</span>
+              <span className="font-mono">
+                {p.code === 'ENTERPRISE' ? 'Custom' : formatMoney(p.inr, 'INR')}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center justify-between gap-md border-t border-outline pt-md text-label-lg">
+          <span>Additional unlock (per unlock)</span>
+          <span className="font-mono">{formatMoney(extraInr, 'INR')}</span>
+        </div>
+        <p className="text-body-sm text-text-secondary">
+          INR prices follow the live pricing page and are fixed here.
+        </p>
+      </section>
     </div>
   )
 }
