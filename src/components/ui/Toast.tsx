@@ -48,16 +48,16 @@ export function ToastProvider({ children, initial }: { children: React.ReactNode
           <div
             role={toast.tone === 'error' ? 'alert' : 'status'}
             className={cn(
-              'pointer-events-auto flex max-w-md items-center gap-3 rounded-lg px-4 py-3 text-body-sm shadow-3',
+              'pointer-events-auto flex max-w-md items-center gap-3 rounded-md px-4 py-3 text-body-sm shadow-3',
               toast.tone === 'error'
-                ? 'border border-danger-border bg-danger-bg text-danger'
-                : 'bg-navy-900 text-white',
+                ? 'border border-danger-container bg-danger-container text-danger'
+                : 'bg-primary text-on-primary',
             )}
           >
             <span>{toast.text}</span>
             {toast.action && (
               <button
-                className="font-semibold text-gold-300 underline-offset-2 hover:underline"
+                className="font-semibold text-brand-gold underline-offset-2 hover:underline"
                 onClick={() => {
                   toast.action?.onClick()
                   setToast(null)

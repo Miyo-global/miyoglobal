@@ -15,7 +15,7 @@ export function Table({
       tabIndex={0}
       role="region"
       aria-label={label ?? 'Table'}
-      className={cn('relative overflow-x-auto rounded-lg border border-stone-200 bg-white', className)}
+      className={cn('relative overflow-x-auto rounded-md border border-outline bg-surface-card', className)}
     >
       <table className="w-full border-collapse text-left text-body-sm" aria-label={label}>
         {children}
@@ -37,7 +37,7 @@ export function Th({
     <th
       scope="col"
       className={cn(
-        'sticky top-0 h-10 whitespace-nowrap border-b border-stone-200 bg-white px-4 text-label font-medium text-stone-600',
+        'sticky top-0 h-10 whitespace-nowrap border-b border-outline bg-surface-card px-4 text-label-md font-medium text-text-secondary',
         num && 'text-right',
         className,
       )}
@@ -62,7 +62,7 @@ export function Td({
     <td
       colSpan={colSpan}
       className={cn(
-        'h-[52px] border-b border-stone-200 px-4 align-middle text-stone-800',
+        'h-[52px] border-b border-outline px-4 align-middle text-on-surface',
         num && 'text-right font-mono tabular',
         className,
       )}
@@ -82,7 +82,10 @@ export function Tr({
   testId?: string
 }) {
   return (
-    <tr data-testid={testId} className={cn('transition-colors duration-fast hover:bg-stone-100', className)}>
+    <tr
+      data-testid={testId}
+      className={cn('transition-colors duration-state-change hover:bg-surface-container', className)}
+    >
       {children}
     </tr>
   )
@@ -91,7 +94,7 @@ export function Tr({
 export function TableEmpty({ cols, children }: { cols: number; children: React.ReactNode }) {
   return (
     <tr>
-      <td colSpan={cols} className="px-4 py-10 text-center text-body text-stone-700">
+      <td colSpan={cols} className="px-4 py-10 text-center text-body-md text-on-surface">
         {children}
       </td>
     </tr>
@@ -102,7 +105,7 @@ export function Toolbar({ children, count }: { children?: React.ReactNode; count
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2">
       {children}
-      {count && <span className="ml-auto font-mono text-body-sm text-stone-600">{count}</span>}
+      {count && <span className="ml-auto font-mono text-body-sm text-text-secondary">{count}</span>}
     </div>
   )
 }
@@ -121,10 +124,10 @@ export function FilterChip({
       href={href}
       aria-current={active ? 'true' : undefined}
       className={cn(
-        'inline-flex h-8 items-center rounded-sm border px-3 text-label transition-colors duration-fast',
+        'inline-flex h-8 items-center rounded-sm border px-3 text-label-md transition-colors duration-state-change',
         active
-          ? 'border-navy-900 bg-navy-900 text-white'
-          : 'border-stone-300 bg-white text-stone-800 hover:bg-stone-100',
+          ? 'border-primary bg-primary text-on-primary'
+          : 'border-outline bg-surface-card text-on-surface hover:bg-surface-container',
       )}
     >
       {children}
@@ -148,16 +151,16 @@ export function Pagination({
   const to = Math.min(total, page * size)
   return (
     <nav className="mt-3 flex items-center justify-end gap-3" aria-label="Pagination">
-      <span className="font-mono text-body-sm text-stone-600">
+      <span className="font-mono text-body-sm text-text-secondary">
         {from}–{to} of {total}
       </span>
       {page > 1 ? (
-        <Link className="text-body-sm text-navy-600 underline" href={hrefFor(page - 1)}>
+        <Link className="text-body-sm text-primary underline" href={hrefFor(page - 1)}>
           Previous
         </Link>
       ) : null}
       {to < total ? (
-        <Link className="text-body-sm text-navy-600 underline" href={hrefFor(page + 1)}>
+        <Link className="text-body-sm text-primary underline" href={hrefFor(page + 1)}>
           Next
         </Link>
       ) : null}
@@ -171,7 +174,7 @@ export function Tabs({
   items: { href: string; label: string; active: boolean; count?: number }[]
 }) {
   return (
-    <nav className="relative mb-4 flex gap-1 overflow-x-auto border-b border-stone-200" aria-label="Sections">
+    <nav className="relative mb-4 flex gap-1 overflow-x-auto border-b border-outline" aria-label="Sections">
       {items.map((t) => (
         <Link
           key={t.href}
@@ -180,12 +183,12 @@ export function Tabs({
           className={cn(
             '-mb-px flex h-11 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-body-sm font-medium',
             t.active
-              ? 'border-navy-900 text-navy-900'
-              : 'border-transparent text-stone-600 hover:text-navy-900',
+              ? 'border-primary text-primary'
+              : 'border-transparent text-text-secondary hover:text-primary',
           )}
         >
           {t.label}
-          {t.count !== undefined && <span className="font-mono text-stone-600">{t.count}</span>}
+          {t.count !== undefined && <span className="font-mono text-text-secondary">{t.count}</span>}
         </Link>
       ))}
     </nav>

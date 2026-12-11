@@ -13,7 +13,7 @@ export function Label({
   className?: string
 }) {
   return (
-    <label htmlFor={htmlFor} className={cn('mb-1.5 block text-label text-stone-800', className)}>
+    <label htmlFor={htmlFor} className={cn('mb-1.5 block text-label-md text-on-surface', className)}>
       {children}
     </label>
   )
@@ -41,7 +41,7 @@ export function Field({ label, helper, error, id, className, counter, children }
           <span
             className={cn(
               'font-mono text-body-sm',
-              counter.value > counter.max ? 'text-danger' : 'text-stone-600',
+              counter.value > counter.max ? 'text-danger' : 'text-text-secondary',
             )}
           >
             {counter.value}/{counter.max}
@@ -58,7 +58,7 @@ export function Field({ label, helper, error, id, className, counter, children }
           {error}
         </p>
       ) : helper ? (
-        <p id={hid} className="mt-1.5 text-body-sm text-stone-600">
+        <p id={hid} className="mt-1.5 text-body-sm text-text-secondary">
           {helper}
         </p>
       ) : null}
@@ -67,7 +67,7 @@ export function Field({ label, helper, error, id, className, counter, children }
 }
 
 const base =
-  'w-full rounded-sm border bg-white px-3 text-body text-ink placeholder:text-stone-500 transition-shadow duration-fast focus:shadow-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-gold-500 disabled:bg-stone-100 disabled:text-stone-500'
+  'w-full rounded-sm border bg-surface-card px-3 text-body-md text-on-surface placeholder:text-text-secondary transition-shadow duration-state-change focus:shadow-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-gold-500 disabled:bg-surface-container disabled:text-text-secondary'
 
 export const Input = forwardRef<
   HTMLInputElement,
@@ -80,7 +80,7 @@ export const Input = forwardRef<
         base,
         'h-10',
         mono && 'font-mono uppercase tracking-wide',
-        rest['aria-invalid'] ? 'border-danger' : 'border-stone-300',
+        rest['aria-invalid'] ? 'border-danger' : 'border-outline',
         className,
       )}
       {...rest}
@@ -96,7 +96,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
         className={cn(
           base,
           'min-h-[96px] py-2',
-          rest['aria-invalid'] ? 'border-danger' : 'border-stone-300',
+          rest['aria-invalid'] ? 'border-danger' : 'border-outline',
           className,
         )}
         {...rest}
@@ -113,7 +113,7 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
         className={cn(
           base,
           'h-10 pr-8',
-          rest['aria-invalid'] ? 'border-danger' : 'border-stone-300',
+          rest['aria-invalid'] ? 'border-danger' : 'border-outline',
           className,
         )}
         {...rest}
@@ -131,19 +131,19 @@ export const CurrencyInput = forwardRef<
   return (
     <div
       className={cn(
-        'flex h-10 items-center rounded-sm border bg-white focus-within:shadow-1',
-        rest['aria-invalid'] ? 'border-danger' : 'border-stone-300',
+        'flex h-10 items-center rounded-sm border bg-surface-card focus-within:shadow-1',
+        rest['aria-invalid'] ? 'border-danger' : 'border-outline',
         className,
       )}
     >
-      <span className="pl-3 pr-2 font-mono text-mono text-stone-600">{prefix}</span>
+      <span className="pl-3 pr-2 font-mono text-mono-md text-text-secondary">{prefix}</span>
       <input
         ref={ref}
         inputMode="decimal"
-        className="h-full w-full min-w-0 bg-transparent pr-2 font-mono text-body text-ink focus:outline-none"
+        className="h-full w-full min-w-0 bg-transparent pr-2 font-mono text-body-md text-on-surface focus:outline-none"
         {...rest}
       />
-      {suffix && <span className="whitespace-nowrap pr-3 text-body-sm text-stone-600">{suffix}</span>}
+      {suffix && <span className="whitespace-nowrap pr-3 text-body-sm text-text-secondary">{suffix}</span>}
     </div>
   )
 })
@@ -156,7 +156,7 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        'flex min-h-[44px] cursor-pointer items-start gap-3 py-2 text-body text-stone-800',
+        'flex min-h-[44px] cursor-pointer items-start gap-3 py-2 text-body-md text-on-surface',
         className,
       )}
     >
@@ -169,7 +169,7 @@ export function Checkbox({
 export function ErrorSummary({ errors }: { errors: { field: string; message: string }[] }) {
   if (!errors.length) return null
   return (
-    <div role="alert" className="mb-6 rounded-lg border border-danger-border bg-danger-bg p-4">
+    <div role="alert" className="mb-6 rounded-md border border-danger-container bg-danger-container p-4">
       <p className="font-semibold text-danger">
         Fix {errors.length === 1 ? 'this' : `these ${errors.length}`} before you continue:
       </p>

@@ -27,23 +27,23 @@ export function Sheet({
         <Dialog.Overlay className="fixed inset-0 z-40 bg-navy-950/50" />
         <Dialog.Content
           className={cn(
-            'fixed z-50 flex max-h-[90vh] w-full flex-col overflow-hidden bg-white shadow-3 focus:outline-none',
-            'inset-x-0 bottom-0 rounded-t-lg sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg',
+            'fixed z-50 flex max-h-[90vh] w-full flex-col overflow-hidden bg-surface-card shadow-3 focus:outline-none',
+            'inset-x-0 bottom-0 rounded-t-md sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md',
             wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
           )}
         >
           <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
-            <Dialog.Title className="font-serif text-h2 text-navy-900">{title}</Dialog.Title>
+            <Dialog.Title className="font-headline text-headline-md text-primary">{title}</Dialog.Title>
             <Dialog.Close
               aria-label="Close"
-              className="-m-2 rounded-md p-2 text-stone-600 hover:bg-stone-100"
+              className="-m-2 rounded p-2 text-text-secondary hover:bg-surface-container"
             >
               <X size={20} strokeWidth={1.5} />
             </Dialog.Close>
           </div>
           <div className="overflow-y-auto px-5 pb-2 pt-3 sm:px-6">
             {description ? (
-              <Dialog.Description className="text-body text-stone-700">{description}</Dialog.Description>
+              <Dialog.Description className="text-body-md text-on-surface">{description}</Dialog.Description>
             ) : (
               <Dialog.Description className="sr-only">{title}</Dialog.Description>
             )}
