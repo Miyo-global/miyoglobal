@@ -1,3 +1,4 @@
+import { matchStatusLabel } from '@/lib/match-status'
 import Link from 'next/link'
 import { db } from '@/server/db'
 import { FilterChip, Toolbar } from '@/components/ui/Table'
@@ -7,7 +8,6 @@ import { TimerChip } from '@/components/ui/TimerChip'
 import { MessageSquare } from '@/components/icons'
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/dates'
-import { STAGE_LABEL, type Stage } from '@/lib/types'
 
 export async function matchListData(companyId: string, f: { role?: string; stage?: string; due?: string }) {
   const rows = await db.match.findMany({
@@ -41,6 +41,7 @@ export async function matchListData(companyId: string, f: { role?: string; stage
       role: m.role.title,
       stage: m.stage,
       status: m.status,
+      label: matchStatusLabel(m),
       last: m.messages[0]?.body ?? '',
       lastAt: m.messages[0]?.createdAt.toISOString() ?? null,
       replyBy:
@@ -119,7 +120,7 @@ export function MatchList({
                       <StatusChip
                         tone={m.status === 'ACTIVE' ? 'success' : m.status === 'HIRED' ? 'gold' : 'neutral'}
                       >
-                        {m.status === 'ACTIVE' ? STAGE_LABEL[m.stage as Stage] : m.status.toLowerCase()}
+                        {m.label}
                       </StatusChip>
                     )}
                     {m.lastAt && (

@@ -11,7 +11,7 @@ import { ThreadMenu } from '@/components/match/ThreadMenu'
 import { NotesCard, OutcomeCard } from '@/components/match/CompanyRail'
 import { StatusChip } from '@/components/ui/Chips'
 import { ArrowLeft } from '@/components/icons'
-import { STAGE_LABEL, type Stage } from '@/lib/types'
+import { matchStatusLabel } from '@/lib/match-status'
 
 export const metadata = { title: 'Match' }
 
@@ -35,7 +35,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
   )
   const ivs = Object.values(d.interviews)
   const due = ivs.find((iv) => iv.status === 'CONFIRMED' && iv.chosenSlot && new Date(iv.chosenSlot) < d.t)
-  const stageLabel = m.status === 'ACTIVE' ? STAGE_LABEL[m.stage as Stage] : m.status.toLowerCase()
+  const stageLabel = matchStatusLabel(m)
   return (
     <div className="-m-lg flex flex-col sm:-m-2xl">
       <header className="flex flex-wrap items-center justify-between gap-md border-b border-outline bg-surface-card px-lg py-md sm:px-xl">
