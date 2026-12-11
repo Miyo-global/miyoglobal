@@ -1,5 +1,5 @@
 import { request as pwRequest } from '@playwright/test'
-import { test, expect, resetDb, db, ids } from './fixtures'
+import { test, expect, resetDb, db, ids, loginAs } from './fixtures'
 import { asUser, assertBlindJson } from './helpers'
 
 // Authorised security regression tests. Local environment only.
@@ -142,4 +142,31 @@ test('responses carry security headers', async () => {
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin')
   expect(h['x-powered-by']).toBeUndefined()
   await anon.dispose()
+})
+
+test('an ended session and a suspended account each explain themselves at sign-in', async ({ page }) => {
+  await page
+    .context()
+    .addCookies([{ name: 'miyo_session', value: 'expired.token.value', url: 'http://localhost:3000' }])
+  await page.goto('/c/home')
+  await expect(page).toHaveURL(/\/login\?.*reason=expired/)
+  await expect(page.getByText('Your session ended')).toBeVisible()
+  await page.context().clearCookies()
+  await loginAs(page, 'cand-meera')
+  await db.user.update({ where: { seedKey: 'cand-meera' }, data: { status: 'SUSPENDED' } })
+  try {
+    await page.goto('/c/profile')
+    await expect(page).toHaveURL(/\/login\?reason=suspended/)
+    await expect(page.getByText('This account is suspended')).toBeVisible()
+  } finally {
+    await db.user.update({ where: { seedKey: 'cand-meera' }, data: { status: 'ACTIVE' } })
+  }
+})
+
+test('going offline shows a notice until the connection is back', async ({ page }) => {
+  await page.goto('/pricing')
+  await page.context().setOffline(true)
+  await expect(page.getByTestId('offline-banner')).toBeVisible()
+  await page.context().setOffline(false)
+  await expect(page.getByTestId('offline-banner')).toBeHidden()
 })

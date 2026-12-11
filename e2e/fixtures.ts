@@ -30,7 +30,9 @@ function fakeMicrophone() {
   }
 }
 
-const NETWORK_LOG = /Failed to load resource: the server responded with a status of 4\d\d/
+// 4xx responses are expected in negative tests; ERR_INTERNET_DISCONNECTED only appears in the offline test.
+const NETWORK_LOG =
+  /Failed to load resource: (the server responded with a status of 4\d\d|net::ERR_INTERNET_DISCONNECTED)/
 
 export const test = base.extend<{ guard: void }>({
   guard: [
