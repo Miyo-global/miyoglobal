@@ -60,10 +60,9 @@ export default async function RoleDetail({
     ['Hired', counts.hired],
   ]
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-xl">
       <PageHeader
-        title={r.title}
-        kicker={r.ref}
+        title={`${r.title} (${r.ref})`}
         actions={<RoleActions id={id} status={r.status} title={r.title} pending={pending} />}
       >
         <span className="inline-flex items-center gap-2">
@@ -74,15 +73,15 @@ export default async function RoleDetail({
         <Banner tone="danger">The MIYO desk paused this role: {r.adminPauseReason}</Banner>
       )}
       {r.status === 'DRAFT' && <CompanyBanner status={ctx.company.verificationStatus} />}
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <Tabs items={tabs} />
+      <dl className="grid grid-cols-2 gap-lg sm:grid-cols-5">
         {funnel.map(([k, n]) => (
-          <div key={k} className="rounded-md border border-outline bg-surface-card p-3">
-            <dt className="text-body-sm text-text-secondary">{k}</dt>
-            <dd className="font-mono text-headline-md text-on-surface">{n}</dd>
+          <div key={k} className="flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg">
+            <dt className="text-label-sm text-text-secondary">{k}</dt>
+            <dd className="font-mono text-headline-md tabular-nums text-primary">{n}</dd>
           </div>
         ))}
       </dl>
-      <Tabs items={tabs} />
       {tab === 'overview' && <Overview card={card} r={r} />}
       {tab === 'shortlist' && <ShortlistTab roleId={id} />}
       {tab === 'matches' && <MatchesTab roleId={id} />}
@@ -109,8 +108,8 @@ function Overview({
   const list = (title: string, xs: string[]) =>
     xs.length ? (
       <div>
-        <h3 className="text-title-md text-on-surface">{title}</h3>
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-body-md text-on-surface">
+        <h3 className="text-title-md text-primary">{title}</h3>
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-body-sm text-on-surface">
           {xs.map((x) => (
             <li key={x}>{x}</li>
           ))}
@@ -118,7 +117,7 @@ function Overview({
       </div>
     ) : null
   return (
-    <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
+    <div className="grid gap-xl lg:grid-cols-[400px_1fr]">
       <RoleCard role={card} />
       <Card className="space-y-4">
         <p className="text-body-sm text-text-secondary">
