@@ -47,7 +47,7 @@ export function useSwipe(onLeft: () => void, onRight: () => void, enabled = true
       if (Math.abs(mx) >= 120 || flick) commit(mx < 0 ? -1 : 1)
       else setDx(0)
     },
-    { axis: 'x', filterTaps: true, pointer: { touch: true } },
+    { axis: 'x', filterTaps: true },
   )
 
   const shownDx = reduced ? 0 : exit ? exit * 600 : dx
