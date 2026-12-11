@@ -282,10 +282,10 @@ export function RoleForm({
           </button>
         ))}
       </div>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,640px)_400px]">
+      <div className="grid gap-xl lg:grid-cols-[minmax(0,640px)_400px]">
         <form
           noValidate
-          className={cn('space-y-8', tab === 'preview' && 'hidden lg:block')}
+          className={cn('flex flex-col gap-xl', tab === 'preview' && 'hidden lg:block')}
           onSubmit={(e) => e.preventDefault()}
         >
           <ErrorSummary errors={errorList} />
@@ -299,9 +299,9 @@ export function RoleForm({
               </ul>
             </Banner>
           )}
-          <section className="space-y-4">
+          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
             <div>
-              <h2 className="text-title-md text-on-surface">Basics</h2>
+              <h2 className="text-title-md text-primary">1. Basics</h2>
               <p className="text-body-sm text-text-secondary">What the role is and who decides.</p>
             </div>
             <Field
@@ -402,9 +402,9 @@ export function RoleForm({
             </div>
           </section>
 
-          <section className="space-y-4">
+          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
             <div>
-              <h2 className="text-title-md text-on-surface">Skills</h2>
+              <h2 className="text-title-md text-primary">2. Required &amp; preferred skills</h2>
               <p className="text-body-sm text-text-secondary">
                 Required skills drive the ranking. Pick 1 to 6 with a minimum level.
               </p>
@@ -543,9 +543,9 @@ export function RoleForm({
             </div>
           </section>
 
-          <section className="space-y-4">
+          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
             <div>
-              <h2 className="text-title-md text-on-surface">Pay and location</h2>
+              <h2 className="text-title-md text-primary">3. Pay &amp; location</h2>
               <p className="text-body-sm text-text-secondary">
                 Candidates see the exact range. You see each candidate&apos;s band only.
               </p>
@@ -646,9 +646,9 @@ export function RoleForm({
             </div>
           </section>
 
-          <section className="space-y-4">
+          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-lg sm:p-xl">
             <div>
-              <h2 className="text-title-md text-on-surface">Details</h2>
+              <h2 className="text-title-md text-primary">4. Details</h2>
               <p className="text-body-sm text-text-secondary">Short and specific. One line each.</p>
             </div>
             <Field
@@ -702,13 +702,12 @@ export function RoleForm({
             )}
           </section>
 
-          <div className="sticky bottom-0 flex flex-col gap-2 border-t border-outline bg-surface py-4 sm:flex-row">
+          <div className="sticky bottom-0 flex flex-col justify-end gap-sm border-t border-outline bg-surface py-lg sm:flex-row">
             <Button type="button" variant="secondary" size="lg" loading={busy === 'draft'} onClick={draft}>
               Save draft
             </Button>
             <Button
               type="button"
-              variant="accent"
               size="lg"
               loading={busy === 'publish'}
               disabledReason={publishBlock}
@@ -719,8 +718,8 @@ export function RoleForm({
           </div>
         </form>
         <aside className={cn('lg:sticky lg:top-6 lg:self-start', tab === 'form' && 'hidden lg:block')}>
-          <p className="mb-2 text-label-sm tracking-wider uppercase text-text-secondary">
-            What candidates see
+          <p className="mb-sm font-mono text-mono-sm uppercase text-on-gold-container">
+            Live candidate card preview
           </p>
           <RoleCard role={preview} />
         </aside>
