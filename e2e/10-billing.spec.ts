@@ -112,7 +112,7 @@ test('Omar pays by bank transfer; Yusuf marks it paid', async ({ page, browser }
   const before = (await (await page.request.get('/api/billing/unlocks')).json()).data.purchased
   await page.goto('/r/billing')
   await page.getByRole('button', { name: 'Buy unlocks' }).click()
-  await page.getByRole('dialog').getByRole('radio', { name: '5 unlocks' }).check()
+  await page.getByRole('dialog').getByRole('radio', { name: '5 unlocks', exact: true }).check()
   await page.getByRole('dialog').getByRole('button', { name: 'Pay AED 78.75' }).click()
   await page.waitForURL(/\/checkout\//)
   await expect(page.getByRole('tab', { name: 'UPI' })).toHaveCount(0)

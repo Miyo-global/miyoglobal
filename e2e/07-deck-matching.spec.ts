@@ -150,9 +150,8 @@ test('Ananya accepts M2 and Sneha sees her name only after that', async ({ page,
   ).toBeVisible()
   await shot(page, ti, 'candidate', '07-candidate-request')
   await page.getByRole('button', { name: 'Accept and share my details' }).click()
-  await expect(page.getByRole('dialog')).toContainText(
-    'Kesari Fintech will see your full name, email, phone and LinkedIn.',
-  )
+  await expect(page.getByRole('dialog')).toContainText('Kesari Fintech will see')
+  await expect(page.getByRole('dialog')).toContainText('Email, phone and LinkedIn')
   await page.getByRole('dialog').getByRole('button', { name: 'Accept match' }).click()
   await expect(page.getByText(/Match made on/)).toBeVisible()
   await shot(page, ti, 'candidate', '08-candidate-accepted')
