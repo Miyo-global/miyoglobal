@@ -26,6 +26,8 @@ test('Omar reviews the S1 shortlist: interview Faisal, pass on Ravi with a reaso
   await page.getByRole('dialog').getByLabel('Reason').fill('Needs a visa; we need someone this month.')
   await page.getByRole('dialog').getByRole('button', { name: 'Pass' }).click()
   await expect(page.getByText('Passed: Needs a visa; we need someone this month.')).toBeVisible()
+  // The pass reloads the page; wait for hydration before the next click.
+  await page.waitForLoadState('networkidle')
   const faisal = page
     .getByTestId('shortlist-card')
     .filter({ has: page.getByRole('heading', { name: 'Faisal Qureshi' }) })
