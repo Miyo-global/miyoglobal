@@ -49,8 +49,8 @@ export default async function RolesPage({
     `/r/roles?${new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}) })}`
   return (
     <div>
-      <PageHeader title="Roles" actions={<LinkButton href="/r/roles/new">New role</LinkButton>}>
-        <span className="font-mono">{lim.open}</span> of{' '}
+      <PageHeader title="Roles" actions={<LinkButton href="/r/roles/new">Create role</LinkButton>}>
+        Manage open roles, transparent salary bands, and candidate decks. <span className="font-mono">{lim.open}</span> of{' '}
         <span className="font-mono">{lim.limit === -1 ? 'unlimited' : lim.limit}</span> open roles on{' '}
         {lim.planName}
       </PageHeader>

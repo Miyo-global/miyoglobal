@@ -1,9 +1,9 @@
 import { StatusChip } from '@/components/ui/Chips'
 
 const MAP: Record<string, [string, 'success' | 'neutral' | 'warning' | 'danger' | 'info']> = {
-  OPEN: ['Open', 'success'],
+  OPEN: ['Active', 'success'],
   DRAFT: ['Draft', 'neutral'],
-  PAUSED: ['Paused', 'warning'],
+  PAUSED: ['Paused', 'neutral'],
   CLOSED: ['Closed', 'neutral'],
   FILLED: ['Filled', 'info'],
 }
