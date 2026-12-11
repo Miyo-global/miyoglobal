@@ -1,70 +1,186 @@
 import Link from 'next/link'
+import { db } from '@/server/db'
 import { adminOverview, queueTiles } from '@/server/services/analytics'
 import { expireDueRecords } from '@/server/services/matching'
-import { PageHeader } from '@/components/ui/Misc'
+import { Button } from '@/components/ui/Button'
 import { formatMoney } from '@/lib/money'
-import { relativeAge } from '@/lib/dates'
+import { formatTime, relativeAge } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 
 export const metadata = { title: 'Desk' }
 
 function delta(n: number) {
-  return n === 0 ? 'no change in 7 days' : `${n > 0 ? '+' : ''}${n} in 7 days`
+  return n === 0 ? 'No change in 7 days' : `${n > 0 ? '+' : ''}${n} in 7 days`
 }
+
+const card = 'rounded-md border border-outline bg-surface-card p-xl'
 
 export default async function AdminHome() {
   await expireDueRecords()
   const { kpis: k } = await adminOverview()
   const queues = await queueTiles()
-  const tiles: [string, string, string?][] = [
+  const events = await db.auditLog.findMany({
+    include: { actor: true },
+    orderBy: { createdAt: 'desc' },
+    take: 5,
+  })
+  const kpis: [string, string | null, string, string, boolean?][] = [
+    [
+      'India revenue (month)',
+      'INR · 18% GST',
+      formatMoney(k.revenueInr, 'INR'),
+      `${k.hires30} hires in 30 days`,
+    ],
+    ['UAE revenue (month)', 'AED · 5% VAT', formatMoney(k.revenueAed, 'AED'), `${k.openRoles} open roles`],
+    [
+      'Match acceptance (7d)',
+      null,
+      k.acceptance === null ? '-' : `${k.acceptance}%`,
+      k.responseHours === null ? 'No responses yet' : `Median response ${Math.round(k.responseHours)} h`,
+      true,
+    ],
+    ['Match requests (7d)', null, String(k.req7), delta(k.reqDelta)],
+  ]
+  const health: [string, string, string][] = [
+    ['Verified companies', String(k.verified), 'Across India and UAE'],
     ['Published candidates', String(k.published), delta(k.publishedDelta)],
-    ['Verified companies', String(k.verified)],
-    ['Open roles', String(k.openRoles)],
-    ['Match requests (7 days)', String(k.req7), delta(k.reqDelta)],
-    ['Acceptance rate (7 days)', k.acceptance === null ? '-' : `${k.acceptance}%`],
-    ['Median candidate response', k.responseHours === null ? '-' : `${Math.round(k.responseHours)} h`],
-    ['Hires (30 days)', String(k.hires30)],
-    ['Revenue this month, INR', formatMoney(k.revenueInr, 'INR')],
-    ['Revenue this month, AED', formatMoney(k.revenueAed, 'AED')],
+    ['Open roles', String(k.openRoles), 'Live in recruiter decks'],
+    ['Hires (30 days)', String(k.hires30), 'Recorded by recruiters'],
   ]
   return (
-    <div className="space-y-8">
-      <PageHeader title="MIYO desk" kicker="Overview" />
-      <section>
-        <h2 className="mb-3 font-headline text-headline-md text-primary">Queues</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {queues.map((q) => (
-            <li key={q.key}>
-              <Link
-                href={q.href}
-                className="block rounded-md border border-outline bg-surface-card p-4 hover:border-navy-300"
-                data-testid={`queue-${q.key}`}
-              >
-                <p className="text-body-sm text-text-secondary">{q.label}</p>
-                <p
-                  className={cn('mt-1 font-mono text-headline-md', q.n ? 'text-on-surface' : 'text-success')}
-                >
-                  {q.n ? q.n : '0 · clear'}
-                </p>
-                {q.n > 0 && q.age !== null && (
-                  <p className="text-body-sm text-text-secondary">Oldest {relativeAge(q.age)}</p>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section>
-        <h2 className="mb-3 font-headline text-headline-md text-primary">Numbers</h2>
-        <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {tiles.map(([label, value, sub]) => (
-            <div key={label} className="rounded-md border border-outline bg-surface-card p-4">
-              <dt className="text-body-sm text-text-secondary">{label}</dt>
-              <dd className="mt-1 font-mono text-mono-lg text-on-surface">{value}</dd>
-              {sub && <dd className="text-body-sm text-text-secondary">{sub}</dd>}
+    <div className="flex flex-col gap-2xl">
+      <header className="flex flex-col justify-between gap-lg border-b border-outline pb-xl md:flex-row md:items-end">
+        <div>
+          <h1 className="font-headline text-headline-lg text-primary">Operational command centre</h1>
+          <p className="mt-xs text-body-md text-text-secondary">
+            Review queues, market revenue and SLA health across India and UAE.
+          </p>
+        </div>
+        <div className="flex gap-md">
+          <Link href="/admin/analytics">
+            <Button variant="secondary">View analytics</Button>
+          </Link>
+          <Link href="/admin/verification">
+            <Button>Open verification queue</Button>
+          </Link>
+        </div>
+      </header>
+
+      <section className="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map(([label, tag, value, sub, good]) => (
+          <div key={label} className={cn(card, 'flex flex-col gap-sm p-lg')}>
+            <div className="flex items-start justify-between gap-sm">
+              <p className="text-label-md text-text-secondary">{label}</p>
+              {tag && (
+                <span className="rounded-sm bg-surface-container px-sm py-[2px] font-mono text-mono-sm text-text-secondary">
+                  {tag}
+                </span>
+              )}
             </div>
-          ))}
-        </dl>
+            <p className={cn('font-mono text-mono-lg', good ? 'text-success' : 'text-primary')}>{value}</p>
+            <p className="text-body-sm text-text-secondary">{sub}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="overflow-hidden rounded-md border border-outline bg-surface-card">
+        <div className="flex items-center justify-between border-b border-outline px-xl py-lg">
+          <div>
+            <h2 className="font-headline text-headline-md text-primary">Urgent operational queues</h2>
+            <p className="text-body-sm text-text-secondary">Pending items and oldest case age</p>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead className="bg-surface-container">
+              <tr className="text-label-sm uppercase tracking-wider text-text-secondary">
+                <th className="px-xl py-md font-semibold">Queue</th>
+                <th className="px-md py-md font-semibold">Pending</th>
+                <th className="px-md py-md font-semibold">Oldest case age</th>
+                <th className="px-md py-md font-semibold">Status</th>
+                <th className="px-xl py-md text-right font-semibold">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {queues.map((q) => (
+                <tr key={q.key} className="border-t border-outline text-body-sm">
+                  <td className="px-xl py-md font-semibold text-on-surface">{q.label}</td>
+                  <td className="px-md py-md font-mono text-mono-md" data-testid={`queue-${q.key}`}>
+                    {q.n}
+                  </td>
+                  <td className="px-md py-md font-mono text-mono-md text-text-secondary">
+                    {q.n > 0 && q.age !== null ? relativeAge(q.age) : '-'}
+                  </td>
+                  <td className="px-md py-md">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-xs rounded-sm px-sm py-[2px] text-label-sm',
+                        q.n
+                          ? 'bg-warning-container text-on-warning-container'
+                          : 'bg-success-container text-on-success-container',
+                      )}
+                    >
+                      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+                      {q.n ? 'Needs review' : 'Clear'}
+                    </span>
+                  </td>
+                  <td className="px-xl py-md text-right">
+                    <Link href={q.href} className="text-label-md font-semibold text-primary hover:underline">
+                      Open queue
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="grid gap-xl lg:grid-cols-2">
+        <div className={card}>
+          <div className="mb-lg flex items-center justify-between">
+            <h2 className="font-headline text-title-lg text-primary">Recent audit events</h2>
+            <Link href="/admin/audit" className="text-label-md font-semibold text-primary hover:underline">
+              Full audit log
+            </Link>
+          </div>
+          {events.length ? (
+            <ul className="flex flex-col divide-y divide-outline">
+              {events.map((e) => (
+                <li key={e.id} className="flex items-start justify-between gap-md py-md first:pt-0">
+                  <div>
+                    <p className="text-body-sm font-semibold text-on-surface">{e.action}</p>
+                    <p className="text-body-sm text-text-secondary">
+                      {e.targetType} · by {e.actor.fullName}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-mono-sm text-text-secondary">
+                    {formatTime(e.createdAt)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-body-sm text-text-secondary">No audit events yet.</p>
+          )}
+        </div>
+        <div className={card}>
+          <div className="mb-lg flex items-center justify-between">
+            <h2 className="font-headline text-title-lg text-primary">Market health snapshot</h2>
+            <span className="text-label-sm uppercase tracking-wider text-text-secondary">
+              India &amp; UAE
+            </span>
+          </div>
+          <dl className="grid grid-cols-2 gap-lg">
+            {health.map(([label, value, sub]) => (
+              <div key={label} className="rounded border border-outline bg-surface p-lg">
+                <dt className="text-label-md text-text-secondary">{label}</dt>
+                <dd className="mt-xs font-mono text-mono-lg text-primary">{value}</dd>
+                <dd className="text-body-sm text-text-secondary">{sub}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     </div>
   )

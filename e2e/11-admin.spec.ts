@@ -5,7 +5,7 @@ test.beforeAll(async ({ request }) => resetDb(request))
 test.beforeEach(async ({}, ti) => test.skip(isMobile(ti), 'Admin console runs on desktop only'))
 
 const PAGES: [string, string, string][] = [
-  ['/admin', 'MIYO desk', '01-home'],
+  ['/admin', 'Operational command centre', '01-home'],
   ['/admin/analytics', 'Analytics', '02-analytics'],
   ['/admin/pitches', 'Pitches to review', '03-pitches'],
   ['/admin/verification', 'Company verification', '04-verification'],
