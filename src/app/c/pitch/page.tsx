@@ -27,11 +27,10 @@ export default async function PitchPage() {
   }
   const lock = await pitchLock(profile.id)
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-lg">
       <div>
-        <p className="text-label-sm tracking-wider uppercase text-text-secondary">60-second pitch</p>
-        <h1 className="font-headline text-headline-lg-mobile text-primary">Record your pitch</h1>
-        <p className="mt-2 text-body-md text-on-surface">
+        <h1 className="sr-only">Record your pitch</h1>
+        <p className="text-body-sm text-text-secondary">
           Three prompts, 20 seconds each. You can retake any prompt before you move on.
         </p>
       </div>

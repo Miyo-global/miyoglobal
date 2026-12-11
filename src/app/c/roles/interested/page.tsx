@@ -19,8 +19,8 @@ export default async function Interested() {
     orderBy: { updatedAt: 'desc' },
   })
   return (
-    <div className="space-y-4">
-      <h1 className="font-headline text-headline-lg-mobile text-primary">Roles you are interested in</h1>
+    <div className="flex flex-col gap-lg">
+      <h1 className="sr-only">Roles you are interested in</h1>
       {rows.length ? (
         <ul className="space-y-3">
           {rows.map((s) => (

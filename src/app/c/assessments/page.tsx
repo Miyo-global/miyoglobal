@@ -66,8 +66,8 @@ export default async function Assessments() {
     </li>
   )
   return (
-    <div className="space-y-4">
-      <h1 className="font-headline text-headline-lg-mobile text-primary">Assessments</h1>
+    <div className="flex flex-col gap-lg">
+      <h1 className="sr-only">Skill assessments</h1>
       <p className="text-body-md text-on-surface">
         Scored by AI from your answers. A MIYO recruiter can review it. Companies see a score only if you
         choose to show it.
