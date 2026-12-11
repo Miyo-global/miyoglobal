@@ -132,3 +132,36 @@ export function SideNav({
     </>
   )
 }
+
+/** Sidebar for laptop and desktop only (lg and up); phones keep their own header and tab bar. */
+export function DesktopSideNav({
+  groups,
+  home,
+  title = 'MIYO Global',
+  subtitle,
+  footer,
+}: {
+  groups: NavGroup[]
+  home: string
+  title?: string
+  subtitle?: React.ReactNode
+  footer?: { name: string; detail?: React.ReactNode }
+}) {
+  const pathname = usePathname()
+  return (
+    <aside className="on-navy hidden w-64 shrink-0 border-r border-secondary-navy bg-primary text-on-primary lg:block">
+      <div className="sticky top-0 flex max-h-screen flex-col overflow-y-auto">
+        <div className="flex flex-col gap-xl p-lg">
+          <Wordmark href={home} light title={title} subtitle={subtitle} />
+          <Items groups={groups} pathname={pathname} />
+        </div>
+        {footer && (
+          <div className="border-t border-secondary-navy p-lg text-label-sm">
+            <div className="font-medium text-on-primary">{footer.name}</div>
+            {footer.detail && <div className="text-outline-strong">{footer.detail}</div>}
+          </div>
+        )}
+      </div>
+    </aside>
+  )
+}
