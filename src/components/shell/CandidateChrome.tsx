@@ -43,7 +43,7 @@ export function CandidateHeader({ unread }: { unread: number }) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 flex h-[60px] items-center border-b border-outline bg-surface px-lg',
+        'sticky top-0 z-30 flex h-[60px] items-center border-b border-outline bg-surface px-lg lg:px-2xl',
         h.back && !h.action ? 'gap-md' : 'justify-between',
       )}
     >
@@ -56,7 +56,7 @@ export function CandidateHeader({ unread }: { unread: number }) {
         </>
       ) : (
         <div className="flex items-center gap-sm">
-          <Logo className="h-7" />
+          <Logo className="h-7 lg:hidden" />
           <span className="font-headline text-title-md text-primary">{h.title}</span>
         </div>
       )}
@@ -108,7 +108,7 @@ export function CandidateTabBar({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline bg-surface-card pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <div className="mx-auto grid h-[68px] max-w-candidate grid-cols-4">
         {items.map((it) => {
@@ -137,5 +137,29 @@ export function CandidateTabBar({ items }: { items: NavItem[] }) {
         })}
       </div>
     </nav>
+  )
+}
+
+/** Card-sized screens (decks, recorder, timed assessments) stay narrow on laptops; the rest use the full content width. */
+function isNarrow(path: string) {
+  return (
+    /^\/c\/(roles|pitch)(\/|$)/.test(path) ||
+    /^\/c\/profile\/preview$/.test(path) ||
+    /^\/c\/assessments\/[^/]+\/(start|exam|interview|result)$/.test(path)
+  )
+}
+
+export function CandidateMain({ children }: { children: React.ReactNode }) {
+  const narrow = isNarrow(usePathname())
+  return (
+    <main
+      id="main"
+      className={cn(
+        'mx-auto flex w-full flex-1 flex-col gap-lg px-lg py-xl lg:px-2xl lg:py-2xl',
+        narrow ? 'lg:max-w-[720px]' : 'lg:max-w-content',
+      )}
+    >
+      {children}
+    </main>
   )
 }
