@@ -1,4 +1,4 @@
-import { copyFile, mkdir, rm } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -12,7 +12,7 @@ import { CANDIDATES, ADMINS, RECRUITERS } from './people'
 import { COMPANIES, PLANS, ROLES, SKILLS, slugify } from './catalog'
 import { EXAM_BANK, INTERVIEW_BANK } from './questions'
 import { SETTING_DEFAULTS } from '../settings'
-import { STORAGE_ROOT } from '../adapters/storage'
+import { STORAGE_KIND, STORAGE_ROOT, contentTypeFor } from '../adapters/storage'
 import { DEV_ATS_KEY } from '../adapters/ats'
 
 export const RNG_SEED = 20261210
@@ -38,6 +38,7 @@ function atLocal(T: Date, days: number, hh: number, mm: number, offsetMs: number
 }
 
 const TABLES = [
+  'mediaObject',
   'outboundWebhook',
   'auditLog',
   'event',
@@ -77,6 +78,18 @@ const TABLES = [
   'user',
   'setting',
 ] as const
+
+/** Copies a bundled sample file into storage: the local folder, or the MediaObject table on hosted beta. */
+async function putSeedMedia(db: PrismaClient, file: string, key: string) {
+  const src = path.join(process.cwd(), 'public', 'seed-media', file)
+  if (STORAGE_KIND === 'database') {
+    const data = new Uint8Array(await readFile(src))
+    await db.mediaObject.create({ data: { key, contentType: contentTypeFor(key), data } })
+    return
+  }
+  await mkdir(path.dirname(path.join(STORAGE_ROOT, key)), { recursive: true })
+  await copyFile(src, path.join(STORAGE_ROOT, key))
+}
 
 export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean } = {}) {
   const T = opts.now ?? new Date()
@@ -413,16 +426,8 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
     if (hasMedia) {
       videoKey = `pitches/${p.id}/v1.mp4`
       posterKey = `posters/${p.id}/v1.jpg`
-      await mkdir(path.join(STORAGE_ROOT, 'pitches', p.id), { recursive: true })
-      await mkdir(path.join(STORAGE_ROOT, 'posters', p.id), { recursive: true })
-      await copyFile(
-        path.join(process.cwd(), 'public', 'seed-media', `${c.seedKey}.mp4`),
-        path.join(STORAGE_ROOT, videoKey),
-      )
-      await copyFile(
-        path.join(process.cwd(), 'public', 'seed-media', `${c.seedKey}.jpg`),
-        path.join(STORAGE_ROOT, posterKey),
-      )
+      await putSeedMedia(db, `${c.seedKey}.mp4`, videoKey)
+      await putSeedMedia(db, `${c.seedKey}.jpg`, posterKey)
     }
     const transcript = c.transcript.join(' ')
     await db.pitch.create({

@@ -2,7 +2,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pick } from '../select'
-import { BUNDLE_ROOT, DATA_ROOT } from '../../runtime'
+import { BUNDLE_ROOT, DATA_ROOT, SHARED_DB } from '../../runtime'
+import { db } from '../../db'
 
 export interface Storage {
   putObject(key: string, data: Buffer, contentType: string): Promise<void>
@@ -78,7 +79,33 @@ const local: Storage = {
   },
 }
 
-export const storage: Storage = pick('storage', 'STORAGE_PROVIDER', local, {
+/** Keeps objects in the MediaObject table so every server instance sees the same uploads. */
+const database: Storage = {
+  async putObject(key, data, contentType) {
+    const bytes = new Uint8Array(data)
+    await db.mediaObject.upsert({
+      where: { key },
+      create: { key, contentType, data: bytes },
+      update: { contentType, data: bytes },
+    })
+  },
+  async getObject(key) {
+    const row = await db.mediaObject.findUnique({ where: { key }, select: { data: true } })
+    return row ? Buffer.from(row.data) : null
+  },
+  async exists(key) {
+    return (await db.mediaObject.count({ where: { key } })) > 0
+  },
+  getSignedUrl: local.getSignedUrl,
+  async delete(key) {
+    await db.mediaObject.deleteMany({ where: { key } })
+  },
+}
+
+export const STORAGE_KIND: 'database' | 'local' =
+  SHARED_DB || process.env.STORAGE_PROVIDER === 'database' ? 'database' : 'local'
+
+export const storage: Storage = STORAGE_KIND === 'database' ? database : pick('storage', 'STORAGE_PROVIDER', local, {
   r2: { keyVar: 'S3_ACCESS_KEY_ID' },
   s3: { keyVar: 'S3_ACCESS_KEY_ID' },
 })

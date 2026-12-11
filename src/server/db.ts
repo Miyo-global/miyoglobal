@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-import { serverlessDatabaseUrl } from './runtime'
+import { SHARED_DB, serverlessDatabaseUrl } from './runtime'
 
 const g = globalThis as unknown as { prisma?: PrismaClient }
 const datasourceUrl = serverlessDatabaseUrl()
@@ -18,4 +18,18 @@ export function json<T>(v: unknown, fallback: T): T {
     }
   }
   return v as T
+}
+
+/** Case-insensitive "contains" filter: SQLite matches ASCII case-insensitively already; Postgres needs mode. */
+export function ci(q: string) {
+  return (SHARED_DB ? { contains: q, mode: 'insensitive' } : { contains: q }) as { contains: string }
+}
+
+/**
+ * Locks one row until the surrounding transaction ends (Postgres). SQLite already runs one write
+ * transaction at a time, so there it is a no-op.
+ */
+export async function lockRow(tx: Tx, table: 'Company', id: string) {
+  if (!SHARED_DB) return
+  if (table === 'Company') await tx.$queryRaw`SELECT id FROM "Company" WHERE id = ${id} FOR UPDATE`
 }
