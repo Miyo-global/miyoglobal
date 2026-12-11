@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Logo } from '@/components/shell/Wordmark'
 import { useState } from 'react'
 import { Bookmark, Inbox, X } from '@/components/icons'
@@ -117,12 +118,12 @@ function Inner({ serverNow }: { serverNow: string }) {
             </p>
           </div>
         </div>
-        <a
+        <Link
           href="/"
           className="inline-flex min-h-[32px] items-center rounded border border-outline bg-surface-card px-md text-label-md font-semibold text-primary"
         >
           Back to landing
-        </a>
+        </Link>
       </header>
 
       <Section title="Type">
