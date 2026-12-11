@@ -19,23 +19,22 @@ export function ChatBubble({
 }) {
   return (
     <div className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}>
-      {sender && <span className="mb-1 text-label-md text-text-secondary">{sender}</span>}
       <div
         className={cn(
-          'max-w-[85%] whitespace-pre-wrap break-words rounded-md px-3 py-2 text-body-md sm:max-w-[70%]',
-          mine
-            ? 'rounded-br-sm bg-primary text-on-primary'
-            : 'rounded-bl-sm border border-outline bg-surface-card text-on-surface',
+          'max-w-[85%] whitespace-pre-wrap break-words rounded-md border bg-surface-card p-md sm:max-w-[75%]',
+          mine ? 'border-outline-strong' : 'border-outline',
         )}
       >
-        {children}
+        <div className="mb-xs text-label-sm text-text-secondary">
+          {sender ?? (mine ? 'You' : '')}
+          {(sender || mine) && ' · '}
+          <span className="font-mono">{time}</span>
+          {mine && seen ? ` · Seen ${seen}` : ''}
+        </div>
+        <div className="text-body-sm text-on-surface">{children}</div>
       </div>
-      <span className="mt-1 font-mono text-[12px] text-text-secondary">
-        {time}
-        {mine && seen ? ` · Seen ${seen}` : ''}
-      </span>
       {failed && (
-        <button onClick={onRetry} className="mt-1 text-body-sm text-danger underline">
+        <button onClick={onRetry} className="mt-xs text-body-sm text-danger underline">
           Not sent. Tap to retry.
         </button>
       )}
@@ -44,5 +43,5 @@ export function ChatBubble({
 }
 
 export function SystemLine({ children }: { children: React.ReactNode }) {
-  return <p className="mx-auto max-w-md py-1 text-center text-body-sm text-text-secondary">{children}</p>
+  return <p className="mx-auto max-w-md py-xs text-center text-label-sm text-text-secondary">{children}</p>
 }
