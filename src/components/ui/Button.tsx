@@ -6,22 +6,22 @@ export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'dang
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-navy-900 text-white hover:bg-navy-800 border border-navy-900',
-  accent: 'bg-gold-500 text-navy-900 hover:bg-gold-600 border border-gold-500 hover:border-gold-600',
-  secondary: 'bg-white text-navy-900 border border-stone-300 hover:bg-stone-100',
-  ghost: 'bg-transparent text-navy-900 border border-transparent hover:bg-stone-100',
-  danger: 'bg-white text-danger border border-danger-border hover:bg-danger-bg',
-  'danger-solid': 'bg-danger text-white border border-danger hover:opacity-90',
+  primary: 'bg-primary text-on-primary hover:bg-secondary-navy border border-primary',
+  accent: 'bg-brand-gold text-on-brand-gold hover:bg-gold-600 border border-brand-gold',
+  secondary: 'bg-surface-card text-on-surface border border-outline hover:bg-surface-container',
+  ghost: 'bg-transparent text-primary border border-transparent hover:bg-surface-container',
+  danger: 'bg-surface-card text-danger border border-danger-container hover:bg-danger-container',
+  'danger-solid': 'bg-danger text-on-danger border border-danger hover:opacity-90',
 }
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-body-sm',
-  md: 'h-10 px-4 text-body-sm',
-  lg: 'h-12 px-5 text-body',
+  sm: 'min-h-[36px] px-md py-xs text-label-md',
+  md: 'min-h-[40px] px-lg py-sm text-label-lg',
+  lg: 'min-h-[48px] px-xl py-md text-label-lg',
 }
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra?: string) {
   return cn(
-    'inline-flex select-none items-center justify-center gap-2 rounded-md font-medium transition-colors duration-fast ease-standard',
+    'inline-flex select-none items-center justify-center gap-sm rounded font-medium transition-colors duration-state-change ease-state-change',
     'disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40',
     VARIANT[variant],
     SIZE[size],
@@ -84,7 +84,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       {btn}
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-max max-w-[260px] -translate-x-1/2 rounded-md bg-navy-900 px-3 py-2 text-body-sm text-white opacity-0 shadow-2 transition-opacity duration-fast group-hover:opacity-100 group-focus:opacity-100"
+        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-max max-w-[260px] -translate-x-1/2 rounded bg-primary px-md py-sm text-body-sm text-on-primary opacity-0 shadow-2 transition-opacity duration-fast group-hover:opacity-100 group-focus:opacity-100"
       >
         {disabledReason}
       </span>
