@@ -62,7 +62,9 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
   }[]
   return (
     <div>
-      <PageHeader title="Shortlist" />
+      <PageHeader title={`Shortlisted candidates (${rows.length})`}>
+        Shortlisting is free. A match request uses 1 unlock.
+      </PageHeader>
       <Toolbar count={`${rows.length} shortlisted`}>
         <FilterChip href="/r/shortlist" active={!sp.role}>
           All roles
@@ -83,9 +85,7 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
             <Th num>Notice</Th>
             <Th>Shortlisted by</Th>
             <Th>Date</Th>
-            <Th>
-              <span className="sr-only">Actions</span>
-            </Th>
+            <Th className="text-right">Actions</Th>
           </tr>
         </thead>
         <tbody>
@@ -101,7 +101,9 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
                 <span className="block text-body-sm text-text-secondary">{card.title}</span>
               </Td>
               <Td>{role.title}</Td>
-              <Td num>{card.fit.total}</Td>
+              <Td num className="text-success">
+                {card.fit.total}%
+              </Td>
               <Td>
                 <PayBandChip band={card.fit.band} />
               </Td>
@@ -109,21 +111,17 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
               <Td>{users[s.actorUserId] ?? ''}</Td>
               <Td>{formatDate(s.updatedAt)}</Td>
               <Td>
-                <div className="flex gap-1">
-                  {role.status === 'OPEN' && (
-                    <LinkButton
-                      href={`/r/deck/${role.id}?confirm=${card.candidateId}`}
-                      size="sm"
-                      variant="ghost"
-                    >
-                      Request match
-                    </LinkButton>
-                  )}
+                <div className="flex justify-end gap-xs">
                   <ShortlistActions
                     roleId={role.id}
                     candidateId={card.candidateId}
                     canShare={!!ctx.features.shareLinks}
                   />
+                  {role.status === 'OPEN' && (
+                    <LinkButton href={`/r/deck/${role.id}?confirm=${card.candidateId}`} size="sm">
+                      Request match
+                    </LinkButton>
+                  )}
                 </div>
               </Td>
             </Tr>

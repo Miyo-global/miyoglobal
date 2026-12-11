@@ -29,7 +29,7 @@ export function ShortlistActions({
       {canShare && (
         <Button
           size="sm"
-          variant="ghost"
+          variant="secondary"
           onClick={async () => {
             const r = await api<{ url: string }>(`/api/roles/${roleId}/share-links`, {
               json: { candidateId },
