@@ -73,35 +73,59 @@ export default async function CandidateHome() {
   const admin = latest?.reviewedById ? await db.user.findUnique({ where: { id: latest.reviewedById } }) : null
   const reviewer = admin?.fullName.split(' ')[0] ?? 'The MIYO desk'
 
+  const pitchLabel = !latest
+    ? 'Not recorded'
+    : latest.status === 'PUBLISHED' || (latest.status === 'ARCHIVED' && live)
+      ? 'Published'
+      : latest.status === 'SUBMITTED'
+        ? 'In review'
+        : latest.status === 'CHANGES_REQUESTED'
+          ? 'Retake requested'
+          : latest.status === 'APPROVED'
+            ? 'Approved'
+            : latest.status === 'REJECTED'
+              ? 'Not approved'
+              : 'Draft'
+  const tile = 'flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg'
   return (
-    <div className="space-y-4">
-      <h1 className="font-headline text-headline-lg-mobile text-primary">Hello {profile.firstName}</h1>
+    <div className="flex flex-col gap-lg">
+      <h1 className="sr-only">Home</h1>
 
-      {(requests.length > 0 || unreadThreads.length > 0) && (
-        <Card className="border-brand-gold">
-          <Overline>Action needed</Overline>
-          <ul className="mt-3 space-y-3">
-            {requests.map((m) => (
-              <li key={m.id} className="flex items-start gap-3">
-                <CompanyMark text={m.company.logoMonogram} size={36} />
-                <div className="min-w-0 flex-1">
-                  <Link href={`/c/matches/${m.id}`} className="font-semibold text-on-surface hover:underline">
-                    {m.company.displayName} wants to talk about {m.role.title}
-                  </Link>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <TrustBadge tier={m.company.trustTier} />
-                    <TimerChip
-                      deadline={m.respondBy.toISOString()}
-                      serverNow={t.toISOString()}
-                      suffix=" to reply"
-                    />
-                  </div>
-                  <p className="mt-1 text-body-sm text-text-secondary">
-                    Accept by {formatDateTime(m.respondBy, zone)} to share your name and contact.
-                  </p>
-                </div>
-              </li>
-            ))}
+      {requests.map((m) => (
+        <section key={m.id} className="rounded-md border-2 border-brand-gold bg-surface-card p-lg">
+          <div className="flex items-center justify-between gap-sm">
+            <span className="rounded-sm bg-gold-container px-sm py-[2px] text-label-sm font-semibold text-on-gold-container">
+              Action needed · Match request
+            </span>
+            <TimerChip deadline={m.respondBy.toISOString()} serverNow={t.toISOString()} suffix=" left" />
+          </div>
+          <div className="mt-md flex items-start gap-md">
+            <CompanyMark text={m.company.logoMonogram} size={36} />
+            <div className="min-w-0 flex-1">
+              <h2 className="font-title text-title-lg font-semibold text-primary">
+                {m.company.displayName} wants to match
+              </h2>
+              <p className="text-body-sm text-text-secondary">{m.role.title}</p>
+              <div className="mt-xs">
+                <TrustBadge tier={m.company.trustTier} />
+              </div>
+            </div>
+          </div>
+          <p className="mt-md rounded bg-surface p-md text-body-sm text-on-surface">
+            Accept by {formatDateTime(m.respondBy, zone)} to share your name and contact.
+          </p>
+          <div className="mt-md">
+            <LinkButton href={`/c/matches/${m.id}`} variant="primary" full>
+              Review &amp; accept
+            </LinkButton>
+          </div>
+        </section>
+      ))}
+
+      {unreadThreads.length > 0 && (
+        <Card className="p-lg sm:p-lg">
+          <Overline>New messages</Overline>
+          <ul className="mt-sm flex flex-col gap-sm">
             {unreadThreads.map((m) => (
               <li key={m.id}>
                 <Link href={`/c/matches/${m.id}`} className="text-body-md text-primary underline">
@@ -113,9 +137,35 @@ export default async function CandidateHome() {
         </Card>
       )}
 
+      <div className="grid grid-cols-2 gap-md">
+        <Link href={latest ? '/c/pitch/preview' : '/c/pitch'} className={tile}>
+          <span className="text-label-md text-text-secondary">60s pitch</span>
+          <span className="font-title text-title-lg font-semibold text-primary">{pitchLabel}</span>
+          <span className="text-label-sm text-success">
+            {live ? 'Live in company decks' : 'Companies see it first'}
+          </span>
+        </Link>
+        <Link href="/c/profile" className={tile}>
+          <span className="text-label-md text-text-secondary">Profile strength</span>
+          <span className="font-mono text-mono-lg text-primary">{score}%</span>
+          <span className="text-label-sm text-success">{next ? 'Next step below' : 'Complete'}</span>
+        </Link>
+      </div>
+      <div className="sr-only">
+        <Meter value={score} label="Profile strength" />
+      </div>
+      {next && (
+        <p className="-mt-sm text-body-sm text-text-secondary">
+          {next}{' '}
+          <Link href="/c/profile" className="text-primary underline">
+            Edit profile
+          </Link>
+        </p>
+      )}
+
       {!latest ? (
-        <Card>
-          <h2 className="font-headline text-headline-md text-primary">Your pitch</h2>
+        <Card className="p-lg sm:p-lg">
+          <h2 className="font-title text-title-lg font-semibold text-primary">Your pitch</h2>
           <p className="mt-2 text-body-md text-on-surface">
             Record your 60-second pitch. Companies see it before your name.
           </p>
@@ -125,10 +175,10 @@ export default async function CandidateHome() {
             </LinkButton>
           </div>
         </Card>
-      ) : (
-        <Card>
+      ) : latest.status === 'PUBLISHED' || latest.status === 'ARCHIVED' ? null : (
+        <Card className="p-lg sm:p-lg">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="font-headline text-headline-md text-primary">Your pitch</h2>
+            <h2 className="font-title text-title-lg font-semibold text-primary">Your pitch</h2>
             <PitchChip status={latest.status} />
           </div>
           <div className="mt-3 flex gap-4">
@@ -202,62 +252,59 @@ export default async function CandidateHome() {
         </Card>
       )}
 
-      <Card>
+      <Card className="p-lg sm:p-lg">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-headline text-headline-md text-primary">Profile strength</h2>
-          <span className="font-mono text-title-md text-on-surface">{score}%</span>
+          <h2 className="font-title text-title-lg font-semibold text-primary">Skill assessments</h2>
+          <Link href="/c/assessments" className="text-label-md text-primary underline">
+            View all
+          </Link>
         </div>
-        <div className="mt-3">
-          <Meter value={score} label="Profile strength" />
-        </div>
-        {next && (
-          <p className="mt-3 text-body-sm text-on-surface">
-            {next}{' '}
-            <Link href="/c/profile" className="text-primary underline">
-              Edit profile
-            </Link>
-          </p>
-        )}
-      </Card>
-
-      <Card>
-        <h2 className="font-headline text-headline-md text-primary">Prove a skill</h2>
         {unverifiedExams.length ? (
-          <p className="mt-2 text-body-md text-on-surface">
-            {unverifiedExams.map((e) => e.skill.name).join(', ')}{' '}
-            {unverifiedExams.length === 1 ? 'has' : 'have'} a 20-minute exam. A score of 70 or more adds a
-            verified badge to your card.
-          </p>
+          <ul className="mt-md flex flex-col divide-y divide-outline">
+            {unverifiedExams.map((e) => (
+              <li key={e.id} className="flex items-center justify-between gap-md py-sm">
+                <span className="text-label-lg text-on-surface">{e.skill.name} exam</span>
+                <span className="font-mono text-mono-sm text-text-secondary">20 min</span>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <p className="mt-2 text-body-md text-on-surface">
+          <p className="mt-sm text-body-sm text-on-surface">
             Take the AI interview for your title. Companies read the score card in 30 seconds.
           </p>
         )}
-        <div className="mt-4">
+        <div className="mt-md">
           <LinkButton href="/c/assessments" variant="secondary" full>
             See exams and the AI interview
           </LinkButton>
         </div>
       </Card>
 
-      <Card>
-        <h2 className="font-headline text-headline-md text-primary">Roles for you</h2>
+      <section className="flex flex-col gap-md">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-title text-title-lg font-semibold text-primary">Roles for you</h2>
+          {profile.visibility === 'PUBLISHED' && (
+            <Link href="/c/roles" className="text-label-md text-primary underline">
+              Open deck ({deck.length})
+            </Link>
+          )}
+        </div>
         {profile.visibility === 'PUBLISHED' ? (
-          <>
-            <p className="mt-2 text-body-md text-on-surface">
+          <Card className="p-lg sm:p-lg">
+            <p className="text-body-md text-on-surface">
               <span className="font-mono">{deck.length}</span> {deck.length === 1 ? 'role fits' : 'roles fit'}{' '}
               your profile today.
             </p>
-            <div className="mt-4">
+            <div className="mt-md">
               <LinkButton href="/c/roles" variant="secondary" full>
                 Open roles for you
               </LinkButton>
             </div>
-          </>
+          </Card>
         ) : (
-          <p className="mt-2 text-body-md text-on-surface">Roles appear here once your pitch is published.</p>
+          <p className="text-body-sm text-on-surface">Roles appear here once your pitch is published.</p>
         )}
-      </Card>
+      </section>
     </div>
   )
 }
