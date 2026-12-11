@@ -19,14 +19,14 @@ export function NotesCard({
   const [body, setBody] = useState('')
   const toast = useToast()
   return (
-    <Card>
-      <h2 className="text-title-md text-on-surface">Private notes</h2>
-      <p className="text-body-sm text-text-secondary">Only your company sees these.</p>
+    <div className="flex flex-col gap-xs">
+      <h3 className="text-label-md font-semibold text-primary">Recruiter-only notes</h3>
+      <p className="text-label-sm text-text-secondary">Only your company sees these.</p>
       <ul className="mt-2 space-y-2 text-body-sm">
         {list.map((n) => (
           <li key={n.id}>
             <p className="text-on-surface">{n.body}</p>
-            <p className="font-mono text-[12px] text-text-secondary">
+            <p className="font-mono text-mono-sm text-text-secondary">
               {n.author} · {formatDateTime(n.at)}
             </p>
           </li>
@@ -49,7 +49,7 @@ export function NotesCard({
       >
         Save note
       </Button>
-    </Card>
+    </div>
   )
 }
 
