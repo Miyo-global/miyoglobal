@@ -28,7 +28,7 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
   const back = (
     <Link
       href={m.status === 'REQUESTED' ? '/c/matches' : '/c/matches?tab=active'}
-      className="mb-3 inline-flex h-11 items-center gap-1 text-body-sm text-navy-600"
+      className="mb-3 inline-flex h-11 items-center gap-1 text-body-sm text-primary"
     >
       <ArrowLeft size={16} strokeWidth={1.5} /> Matches
     </Link>
@@ -43,16 +43,16 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
     return (
       <div className="space-y-4">
         {back}
-        <Card className="border-gold-300">
+        <Card className="border-brand-gold">
           <Overline>Match request</Overline>
           <div className="mt-3 flex items-start gap-3">
             <CompanyMark text={m.company.logoMonogram} />
             <div className="min-w-0">
-              <p className="font-semibold text-ink">{m.company.displayName}</p>
+              <p className="font-semibold text-on-surface">{m.company.displayName}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <TrustBadge tier={m.company.trustTier} tooltip={d.tierTooltip} />
                 <span
-                  className="text-body-sm text-stone-600"
+                  className="text-body-sm text-text-secondary"
                   title="Share of matches where this company replied within 48 hours, last 90 days."
                 >
                   Reliability{' '}
@@ -63,7 +63,7 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
               </div>
             </div>
           </div>
-          <p className="mt-4 text-body text-stone-800">
+          <p className="mt-4 text-body-md text-on-surface">
             {m.company.displayName} wants to talk about {m.role.title},{' '}
             {payRangeFor(
               changed ? { ...role, payMinMinor: snap.payMinMinor!, payMaxMinor: snap.payMaxMinor! } : role,
@@ -72,12 +72,12 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
             your name and contact.
           </p>
           {changed && (
-            <p className="mt-1 text-body-sm text-stone-600">
+            <p className="mt-1 text-body-sm text-text-secondary">
               Updated band: <span className="font-mono">{payRangeFor(role)}</span>
             </p>
           )}
           {m.note && (
-            <p className="mt-3 border-l-2 border-gold-500 pl-3 text-body text-stone-800">
+            <p className="mt-3 border-l-2 border-brand-gold pl-3 text-body-md text-on-surface">
               &ldquo;{m.note}&rdquo;
             </p>
           )}
@@ -103,10 +103,10 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
         <CompanyMark text={m.company.logoMonogram} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-serif text-h2 text-navy-900">{m.company.displayName}</h1>
+            <h1 className="font-headline text-headline-md text-primary">{m.company.displayName}</h1>
             <TrustBadge tier={m.company.trustTier} tooltip={d.tierTooltip} />
           </div>
-          <p className="text-body-sm text-stone-600">
+          <p className="text-body-sm text-text-secondary">
             {m.role.title} · <span className="font-mono">{m.role.ref}</span> · Reliability{' '}
             <span className="font-mono">
               {m.company.reliabilityScore === null ? 'New' : `${m.company.reliabilityScore}%`}

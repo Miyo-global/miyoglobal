@@ -31,10 +31,10 @@ export function RoleDeckClient({ initial }: { initial: RoleCardView[] }) {
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between">
-        <h1 className="font-serif text-h1-m text-navy-900">
+        <h1 className="font-headline text-headline-lg-mobile text-primary">
           Roles for you · <span className="font-mono">{cards.length}</span>
         </h1>
-        <Link href="/c/roles/interested" className="text-body-sm text-navy-600 underline">
+        <Link href="/c/roles/interested" className="text-body-sm text-primary underline">
           Interested
         </Link>
       </div>
@@ -45,7 +45,7 @@ export function RoleDeckClient({ initial }: { initial: RoleCardView[] }) {
               <div
                 key={c.roleId}
                 aria-hidden
-                className="absolute inset-x-0 top-0 h-full rounded-xl border border-stone-200 bg-white shadow-1"
+                className="absolute inset-x-0 top-0 h-full rounded-xl border border-outline bg-surface-card shadow-1"
                 style={{
                   transform: `translateY(${(i + 1) * 8}px) scale(${i === 0 ? 0.96 : 0.92})`,
                   zIndex: -1 - i,
@@ -61,11 +61,11 @@ export function RoleDeckClient({ initial }: { initial: RoleCardView[] }) {
             />
           </div>
           {top.responsibilities.length > 0 && (
-            <details className="rounded-lg border border-stone-200 bg-white p-4">
-              <summary className="cursor-pointer text-body font-semibold text-ink">
+            <details className="rounded-md border border-outline bg-surface-card p-4">
+              <summary className="cursor-pointer text-body-md font-semibold text-on-surface">
                 What the job involves
               </summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-stone-800">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-on-surface">
                 {[...top.responsibilities, ...top.mustHaves].map((x) => (
                   <li key={x}>{x}</li>
                 ))}

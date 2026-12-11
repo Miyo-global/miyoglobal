@@ -105,8 +105,8 @@ function TextBlock({
   const [v, setV] = useState(value)
   return (
     <Card>
-      <h2 className="text-h3 text-ink">{title}</h2>
-      {!value && <p className="mt-1 text-body-sm text-stone-600">{empty}</p>}
+      <h2 className="text-title-md text-on-surface">{title}</h2>
+      {!value && <p className="mt-1 text-body-sm text-text-secondary">{empty}</p>}
       <Field label={title} error={saver.errors[block]} counter={{ value: v.length, max }} className="mt-3">
         {(p) => (
           <Textarea
@@ -164,8 +164,8 @@ export function ProfileEditor({
       <Card>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="font-serif text-h1-m text-navy-900">{data.name}</h1>
-            <p className="text-body-sm text-stone-600">
+            <h1 className="font-headline text-headline-lg-mobile text-primary">{data.name}</h1>
+            <p className="text-body-sm text-text-secondary">
               Companies see your first name and last initial until you accept a match.
             </p>
           </div>
@@ -173,13 +173,13 @@ export function ProfileEditor({
         </div>
         <div className="mt-4">
           <div className="flex items-baseline justify-between text-body-sm">
-            <span className="text-stone-700">Profile strength</span>
-            <span className="font-mono text-ink">{strength.score}%</span>
+            <span className="text-on-surface">Profile strength</span>
+            <span className="font-mono text-on-surface">{strength.score}%</span>
           </div>
           <div className="mt-1.5">
             <Meter value={strength.score} label="Profile strength" />
           </div>
-          {strength.next && <p className="mt-2 text-body-sm text-stone-700">{strength.next}</p>}
+          {strength.next && <p className="mt-2 text-body-sm text-on-surface">{strength.next}</p>}
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Field
@@ -231,7 +231,7 @@ export function ProfileEditor({
             )}
           </Field>
           <fieldset className="sm:col-span-2">
-            <legend className="text-label text-stone-800">Work modes</legend>
+            <legend className="text-label-md text-on-surface">Work modes</legend>
             <div className="flex flex-wrap gap-x-6">
               {['ONSITE', 'HYBRID', 'REMOTE'].map((m) => (
                 <Checkbox
@@ -278,14 +278,14 @@ export function ProfileEditor({
       </Card>
 
       <Card>
-        <h2 className="text-h3 text-ink">Pitch</h2>
+        <h2 className="text-title-md text-on-surface">Pitch</h2>
         {data.pitch ? (
-          <p className="mt-1 text-body text-stone-700">
+          <p className="mt-1 text-body-md text-on-surface">
             Version status: {data.pitch.status.toLowerCase().replace('_', ' ')} ·{' '}
             <span className="font-mono">{data.pitch.durationSec}s</span>
           </p>
         ) : (
-          <p className="mt-1 text-body text-stone-700">
+          <p className="mt-1 text-body-md text-on-surface">
             Record your 60-second pitch. Companies see it before your name.
           </p>
         )}
@@ -323,23 +323,23 @@ export function ProfileEditor({
 
       <Card>
         <div className="flex items-center justify-between">
-          <h2 className="text-h3 text-ink">Experience</h2>
+          <h2 className="text-title-md text-on-surface">Experience</h2>
           <Button variant="secondary" size="sm" onClick={() => setExpOpen({ kind: 'JOB' })}>
             <Plus size={16} strokeWidth={1.5} /> Add
           </Button>
         </div>
-        <p className="mt-1 text-body-sm text-stone-600">
+        <p className="mt-1 text-body-sm text-text-secondary">
           Employer names stay hidden until a match. Companies see your descriptor instead.
         </p>
-        <ul className="mt-3 divide-y divide-stone-200">
+        <ul className="mt-3 divide-y divide-outline">
           {data.experiences.map((e) => (
             <li key={e.id} className="flex items-start justify-between gap-3 py-3">
               <div>
-                <p className="font-semibold text-ink">{e.title}</p>
-                <p className="text-body-sm text-stone-600">
+                <p className="font-semibold text-on-surface">{e.title}</p>
+                <p className="text-body-sm text-text-secondary">
                   {e.org} · shown as &ldquo;{e.orgDescriptor}&rdquo;
                 </p>
-                <p className="font-mono text-body-sm text-stone-600">
+                <p className="font-mono text-body-sm text-text-secondary">
                   {e.startDate} to {e.endDate || 'now'}
                 </p>
               </div>
@@ -363,7 +363,7 @@ export function ProfileEditor({
             </li>
           ))}
           {!data.experiences.length && (
-            <li className="py-3 text-body-sm text-stone-700">
+            <li className="py-3 text-body-sm text-on-surface">
               Add your current job so companies see where your skills come from.
             </li>
           )}
@@ -371,7 +371,7 @@ export function ProfileEditor({
       </Card>
 
       <Card>
-        <h2 className="text-h3 text-ink">Skills</h2>
+        <h2 className="text-title-md text-on-surface">Skills</h2>
         <ul className="mt-3 space-y-2">
           {skills.map((s, i) => (
             <li key={s.skillId} className="flex flex-wrap items-center gap-2">
@@ -398,13 +398,13 @@ export function ProfileEditor({
                 ))}
               </Select>
               {s.hasExam && s.verifiedBy === 'NONE' && (
-                <a href="/c/assessments" className="text-body-sm text-navy-600 underline">
+                <a href="/c/assessments" className="text-body-sm text-primary underline">
                   Take exam
                 </a>
               )}
               <button
                 aria-label={`Remove ${s.name}`}
-                className="ml-auto flex h-9 w-9 items-center justify-center text-stone-600"
+                className="ml-auto flex h-9 w-9 items-center justify-center text-text-secondary"
                 onClick={() => setSkills(skills.filter((_, j) => j !== i))}
               >
                 <X size={16} strokeWidth={1.5} />
@@ -469,17 +469,17 @@ export function ProfileEditor({
 
       <Card>
         <div className="flex items-center justify-between">
-          <h2 className="text-h3 text-ink">Certificates</h2>
+          <h2 className="text-title-md text-on-surface">Certificates</h2>
           <Button variant="secondary" size="sm" onClick={() => setCertOpen(true)}>
             <Plus size={16} strokeWidth={1.5} /> Add
           </Button>
         </div>
-        <ul className="mt-3 divide-y divide-stone-200">
+        <ul className="mt-3 divide-y divide-outline">
           {data.certificates.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-3 py-2">
               <div>
-                <p className="text-body text-ink">{c.name}</p>
-                <p className="text-body-sm text-stone-600">
+                <p className="text-body-md text-on-surface">{c.name}</p>
+                <p className="text-body-sm text-text-secondary">
                   {c.issuer} · <span className="font-mono">{c.issuedOn}</span>
                 </p>
               </div>
@@ -509,7 +509,7 @@ export function ProfileEditor({
             </li>
           ))}
           {!data.certificates.length && (
-            <li className="py-2 text-body-sm text-stone-700">
+            <li className="py-2 text-body-sm text-on-surface">
               Add a certificate to show a skill without an exam.
             </li>
           )}
@@ -517,21 +517,23 @@ export function ProfileEditor({
       </Card>
 
       <Card>
-        <h2 className="text-h3 text-ink">Scores you show</h2>
-        <ul className="mt-2 divide-y divide-stone-200">
+        <h2 className="text-title-md text-on-surface">Scores you show</h2>
+        <ul className="mt-2 divide-y divide-outline">
           {data.assessments.map((a) => {
             const locked = a.status !== 'SCORED' || a.expired
             return (
               <li key={a.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="text-body text-ink">
+                <span className="text-body-md text-on-surface">
                   {a.label} <span className="font-mono">{a.score}</span>
                   {a.expired && (
-                    <span className="ml-2 text-body-sm text-stone-600">
+                    <span className="ml-2 text-body-sm text-text-secondary">
                       Expired. Retake to show it again.
                     </span>
                   )}
                   {!a.expired && a.status !== 'SCORED' && (
-                    <span className="ml-2 text-body-sm text-stone-600">Pending review by the MIYO desk.</span>
+                    <span className="ml-2 text-body-sm text-text-secondary">
+                      Pending review by the MIYO desk.
+                    </span>
                   )}
                 </span>
                 <Checkbox
@@ -550,7 +552,7 @@ export function ProfileEditor({
             )
           })}
           {!data.assessments.length && (
-            <li className="py-2 text-body-sm text-stone-700">
+            <li className="py-2 text-body-sm text-on-surface">
               No scores yet. Exams and the AI interview are in Assessments.
             </li>
           )}
@@ -558,8 +560,8 @@ export function ProfileEditor({
       </Card>
 
       <Card>
-        <h2 className="text-h3 text-ink">Private details</h2>
-        <p className="mt-1 text-body-sm text-stone-600">
+        <h2 className="text-title-md text-on-surface">Private details</h2>
+        <p className="mt-1 text-body-sm text-text-secondary">
           Shared only with a company after you accept its match.
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -584,7 +586,7 @@ export function ProfileEditor({
             )}
           </Field>
         </div>
-        <p className="mt-2 text-body-sm text-stone-600">
+        <p className="mt-2 text-body-sm text-text-secondary">
           {data.hasResume ? 'Resume on file.' : 'No resume on file.'}
         </p>
         <div className="mt-3 flex justify-end">
@@ -606,10 +608,10 @@ export function ProfileEditor({
       </Card>
 
       <Card>
-        <h2 className="text-h3 text-ink">Visibility</h2>
+        <h2 className="text-title-md text-on-surface">Visibility</h2>
         {data.visibility === 'PUBLISHED' && (
           <>
-            <p className="mt-1 text-body text-stone-700">
+            <p className="mt-1 text-body-md text-on-surface">
               Your profile is in company decks. Pausing removes it at once; your matches continue.
             </p>
             <div className="mt-3">
@@ -621,7 +623,9 @@ export function ProfileEditor({
         )}
         {data.visibility === 'PAUSED' && (
           <>
-            <p className="mt-1 text-body text-stone-700">Your profile is paused. Companies cannot see it.</p>
+            <p className="mt-1 text-body-md text-on-surface">
+              Your profile is paused. Companies cannot see it.
+            </p>
             <div className="mt-3">
               <Button
                 variant="primary"
@@ -643,12 +647,12 @@ export function ProfileEditor({
           </>
         )}
         {(data.visibility === 'DRAFT' || data.visibility === 'IN_REVIEW') && (
-          <p className="mt-1 text-body text-stone-700">
+          <p className="mt-1 text-body-md text-on-surface">
             Your profile goes live when the MIYO desk approves your pitch and you publish it.
           </p>
         )}
         <p className="mt-3 text-body-sm">
-          <a href="/c/settings" className="text-navy-600 underline">
+          <a href="/c/settings" className="text-primary underline">
             Blocked companies, data export and account
           </a>
         </p>

@@ -108,22 +108,24 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
   if (phase === 'scoring')
     return (
       <div className="py-16 text-center" role="status">
-        <h1 className="font-serif text-h1-m text-navy-900">Scoring your interview</h1>
-        <p className="mt-2 text-body text-stone-700">Scoring your interview. This takes under a minute.</p>
+        <h1 className="font-headline text-headline-lg-mobile text-primary">Scoring your interview</h1>
+        <p className="mt-2 text-body-md text-on-surface">
+          Scoring your interview. This takes under a minute.
+        </p>
       </div>
     )
 
   return (
     <div className="space-y-4">
-      <p className="text-overline uppercase text-stone-600">
+      <p className="text-label-sm tracking-wider uppercase text-text-secondary">
         AI interview · {title} · question <span className="font-mono">{idx + 1}</span> of{' '}
         <span className="font-mono">{Math.max(total, 5)}</span>
       </p>
-      <div className="rounded-lg border border-stone-200 bg-white p-5" data-testid="interview-question">
+      <div className="rounded-md border border-outline bg-surface-card p-5" data-testid="interview-question">
         {item.kind === 'FOLLOW_UP' && (
-          <p className="mb-1 text-overline uppercase text-stone-700">Follow-up</p>
+          <p className="mb-1 text-label-sm tracking-wider uppercase text-on-surface">Follow-up</p>
         )}
-        <h1 className="text-body-lg text-ink">{item.prompt}</h1>
+        <h1 className="text-body-lg text-on-surface">{item.prompt}</h1>
       </div>
       {err && (
         <Banner
@@ -145,7 +147,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
       )}
       {phase === 'think' && (
         <div className="space-y-3">
-          <p className="text-body text-stone-700">
+          <p className="text-body-md text-on-surface">
             Take <span className="font-mono">{think}</span> seconds to think. Recording opens after that.
           </p>
           <Button variant="secondary" onClick={() => setPhase('answer')}>
@@ -192,14 +194,16 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
               canRetake={retakes > 0}
               onRetake={() => setRetakes((r) => Math.max(0, r - 1))}
             />
-            <p className="text-body-sm text-stone-600">Retake ({retakes} left) before you use the take.</p>
+            <p className="text-body-sm text-text-secondary">
+              Retake ({retakes} left) before you use the take.
+            </p>
             <Button variant="ghost" size="sm" onClick={() => setTextMode(true)}>
               Camera not working? Answer in text
             </Button>
           </div>
         ))}
       {phase === 'saving' && (
-        <p className="text-body text-stone-700" role="status">
+        <p className="text-body-md text-on-surface" role="status">
           Saving your answer
         </p>
       )}

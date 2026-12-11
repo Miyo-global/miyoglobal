@@ -25,7 +25,7 @@ export default async function Assessments() {
   ) => (
     <li key={key} className="flex flex-wrap items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-ink">{name}</p>
+        <p className="font-semibold text-on-surface">{name}</p>
         <div className="mt-1">
           <StatusChip
             tone={
@@ -67,8 +67,8 @@ export default async function Assessments() {
   )
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-h1-m text-navy-900">Assessments</h1>
-      <p className="text-body text-stone-700">
+      <h1 className="font-headline text-headline-lg-mobile text-primary">Assessments</h1>
+      <p className="text-body-md text-on-surface">
         Scored by AI from your answers. A MIYO recruiter can review it. Companies see a score only if you
         choose to show it.
       </p>
@@ -76,29 +76,29 @@ export default async function Assessments() {
         <Banner tone="info">You have an assessment in progress. Finish it before starting another.</Banner>
       )}
       <Card>
-        <h2 className="font-serif text-h2 text-navy-900">Skill exams</h2>
+        <h2 className="font-headline text-headline-md text-primary">Skill exams</h2>
         {o.exams.length ? (
-          <ul className="divide-y divide-stone-200">
+          <ul className="divide-y divide-outline">
             {o.exams.map((e) =>
               row(e.skillId, `${e.name} exam`, e, `/c/assessments/${e.skillId}/start`, e.available),
             )}
           </ul>
         ) : (
-          <p className="mt-2 text-body text-stone-700">
+          <p className="mt-2 text-body-md text-on-surface">
             None of your skills has an exam yet. Exams exist for React, TypeScript, Node.js, Go, SQL, Python,
             AWS and Kubernetes.
           </p>
         )}
-        <p className="mt-2 text-body-sm text-stone-600">
+        <p className="mt-2 text-body-sm text-text-secondary">
           10 questions and 1 short task, 20 minutes. 70 or more adds a verified badge.{' '}
-          <Link href="/c/profile" className="text-navy-600 underline">
+          <Link href="/c/profile" className="text-primary underline">
             Edit skills
           </Link>
         </p>
       </Card>
       <Card>
-        <h2 className="font-serif text-h2 text-navy-900">AI interview</h2>
-        <ul className="divide-y divide-stone-200">
+        <h2 className="font-headline text-headline-md text-primary">AI interview</h2>
+        <ul className="divide-y divide-outline">
           {row(
             'interview',
             `AI interview: ${o.interview.title}`,
@@ -106,7 +106,7 @@ export default async function Assessments() {
             '/c/assessments/interview/start',
           )}
         </ul>
-        <p className="mt-2 text-body-sm text-stone-600">
+        <p className="mt-2 text-body-sm text-text-secondary">
           Five questions about your work, answered on video. About 15 minutes.
         </p>
       </Card>

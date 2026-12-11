@@ -40,7 +40,7 @@ export function ResultActions({
             toast.show(v ? 'Companies can now see this score.' : 'Score hidden from companies.')
           }}
         />
-        {!canPublish && <p className="text-body-sm text-stone-600">Pending review by the MIYO desk.</p>}
+        {!canPublish && <p className="text-body-sm text-text-secondary">Pending review by the MIYO desk.</p>}
       </div>
       {canReview && (
         <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>

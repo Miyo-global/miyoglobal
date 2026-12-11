@@ -18,12 +18,12 @@ export default async function JoinRequested() {
   return (
     <main className="mx-auto max-w-candidate px-4 py-10">
       <Wordmark />
-      <h1 className="mt-10 font-serif text-h1-m text-navy-900">Request sent</h1>
-      <p className="mt-3 text-body text-stone-700">
+      <h1 className="mt-10 font-headline text-headline-lg-mobile text-primary">Request sent</h1>
+      <p className="mt-3 text-body-md text-on-surface">
         Request sent to {owner?.user.fullName ?? 'the owner'} at {c?.displayName ?? 'your company'}.
         You&apos;ll get access when {owner ? 'they approve' : 'it is approved'} it.
       </p>
-      <LogoutLink className="mt-6 text-body-sm text-navy-600 underline">Sign out</LogoutLink>
+      <LogoutLink className="mt-6 text-body-sm text-primary underline">Sign out</LogoutLink>
     </main>
   )
 }

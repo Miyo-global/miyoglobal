@@ -26,7 +26,7 @@ export default async function Result({ params }: { params: Promise<{ id: string 
   const s = scoreView({ ...a, skill: a.skill } as Parameters<typeof scoreView>[0])
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-h1-m text-navy-900">
+      <h1 className="font-headline text-headline-lg-mobile text-primary">
         {a.type === 'EXAM' ? `${a.skill?.name} exam` : `AI interview: ${a.targetRoleTitle}`}
       </h1>
       {a.status === 'SUBMITTED' && (
@@ -69,24 +69,24 @@ export default async function Result({ params }: { params: Promise<{ id: string 
       )}
       {a.type === 'EXAM' && a.score !== null && (
         <Card>
-          <h2 className="text-h3 text-ink">Question by question</h2>
-          <ol className="mt-2 divide-y divide-stone-200">
+          <h2 className="text-title-md text-on-surface">Question by question</h2>
+          <ol className="mt-2 divide-y divide-outline">
             {a.items.map((i) => (
               <li key={i.id} className="flex gap-3 py-2 text-body-sm">
-                <span className="font-mono text-stone-600">{i.order}</span>
-                <span className="min-w-0 flex-1 text-stone-800">
+                <span className="font-mono text-text-secondary">{i.order}</span>
+                <span className="min-w-0 flex-1 text-on-surface">
                   {i.prompt}
                   {i.kind === 'SHORT_TASK' && i.feedback && (
-                    <span className="mt-1 block text-stone-600">{i.feedback}</span>
+                    <span className="mt-1 block text-text-secondary">{i.feedback}</span>
                   )}
                 </span>
                 <span
                   className={
                     i.kind === 'SHORT_TASK'
-                      ? 'font-mono text-stone-800'
+                      ? 'font-mono text-on-surface'
                       : i.itemScore
                         ? 'text-success'
-                        : 'text-stone-600'
+                        : 'text-text-secondary'
                   }
                 >
                   {i.kind === 'SHORT_TASK'
@@ -103,7 +103,7 @@ export default async function Result({ params }: { params: Promise<{ id: string 
         </Card>
       )}
       {a.type === 'EXAM' && a.score !== null && a.status === 'SCORED' && (
-        <p className="text-body-sm text-stone-700">
+        <p className="text-body-sm text-on-surface">
           {a.score >= 70
             ? `A verified ${a.skill?.name} badge is on your profile.`
             : `Scores of 70 or more add a verified badge. ${a.retakeAvailableAt ? `You can retake the ${a.skill?.name} exam from ${a.retakeAvailableAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}.` : ''}`}

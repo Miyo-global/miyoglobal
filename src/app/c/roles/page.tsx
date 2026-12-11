@@ -14,7 +14,7 @@ export default async function RolesForYou() {
   if (p.visibility !== 'PUBLISHED') {
     return (
       <div className="space-y-4">
-        <h1 className="font-serif text-h1-m text-navy-900">Roles for you</h1>
+        <h1 className="font-headline text-headline-lg-mobile text-primary">Roles for you</h1>
         <Banner tone="info">
           Roles appear here once your pitch is published
           {p.visibility === 'PAUSED' ? ' and your profile is live again' : ''}.

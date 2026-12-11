@@ -20,23 +20,23 @@ export default async function Interested() {
   })
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-h1-m text-navy-900">Roles you are interested in</h1>
+      <h1 className="font-headline text-headline-lg-mobile text-primary">Roles you are interested in</h1>
       {rows.length ? (
         <ul className="space-y-3">
           {rows.map((s) => (
             <li key={s.id}>
               <Card>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-ink">{s.role.company.displayName}</p>
+                  <p className="font-semibold text-on-surface">{s.role.company.displayName}</p>
                   <TrustBadge tier={s.role.company.trustTier} />
                 </div>
-                <p className="mt-1 font-serif text-h3 text-navy-900">{s.role.title}</p>
-                <p className="text-body-sm text-stone-600">
+                <p className="mt-1 font-headline text-title-md text-primary">{s.role.title}</p>
+                <p className="text-body-sm text-text-secondary">
                   {s.role.city} · <span className="font-mono">{payRangeFor(s.role)}</span> · marked{' '}
                   {formatDate(s.updatedAt)}
                 </p>
                 {s.role.status !== 'OPEN' && (
-                  <p className="mt-1 text-body-sm text-stone-600">This role is no longer open.</p>
+                  <p className="mt-1 text-body-sm text-text-secondary">This role is no longer open.</p>
                 )}
               </Card>
             </li>

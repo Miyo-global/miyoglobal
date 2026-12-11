@@ -147,17 +147,17 @@ export function ExamClient({
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-stone-200 bg-paper px-4 py-2">
-        <p className="text-body-sm text-stone-700">
+      <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-outline bg-surface px-4 py-2">
+        <p className="text-body-sm text-on-surface">
           {skill} exam · question <span className="font-mono">{idx + 1}</span> of{' '}
           <span className="font-mono">{items.length}</span>
         </p>
         <span
           className={cn(
-            'rounded-full border px-3 py-1 font-mono text-body',
+            'rounded-full border px-3 py-1 font-mono text-body-md',
             left <= 120
-              ? 'border-warning-border bg-warning-bg text-warning'
-              : 'border-stone-300 bg-white text-ink',
+              ? 'border-warning-container bg-warning-container text-warning'
+              : 'border-outline bg-surface-card text-on-surface',
           )}
           aria-label="Time left"
           role="timer"
@@ -180,10 +180,10 @@ export function ExamClient({
             className={cn(
               'h-9 w-9 rounded-sm border font-mono text-body-sm',
               i === idx
-                ? 'border-navy-900 bg-navy-900 text-white'
+                ? 'border-primary bg-primary text-on-primary'
                 : answers[q.id]
-                  ? 'border-navy-300 bg-navy-100 text-navy-900'
-                  : 'border-stone-300 bg-white text-stone-700',
+                  ? 'border-navy-300 bg-navy-100 text-primary'
+                  : 'border-outline bg-surface-card text-on-surface',
             )}
           >
             {i + 1}
@@ -191,10 +191,10 @@ export function ExamClient({
         ))}
       </nav>
       <section aria-labelledby="q">
-        <p className="text-overline uppercase text-stone-600">
+        <p className="text-label-sm tracking-wider uppercase text-text-secondary">
           {item.kind === 'SHORT_TASK' ? 'Short task' : 'Multiple choice'}
         </p>
-        <h1 id="q" className="mt-1 text-body-lg text-ink">
+        <h1 id="q" className="mt-1 text-body-lg text-on-surface">
           {item.prompt}
         </h1>
         {item.kind === 'MCQ' && item.options ? (
@@ -203,7 +203,7 @@ export function ExamClient({
             {item.options.map((o, oi) => (
               <label
                 key={oi}
-                className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white px-4 has-[:checked]:border-navy-900 has-[:checked]:bg-navy-50"
+                className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded border border-outline bg-surface-card px-4 has-[:checked]:border-primary has-[:checked]:bg-navy-50"
               >
                 <input
                   type="radio"
@@ -212,7 +212,7 @@ export function ExamClient({
                   checked={answers[item.id] === String(oi)}
                   onChange={() => choose(String(oi))}
                 />
-                <span className="text-body text-stone-800">{o}</span>
+                <span className="text-body-md text-on-surface">{o}</span>
               </label>
             ))}
           </fieldset>
@@ -234,14 +234,14 @@ export function ExamClient({
               }}
               onBlur={() => void flush()}
             />
-            <p className="mt-1 text-right font-mono text-[12px] text-stone-600">
+            <p className="mt-1 text-right font-mono text-[12px] text-text-secondary">
               {(answers[item.id] ?? '').length}/1500
             </p>
           </div>
         )}
       </section>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-body-sm text-stone-600">{saved ? `Saved ${saved}` : ''}</span>
+        <span className="text-body-sm text-text-secondary">{saved ? `Saved ${saved}` : ''}</span>
         <div className="flex gap-2">
           <Button variant="secondary" disabled={idx === 0} onClick={() => go(idx - 1)}>
             Previous

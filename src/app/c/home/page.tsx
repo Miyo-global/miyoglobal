@@ -23,7 +23,9 @@ export default async function CandidateHome() {
   if (!profile || u.onboardingStep !== 'DONE') {
     return (
       <div className="space-y-4">
-        <h1 className="font-serif text-h1-m text-navy-900">Hello {u.fullName.split(' ')[0]}</h1>
+        <h1 className="font-headline text-headline-lg-mobile text-primary">
+          Hello {u.fullName.split(' ')[0]}
+        </h1>
         <Banner
           tone="info"
           action={
@@ -73,17 +75,17 @@ export default async function CandidateHome() {
 
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-h1-m text-navy-900">Hello {profile.firstName}</h1>
+      <h1 className="font-headline text-headline-lg-mobile text-primary">Hello {profile.firstName}</h1>
 
       {(requests.length > 0 || unreadThreads.length > 0) && (
-        <Card className="border-gold-300">
+        <Card className="border-brand-gold">
           <Overline>Action needed</Overline>
           <ul className="mt-3 space-y-3">
             {requests.map((m) => (
               <li key={m.id} className="flex items-start gap-3">
                 <CompanyMark text={m.company.logoMonogram} size={36} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/c/matches/${m.id}`} className="font-semibold text-ink hover:underline">
+                  <Link href={`/c/matches/${m.id}`} className="font-semibold text-on-surface hover:underline">
                     {m.company.displayName} wants to talk about {m.role.title}
                   </Link>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -94,7 +96,7 @@ export default async function CandidateHome() {
                       suffix=" to reply"
                     />
                   </div>
-                  <p className="mt-1 text-body-sm text-stone-600">
+                  <p className="mt-1 text-body-sm text-text-secondary">
                     Accept by {formatDateTime(m.respondBy, zone)} to share your name and contact.
                   </p>
                 </div>
@@ -102,7 +104,7 @@ export default async function CandidateHome() {
             ))}
             {unreadThreads.map((m) => (
               <li key={m.id}>
-                <Link href={`/c/matches/${m.id}`} className="text-body text-navy-600 underline">
+                <Link href={`/c/matches/${m.id}`} className="text-body-md text-primary underline">
                   New message from {m.company.displayName} about {m.role.title}
                 </Link>
               </li>
@@ -113,8 +115,8 @@ export default async function CandidateHome() {
 
       {!latest ? (
         <Card>
-          <h2 className="font-serif text-h2 text-navy-900">Your pitch</h2>
-          <p className="mt-2 text-body text-stone-700">
+          <h2 className="font-headline text-headline-md text-primary">Your pitch</h2>
+          <p className="mt-2 text-body-md text-on-surface">
             Record your 60-second pitch. Companies see it before your name.
           </p>
           <div className="mt-4">
@@ -126,7 +128,7 @@ export default async function CandidateHome() {
       ) : (
         <Card>
           <div className="flex items-start justify-between gap-3">
-            <h2 className="font-serif text-h2 text-navy-900">Your pitch</h2>
+            <h2 className="font-headline text-headline-md text-primary">Your pitch</h2>
             <PitchChip status={latest.status} />
           </div>
           <div className="mt-3 flex gap-4">
@@ -137,10 +139,10 @@ export default async function CandidateHome() {
                 height={112}
                 src={storage.getSignedUrl(latest.posterKey)}
                 alt=""
-                className="h-28 w-16 shrink-0 rounded-md bg-navy-950 object-cover"
+                className="h-28 w-16 shrink-0 rounded bg-deep-navy object-cover"
               />
             )}
-            <div className="min-w-0 text-body text-stone-700">
+            <div className="min-w-0 text-body-md text-on-surface">
               {latest.status === 'DRAFT' && (
                 <p>Your recording is saved. Preview it and submit it for review.</p>
               )}
@@ -202,16 +204,16 @@ export default async function CandidateHome() {
 
       <Card>
         <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-h2 text-navy-900">Profile strength</h2>
-          <span className="font-mono text-h3 text-ink">{score}%</span>
+          <h2 className="font-headline text-headline-md text-primary">Profile strength</h2>
+          <span className="font-mono text-title-md text-on-surface">{score}%</span>
         </div>
         <div className="mt-3">
           <Meter value={score} label="Profile strength" />
         </div>
         {next && (
-          <p className="mt-3 text-body-sm text-stone-700">
+          <p className="mt-3 text-body-sm text-on-surface">
             {next}{' '}
-            <Link href="/c/profile" className="text-navy-600 underline">
+            <Link href="/c/profile" className="text-primary underline">
               Edit profile
             </Link>
           </p>
@@ -219,15 +221,15 @@ export default async function CandidateHome() {
       </Card>
 
       <Card>
-        <h2 className="font-serif text-h2 text-navy-900">Prove a skill</h2>
+        <h2 className="font-headline text-headline-md text-primary">Prove a skill</h2>
         {unverifiedExams.length ? (
-          <p className="mt-2 text-body text-stone-700">
+          <p className="mt-2 text-body-md text-on-surface">
             {unverifiedExams.map((e) => e.skill.name).join(', ')}{' '}
             {unverifiedExams.length === 1 ? 'has' : 'have'} a 20-minute exam. A score of 70 or more adds a
             verified badge to your card.
           </p>
         ) : (
-          <p className="mt-2 text-body text-stone-700">
+          <p className="mt-2 text-body-md text-on-surface">
             Take the AI interview for your title. Companies read the score card in 30 seconds.
           </p>
         )}
@@ -239,10 +241,10 @@ export default async function CandidateHome() {
       </Card>
 
       <Card>
-        <h2 className="font-serif text-h2 text-navy-900">Roles for you</h2>
+        <h2 className="font-headline text-headline-md text-primary">Roles for you</h2>
         {profile.visibility === 'PUBLISHED' ? (
           <>
-            <p className="mt-2 text-body text-stone-700">
+            <p className="mt-2 text-body-md text-on-surface">
               <span className="font-mono">{deck.length}</span> {deck.length === 1 ? 'role fits' : 'roles fit'}{' '}
               your profile today.
             </p>
@@ -253,7 +255,7 @@ export default async function CandidateHome() {
             </div>
           </>
         ) : (
-          <p className="mt-2 text-body text-stone-700">Roles appear here once your pitch is published.</p>
+          <p className="mt-2 text-body-md text-on-surface">Roles appear here once your pitch is published.</p>
         )}
       </Card>
     </div>

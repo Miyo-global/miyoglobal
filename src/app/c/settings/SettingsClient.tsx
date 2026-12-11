@@ -23,9 +23,9 @@ export function SettingsClient({
   const [err, setErr] = useState<string | null>(null)
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-h1-m text-navy-900">Settings</h1>
+      <h1 className="font-headline text-headline-lg-mobile text-primary">Settings</h1>
       <Card>
-        <h2 className="text-h3 text-ink">Matching</h2>
+        <h2 className="text-title-md text-on-surface">Matching</h2>
         <Checkbox
           label="Reveal me automatically when a company I marked Interested requests a match"
           checked={reveal}
@@ -39,12 +39,12 @@ export function SettingsClient({
         />
       </Card>
       <Card>
-        <h2 className="text-h3 text-ink">Blocked companies</h2>
+        <h2 className="text-title-md text-on-surface">Blocked companies</h2>
         {list.length ? (
-          <ul className="mt-2 divide-y divide-stone-200">
+          <ul className="mt-2 divide-y divide-outline">
             {list.map((b) => (
               <li key={b.companyId} className="flex items-center justify-between py-2">
-                <span className="text-body text-ink">{b.name}</span>
+                <span className="text-body-md text-on-surface">{b.name}</span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -60,23 +60,23 @@ export function SettingsClient({
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-body text-stone-700">
+          <p className="mt-2 text-body-md text-on-surface">
             You haven&apos;t blocked any company. You can block one from a match request.
           </p>
         )}
       </Card>
       <Card>
-        <h2 className="text-h3 text-ink">Notifications</h2>
-        <p className="mt-1 text-body text-stone-700">
+        <h2 className="text-title-md text-on-surface">Notifications</h2>
+        <p className="mt-1 text-body-md text-on-surface">
           In the beta, notifications appear inside MIYO only. Email and WhatsApp come later.
         </p>
       </Card>
       <Card>
-        <h2 className="text-h3 text-ink">Your data</h2>
+        <h2 className="text-title-md text-on-surface">Your data</h2>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <a
             href="/api/candidate/export"
-            className="inline-flex h-10 items-center justify-center rounded-md border border-stone-300 bg-white px-4 text-body-sm font-medium text-navy-900 hover:bg-stone-100"
+            className="inline-flex h-10 items-center justify-center rounded border border-outline bg-surface-card px-4 text-body-sm font-medium text-primary hover:bg-surface-container"
           >
             Download my data
           </a>

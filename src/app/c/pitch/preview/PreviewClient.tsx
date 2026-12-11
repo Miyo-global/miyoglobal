@@ -68,8 +68,8 @@ export function PreviewClient({
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-overline uppercase text-stone-600">Preview</p>
-        <h1 className="font-serif text-h1-m text-navy-900">Check your pitch</h1>
+        <p className="text-label-sm tracking-wider uppercase text-text-secondary">Preview</p>
+        <h1 className="font-headline text-headline-lg-mobile text-primary">Check your pitch</h1>
       </div>
       <VideoPlayer
         src={pitch.videoUrl}
@@ -80,10 +80,10 @@ export function PreviewClient({
       />
       {error && <Banner tone="danger">{error}</Banner>}
       <section>
-        <h2 className="mb-2 text-h3 text-ink">Automatic checks</h2>
+        <h2 className="mb-2 text-title-md text-on-surface">Automatic checks</h2>
         <ul className="space-y-1.5">
           {rows.map(([label, okay]) => (
-            <li key={label} className="flex items-center gap-2 text-body">
+            <li key={label} className="flex items-center gap-2 text-body-md">
               {okay ? (
                 <CircleCheck size={18} strokeWidth={1.5} className="text-success" aria-label="Passed" />
               ) : (
@@ -104,12 +104,12 @@ export function PreviewClient({
         )}
       </Field>
       <fieldset>
-        <legend className="mb-2 text-h3 text-ink">Pull quote on your card</legend>
-        <p className="mb-2 text-body-sm text-stone-600">One sentence companies read under your video.</p>
+        <legend className="mb-2 text-title-md text-on-surface">Pull quote on your card</legend>
+        <p className="mb-2 text-body-sm text-text-secondary">One sentence companies read under your video.</p>
         {options.map((q) => (
           <label
             key={q}
-            className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-md border border-stone-200 bg-white p-3 text-body has-[:checked]:border-navy-900"
+            className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded border border-outline bg-surface-card p-3 text-body-md has-[:checked]:border-primary"
           >
             <input
               type="radio"

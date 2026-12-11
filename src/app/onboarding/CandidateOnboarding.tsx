@@ -97,7 +97,7 @@ export function CandidateOnboarding({
     <div>
       {step > 1 && (
         <button
-          className="mb-4 inline-flex h-11 items-center gap-1 text-body-sm text-navy-600"
+          className="mb-4 inline-flex h-11 items-center gap-1 text-body-sm text-primary"
           onClick={() => setStep(step - 1)}
         >
           <ArrowLeft size={16} strokeWidth={1.5} /> Back
@@ -120,7 +120,7 @@ export function CandidateOnboarding({
             if (r?.nextStep) setStep(2)
           }}
         >
-          <h1 className="font-serif text-h1-m text-navy-900">About you</h1>
+          <h1 className="font-headline text-headline-lg-mobile text-primary">About you</h1>
           <div className="grid grid-cols-2 gap-3">
             <Field label="First name" error={errors.firstName}>
               {(p) => (
@@ -145,7 +145,7 @@ export function CandidateOnboarding({
               )}
             </Field>
           </div>
-          <p className="text-body-sm text-stone-600">
+          <p className="text-body-sm text-text-secondary">
             Companies see &quot;{s1.firstName || 'Sameer'} {(s1.lastName || 'P')[0]}.&quot; until you accept a
             match.
           </p>
@@ -236,15 +236,15 @@ export function CandidateOnboarding({
             if (r?.nextStep) setStep(3)
           }}
         >
-          <h1 className="font-serif text-h1-m text-navy-900">Your skills</h1>
-          <p className="text-body text-stone-700">Pick 1 to 8 skills and how strong you are in each.</p>
+          <h1 className="font-headline text-headline-lg-mobile text-primary">Your skills</h1>
+          <p className="text-body-md text-on-surface">Pick 1 to 8 skills and how strong you are in each.</p>
           <Field label="Find a skill" error={errors.skills}>
             {(p) => (
               <div className="relative">
                 <Search
                   size={18}
                   strokeWidth={1.5}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
                   aria-hidden
                 />
                 <Input
@@ -259,11 +259,11 @@ export function CandidateOnboarding({
           </Field>
           {skills.length < 8 && (
             <ul
-              className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white"
+              className="divide-y divide-outline rounded-md border border-outline bg-surface-card"
               aria-label="Skill results"
             >
               {results.length === 0 ? (
-                <li className="p-3 text-body-sm text-stone-700">
+                <li className="p-3 text-body-sm text-on-surface">
                   No skill called &quot;{q}&quot; yet. Pick the closest one; you can add detail in your pitch.
                 </li>
               ) : (
@@ -271,7 +271,7 @@ export function CandidateOnboarding({
                   <li key={s.id}>
                     <button
                       type="button"
-                      className="flex min-h-[44px] w-full items-center justify-between px-3 text-left text-body hover:bg-stone-100"
+                      className="flex min-h-[44px] w-full items-center justify-between px-3 text-left text-body-md hover:bg-surface-container"
                       onClick={() => {
                         setSkills([
                           ...skills,
@@ -282,7 +282,7 @@ export function CandidateOnboarding({
                       }}
                     >
                       {s.name}
-                      {s.hasExam && <span className="text-body-sm text-stone-700">Exam available</span>}
+                      {s.hasExam && <span className="text-body-sm text-on-surface">Exam available</span>}
                     </button>
                   </li>
                 ))
@@ -291,18 +291,18 @@ export function CandidateOnboarding({
           )}
           <ul className="space-y-3">
             {skills.map((s, i) => (
-              <li key={s.skillId} className="rounded-lg border border-stone-200 bg-white p-3">
+              <li key={s.skillId} className="rounded-md border border-outline bg-surface-card p-3">
                 <div className="flex items-center justify-between">
-                  <p className="font-semibold text-ink">
+                  <p className="font-semibold text-on-surface">
                     {s.name}{' '}
                     {s.hasExam && (
-                      <span className="ml-1 text-body-sm font-normal text-stone-700">Exam available</span>
+                      <span className="ml-1 text-body-sm font-normal text-on-surface">Exam available</span>
                     )}
                   </p>
                   <button
                     type="button"
                     aria-label={`Remove ${s.name}`}
-                    className="flex h-11 w-11 items-center justify-center text-stone-600"
+                    className="flex h-11 w-11 items-center justify-center text-text-secondary"
                     onClick={() => setSkills(skills.filter((_, j) => j !== i))}
                   >
                     <X size={18} strokeWidth={1.5} />
@@ -375,7 +375,7 @@ export function CandidateOnboarding({
             }
           }}
         >
-          <h1 className="font-serif text-h1-m text-navy-900">Pay and availability</h1>
+          <h1 className="font-headline text-headline-lg-mobile text-primary">Pay and availability</h1>
           <Field label="Currency">
             {(p) => (
               <Select
@@ -409,7 +409,7 @@ export function CandidateOnboarding({
             )}
           </Field>
           {s1.country === 'AE' && s3.payCurrency === 'INR' && (
-            <p className="text-body-sm text-stone-600">
+            <p className="text-body-sm text-text-secondary">
               Companies see a band (In-Band, Stretch or Out-of-Band), never this number, until you accept a
               match.
             </p>
@@ -430,7 +430,7 @@ export function CandidateOnboarding({
             )}
           </Field>
           <fieldset>
-            <legend className="mb-1 text-label text-stone-800">Work modes</legend>
+            <legend className="mb-1 text-label-md text-on-surface">Work modes</legend>
             {[
               ['ONSITE', 'Onsite'],
               ['HYBRID', 'Hybrid'],

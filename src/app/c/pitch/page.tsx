@@ -29,9 +29,9 @@ export default async function PitchPage() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-overline uppercase text-stone-600">60-second pitch</p>
-        <h1 className="font-serif text-h1-m text-navy-900">Record your pitch</h1>
-        <p className="mt-2 text-body text-stone-700">
+        <p className="text-label-sm tracking-wider uppercase text-text-secondary">60-second pitch</p>
+        <h1 className="font-headline text-headline-lg-mobile text-primary">Record your pitch</h1>
+        <p className="mt-2 text-body-md text-on-surface">
           Three prompts, 20 seconds each. You can retake any prompt before you move on.
         </p>
       </div>

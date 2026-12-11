@@ -23,7 +23,7 @@ export default async function CandidateLayout({ children }: { children: React.Re
   return (
     <ToastProvider>
       <DemoBanner name={u.fullName} role="CANDIDATE" />
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-paper/95">
+      <header className="sticky top-0 z-20 border-b border-outline bg-paper/95">
         <div className="mx-auto flex h-14 max-w-content items-center justify-between gap-4 px-4 sm:px-6">
           <Wordmark href="/c/home" />
           <TopTabs items={items} />

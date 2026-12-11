@@ -57,7 +57,7 @@ export default async function CandidateMatches({
   const unreadSet = new Set(unread.map((x) => x.matchId))
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-h1-m text-navy-900">Matches</h1>
+      <h1 className="font-headline text-headline-lg-mobile text-primary">Matches</h1>
       <Tabs
         items={[
           {
@@ -86,21 +86,21 @@ export default async function CandidateMatches({
             <li key={m.id} data-testid={`match-row-${m.id}`}>
               <Link
                 href={`/c/matches/${m.id}`}
-                className="block rounded-lg border border-stone-200 bg-white p-4 hover:border-navy-300"
+                className="block rounded-md border border-outline bg-surface-card p-4 hover:border-navy-300"
               >
                 <div className="flex items-start gap-3">
                   <CompanyMark text={m.company.logoMonogram} size={36} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold text-ink">{m.company.displayName}</p>
+                      <p className="font-semibold text-on-surface">{m.company.displayName}</p>
                       <TrustBadge tier={m.company.trustTier} />
                       {unreadSet.has(m.id) && (
-                        <span className="h-2 w-2 rounded-full bg-gold-500" aria-label="Unread" />
+                        <span className="h-2 w-2 rounded-full bg-brand-gold" aria-label="Unread" />
                       )}
                     </div>
-                    <p className="text-body-sm text-stone-700">{m.role.title}</p>
+                    <p className="text-body-sm text-on-surface">{m.role.title}</p>
                     {m.messages[0] && m.status !== 'REQUESTED' && (
-                      <p className="mt-1 truncate text-body-sm text-stone-600">{m.messages[0].body}</p>
+                      <p className="mt-1 truncate text-body-sm text-text-secondary">{m.messages[0].body}</p>
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
@@ -114,7 +114,7 @@ export default async function CandidateMatches({
                       </StatusChip>
                     )}
                     {m.messages[0] && (
-                      <span className="font-mono text-[12px] text-stone-600">
+                      <span className="font-mono text-[12px] text-text-secondary">
                         {formatTime(m.messages[0].createdAt, zoneFor(p.country))}
                       </span>
                     )}

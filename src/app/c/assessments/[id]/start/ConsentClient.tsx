@@ -54,10 +54,10 @@ export function ConsentClient({
   }
   return (
     <div className="space-y-4">
-      <p className="text-overline uppercase text-stone-600">Before you start</p>
-      <h1 className="font-serif text-h1-m text-navy-900">{title}</h1>
+      <p className="text-label-sm tracking-wider uppercase text-text-secondary">Before you start</p>
+      <h1 className="font-headline text-headline-lg-mobile text-primary">{title}</h1>
       {type === 'INTERVIEW' && (
-        <p className="text-body text-stone-700">
+        <p className="text-body-md text-on-surface">
           Five questions about your work, answered on video. About 15 minutes. Scored by AI from your answers.
           You can ask for a human review of the score.
         </p>
@@ -88,10 +88,10 @@ export function ConsentClient({
               ref={video}
               muted
               playsInline
-              className="h-24 w-32 rounded-md bg-navy-950 object-cover"
+              className="h-24 w-32 rounded bg-deep-navy object-cover"
               aria-label="Camera check"
             />
-            <p className="text-body text-stone-800">
+            <p className="text-body-md text-on-surface">
               {cam === 'ok'
                 ? 'Camera and microphone working'
                 : cam === 'fail'

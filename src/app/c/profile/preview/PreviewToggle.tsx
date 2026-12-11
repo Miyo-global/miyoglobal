@@ -25,7 +25,7 @@ export function PreviewToggle({
       <div
         role="tablist"
         aria-label="View"
-        className="inline-flex rounded-md border border-stone-300 bg-white p-1"
+        className="inline-flex rounded border border-outline bg-surface-card p-1"
       >
         {(['before', 'after'] as const).map((m) => (
           <Link
@@ -35,7 +35,7 @@ export function PreviewToggle({
             href={`/c/profile/preview?mode=${m}`}
             className={cn(
               'flex h-9 items-center rounded-sm px-3 text-body-sm font-medium',
-              mode === m ? 'bg-navy-900 text-white' : 'text-stone-700',
+              mode === m ? 'bg-primary text-on-primary' : 'text-on-surface',
             )}
           >
             {m === 'before' ? 'Before match' : 'After match'}

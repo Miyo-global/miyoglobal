@@ -103,7 +103,7 @@ export function CompanyOnboarding({
     return (
       <div className="space-y-4">
         <Banner tone="warning">Company accounts need a work email.</Banner>
-        <LogoutLink className="text-body-sm text-navy-600 underline">Sign out</LogoutLink>
+        <LogoutLink className="text-body-sm text-primary underline">Sign out</LogoutLink>
       </div>
     )
   }
@@ -122,7 +122,7 @@ export function CompanyOnboarding({
     <div>
       {step === 2 && (
         <button
-          className="mb-4 inline-flex h-11 items-center gap-1 text-body-sm text-navy-600"
+          className="mb-4 inline-flex h-11 items-center gap-1 text-body-sm text-primary"
           onClick={() => setStep(1)}
         >
           <ArrowLeft size={16} strokeWidth={1.5} /> Back
@@ -156,8 +156,8 @@ export function CompanyOnboarding({
             if (validate()) setStep(2)
           }}
         >
-          <h1 className="font-serif text-h1-m text-navy-900">Your company</h1>
-          <p className="text-body-sm text-stone-600">
+          <h1 className="font-headline text-headline-lg-mobile text-primary">Your company</h1>
+          <p className="text-body-sm text-text-secondary">
             Company domain: <span className="font-mono">{domain}</span> (from your email)
           </p>
           <Field label="Company name candidates see" error={errors.displayName}>
@@ -183,7 +183,7 @@ export function CompanyOnboarding({
             )}
           </Field>
           {f.country === 'OTHER' && (
-            <p className="text-body-sm text-stone-600">
+            <p className="text-body-sm text-text-secondary">
               Billing in INR for now. AED and USD billing for other countries is coming.
             </p>
           )}
@@ -226,30 +226,30 @@ export function CompanyOnboarding({
           <Button type="submit" variant="primary" size="lg" full>
             Continue
           </Button>
-          <p className="text-body-sm text-stone-600">Signed in as {email}.</p>
+          <p className="text-body-sm text-text-secondary">Signed in as {email}.</p>
         </form>
       ) : (
         <div className="space-y-5">
-          <h1 className="font-serif text-h1-m text-navy-900">What happens next</h1>
+          <h1 className="font-headline text-headline-lg-mobile text-primary">What happens next</h1>
           <ol className="space-y-3">
             {['Verify your company (about 5 minutes)', 'Post your first role', 'Swipe your deck'].map(
               (t, i) => (
                 <li
                   key={t}
-                  className="flex items-center gap-3 rounded-lg border border-stone-200 bg-white p-4"
+                  className="flex items-center gap-3 rounded-md border border-outline bg-surface-card p-4"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-300 font-mono text-body-sm text-stone-700">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-outline font-mono text-body-sm text-on-surface">
                     {i + 1}
                   </span>
-                  <span className="text-body text-ink">{t}</span>
+                  <span className="text-body-md text-on-surface">{t}</span>
                   {i === 0 && (
-                    <Check size={18} strokeWidth={1.5} className="ml-auto text-stone-400" aria-hidden />
+                    <Check size={18} strokeWidth={1.5} className="ml-auto text-text-secondary" aria-hidden />
                   )}
                 </li>
               ),
             )}
           </ol>
-          <p className="text-body-sm text-stone-600">
+          <p className="text-body-sm text-text-secondary">
             You start on the Free Trial: 5 match requests a month, unlimited swiping.
           </p>
           <Button
