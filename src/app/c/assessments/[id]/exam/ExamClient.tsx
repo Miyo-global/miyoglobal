@@ -46,6 +46,7 @@ export function ExamClient({
   const pending = useRef<Record<string, string | null>>({})
   const end = useRef(Date.now() + remainingSec * 1000)
   const submitted = useRef(false)
+  const escaped = useRef(false)
   const item = items[idx]
 
   const flush = useCallback(async () => {
@@ -98,7 +99,10 @@ export function ExamClient({
     }
     document.addEventListener('visibilitychange', vis)
     document.addEventListener('fullscreenchange', fs)
-    const t = setInterval(() => void api(`/api/assessments/${id}/integrity`, { json: integ.current }), 10_000)
+    const t = setInterval(() => {
+      void api(`/api/assessments/${id}/integrity`, { json: integ.current })
+      if (Object.keys(pending.current).length) void flush()
+    }, 10_000)
     const on = () => void flush()
     window.addEventListener('online', on)
     const cached = localStorage.getItem(`miyo_exam_${id}`)
@@ -233,10 +237,33 @@ export function ExamClient({
                 pending.current[item.id] = e.target.value
               }}
               onBlur={() => void flush()}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  escaped.current = true
+                  return
+                }
+                if (e.key !== 'Tab' || e.shiftKey || escaped.current) {
+                  escaped.current = false
+                  return
+                }
+                e.preventDefault()
+                const el = e.currentTarget
+                const v = el.value
+                const at = el.selectionStart
+                const next = `${v.slice(0, at)}  ${v.slice(el.selectionEnd)}`.slice(0, 1500)
+                setAnswers((a) => ({ ...a, [item.id]: next }))
+                pending.current[item.id] = next
+                requestAnimationFrame(() => el.setSelectionRange(at + 2, at + 2))
+              }}
+              aria-describedby="task-help"
             />
-            <p className="mt-1 text-right font-mono text-[12px] text-text-secondary">
-              {(answers[item.id] ?? '').length}/1500
-            </p>
+            <div className="mt-1 flex justify-between gap-md font-mono text-[12px] text-text-secondary">
+              <span id="task-help">
+                Tab adds two spaces · Esc then Tab leaves the box · Saved when you leave the box and every 10
+                seconds · Pastes are logged
+              </span>
+              <span>{(answers[item.id] ?? '').length}/1500</span>
+            </div>
           </div>
         )}
       </section>
