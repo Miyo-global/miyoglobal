@@ -4,10 +4,12 @@ import { BETA_COOKIE, BETA_PASS_DAYS, betaGateOn, codeMatches, signBetaPass } fr
 import { clientIp, rateLimit } from '@/server/http'
 import { AppError } from '@/lib/errors'
 
-const safeNext = (n: string | null) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/')
+const safeNext = (n: string | null) =>
+  n && n.startsWith('/') && !n.startsWith('//') && !n.includes('\\') ? n : '/'
 
 export async function POST(req: Request) {
-  const form = await req.formData()
+  const form = await req.formData().catch(() => null)
+  if (!form) return NextResponse.redirect(new URL('/beta-access?e=code', req.url), 303)
   const next = safeNext(form.get('next')?.toString() ?? null)
   if (!betaGateOn()) return NextResponse.redirect(new URL(next, req.url), 303)
   try {
