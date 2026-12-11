@@ -83,6 +83,7 @@ test('record, review, retake, approve, publish, pause and resume', async ({ page
   const desk = await newPage(browser)
   await loginAs(desk, 'admin-divya')
   await desk.goto('/admin/pitches')
+  await desk.getByRole('link', { name: /Sameer Patel/ }).click()
   const card = desk.locator('section', { hasText: 'Sameer Patel' })
   await card.getByLabel('Note to the candidate').fill('Audio drops at 0:41. Please record prompt 2 again.')
   await card.getByRole('button', { name: 'Request changes' }).click()
@@ -101,6 +102,7 @@ test('record, review, retake, approve, publish, pause and resume', async ({ page
   await page.waitForURL(/\/c\/home$/)
 
   await desk.goto('/admin/pitches')
+  await desk.getByRole('link', { name: /Sameer Patel/ }).click()
   await desk.locator('section', { hasText: 'Sameer Patel' }).getByRole('button', { name: 'Approve' }).click()
   await expect(desk.getByText("Sameer Patel's pitch approved.")).toBeVisible()
   await desk.close()

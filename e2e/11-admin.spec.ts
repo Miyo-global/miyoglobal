@@ -7,7 +7,7 @@ test.beforeEach(async ({}, ti) => test.skip(isMobile(ti), 'Admin console runs on
 const PAGES: [string, string, string][] = [
   ['/admin', 'Operational command centre', '01-home'],
   ['/admin/analytics', 'Analytics', '02-analytics'],
-  ['/admin/pitches', 'Pitches to review', '03-pitches'],
+  ['/admin/pitches', 'Pitch review queue', '03-pitches'],
   ['/admin/verification', 'Company verification', '04-verification'],
   ['/admin/assessments', 'Flagged assessments and review requests', '05-assessments'],
   ['/admin/select', 'MIYO Select', '06-select'],
