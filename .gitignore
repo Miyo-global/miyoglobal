@@ -25,3 +25,4 @@ vitest.db*
 .walk.mjs
 qa/walk/
 .ovf.mjs
+prisma/schema.postgres.prisma
