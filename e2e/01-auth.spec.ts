@@ -65,3 +65,20 @@ test('logout clears the session', async ({ page }) => {
   await page.goto('/r/home')
   await expect(page).toHaveURL(/\/login/)
 })
+
+for (const [who, home] of [
+  ['cand-ananya', '/c/settings'],
+  ['rec-kavya', '/r/home'],
+  ['admin-divya', '/admin'],
+] as const) {
+  test(`${who} can sign out from the app itself`, async ({ page }) => {
+    await loginAs(page, who)
+    await page.goto(home)
+    const menu = page.getByRole('button', { name: 'Open menu' })
+    if (await menu.isVisible()) await menu.click()
+    await page.getByRole('button', { name: 'Sign out' }).locator('visible=true').first().click()
+    await expect(page).toHaveURL(/\/login$/)
+    await page.goto(home)
+    await expect(page).toHaveURL(/\/login/)
+  })
+}
