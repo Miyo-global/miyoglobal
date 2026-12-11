@@ -5,5 +5,5 @@ export const metadata = { title: 'Notifications' }
 
 export default async function Page() {
   const u = await pageUser('RECRUITER')
-  return <NotificationList userId={u.id} country={u.country} />
+  return <NotificationList userId={u.id} country={u.country} title="Activity centre" />
 }
