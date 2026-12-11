@@ -14,7 +14,7 @@ export default async function Pricing() {
   return (
     <>
       <PublicHeader />
-      <main id="main" className="mx-auto max-w-content px-4 pt-12 sm:px-6">
+      <main id="main">
         <PricingClient
           plans={ordered.map((p) => ({
             code: p.code,

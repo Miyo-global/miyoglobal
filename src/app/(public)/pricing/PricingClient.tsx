@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, X } from '@/components/icons'
+import { Check, ChevronDown, Info, X } from '@/components/icons'
 import { LinkButton } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/money'
@@ -74,148 +74,298 @@ export function PricingClient({
     ['MIYO ATS sync, roles and permissions', (p) => !!p.features.atsSync],
     ['Single sign-on', (p) => !!p.features.sso],
   ]
+  const wrap = 'mx-auto max-w-[1280px] px-lg sm:px-xl'
+  const badge: Record<string, string> = {
+    FREE: 'Starter',
+    GROWTH: 'Most common',
+    TEAM: 'Multi-seat',
+    ENTERPRISE: 'Custom',
+  }
+  const blurb: Record<string, string> = {
+    FREE: 'Try the video-first deck and send your first match requests.',
+    GROWTH: 'For active hiring teams that need async video questions and shareable blind links.',
+    TEAM: 'For multi-recruiter teams syncing hires into an ATS.',
+    ENTERPRISE: 'Custom pricing, roles, seats and unlock allowance for your hiring volume.',
+  }
+  const perks = (p: P) =>
+    [
+      p.unlocks === -1 ? 'Custom unlock allowance' : `${p.unlocks} monthly unlocks`,
+      p.roles === -1 ? 'Unlimited open roles' : `${p.roles} open ${p.roles === 1 ? 'role' : 'roles'}`,
+      p.seats === -1 ? 'Unlimited seats' : `${p.seats} ${p.seats === 1 ? 'seat' : 'seats'}`,
+      'Free pass and shortlist',
+      p.features.asyncQuestions && 'Async video questions',
+      p.features.shareLinks && 'Share links',
+      p.features.analytics && 'Analytics',
+      p.features.atsSync && 'ATS sync and permissions',
+      p.features.sso && 'Single sign-on',
+    ].filter(Boolean) as string[]
   return (
-    <div className="space-y-12">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-headline text-display-md-mobile text-primary sm:text-display-lg">Pricing</h1>
-          <p className="mt-2 max-w-prose text-body-lg text-on-surface">
-            Pay for matches, not job posts. Candidates are always free.
-          </p>
-        </div>
-        <div
-          role="radiogroup"
-          aria-label="Currency"
-          className="inline-flex rounded border border-outline bg-surface-card p-1"
-        >
-          {(['INR', 'AED'] as const).map((c) => (
-            <button
-              key={c}
-              role="radio"
-              aria-checked={cur === c}
-              onClick={() => setCur(c)}
-              className={cn(
-                'h-9 rounded-sm px-4 font-mono text-body-sm',
-                cur === c ? 'bg-primary text-on-primary' : 'text-on-surface',
-              )}
+    <div>
+      <section className="border-b border-outline py-3xl">
+        <div className={cn(wrap, 'flex flex-col justify-between gap-xl md:flex-row md:items-end')}>
+          <div className="flex max-w-2xl flex-col gap-md">
+            <span className="font-mono text-mono-sm uppercase tracking-wider text-on-gold-container">
+              Transparent pricing · India &amp; UAE
+            </span>
+            <h1 className="font-headline text-display-md text-primary sm:text-display-lg">
+              Pay only when you request a match.
+            </h1>
+            <p className="text-body-md text-text-secondary">
+              Candidates always use MIYO for free. For employers, passing and shortlisting are free; one
+              unlock equals one match request.
+            </p>
+          </div>
+          <div className="rounded-md border border-outline bg-surface-card p-md">
+            <p className="mb-sm text-label-sm text-text-secondary">Display currency &amp; tax region</p>
+            <div
+              role="radiogroup"
+              aria-label="Currency"
+              className="inline-flex gap-xs rounded bg-surface-container p-xs"
             >
-              {c}
-            </button>
-          ))}
-        </div>
-      </header>
-      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {plans.map((p) => (
-          <li
-            key={p.code}
-            className={cn(
-              'flex flex-col rounded-md border bg-surface-card p-6',
-              p.code === 'GROWTH' ? 'border-primary' : 'border-outline',
-            )}
-            data-testid={`plan-${p.code}`}
-          >
-            <h2 className="text-title-md text-on-surface">{p.name}</h2>
-            <p className="mt-3 font-mono text-headline-lg text-on-surface" data-testid={`price-${p.code}`}>
-              {price(p)}
-            </p>
-            <p className="text-body-sm text-text-secondary">
-              {p.code === 'ENTERPRISE'
-                ? 'Priced with you'
-                : p.code === 'FREE'
-                  ? 'No card needed'
-                  : `/ month + ${tax}`}
-            </p>
-            <ul className="mt-4 flex-1 space-y-1.5 text-body-sm text-on-surface">
-              <li>{p.unlocks === -1 ? 'Custom match requests' : `${p.unlocks} match requests a month`}</li>
-              <li>
-                {p.roles === -1
-                  ? 'Unlimited open roles'
-                  : `${p.roles} open ${p.roles === 1 ? 'role' : 'roles'}`}
-              </li>
-              <li>{p.seats === -1 ? 'Unlimited seats' : `${p.seats} ${p.seats === 1 ? 'seat' : 'seats'}`}</li>
-            </ul>
-            <div className="mt-6">
-              {p.code === 'ENTERPRISE' ? (
-                <a
-                  href="mailto:beta@miyoglobal.com"
-                  className="inline-flex h-10 w-full items-center justify-center rounded border border-outline bg-surface-card text-body-sm font-medium text-primary hover:bg-surface-container"
+              {(
+                [
+                  ['INR', 'INR (₹) · India'],
+                  ['AED', 'AED · UAE'],
+                ] as const
+              ).map(([c, label]) => (
+                <button
+                  key={c}
+                  role="radio"
+                  aria-checked={cur === c}
+                  onClick={() => setCur(c)}
+                  className={cn(
+                    'min-h-[40px] rounded px-md font-mono text-mono-sm',
+                    cur === c ? 'bg-primary text-on-primary' : 'text-on-surface',
+                  )}
                 >
-                  Talk to us
-                </a>
-              ) : (
-                <LinkButton href="/login" variant={p.code === 'GROWTH' ? 'primary' : 'secondary'} full>
-                  {p.code === 'FREE' ? 'Start free' : `Choose ${p.name}`}
-                </LinkButton>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="text-body-md text-on-surface">
-        Extra unlocks:{' '}
-        <span className="font-mono">
-          {cur === 'INR' ? formatMoney(extraInr, 'INR') : formatMoney(extraAed, 'AED')}
-        </span>{' '}
-        each + {tax}. Purchased unlocks don&apos;t expire. Candidates: always free.
-      </p>
-      <section>
-        <h2 className="mb-4 font-headline text-headline-md text-primary">Compare plans</h2>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label="Plan comparison"
-          className="relative overflow-x-auto rounded-md border border-outline bg-surface-card"
-        >
-          <table className="w-full text-left text-body-sm">
-            <thead>
-              <tr className="border-b border-outline">
-                <th className="px-4 py-3 font-medium text-text-secondary">Feature</th>
-                {plans.map((p) => (
-                  <th key={p.code} className="px-4 py-3 font-medium text-on-surface">
-                    {p.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([label, get]) => (
-                <tr key={label} className="border-b border-outline last:border-0">
-                  <td className="px-4 py-3 text-on-surface">{label}</td>
-                  {plans.map((p) => {
-                    const v = get(p)
-                    return (
-                      <td key={p.code} className="px-4 py-3 font-mono">
-                        {v === true ? (
-                          <Check size={18} strokeWidth={1.5} className="text-success" aria-label="Included" />
-                        ) : v === false ? (
-                          <X
-                            size={18}
-                            strokeWidth={1.5}
-                            className="text-text-secondary"
-                            aria-label="Not included"
-                          />
-                        ) : (
-                          v
-                        )}
-                      </td>
-                    )
-                  })}
-                </tr>
+                  {label}
+                </button>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       </section>
-      <section>
-        <h2 className="mb-4 font-headline text-headline-md text-primary">Questions</h2>
-        <dl className="grid gap-6 md:grid-cols-2">
-          {FAQ.map(([q, a]) => (
-            <div key={q}>
-              <dt className="text-title-md text-on-surface">{q}</dt>
-              <dd className="mt-1 max-w-prose text-body-md text-on-surface">{a}</dd>
+
+      <section className="border-b border-outline bg-surface-card py-3xl">
+        <div className={cn(wrap, 'flex flex-col gap-xl')}>
+          <ul className="grid gap-lg md:grid-cols-2 xl:grid-cols-4">
+            {plans.map((p) => {
+              const ent = p.code === 'ENTERPRISE'
+              return (
+                <li
+                  key={p.code}
+                  className={cn(
+                    'flex flex-col gap-md rounded-md p-xl',
+                    ent
+                      ? 'bg-primary text-on-primary'
+                      : p.code === 'GROWTH'
+                        ? 'border-2 border-primary bg-surface-card'
+                        : 'border border-outline bg-surface',
+                  )}
+                  data-testid={`plan-${p.code}`}
+                >
+                  <div className="flex items-center justify-between gap-sm">
+                    <h2
+                      className={cn(
+                        'font-title text-title-lg font-semibold',
+                        ent ? 'text-on-primary' : 'text-primary',
+                      )}
+                    >
+                      {p.name}
+                    </h2>
+                    <span
+                      className={cn(
+                        'rounded-sm px-sm py-[2px] text-label-sm',
+                        ent
+                          ? 'bg-brand-gold text-on-brand-gold'
+                          : p.code === 'GROWTH'
+                            ? 'bg-gold-container text-on-gold-container'
+                            : p.code === 'TEAM'
+                              ? 'bg-info-container text-on-info-container'
+                              : 'bg-surface-container text-text-secondary',
+                      )}
+                    >
+                      {badge[p.code]}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="flex items-baseline gap-xs">
+                      <span
+                        className={cn(
+                          'font-mono text-[32px] font-semibold leading-tight',
+                          ent ? 'text-on-primary' : 'text-primary',
+                        )}
+                        data-testid={`price-${p.code}`}
+                      >
+                        {price(p)}
+                      </span>
+                      {!ent && <span className="text-body-sm opacity-70">/ month</span>}
+                    </p>
+                    <p className="font-mono text-mono-sm opacity-70">
+                      {ent ? 'Priced with you' : p.code === 'FREE' ? 'No card needed' : `+ ${tax}`}
+                    </p>
+                  </div>
+                  <p className={cn('text-body-sm', ent ? 'text-outline-strong' : 'text-text-secondary')}>
+                    {blurb[p.code]}
+                  </p>
+                  <ul
+                    className={cn(
+                      'flex flex-1 flex-col gap-sm border-t pt-md text-body-sm',
+                      ent ? 'border-secondary-navy' : 'border-outline',
+                    )}
+                  >
+                    {perks(p).map((x) => (
+                      <li key={x} className="flex items-center gap-sm">
+                        <Check
+                          size={16}
+                          strokeWidth={1.75}
+                          className={ent ? 'text-brand-gold' : 'text-success'}
+                          aria-hidden
+                        />
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
+                  {ent ? (
+                    <a
+                      href="mailto:beta@miyoglobal.com"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded bg-brand-gold text-label-lg font-semibold text-on-brand-gold hover:opacity-90"
+                    >
+                      Talk to us
+                    </a>
+                  ) : (
+                    <LinkButton href="/login" variant={p.code === 'GROWTH' ? 'primary' : 'secondary'} full>
+                      {p.code === 'FREE' ? 'Start free' : `Choose ${p.name}`}
+                    </LinkButton>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+          <div className="grid gap-lg md:grid-cols-[3fr_2fr]">
+            <div className="flex items-center justify-between gap-lg rounded-md border border-outline bg-surface p-lg">
+              <div>
+                <p className="text-label-md font-semibold text-on-gold-container">Additional unlock rate</p>
+                <p className="mt-xs text-body-md text-on-surface">
+                  Need more match requests mid-month? Buy extra unlocks at any time. Purchased unlocks
+                  don&apos;t expire.
+                </p>
+              </div>
+              <p className="shrink-0 text-right">
+                <span className="block font-mono text-mono-lg text-primary">
+                  {cur === 'INR' ? formatMoney(extraInr, 'INR') : formatMoney(extraAed, 'AED')}
+                </span>
+                <span className="text-body-sm text-text-secondary">per unlock + {tax}</span>
+              </p>
             </div>
-          ))}
-        </dl>
+            <div className="flex gap-md rounded-md border border-brand-gold bg-gold-container p-lg text-on-gold-container">
+              <Info size={18} strokeWidth={1.75} className="mt-[2px] shrink-0" aria-hidden />
+              <div>
+                <p className="text-label-md font-semibold">Regional pricing &amp; tax note</p>
+                <p className="mt-xs text-body-sm">
+                  India plans are billed in INR + 18% GST. UAE plans are billed in AED + 5% VAT. Candidates
+                  are always free.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-outline py-3xl">
+        <div className={wrap}>
+          <h2 className="mb-lg font-headline text-headline-lg text-primary">Plan comparison</h2>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Plan comparison"
+            className="relative overflow-x-auto rounded-md border border-outline bg-surface-card"
+          >
+            <table className="w-full text-left text-body-sm">
+              <thead className="bg-surface-container">
+                <tr className="border-b border-outline">
+                  <th className="px-md py-md font-medium text-text-secondary">Feature</th>
+                  {plans.map((p) => (
+                    <th key={p.code} className="px-md py-md font-semibold text-on-surface">
+                      {p.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(([label, get]) => (
+                  <tr key={label} className="border-b border-outline last:border-0">
+                    <td className="px-md py-md font-semibold text-on-surface">{label}</td>
+                    {plans.map((p) => {
+                      const v = get(p)
+                      return (
+                        <td key={p.code} className="px-md py-md font-mono">
+                          {v === true ? (
+                            <Check
+                              size={18}
+                              strokeWidth={1.75}
+                              className="text-success"
+                              aria-label="Included"
+                            />
+                          ) : v === false ? (
+                            <X
+                              size={18}
+                              strokeWidth={1.75}
+                              className="text-text-secondary"
+                              aria-label="Not included"
+                            />
+                          ) : (
+                            v
+                          )}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-3xl">
+        <div className={cn(wrap, 'grid gap-2xl lg:grid-cols-[2fr_3fr]')}>
+          <div>
+            <h2 className="mb-lg font-headline text-headline-lg text-primary">How plan changes work</h2>
+            <div className="flex flex-col divide-y divide-outline rounded-md border border-outline bg-surface-card p-xl">
+              {(
+                [
+                  ['Upgrades', 'Upgrades start the same day and you pay for the days left in the month.'],
+                  ['Downgrades', 'Moving to a lower plan takes effect on the 1st of next month.'],
+                ] as const
+              ).map(([q, a]) => (
+                <div key={q} className="py-md first:pt-0 last:pb-0">
+                  <h3 className="font-title text-title-md font-semibold text-primary">{q}</h3>
+                  <p className="mt-xs text-body-sm text-text-secondary">{a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 className="mb-lg font-headline text-headline-lg text-primary">Billing FAQs</h2>
+            <div className="flex flex-col divide-y divide-outline rounded-md border border-outline bg-surface-card px-xl">
+              {FAQ.filter((_, i) => i !== 2).map(([q, a], i) => (
+                <details key={q} className="group py-lg" open={i === 0}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-md text-label-lg font-semibold text-primary">
+                    {q}
+                    <ChevronDown
+                      size={18}
+                      strokeWidth={1.75}
+                      className="shrink-0 transition-transform group-open:rotate-180"
+                      aria-hidden
+                    />
+                  </summary>
+                  <p className="mt-sm text-body-sm text-text-secondary">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   )
