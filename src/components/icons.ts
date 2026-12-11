@@ -99,5 +99,6 @@ export {
   SlidersVertical,
   ClipboardCheck,
   WifiOff,
+  RotateCcw,
 } from 'lucide-react'
 export type { LucideIcon } from 'lucide-react'

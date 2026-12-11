@@ -40,3 +40,26 @@ test('public pages load with noindex and brand fonts and colours', async ({ page
   await expect(page.getByRole('heading', { name: 'Sign in to the MIYO beta' })).toBeVisible()
   await shot(page, ti, 'public', '04-login')
 })
+
+test('the landing sample deck swipes through five cards, then asks to sign in', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  const deck = page.getByTestId('landing-deck')
+  const card = page.getByTestId('landing-deck-card')
+  await expect(card.getByRole('heading', { name: 'Ananya R.' })).toBeVisible()
+  await card.getByRole('button', { name: 'Pass' }).click()
+  await expect(card.getByRole('heading', { name: 'Mohammed A.' })).toBeVisible()
+  await card.getByRole('button', { name: 'Shortlist' }).click()
+  await expect(card.getByRole('heading', { name: 'Priya S.' })).toBeVisible()
+  await deck.focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByTestId('landing-deck-end')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in to see real candidates' })).toHaveAttribute(
+    'href',
+    '/login',
+  )
+  await page.getByRole('button', { name: 'Start the sample again' }).click()
+  await expect(card.getByRole('heading', { name: 'Ananya R.' })).toBeVisible()
+})

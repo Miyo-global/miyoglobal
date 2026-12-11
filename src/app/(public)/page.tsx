@@ -1,14 +1,11 @@
 import Link from 'next/link'
 import { PublicHeader } from '@/components/shell/PublicShell'
+import { LandingDeck } from './LandingDeck'
 import {
   ArrowRight,
   Award,
-  BadgeCheck,
-  Bookmark,
   Building,
   Building2,
-  Calendar,
-  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -21,9 +18,7 @@ import {
   LockOpen,
   MessageSquareQuote,
   PauseCircle,
-  Play,
   Scale,
-  Send,
   Shield,
   ShieldCheck,
   SlidersHorizontal,
@@ -31,7 +26,6 @@ import {
   UserCheck,
   UserCog,
   Video,
-  X,
 } from '@/components/icons'
 import { PreviewTabs } from './PreviewTabs'
 
@@ -107,91 +101,7 @@ export default function Landing() {
                 </span>
               </div>
 
-              <article className="bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
-                <div className="flex items-start justify-between gap-md">
-                  <div>
-                    <div className="flex items-center gap-sm">
-                      <h2 className="text-title-lg text-primary">Ananya R.</h2>
-                      <span className="inline-flex items-center gap-xs bg-gold-container text-on-gold-container px-sm py-xs rounded-sm text-label-sm">
-                        <BadgeCheck
-                          className="w-3.5 h-3.5 text-on-gold-container"
-                          strokeWidth={1.75}
-                          aria-hidden
-                        />
-                        Verified React
-                      </span>
-                    </div>
-                    <p className="text-body-sm text-text-secondary">
-                      Senior React Developer · Hyderabad · 6 yrs exp
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-mono text-mono-lg text-primary tabular-nums">92%</div>
-                    <div className="text-label-sm text-text-secondary">Role fit score</div>
-                  </div>
-                </div>
-
-                <div className="relative rounded-md overflow-hidden border border-outline bg-deep-navy">
-                  <div className="w-full h-56 bg-deep-navy" aria-hidden="true"></div>
-                  <div className="bg-deep-navy text-on-deep-navy px-lg py-md flex flex-col gap-sm">
-                    <div className="flex items-center justify-between gap-md">
-                      <div className="flex items-center gap-sm">
-                        <button
-                          type="button"
-                          aria-label="Play sample pitch"
-                          className="w-8 h-8 rounded-full bg-brand-gold text-on-brand-gold flex items-center justify-center"
-                        >
-                          <Play className="size-4" strokeWidth={1.75} aria-hidden />
-                        </button>
-                        <span className="font-mono text-mono-sm tabular-nums">0:42 / 1:00</span>
-                      </div>
-                      <span className="text-label-sm text-brand-gold">Captions on</span>
-                    </div>
-                    <p className="text-body-sm text-on-deep-navy">
-                      &#34;Led the checkout migration to React 18, cutting time-to-interactive by 38% across
-                      mobile web.&#34;
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-sm">
-                  <span className="inline-flex items-center gap-xs bg-success-container text-on-success-container px-sm py-xs rounded-sm text-label-sm">
-                    <Check className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden />
-                    In-Band salary
-                  </span>
-                  <span className="inline-flex items-center gap-xs bg-surface-container text-on-surface px-sm py-xs rounded-sm font-mono text-mono-sm">
-                    <Calendar className="w-3.5 h-3.5 text-text-secondary" strokeWidth={1.75} aria-hidden />
-                    30 days notice
-                  </span>
-                  <span className="inline-flex items-center gap-xs bg-info-container text-on-info-container px-sm py-xs rounded-sm font-mono text-mono-sm">
-                    React Exam: 91/100
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-sm pt-md border-t border-outline">
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center gap-xs bg-surface-card text-text-secondary border border-outline hover:bg-surface-container rounded py-sm min-h-[44px] text-label-lg"
-                  >
-                    <X className="size-4" strokeWidth={1.75} aria-hidden />
-                    Pass
-                  </button>
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center gap-xs bg-surface-card text-primary border border-outline hover:bg-surface-container rounded py-sm min-h-[44px] text-label-lg"
-                  >
-                    <Bookmark className="size-4" strokeWidth={1.75} aria-hidden />
-                    Shortlist
-                  </button>
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center gap-xs bg-primary text-on-primary hover:bg-secondary-navy rounded py-sm min-h-[44px] text-label-lg"
-                  >
-                    <Send className="size-4" strokeWidth={1.75} aria-hidden />
-                    Request match
-                  </button>
-                </div>
-              </article>
+              <LandingDeck />
 
               <div className="bg-surface-card border border-outline rounded-md p-lg flex flex-wrap items-center justify-between gap-lg">
                 <div className="flex min-w-0 items-center gap-md">
