@@ -73,3 +73,10 @@ Source: `docs/prd/00_README.md` build order. Each step ends with `npm run lint &
 ## Step 14 · QA
 - [x] Vitest unit suite, Playwright specs 00–12 (desktop + mobile), axe, design checks
 - [x] `npm run verify` green, manual click-through of 9 journeys, `qa/QA_REPORT.md`
+
+## Step 15 · Beta completion (11 Dec 2026)
+- [x] Gap list: candidate, recruiter and billing states (see `docs/IMPLEMENTATION_CHECKLIST.md`)
+- [x] Private beta gate (`BETA_ACCESS_CODE`), health endpoint, security headers, test-cards-only mock checkout
+- [x] System states: session ended, suspended, offline
+- [x] Tests: `e2e/13-security`, `e2e/14-route-sweep`, unit tests for the gate and payments
+- [x] Docs: `docs/ROUTE_COVERAGE.md`, `docs/DEPLOYMENT.md`, `qa/SECURITY_REPORT.md`, `qa/BROWSER_VERIFICATION.md`
