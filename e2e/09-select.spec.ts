@@ -48,7 +48,7 @@ test('Kavya pays for Select on MG-0103 by UPI; MG-0102 is already with the desk'
   expect(dup.status()).toBe(409)
   expect((await dup.json()).error.code).toBe('SELECT_ALREADY_ACTIVE')
   await page.goto('/r/select')
-  await page.getByRole('button', { name: 'Ask MIYO to shortlist a role' }).click()
+  await page.getByRole('button', { name: 'Write a Select brief' }).click()
   const dlg = page.getByRole('dialog', { name: 'Ask MIYO to shortlist this role' })
   await expect(dlg).toContainText(
     '₹25,000 + 18% GST per role. Shortlist of 3–5 interested candidates within 7 days.',

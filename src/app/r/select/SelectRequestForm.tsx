@@ -48,8 +48,8 @@ export function SelectRequestForm({
   const [busy, setBusy] = useState(false)
   return (
     <div>
-      <Button variant="accent" disabledReason={blockReason} onClick={() => setOpen(true)}>
-        Ask MIYO to shortlist a role
+      <Button disabledReason={blockReason} onClick={() => setOpen(true)}>
+        Write a Select brief
       </Button>
       <Sheet
         wide
