@@ -152,9 +152,7 @@ export function PageHeader({
   return (
     <header className="mb-2xl flex flex-wrap items-center justify-between gap-md">
       <div className="min-w-0">
-        {kicker && (
-          <p className="mb-xs text-label-sm uppercase tracking-wider text-text-secondary">{kicker}</p>
-        )}
+        {kicker && <p className="mb-xs font-mono text-mono-sm uppercase text-on-gold-container">{kicker}</p>}
         <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">{title}</h1>
         {children && <div className="mt-xs text-body-sm text-text-secondary">{children}</div>}
       </div>
