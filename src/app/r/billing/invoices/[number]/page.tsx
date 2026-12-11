@@ -1,3 +1,4 @@
+import { Logo } from '@/components/shell/Wordmark'
 import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db, json } from '@/server/db'
@@ -50,16 +51,19 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
       <div className="no-print flex justify-end">
         <PrintButton />
       </div>
-      <article className="rounded-md border border-outline bg-surface-card p-8 print:border-0 print:p-0">
+      <article className="rounded-md border border-outline bg-surface-card p-2xl print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-outline pb-6">
-          <div>
-            <p className="font-headline text-headline-md font-bold text-primary">MIYO Global</p>
-            <p className="text-body-sm text-on-surface">{seller.name}</p>
-            <p className="text-body-sm text-on-surface">{seller.addr}</p>
-            <p className="font-mono text-body-sm text-on-surface">{seller.id}</p>
+          <div className="flex items-start gap-sm">
+            <Logo />
+            <div>
+              <p className="font-headline text-title-lg text-primary">MIYO Global</p>
+              <p className="text-body-sm text-on-surface">{seller.name}</p>
+              <p className="text-body-sm text-on-surface">{seller.addr}</p>
+              <p className="font-mono text-body-sm text-on-surface">{seller.id}</p>
+            </div>
           </div>
           <div className="text-right">
-            <h1 className="font-headline text-headline-lg text-primary">
+            <h1 className="font-headline text-headline-md uppercase text-primary">
               {inv.taxType === 'GST' ? 'Tax invoice' : 'Tax invoice (VAT)'}
             </h1>
             <p className="font-mono text-body-md">{inv.number}</p>
@@ -83,9 +87,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
         </section>
         <table className="mt-6 w-full text-body-sm">
           <thead>
-            <tr className="border-b border-outline text-left text-text-secondary">
-              <th className="py-2 font-medium">Description</th>
-              <th className="py-2 text-right font-medium">Amount</th>
+            <tr className="border-b border-outline bg-surface-container text-left text-primary">
+              <th className="px-sm py-sm font-semibold">Description</th>
+              <th className="px-sm py-sm text-right font-semibold">Amount</th>
             </tr>
           </thead>
           <tbody>
