@@ -3,6 +3,7 @@ export {
   Bookmark,
   Check,
   ShieldCheck,
+  ShieldOff,
   Clock,
   Play,
   Pause,
