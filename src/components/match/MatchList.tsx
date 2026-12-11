@@ -90,25 +90,29 @@ export function MatchList({
           </EmptyState>
         </Card>
       ) : (
-        <ul className="divide-y divide-outline overflow-hidden rounded-md border border-outline bg-surface-card">
+        <ul className="flex flex-col gap-sm">
           {rows.map((m) => (
             <li key={m.id} data-testid={`match-row-${m.id}`}>
               <Link
                 href={`/r/matches/${m.id}`}
-                className={cn('block p-4 hover:bg-surface-container', activeId === m.id && 'bg-navy-100')}
+                className={cn(
+                  'block rounded-md border bg-surface-card p-md transition-colors duration-state-change hover:bg-surface-container',
+                  m.replyBy ? 'border-brand-gold' : 'border-outline',
+                  activeId === m.id && 'ring-1 ring-primary',
+                )}
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-md">
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 font-semibold text-on-surface">
+                    <p className="flex items-center gap-sm text-label-lg font-semibold text-primary">
                       {m.name}
                       {m.unread && (
                         <span className="h-2 w-2 rounded-full bg-brand-gold" aria-label="Unread" />
                       )}
                     </p>
                     <p className="text-body-sm text-text-secondary">{m.role}</p>
-                    {m.last && <p className="mt-1 truncate text-body-sm text-on-surface">{m.last}</p>}
+                    {m.last && <p className="mt-xs line-clamp-1 text-body-sm text-on-surface">{m.last}</p>}
                   </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
+                  <div className="flex shrink-0 flex-col items-end gap-xs">
                     {m.replyBy ? (
                       <TimerChip deadline={m.replyBy} serverNow={serverNow} />
                     ) : (
@@ -119,7 +123,7 @@ export function MatchList({
                       </StatusChip>
                     )}
                     {m.lastAt && (
-                      <span className="font-mono text-[12px] text-text-secondary">
+                      <span className="font-mono text-mono-sm text-text-secondary">
                         {formatTime(m.lastAt)}
                       </span>
                     )}
