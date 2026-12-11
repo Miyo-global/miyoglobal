@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { Menu, X } from '@/components/icons'
+import { LogOut, Menu, X } from '@/components/icons'
+import { LogoutLink } from '@/components/ui/LogoutLink'
 import { cn } from '@/lib/cn'
 import { Wordmark } from './Wordmark'
 import { NAV_ICONS } from './nav-icons'
@@ -67,6 +68,22 @@ function Items({ groups, pathname, onNav }: { groups: NavGroup[]; pathname: stri
   )
 }
 
+/** Signed-in user and a sign-out button, at the foot of every sidebar. */
+function NavFooter({ name, detail }: { name: string; detail?: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-md border-t border-secondary-navy p-lg text-label-sm">
+      <div className="min-w-0">
+        <div className="truncate font-medium text-on-primary">{name}</div>
+        {detail && <div className="text-outline-strong">{detail}</div>}
+      </div>
+      <LogoutLink className="flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-label-sm text-on-primary hover:bg-secondary-navy">
+        <LogOut size={16} strokeWidth={1.75} aria-hidden />
+        Sign out
+      </LogoutLink>
+    </div>
+  )
+}
+
 export function SideNav({
   groups,
   home,
@@ -82,12 +99,7 @@ export function SideNav({
 }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
-  const foot = footer && (
-    <div className="border-t border-secondary-navy p-lg text-label-sm">
-      <div className="font-medium text-on-primary">{footer.name}</div>
-      {footer.detail && <div className="text-outline-strong">{footer.detail}</div>}
-    </div>
-  )
+  const foot = footer && <NavFooter {...footer} />
   return (
     <>
       <aside className="on-navy sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between overflow-y-auto border-r border-secondary-navy bg-primary text-on-primary md:flex">
@@ -155,12 +167,7 @@ export function DesktopSideNav({
           <Wordmark href={home} light title={title} subtitle={subtitle} />
           <Items groups={groups} pathname={pathname} />
         </div>
-        {footer && (
-          <div className="border-t border-secondary-navy p-lg text-label-sm">
-            <div className="font-medium text-on-primary">{footer.name}</div>
-            {footer.detail && <div className="text-outline-strong">{footer.detail}</div>}
-          </div>
-        )}
+        {footer && <NavFooter {...footer} />}
       </div>
     </aside>
   )
