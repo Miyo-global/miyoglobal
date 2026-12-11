@@ -85,6 +85,8 @@ export async function addCertificate(
   candidateId: string,
   v: { name: string; issuer: string; issuedOn: string; file?: { data: Buffer; ext: string } | null },
 ) {
+  if (v.file && !['pdf', 'jpg', 'jpeg', 'png'].includes(v.file.ext))
+    fail('VALIDATION', 'Upload a PDF, JPG or PNG.')
   const cert = await db.certificate.create({
     data: { candidateId, name: v.name, issuer: v.issuer, issuedOn: new Date(v.issuedOn) },
   })
