@@ -107,25 +107,28 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
             : `The MIYO desk will call you by tomorrow 13:00 ${zone.label}. Shortlist due ${formatDate(r.dueAt, zone)}. We'll notify you.`}
         </Banner>
       )}
-      <ol className="grid gap-2 sm:grid-cols-5" aria-label="Progress">
+      <ol
+        className="grid gap-sm rounded-md border border-outline bg-surface-card p-md sm:grid-cols-5"
+        aria-label="Progress"
+      >
         {STEPS.map((s, i) => (
           <li
             key={s}
             aria-current={i === step ? 'step' : undefined}
             className={cn(
-              'rounded border p-3 text-body-sm',
+              'rounded px-sm py-xs text-center text-label-sm',
               i < step
-                ? 'border-navy-300 bg-navy-50 text-primary'
+                ? 'text-success'
                 : i === step
-                  ? 'border-primary bg-primary text-on-primary'
-                  : 'border-outline bg-surface-card text-text-secondary',
+                  ? 'bg-gold-container font-semibold text-on-gold-container'
+                  : 'text-text-secondary',
             )}
           >
-            <span className="font-mono">{i + 1}</span> · {s}
+            {i + 1}. {s}
           </li>
         ))}
       </ol>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-md sm:grid-cols-4">
         {(
           [
             ['Scored', stats.scored],

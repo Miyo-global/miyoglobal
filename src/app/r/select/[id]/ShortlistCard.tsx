@@ -61,7 +61,7 @@ export function ShortlistCard({
     window.location.reload()
   }
   return (
-    <Card testId="shortlist-card">
+    <Card testId="shortlist-card" className="border-brand-gold">
       <div className="grid gap-5 md:grid-cols-[220px_1fr]">
         <VideoPlayer
           src={v.pitch?.videoUrl ?? null}
@@ -72,10 +72,10 @@ export function ShortlistCard({
           transcriptFallback={v.pitch?.transcript}
         />
         <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <span className="font-mono text-title-md text-text-secondary">#{e.rank}</span>
+          <p className="font-mono text-mono-sm uppercase text-on-gold-container">#{e.rank} ranked</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-md">
             <h3 className="font-headline text-headline-md text-primary">{v.displayName}</h3>
-            <span className="font-mono text-body-md text-on-surface">Score {e.score}</span>
+            <span className="font-mono text-mono-md text-success">Score {e.score}</span>
           </div>
           <p className="text-body-sm text-text-secondary">
             {v.title} · {v.city} · {v.years} yrs · {v.noticeDays} days notice
