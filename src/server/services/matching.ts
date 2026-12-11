@@ -1,4 +1,4 @@
-import { db, json, type Tx } from '../db'
+import { db, json, type Tx, lockRow } from '../db'
 import { now, addHours } from '../clock'
 import { track } from '../events'
 import { inrPerAed } from '../settings'
@@ -404,6 +404,9 @@ export async function requestMatch(
   let result: { matchId: string; bucket: string; replyBy: Date | null }
   try {
     result = await db.$transaction(async (tx) => {
+      // Take the company lock first: the match insert below also touches the company row (foreign key),
+      // so locking later would let two parallel requests deadlock.
+      await lockRow(tx, 'Company', company.id)
       const m = await tx.match.create({
         data: {
           roleId,

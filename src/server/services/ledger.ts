@@ -1,4 +1,4 @@
-import { db, type Tx } from '../db'
+import { db, lockRow, type Tx } from '../db'
 import { now } from '../clock'
 import { track } from '../events'
 import { fail } from '@/lib/errors'
@@ -59,6 +59,8 @@ export async function unlockBalance(companyId: string, at?: Date, tx: Tx = db) {
 export type Balance = Awaited<ReturnType<typeof unlockBalance>>
 
 export async function spendUnlock(companyId: string, matchId: string, byUserId: string, tx: Tx) {
+  // Parallel requests for one company queue here, so the balance check and the spend can't interleave.
+  await lockRow(tx, 'Company', companyId)
   const b = await unlockBalance(companyId, undefined, tx)
   if (b.total <= 0) return fail('UNLOCKS_EXHAUSTED', 'No unlocks left.')
   const bucket = b.planLeft > 0 ? 'PLAN' : 'PURCHASED'
