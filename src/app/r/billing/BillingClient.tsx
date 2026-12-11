@@ -78,7 +78,7 @@ export function BillingActions({
           </Button>
         </div>
       ) : (
-        <p className="text-body-sm text-stone-700">
+        <p className="text-body-sm text-on-surface">
           Only the company owner or an admin can change the plan or pay.
         </p>
       )}
@@ -100,7 +100,7 @@ export function BillingActions({
               {pick.code === 'ENTERPRISE' ? (
                 <a
                   href="mailto:beta@miyoglobal.com"
-                  className="inline-flex h-10 items-center justify-center rounded-md bg-navy-900 px-4 text-body-sm font-medium text-white"
+                  className="inline-flex h-10 items-center justify-center rounded bg-primary px-4 text-body-sm font-medium text-on-primary"
                 >
                   Talk to us
                 </a>
@@ -144,26 +144,26 @@ export function BillingActions({
                   disabled={x.code === current}
                   onClick={() => setPick(x)}
                   className={cn(
-                    'w-full rounded-lg border p-4 text-left',
+                    'w-full rounded-md border p-4 text-left',
                     x.code === current
-                      ? 'border-navy-900 bg-navy-50'
-                      : 'border-stone-200 bg-white hover:border-navy-300',
+                      ? 'border-primary bg-navy-50'
+                      : 'border-outline bg-surface-card hover:border-navy-300',
                   )}
                 >
-                  <p className="font-semibold text-ink">
+                  <p className="font-semibold text-on-surface">
                     {x.name}{' '}
                     {x.code === current && (
-                      <span className="text-body-sm font-normal text-stone-600">· current</span>
+                      <span className="text-body-sm font-normal text-text-secondary">· current</span>
                     )}
                   </p>
-                  <p className="font-mono text-body text-ink">
+                  <p className="font-mono text-body-md text-on-surface">
                     {x.code === 'ENTERPRISE'
                       ? 'Custom'
                       : x.price
                         ? `${formatMoney(x.price, currency)} / month`
                         : 'Free'}
                   </p>
-                  <p className="text-body-sm text-stone-600">
+                  <p className="text-body-sm text-text-secondary">
                     {x.unlocks === -1 ? 'Custom unlocks' : `${x.unlocks} unlocks a month`} ·{' '}
                     {x.roles === -1
                       ? 'unlimited roles'
@@ -175,21 +175,21 @@ export function BillingActions({
             ))}
           </ul>
         ) : pick.code === 'ENTERPRISE' ? (
-          <p className="text-body text-stone-700">
+          <p className="text-body-md text-on-surface">
             Enterprise is set up by the MIYO team. Write to beta@miyoglobal.com.
           </p>
         ) : up(pick) ? (
           q ? (
-            <p className="text-body text-stone-800">
+            <p className="text-body-md text-on-surface">
               {pick.name} from today: {formatMoney(q.amount, currency)} + {formatMoney(q.tax.total, currency)}{' '}
               {taxWord} = <span className="font-mono font-semibold">{formatMoney(q.total, currency)}</span>{' '}
               for {q.extra.periodLabel}, then {formatMoney(q.extra.monthly ?? 0, currency)} a month.
             </p>
           ) : (
-            <p className="text-body text-stone-700">Working out the pro-rated price</p>
+            <p className="text-body-md text-on-surface">Working out the pro-rated price</p>
           )
         ) : (
-          <p className="text-body text-stone-700">
+          <p className="text-body-md text-on-surface">
             You&apos;ll move to {pick.name} at the start of next month and keep your current plan until then.
             No refund for this month.
           </p>
@@ -236,7 +236,7 @@ export function BillingActions({
             <dt>{taxWord}</dt>
             <dd>{formatMoney(p.tax, currency)}</dd>
           </div>
-          <div className="flex justify-between border-t border-stone-200 pt-1 font-semibold">
+          <div className="flex justify-between border-t border-outline pt-1 font-semibold">
             <dt>Total</dt>
             <dd>{formatMoney(p.amount + p.tax, currency)}</dd>
           </div>
@@ -261,8 +261,8 @@ export function BillingDetails({
   const toast = useToast()
   return (
     <Card>
-      <h2 className="font-serif text-h2 text-navy-900">Billing details</h2>
-      <p className="text-body-sm text-stone-600">Printed on every invoice.</p>
+      <h2 className="font-headline text-headline-md text-primary">Billing details</h2>
+      <p className="text-body-sm text-text-secondary">Printed on every invoice.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Field label="Billing name" error={err.billingName}>
           {(p) => (

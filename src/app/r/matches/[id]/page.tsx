@@ -47,15 +47,15 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
       <div className="min-w-0 space-y-3">
         <Link
           href="/r/matches"
-          className="inline-flex h-11 items-center gap-1 text-body-sm text-navy-600 2xl:hidden"
+          className="inline-flex h-11 items-center gap-1 text-body-sm text-primary 2xl:hidden"
         >
           <ArrowLeft size={16} strokeWidth={1.5} /> Matches
         </Link>
         <header className="flex flex-wrap items-start gap-3">
           <Monogram text={v.initial} />
           <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-h2 text-navy-900">{name}</h1>
-            <p className="text-body-sm text-stone-600">
+            <h1 className="font-headline text-headline-md text-primary">{name}</h1>
+            <p className="text-body-sm text-text-secondary">
               {c.currentTitle} · {m.role.title} · <span className="font-mono">{m.role.ref}</span>
               {m.source === 'SELECT' && ' · via MIYO Select'}
             </p>
@@ -101,10 +101,10 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
       </div>
       <aside className="space-y-4">
         <Card>
-          <h2 className="text-h3 text-ink">Contact</h2>
+          <h2 className="text-title-md text-on-surface">Contact</h2>
           <ul className="mt-2 space-y-1 text-body-sm">
             <li>
-              <a className="text-navy-600 underline" href={`mailto:${v.contact?.email}`}>
+              <a className="text-primary underline" href={`mailto:${v.contact?.email}`}>
                 {v.contact?.email}
               </a>
             </li>
@@ -112,16 +112,16 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
             {v.contact?.linkedinUrl && <li className="break-all">{v.contact.linkedinUrl}</li>}
             {v.contact?.resumeUrl && (
               <li>
-                <a className="text-navy-600 underline" href={v.contact.resumeUrl}>
+                <a className="text-primary underline" href={v.contact.resumeUrl}>
                   Download resume
                 </a>
               </li>
             )}
           </ul>
-          <p className="mt-2 text-body-sm text-stone-700">
+          <p className="mt-2 text-body-sm text-on-surface">
             {c.city} · {v.years} yrs · {v.noticeDays} days notice · expects {v.payDisplay}
           </p>
-          <p className="mt-1 text-body-sm text-stone-600">
+          <p className="mt-1 text-body-sm text-text-secondary">
             Fit at request: <span className="font-mono">{m.fitScore}</span>
           </p>
         </Card>
@@ -130,7 +130,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
         ))}
         {ivs.length > 0 && (
           <Card>
-            <h2 className="text-h3 text-ink">Interviews</h2>
+            <h2 className="text-title-md text-on-surface">Interviews</h2>
             <ul className="mt-2 space-y-2 text-body-sm">
               {ivs.map((iv) => (
                 <li key={iv.id}>
@@ -140,7 +140,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
                     {iv.status.toLowerCase().replace('_', ' ')}
                   </StatusChip>
                   {iv.rating && <span className="ml-2 font-mono">{iv.rating}/5</span>}
-                  {iv.feedback && <p className="mt-1 text-stone-700">{iv.feedback}</p>}
+                  {iv.feedback && <p className="mt-1 text-on-surface">{iv.feedback}</p>}
                 </li>
               ))}
             </ul>

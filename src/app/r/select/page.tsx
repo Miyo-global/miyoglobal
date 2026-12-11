@@ -77,11 +77,11 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
               <li key={r.id}>
                 <Link
                   href={`/r/select/${r.id}`}
-                  className="flex flex-wrap items-center gap-3 rounded-lg border border-stone-200 bg-white p-4 hover:border-navy-300"
+                  className="flex flex-wrap items-center gap-3 rounded-md border border-outline bg-surface-card p-4 hover:border-navy-300"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-ink">{r.role.title}</p>
-                    <p className="text-body-sm text-stone-600">
+                    <p className="font-semibold text-on-surface">{r.role.title}</p>
+                    <p className="text-body-sm text-text-secondary">
                       <span className="font-mono">{r.role.ref}</span>
                       {r.dueAt ? ` · shortlist due ${formatDate(r.dueAt, zone)}` : ''}
                       {r.status === 'SHORTLIST_READY' ? ` · ${r.entries.length} candidates` : ''}

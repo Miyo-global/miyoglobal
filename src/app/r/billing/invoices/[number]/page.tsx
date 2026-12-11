@@ -21,7 +21,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
   if (!inv)
     return (
       <div className="py-16 text-center">
-        <h1 className="font-serif text-h1-m text-navy-900">Invoice not found.</h1>
+        <h1 className="font-headline text-headline-lg-mobile text-primary">Invoice not found.</h1>
       </div>
     )
   await track('invoice_viewed', {}, { userId: u.id, companyId: ctx.company.id })
@@ -50,20 +50,20 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
       <div className="no-print flex justify-end">
         <PrintButton />
       </div>
-      <article className="rounded-lg border border-stone-200 bg-white p-8 print:border-0 print:p-0">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-200 pb-6">
+      <article className="rounded-md border border-outline bg-surface-card p-8 print:border-0 print:p-0">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-outline pb-6">
           <div>
-            <p className="font-serif text-h2 font-bold text-navy-900">MIYO Global</p>
-            <p className="text-body-sm text-stone-700">{seller.name}</p>
-            <p className="text-body-sm text-stone-700">{seller.addr}</p>
-            <p className="font-mono text-body-sm text-stone-700">{seller.id}</p>
+            <p className="font-headline text-headline-md font-bold text-primary">MIYO Global</p>
+            <p className="text-body-sm text-on-surface">{seller.name}</p>
+            <p className="text-body-sm text-on-surface">{seller.addr}</p>
+            <p className="font-mono text-body-sm text-on-surface">{seller.id}</p>
           </div>
           <div className="text-right">
-            <h1 className="font-serif text-h1 text-navy-900">
+            <h1 className="font-headline text-headline-lg text-primary">
               {inv.taxType === 'GST' ? 'Tax invoice' : 'Tax invoice (VAT)'}
             </h1>
-            <p className="font-mono text-body">{inv.number}</p>
-            <p className="text-body-sm text-stone-700">Issued {formatDate(inv.issuedAt)}</p>
+            <p className="font-mono text-body-md">{inv.number}</p>
+            <p className="text-body-sm text-on-surface">Issued {formatDate(inv.issuedAt)}</p>
             {inv.payment.status === 'REFUNDED' && (
               <p className="mt-1 text-body-sm font-semibold text-danger">
                 Refunded {inv.payment.refundedAt ? formatDate(inv.payment.refundedAt) : ''}
@@ -72,31 +72,33 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
           </div>
         </header>
         <section className="mt-6">
-          <p className="text-overline uppercase text-stone-600">Billed to</p>
-          <p className="mt-1 text-body font-semibold text-ink">{billed.name}</p>
-          <p className="text-body-sm text-stone-700">{billed.address}</p>
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Billed to</p>
+          <p className="mt-1 text-body-md font-semibold text-on-surface">{billed.name}</p>
+          <p className="text-body-sm text-on-surface">{billed.address}</p>
           {billed.taxId && (
-            <p className="font-mono text-body-sm text-stone-700">
+            <p className="font-mono text-body-sm text-on-surface">
               {cur === 'INR' ? 'GSTIN' : 'TRN'} {billed.taxId}
             </p>
           )}
         </section>
         <table className="mt-6 w-full text-body-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-left text-stone-600">
+            <tr className="border-b border-outline text-left text-text-secondary">
               <th className="py-2 font-medium">Description</th>
               <th className="py-2 text-right font-medium">Amount</th>
             </tr>
           </thead>
           <tbody>
             {lines.map((l, i) => (
-              <tr key={i} className="border-b border-stone-100">
-                <td className={l.tax ? 'py-2 text-stone-600' : 'py-2 text-stone-800'}>{l.description}</td>
+              <tr key={i} className="border-b border-outline">
+                <td className={l.tax ? 'py-2 text-text-secondary' : 'py-2 text-on-surface'}>
+                  {l.description}
+                </td>
                 <td className="py-2 text-right font-mono">{m(l.amountMinor)}</td>
               </tr>
             ))}
             {inv.payment.status === 'REFUNDED' && (
-              <tr className="border-b border-stone-100">
+              <tr className="border-b border-outline">
                 <td className="py-2 text-danger">
                   Credit note: refund {inv.payment.refundNote ? `(${inv.payment.refundNote})` : ''}
                 </td>
@@ -106,22 +108,22 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
           </tbody>
           <tfoot>
             <tr>
-              <td className="pt-3 text-stone-700">Subtotal</td>
+              <td className="pt-3 text-on-surface">Subtotal</td>
               <td className="pt-3 text-right font-mono">{m(inv.payment.amountMinor)}</td>
             </tr>
             <tr>
-              <td className="text-stone-700">
+              <td className="text-on-surface">
                 {inv.taxType} {inv.taxRateBp / 100}%
               </td>
               <td className="text-right font-mono">{m(inv.payment.taxMinor)}</td>
             </tr>
-            <tr className="text-body font-semibold text-ink">
+            <tr className="text-body-md font-semibold text-on-surface">
               <td className="pt-2">Total</td>
               <td className="pt-2 text-right font-mono">{m(inv.payment.totalMinor)}</td>
             </tr>
           </tfoot>
         </table>
-        <p className="mt-6 text-body-sm text-stone-700">
+        <p className="mt-6 text-body-sm text-on-surface">
           Paid by{' '}
           {inv.payment.method === 'CARD'
             ? `card ending ${inv.payment.methodLast4OrHandle}`
@@ -130,7 +132,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
               : 'bank transfer'}
           {inv.payment.paidAt ? ` on ${formatDate(inv.payment.paidAt)}` : ''}.
         </p>
-        <p className="mt-1 text-body-sm text-stone-600">
+        <p className="mt-1 text-body-sm text-text-secondary">
           Demo invoice generated by the MIYO beta. Seller tax numbers are placeholders.
         </p>
       </article>

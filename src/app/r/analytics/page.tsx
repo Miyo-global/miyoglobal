@@ -29,15 +29,15 @@ export default async function RecruiterAnalytics({
           <div aria-hidden className="pointer-events-none select-none opacity-30">
             <div className="grid grid-cols-3 gap-3">
               {[60, 35, 80, 20, 45, 70].map((h, i) => (
-                <div key={i} className="flex h-32 items-end rounded-md bg-stone-100 p-2">
+                <div key={i} className="flex h-32 items-end rounded bg-surface-container p-2">
                   <div className="w-full rounded-sm bg-navy-500" style={{ height: `${h}%` }} />
                 </div>
               ))}
             </div>
           </div>
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/80 p-6 text-center">
-            <Lock size={32} strokeWidth={1.5} className="text-stone-400" aria-hidden />
-            <p className="text-body text-stone-800">Analytics are on Growth and Team.</p>
+            <Lock size={32} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
+            <p className="text-body-md text-on-surface">Analytics are on Growth and Team.</p>
             <LinkButton href="/r/billing?change=1">See plans</LinkButton>
           </div>
         </Card>
@@ -76,9 +76,9 @@ export default async function RecruiterAnalytics({
               ['Median candidate response', fmtH(a.medianResponseHours)],
               ['Median first reply', fmtH(a.medianFirstReplyHours)],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-lg border border-stone-200 bg-white p-4">
-                <dt className="text-body-sm text-stone-600">{k}</dt>
-                <dd className="font-mono text-mono-lg text-ink">{v}</dd>
+              <div key={k} className="rounded-md border border-outline bg-surface-card p-4">
+                <dt className="text-body-sm text-text-secondary">{k}</dt>
+                <dd className="font-mono text-mono-lg text-on-surface">{v}</dd>
               </div>
             ))}
           </dl>

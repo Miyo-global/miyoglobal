@@ -94,11 +94,11 @@ export default async function ShortlistPage({ searchParams }: { searchParams: Pr
               <Td>
                 <Link
                   href={`/r/candidates/${card.candidateId}?role=${role.id}`}
-                  className="font-medium text-navy-600 underline"
+                  className="font-medium text-primary underline"
                 >
                   {card.displayName}
                 </Link>
-                <span className="block text-body-sm text-stone-600">{card.title}</span>
+                <span className="block text-body-sm text-text-secondary">{card.title}</span>
               </Td>
               <Td>{role.title}</Td>
               <Td num>{card.fit.total}</Td>

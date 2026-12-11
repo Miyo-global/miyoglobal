@@ -57,7 +57,7 @@ export default async function CandidateForRecruiter({
   return (
     <div className="space-y-4 pb-24">
       {role && (
-        <p className="text-body-sm text-stone-600">
+        <p className="text-body-sm text-text-secondary">
           For {role.title} (<span className="font-mono">{role.ref}</span>)
         </p>
       )}
@@ -68,7 +68,7 @@ export default async function CandidateForRecruiter({
         watermark={`Viewed by ${ctx.company.displayName} · ${formatDate(t)}`}
       />
       {role && role.status === 'OPEN' && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-paper p-3 md:left-16 lg:left-60">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-outline bg-surface p-3 md:left-16 lg:left-60">
           <div className="mx-auto flex max-w-content justify-end gap-2 px-4">
             <LinkButton href={`/r/deck/${role.id}`} variant="secondary">
               Back to deck

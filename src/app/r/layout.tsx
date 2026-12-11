@@ -45,8 +45,8 @@ export default async function RecruiterLayout({ children }: { children: React.Re
       <div className="md:flex">
         <SideNav groups={groups} home="/r/home" />
         <div className="min-w-0 flex-1">
-          <div className="hidden h-14 items-center justify-end gap-2 border-b border-stone-200 bg-paper px-6 md:flex">
-            <span className="text-body-sm text-stone-600">{ctx.company.displayName}</span>
+          <div className="hidden h-14 items-center justify-end gap-2 border-b border-outline bg-surface px-6 md:flex">
+            <span className="text-body-sm text-text-secondary">{ctx.company.displayName}</span>
             <NotificationBell href="/r/notifications" count={unread} />
           </div>
           <main id="main" className="mx-auto w-full max-w-content px-4 pb-16 pt-6 sm:px-6">

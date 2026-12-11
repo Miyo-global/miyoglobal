@@ -113,12 +113,12 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
             key={s}
             aria-current={i === step ? 'step' : undefined}
             className={cn(
-              'rounded-md border p-3 text-body-sm',
+              'rounded border p-3 text-body-sm',
               i < step
-                ? 'border-navy-300 bg-navy-50 text-navy-900'
+                ? 'border-navy-300 bg-navy-50 text-primary'
                 : i === step
-                  ? 'border-navy-900 bg-navy-900 text-white'
-                  : 'border-stone-200 bg-white text-stone-600',
+                  ? 'border-primary bg-primary text-on-primary'
+                  : 'border-outline bg-surface-card text-text-secondary',
             )}
           >
             <span className="font-mono">{i + 1}</span> · {s}
@@ -134,19 +134,19 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
             ['Screened', stats.screened],
           ] as const
         ).map(([k, n]) => (
-          <div key={k} className="rounded-lg border border-stone-200 bg-white p-3">
-            <dt className="text-body-sm text-stone-600">{k}</dt>
-            <dd className="font-mono text-h2 text-ink">{n}</dd>
+          <div key={k} className="rounded-md border border-outline bg-surface-card p-3">
+            <dt className="text-body-sm text-text-secondary">{k}</dt>
+            <dd className="font-mono text-headline-md text-on-surface">{n}</dd>
           </div>
         ))}
       </dl>
       {ready && (
         <section className="space-y-4">
-          <div className="rounded-lg border border-gold-300 bg-gold-50 p-4">
-            <p className="text-overline uppercase text-stone-700">
+          <div className="rounded-md border border-brand-gold bg-gold-container p-4">
+            <p className="text-label-sm tracking-wider uppercase text-on-surface">
               MIYO SELECT · Shortlist for {r.role.title}
             </p>
-            <p className="text-body-sm text-stone-700">
+            <p className="text-body-sm text-on-surface">
               Delivered {r.shortlistSharedAt ? formatDate(r.shortlistSharedAt, zone) : ''} by{' '}
               {desk?.fullName ?? 'the MIYO desk'}. Every candidate below has confirmed interest.
             </p>
@@ -173,10 +173,10 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
         </section>
       )}
       <Card>
-        <h2 className="text-h3 text-ink">Brief</h2>
+        <h2 className="text-title-md text-on-surface">Brief</h2>
         <dl className="mt-2 grid gap-3 text-body-sm sm:grid-cols-2">
           <div>
-            <dt className="text-stone-600">Must-haves</dt>
+            <dt className="text-text-secondary">Must-haves</dt>
             <dd>
               <ul className="list-disc pl-5">
                 {brief.mustHaves.map((m) => (
@@ -186,11 +186,11 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
             </dd>
           </div>
           <div>
-            <dt className="text-stone-600">Deal-breakers</dt>
+            <dt className="text-text-secondary">Deal-breakers</dt>
             <dd>{brief.dealBreakers || 'None'}</dd>
-            <dt className="mt-2 text-stone-600">Ideal background</dt>
+            <dt className="mt-2 text-text-secondary">Ideal background</dt>
             <dd>{brief.idealBackground || 'Not given'}</dd>
-            <dt className="mt-2 text-stone-600">Interview availability</dt>
+            <dt className="mt-2 text-text-secondary">Interview availability</dt>
             <dd className="font-mono">{brief.interviewAvailability.join(', ') || 'Not given'}</dd>
           </div>
         </dl>

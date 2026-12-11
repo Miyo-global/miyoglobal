@@ -138,7 +138,7 @@ export function SelectRequestForm({
             )}
           </Field>
           <fieldset>
-            <legend className="text-label text-stone-800">
+            <legend className="text-label-md text-on-surface">
               Interview availability (up to 6 weekly slots)
             </legend>
             <div className="grid grid-cols-2 sm:grid-cols-3">

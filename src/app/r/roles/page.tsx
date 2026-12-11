@@ -95,10 +95,10 @@ export default async function RolesPage({
                 <Tr key={r.id}>
                   <Td className="font-mono">{r.ref}</Td>
                   <Td>
-                    <Link href={`/r/roles/${r.id}`} className="font-medium text-navy-600 underline">
+                    <Link href={`/r/roles/${r.id}`} className="font-medium text-primary underline">
                       {r.title}
                     </Link>
-                    <span className="block text-body-sm text-stone-600">
+                    <span className="block text-body-sm text-text-secondary">
                       {r.city} ({MODE[r.workMode]})
                     </span>
                   </Td>

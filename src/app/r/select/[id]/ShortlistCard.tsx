@@ -73,26 +73,26 @@ export function ShortlistCard({
         />
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-baseline gap-3">
-            <span className="font-mono text-h3 text-stone-600">#{e.rank}</span>
-            <h3 className="font-serif text-h2 text-navy-900">{v.displayName}</h3>
-            <span className="font-mono text-body text-ink">Score {e.score}</span>
+            <span className="font-mono text-title-md text-text-secondary">#{e.rank}</span>
+            <h3 className="font-headline text-headline-md text-primary">{v.displayName}</h3>
+            <span className="font-mono text-body-md text-on-surface">Score {e.score}</span>
           </div>
-          <p className="text-body-sm text-stone-600">
+          <p className="text-body-sm text-text-secondary">
             {v.title} · {v.city} · {v.years} yrs · {v.noticeDays} days notice
           </p>
-          <p className="border-l-2 border-gold-500 pl-3 text-body text-stone-800">{e.whyPicked}</p>
+          <p className="border-l-2 border-brand-gold pl-3 text-body-md text-on-surface">{e.whyPicked}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <p className="text-label text-stone-800">Strengths</p>
-              <ul className="mt-1 list-disc pl-5 text-body-sm text-stone-800">
+              <p className="text-label-md text-on-surface">Strengths</p>
+              <ul className="mt-1 list-disc pl-5 text-body-sm text-on-surface">
                 {e.strengths.map((s) => (
                   <li key={s}>{s}</li>
                 ))}
               </ul>
             </div>
             <div>
-              <p className="text-label text-stone-800">Worth asking about</p>
-              <ul className="mt-1 list-disc pl-5 text-body-sm text-stone-800">
+              <p className="text-label-md text-on-surface">Worth asking about</p>
+              <ul className="mt-1 list-disc pl-5 text-body-sm text-on-surface">
                 {e.worthAsking.map((s) => (
                   <li key={s}>{s}</li>
                 ))}
@@ -122,13 +122,13 @@ export function ShortlistCard({
             <p className="text-body-sm text-success">
               Picked for interview.{' '}
               {e.matchId && (
-                <Link href={`/r/matches/${e.matchId}`} className="text-navy-600 underline">
+                <Link href={`/r/matches/${e.matchId}`} className="text-primary underline">
                   Open the chat
                 </Link>
               )}
             </p>
           ) : e.decision === 'PASS' ? (
-            <p className="text-body-sm text-stone-600">Passed: {e.passReason}</p>
+            <p className="text-body-sm text-text-secondary">Passed: {e.passReason}</p>
           ) : null}
         </div>
       </div>

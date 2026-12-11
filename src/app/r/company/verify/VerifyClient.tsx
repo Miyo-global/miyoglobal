@@ -72,7 +72,7 @@ function Icon({ r }: { r: string }) {
     return <CircleCheck size={20} strokeWidth={1.5} className="text-success" aria-label="Passed" />
   if (r === 'FAIL' || r === 'ERROR')
     return <CircleX size={20} strokeWidth={1.5} className="text-danger" aria-label="Failed" />
-  return <CircleHelp size={20} strokeWidth={1.5} className="text-stone-400" aria-label="Not found" />
+  return <CircleHelp size={20} strokeWidth={1.5} className="text-text-secondary" aria-label="Not found" />
 }
 
 export function VerifyClient({
@@ -246,12 +246,12 @@ export function VerifyClient({
 
       {step === 'A' && (
         <Card>
-          <h2 className="font-serif text-h2 text-navy-900">What you&apos;ll need</h2>
-          <p className="mt-2 text-body text-stone-700">
+          <h2 className="font-headline text-headline-md text-primary">What you&apos;ll need</h2>
+          <p className="mt-2 text-body-md text-on-surface">
             About 5 minutes. We check these against public registries. Nothing is shown to candidates except
             your tier badge.
           </p>
-          <ul className="mt-4 list-disc space-y-1 pl-5 text-body text-stone-800">
+          <ul className="mt-4 list-disc space-y-1 pl-5 text-body-md text-on-surface">
             {(NEEDS[company.entityType] ?? NEEDS.FOREIGN).map((n) => (
               <li key={n}>{n}</li>
             ))}
@@ -266,9 +266,9 @@ export function VerifyClient({
 
       {step === 'B' && (
         <Card>
-          <h2 className="font-serif text-h2 text-navy-900">Registration details</h2>
-          <p className="mt-1 text-body-sm text-stone-600">
-            Legal name on file: <span className="font-semibold text-ink">{company.legalName}</span>
+          <h2 className="font-headline text-headline-md text-primary">Registration details</h2>
+          <p className="mt-1 text-body-sm text-text-secondary">
+            Legal name on file: <span className="font-semibold text-on-surface">{company.legalName}</span>
           </p>
           {kase?.status === 'INFO_REQUESTED' && kase.infoRequest && (
             <Banner tone="warning" className="mt-4" title="The MIYO desk asked">
@@ -353,12 +353,12 @@ export function VerifyClient({
       {step === 'C' && (
         <Card>
           <div className="flex items-baseline justify-between">
-            <h2 className="font-serif text-h2 text-navy-900">Checks</h2>
-            <p className="font-mono text-body text-ink" aria-live="polite">
+            <h2 className="font-headline text-headline-md text-primary">Checks</h2>
+            <p className="font-mono text-body-md text-on-surface" aria-live="polite">
               Score {running ? 0 : shownScore} of 100
             </p>
           </div>
-          <ul className="mt-4 divide-y divide-stone-200" aria-busy={!!running0}>
+          <ul className="mt-4 divide-y divide-outline" aria-busy={!!running0}>
             {(running
               ? plannedKinds.map((k) => ({ kind: k, result: 'PENDING', points: 0, detail: {} }))
               : (kase?.checks ?? [])
@@ -366,12 +366,14 @@ export function VerifyClient({
               const pending = running || i >= revealed
               return (
                 <li key={c.kind + i} className="flex items-center gap-3 py-3" data-testid={`check-${c.kind}`}>
-                  {pending ? <Spinner className="h-5 w-5 text-stone-500" /> : <Icon r={c.result} />}
-                  <span className="flex-1 text-body text-ink">
+                  {pending ? <Spinner className="h-5 w-5 text-text-secondary" /> : <Icon r={c.result} />}
+                  <span className="flex-1 text-body-md text-on-surface">
                     {CHECK_LABEL[c.kind] ?? (c.kind === 'REGISTRY' ? 'Company registry' : c.kind)}
                   </span>
-                  <span className="text-body-sm text-stone-700">{pending ? 'Checking…' : resultText(c)}</span>
-                  <span className="w-12 text-right font-mono text-body-sm text-ink">
+                  <span className="text-body-sm text-on-surface">
+                    {pending ? 'Checking…' : resultText(c)}
+                  </span>
+                  <span className="w-12 text-right font-mono text-body-sm text-on-surface">
                     {pending ? '' : `+${c.points}`}
                   </span>
                 </li>
@@ -418,9 +420,9 @@ export function VerifyClient({
                 </Banner>
               )}
               {['MANUAL_REVIEW', 'INFO_REQUESTED'].includes(kase.status) && canSubmit && (
-                <div className="rounded-lg border border-stone-200 p-4">
-                  <p className="text-body font-semibold text-ink">Upload a document</p>
-                  <p className="text-body-sm text-stone-600">
+                <div className="rounded-md border border-outline p-4">
+                  <p className="text-body-md font-semibold text-on-surface">Upload a document</p>
+                  <p className="text-body-sm text-text-secondary">
                     GST certificate, trade licence or incorporation certificate. PDF, JPG or PNG up to 5 MB.
                   </p>
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -437,7 +439,7 @@ export function VerifyClient({
                     </Button>
                   </div>
                   {kase.documents.length > 0 && (
-                    <p className="mt-2 text-body-sm text-stone-700">Uploaded: {kase.documents.join(', ')}</p>
+                    <p className="mt-2 text-body-sm text-on-surface">Uploaded: {kase.documents.join(', ')}</p>
                   )}
                 </div>
               )}

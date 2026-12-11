@@ -307,14 +307,16 @@ export function DeckClient({
       <div className="min-w-0">
         <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-overline uppercase text-stone-600">
+            <p className="text-label-sm tracking-wider uppercase text-text-secondary">
               Your deck · <span className="font-mono">{role.ref}</span>
             </p>
-            <h1 className="truncate font-serif text-h1-m text-navy-900 sm:text-h1">{role.title}</h1>
-            <p className="text-body-sm text-stone-600">
+            <h1 className="truncate font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+              {role.title}
+            </h1>
+            <p className="text-body-sm text-text-secondary">
               <span className="font-mono">{cards.length}</span>{' '}
               {cards.length === 1 ? 'candidate' : 'candidates'} ·{' '}
-              <Link href="/r/billing" className="text-navy-600 underline">
+              <Link href="/r/billing" className="text-primary underline">
                 Unlocks:{' '}
                 <span data-testid="unlocks-remaining" className="font-mono">
                   {unlocks.total}
@@ -366,8 +368,8 @@ export function DeckClient({
 
         {keysOpen && (
           <Card className="mb-4 text-body-sm">
-            <p className="font-semibold text-ink">Keyboard shortcuts</p>
-            <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-stone-800">
+            <p className="font-semibold text-on-surface">Keyboard shortcuts</p>
+            <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-on-surface">
               <li>← Pass</li>
               <li>→ Shortlist</li>
               <li>Enter Request match</li>
@@ -398,7 +400,7 @@ export function DeckClient({
                 <div
                   key={c.candidateId}
                   aria-hidden
-                  className="absolute inset-x-0 top-0 h-full rounded-xl border border-stone-200 bg-white shadow-1"
+                  className="absolute inset-x-0 top-0 h-full rounded-xl border border-outline bg-surface-card shadow-1"
                   style={{
                     transform: `translateY(${(i + 1) * 8}px) scale(${i === 0 ? 0.96 : 0.92})`,
                     zIndex: -1 - i,
@@ -439,7 +441,7 @@ export function DeckClient({
                 You&apos;ve seen every published candidate who fits {role.title}. Widen the pay band or add a
                 city to see more.
                 {hidden > 0 && (
-                  <span className="mt-2 block text-body-sm text-stone-600">
+                  <span className="mt-2 block text-body-sm text-text-secondary">
                     <span className="font-mono">{hidden}</span> hidden by your filters.
                   </span>
                 )}
@@ -449,7 +451,7 @@ export function DeckClient({
         </div>
 
         {top && (
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-paper px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-auto lg:mt-4 lg:max-w-[420px] lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-outline bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-auto lg:mt-4 lg:max-w-[420px] lg:border-0 lg:bg-transparent lg:p-0">
             <div className="mx-auto grid max-w-[420px] grid-cols-[1fr_1fr_1.4fr] gap-2">
               <Button
                 variant="secondary"
@@ -485,19 +487,19 @@ export function DeckClient({
 
       <aside className="hidden space-y-4 lg:block">
         <Card>
-          <p className="text-overline uppercase text-stone-600">Role summary</p>
-          <p className="mt-2 font-mono text-body text-ink">{role.payRange}</p>
-          <p className="text-body-sm text-stone-600">{role.city}</p>
-          <p className="mt-2 text-body-sm text-stone-800">{role.summary}</p>
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Role summary</p>
+          <p className="mt-2 font-mono text-body-md text-on-surface">{role.payRange}</p>
+          <p className="text-body-sm text-text-secondary">{role.city}</p>
+          <p className="mt-2 text-body-sm text-on-surface">{role.summary}</p>
           <Link
             href={`/r/roles/${role.id}`}
-            className="mt-2 inline-block text-body-sm text-navy-600 underline"
+            className="mt-2 inline-block text-body-sm text-primary underline"
           >
             Role details
           </Link>
         </Card>
         <Card>
-          <p className="text-overline uppercase text-stone-600">Today</p>
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Today</p>
           <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
             {[
               ['Viewed', today.viewed],
@@ -505,15 +507,15 @@ export function DeckClient({
               ['Requested', today.requested],
             ].map(([k, n]) => (
               <div key={k as string}>
-                <dd className="font-mono text-h2 text-ink">{n}</dd>
-                <dt className="text-body-sm text-stone-600">{k}</dt>
+                <dd className="font-mono text-headline-md text-on-surface">{n}</dd>
+                <dt className="text-body-sm text-text-secondary">{k}</dt>
               </div>
             ))}
           </dl>
         </Card>
         <Card>
-          <p className="text-overline uppercase text-stone-600">Shortcuts</p>
-          <ul className="mt-2 space-y-1 font-mono text-body-sm text-stone-800">
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Shortcuts</p>
+          <ul className="mt-2 space-y-1 font-mono text-body-sm text-on-surface">
             <li>← Pass · → Shortlist</li>
             <li>Enter Request match</li>
             <li>Space Play · i Profile</li>
@@ -521,12 +523,14 @@ export function DeckClient({
         </Card>
         {top && canShare && (
           <Card>
-            <p className="text-overline uppercase text-stone-600">Share {top.displayName}</p>
-            <p className="mt-1 text-body-sm text-stone-700">
+            <p className="text-label-sm tracking-wider uppercase text-text-secondary">
+              Share {top.displayName}
+            </p>
+            <p className="mt-1 text-body-sm text-on-surface">
               A 7-day link for a hiring manager without a login. Blind details only.
             </p>
             {shareUrl ? (
-              <p className="mt-2 break-all font-mono text-[12px] text-navy-600" data-testid="share-url">
+              <p className="mt-2 break-all font-mono text-[12px] text-primary" data-testid="share-url">
                 {shareUrl}
               </p>
             ) : (
@@ -595,7 +599,7 @@ export function DeckClient({
               </LinkButton>
             </div>
           ) : (
-            <p className="text-body-sm text-stone-700">
+            <p className="text-body-sm text-on-surface">
               Ask your company owner to buy unlocks or change the plan.
             </p>
           )
@@ -634,7 +638,7 @@ export function DeckClient({
             )}
           </Field>
           <fieldset>
-            <legend className="text-label text-stone-800">Pay band</legend>
+            <legend className="text-label-md text-on-surface">Pay band</legend>
             {(['IN_BAND', 'STRETCH', 'OUT_OF_BAND'] as PayBand[]).map((b) => (
               <Checkbox
                 key={b}
@@ -672,7 +676,7 @@ export function DeckClient({
           </Field>
           {initial.cities.length > 0 && (
             <fieldset>
-              <legend className="text-label text-stone-800">City</legend>
+              <legend className="text-label-md text-on-surface">City</legend>
               <div className={cn('grid grid-cols-2')}>
                 {initial.cities.map((c) => (
                   <Checkbox

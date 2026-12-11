@@ -62,7 +62,7 @@ export function Board({
           {cards.map((c) => (
             <Tr key={c.id}>
               <Td>
-                <Link href={`/r/matches/${c.id}`} className="text-navy-600 underline">
+                <Link href={`/r/matches/${c.id}`} className="text-primary underline">
                   {c.name}
                 </Link>
               </Td>
@@ -117,12 +117,12 @@ export function Board({
               void drop(e.dataTransfer.getData('text/plain'), s)
             }}
             className={cn(
-              'w-64 shrink-0 rounded-lg border bg-stone-100 p-2',
-              over === s ? 'border-navy-900 outline outline-2 outline-navy-900' : 'border-stone-200',
+              'w-64 shrink-0 rounded-md border bg-surface-container p-2',
+              over === s ? 'border-primary outline outline-2 outline-navy-900' : 'border-outline',
             )}
           >
-            <h2 className="mb-2 flex items-center justify-between px-1 text-label text-stone-800">
-              {STAGE_LABEL[s]} <span className="font-mono text-stone-600">{col.length}</span>
+            <h2 className="mb-2 flex items-center justify-between px-1 text-label-md text-on-surface">
+              {STAGE_LABEL[s]} <span className="font-mono text-text-secondary">{col.length}</span>
             </h2>
             <ul className="space-y-2">
               {col.map((c) => (
@@ -130,14 +130,14 @@ export function Board({
                   key={c.id}
                   draggable={canMove && s !== 'HIRED'}
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', c.id)}
-                  className="cursor-grab rounded-md border border-stone-200 bg-white p-3 shadow-1"
+                  className="cursor-grab rounded border border-outline bg-surface-card p-3 shadow-1"
                   data-testid={`pipeline-card-${c.id}`}
                 >
-                  <Link href={`/r/matches/${c.id}`} className="font-semibold text-ink hover:underline">
+                  <Link href={`/r/matches/${c.id}`} className="font-semibold text-on-surface hover:underline">
                     {c.name}
                   </Link>
-                  <p className="text-body-sm text-stone-600">{c.role}</p>
-                  <p className="mt-1 font-mono text-[12px] text-stone-600">
+                  <p className="text-body-sm text-text-secondary">{c.role}</p>
+                  <p className="mt-1 font-mono text-[12px] text-text-secondary">
                     Fit {c.fit} · {c.days}d in stage
                   </p>
                   {canMove && s !== 'HIRED' && (
@@ -153,7 +153,7 @@ export function Board({
                   )}
                 </li>
               ))}
-              {!col.length && <li className="px-1 py-2 text-body-sm text-stone-600">None</li>}
+              {!col.length && <li className="px-1 py-2 text-body-sm text-text-secondary">None</li>}
             </ul>
           </section>
         )

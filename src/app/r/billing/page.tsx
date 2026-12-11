@@ -45,16 +45,16 @@ export default async function BillingPage({
       <PageHeader title="Billing" kicker={ctx.company.displayName} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <p className="text-overline uppercase text-stone-600">Plan</p>
-          <p className="mt-1 font-serif text-h2 text-navy-900">{o.plan.name}</p>
-          <p className="font-mono text-body text-ink">
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Plan</p>
+          <p className="mt-1 font-headline text-headline-md text-primary">{o.plan.name}</p>
+          <p className="font-mono text-body-md text-on-surface">
             {price
               ? `${formatMoney(price, cur)} / month + ${cur === 'INR' ? '18% GST' : '5% VAT'}`
               : o.plan.code === 'ENTERPRISE'
                 ? 'Custom'
                 : 'Free'}
           </p>
-          <p className="mt-1 text-body-sm text-stone-700">
+          <p className="mt-1 text-body-sm text-on-surface">
             Period {formatDate(o.sub.currentPeriodStart, zone).replace(/ \d{4}$/, '')}–
             {formatDate(o.sub.currentPeriodEnd, zone)} · renews{' '}
             {formatDate(new Date(o.sub.currentPeriodEnd.getTime() + 1000), zone)}
@@ -68,25 +68,25 @@ export default async function BillingPage({
           )}
           <dl className="mt-3 grid grid-cols-2 gap-2 text-body-sm">
             <div>
-              <dt className="text-stone-600">Open roles</dt>
-              <dd className="font-mono text-ink">
+              <dt className="text-text-secondary">Open roles</dt>
+              <dd className="font-mono text-on-surface">
                 {o.open} of {o.plan.openRoles === -1 ? 'unlimited' : o.plan.openRoles}
               </dd>
             </div>
             <div>
-              <dt className="text-stone-600">Seats</dt>
-              <dd className="font-mono text-ink">
+              <dt className="text-text-secondary">Seats</dt>
+              <dd className="font-mono text-on-surface">
                 {o.seats} of {seatsLimit === -1 ? 'unlimited' : seatsLimit}
               </dd>
             </div>
           </dl>
         </Card>
         <Card>
-          <p className="text-overline uppercase text-stone-600">Unlocks</p>
-          <p className="mt-1 font-mono text-mono-lg text-ink" data-testid="unlocks-remaining">
+          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Unlocks</p>
+          <p className="mt-1 font-mono text-mono-lg text-on-surface" data-testid="unlocks-remaining">
             {o.unlocks.total}
           </p>
-          <p className="text-body-sm text-stone-700">
+          <p className="text-body-sm text-on-surface">
             {o.unlocks.planLeft} of {o.unlocks.planAllowance === -1 ? 'custom' : o.unlocks.planAllowance} plan
             unlocks left · {o.unlocks.purchased} purchased · resets{' '}
             {formatDateTime(resets, zone).replace(',', ` ${resets.getUTCFullYear()},`)}
@@ -94,7 +94,7 @@ export default async function BillingPage({
           <div className="mt-3">
             <Meter value={usedPlan} max={Math.max(1, o.unlocks.planAllowance)} label="Plan unlocks used" />
           </div>
-          <p className="mt-2 text-body-sm text-stone-600">
+          <p className="mt-2 text-body-sm text-text-secondary">
             Extra unlocks: {formatMoney(unit, cur)} each + {taxWord}. Purchased unlocks don&apos;t expire.
           </p>
         </Card>
@@ -121,7 +121,7 @@ export default async function BillingPage({
         }))}
       />
       <section>
-        <h2 className="mb-3 font-serif text-h2 text-navy-900">Payments</h2>
+        <h2 className="mb-3 font-headline text-headline-md text-primary">Payments</h2>
         <Table label="Payment history">
           <thead>
             <tr>
@@ -165,14 +165,14 @@ export default async function BillingPage({
                     {p.status.toLowerCase()}
                   </StatusChip>
                   {p.failureReason && (
-                    <span className="block text-body-sm text-stone-600">{p.failureReason}</span>
+                    <span className="block text-body-sm text-text-secondary">{p.failureReason}</span>
                   )}
                 </Td>
                 <Td>
                   {p.invoice ? (
                     <Link
                       href={`/r/billing/invoices/${p.invoice.number}`}
-                      className="font-mono text-navy-600 underline"
+                      className="font-mono text-primary underline"
                     >
                       {p.invoice.number}
                     </Link>

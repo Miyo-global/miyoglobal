@@ -76,9 +76,9 @@ export default async function RoleDetail({
       {r.status === 'DRAFT' && <CompanyBanner status={ctx.company.verificationStatus} />}
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {funnel.map(([k, n]) => (
-          <div key={k} className="rounded-lg border border-stone-200 bg-white p-3">
-            <dt className="text-body-sm text-stone-600">{k}</dt>
-            <dd className="font-mono text-h2 text-ink">{n}</dd>
+          <div key={k} className="rounded-md border border-outline bg-surface-card p-3">
+            <dt className="text-body-sm text-text-secondary">{k}</dt>
+            <dd className="font-mono text-headline-md text-on-surface">{n}</dd>
           </div>
         ))}
       </dl>
@@ -109,8 +109,8 @@ function Overview({
   const list = (title: string, xs: string[]) =>
     xs.length ? (
       <div>
-        <h3 className="text-h3 text-ink">{title}</h3>
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-body text-stone-800">
+        <h3 className="text-title-md text-on-surface">{title}</h3>
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-body-md text-on-surface">
           {xs.map((x) => (
             <li key={x}>{x}</li>
           ))}
@@ -121,7 +121,7 @@ function Overview({
     <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
       <RoleCard role={card} />
       <Card className="space-y-4">
-        <p className="text-body-sm text-stone-600">
+        <p className="text-body-sm text-text-secondary">
           Openings <span className="font-mono">{r.openings}</span> · hired{' '}
           <span className="font-mono">{r.hires}</span>
         </p>
@@ -152,10 +152,7 @@ async function ShortlistTab({ roleId }: { roleId: string }) {
         {rows.map((s) => (
           <Tr key={s.id}>
             <Td>
-              <Link
-                className="text-navy-600 underline"
-                href={`/r/candidates/${s.candidateId}?role=${roleId}`}
-              >
+              <Link className="text-primary underline" href={`/r/candidates/${s.candidateId}?role=${roleId}`}>
                 {s.candidate.firstName} {s.candidate.lastName.slice(0, 1)}.
               </Link>
             </Td>
@@ -196,7 +193,7 @@ async function MatchesTab({ roleId }: { roleId: string }) {
             <Tr key={m.id}>
               <Td>
                 {revealed ? (
-                  <Link className="text-navy-600 underline" href={`/r/matches/${m.id}`}>
+                  <Link className="text-primary underline" href={`/r/matches/${m.id}`}>
                     {m.candidate.firstName} {m.candidate.lastName}
                   </Link>
                 ) : (
@@ -288,14 +285,14 @@ async function ActivityTab({ roleId }: { roleId: string }) {
       <ul className="space-y-2 text-body-sm">
         {rows.map((a) => (
           <li key={a.id}>
-            <span className="font-mono text-stone-600">{formatDateTime(a.createdAt)}</span> ·{' '}
+            <span className="font-mono text-text-secondary">{formatDateTime(a.createdAt)}</span> ·{' '}
             {a.actor.fullName} · {a.action.replace('role.', '').replace('_', ' ')}
             {a.after && typeof a.after === 'object' && 'fields' in (a.after as object)
               ? `: ${((a.after as { fields: string[] }).fields ?? []).join(', ')}`
               : ''}
           </li>
         ))}
-        {!rows.length && <li className="text-stone-700">No activity yet.</li>}
+        {!rows.length && <li className="text-on-surface">No activity yet.</li>}
       </ul>
     </Card>
   )

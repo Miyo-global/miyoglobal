@@ -89,17 +89,17 @@ export function CheckoutClient({
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <div className="rounded-md border border-info-border bg-info-bg px-3 py-2 text-center text-body-sm text-info">
+      <div className="rounded border border-info-container bg-info-container px-3 py-2 text-center text-body-sm text-info">
         Test checkout. No real payment is taken.
       </div>
       <div className="flex items-center justify-between">
         <Wordmark href="/r/billing" />
-        <span className="text-body-sm text-stone-600">{company}</span>
+        <span className="text-body-sm text-text-secondary">{company}</span>
       </div>
       {expired ? (
         <Card>
-          <h1 className="font-serif text-h2 text-navy-900">Checkout expired</h1>
-          <p className="mt-2 text-body text-stone-700">
+          <h1 className="font-headline text-headline-md text-primary">Checkout expired</h1>
+          <p className="mt-2 text-body-md text-on-surface">
             This checkout expired. Go back to Billing to start again.
           </p>
           <LinkButton href="/r/billing" className="mt-4">
@@ -108,15 +108,15 @@ export function CheckoutClient({
         </Card>
       ) : done ? (
         <Card>
-          <h1 className="font-serif text-h2 text-navy-900">
+          <h1 className="font-headline text-headline-md text-primary">
             {done.kind === 'paid' ? 'Payment received' : 'Waiting for your transfer'}
           </h1>
           {done.kind === 'paid' ? (
-            <p className="mt-2 text-body text-stone-800" role="status">
+            <p className="mt-2 text-body-md text-on-surface" role="status">
               {successText}
             </p>
           ) : (
-            <p className="mt-2 text-body text-stone-800" role="status">
+            <p className="mt-2 text-body-md text-on-surface" role="status">
               Payment recorded as pending. Use reference <span className="font-mono">{done.ref}</span>. It
               activates when the MIYO desk confirms the money arrived.
             </p>
@@ -134,7 +134,7 @@ export function CheckoutClient({
           {done.kind === 'paid' && done.invoice && (
             <Link
               href={`/r/billing/invoices/${done.invoice}`}
-              className="ml-3 text-body-sm text-navy-600 underline"
+              className="ml-3 text-body-sm text-primary underline"
             >
               View invoice
             </Link>
@@ -143,15 +143,17 @@ export function CheckoutClient({
       ) : (
         <>
           <Card>
-            <h1 className="text-overline uppercase text-stone-600">Order summary</h1>
+            <h1 className="text-label-sm tracking-wider uppercase text-text-secondary">Order summary</h1>
             <ul className="mt-3 space-y-2">
               {lines.map((l, i) => (
                 <li key={i} className="flex justify-between gap-4 text-body-sm">
-                  <span className={cn(l.tax ? 'text-stone-600' : 'text-stone-800')}>{l.description}</span>
+                  <span className={cn(l.tax ? 'text-text-secondary' : 'text-on-surface')}>
+                    {l.description}
+                  </span>
                   <span className="shrink-0 font-mono">{m(l.amountMinor)}</span>
                 </li>
               ))}
-              <li className="flex justify-between gap-4 border-t border-stone-200 pt-2 text-body font-semibold">
+              <li className="flex justify-between gap-4 border-t border-outline pt-2 text-body-md font-semibold">
                 <span>Total</span>
                 <span className="font-mono">{m(total)}</span>
               </li>
@@ -163,7 +165,7 @@ export function CheckoutClient({
               className={cn(
                 'grid gap-1',
                 currency === 'INR' ? 'grid-cols-3' : 'grid-cols-2',
-                'rounded-md border border-stone-300 bg-white p-1',
+                'rounded border border-outline bg-surface-card p-1',
               )}
             >
               {[
@@ -178,7 +180,7 @@ export function CheckoutClient({
                   onClick={() => setMethod(k)}
                   className={cn(
                     'flex h-10 items-center justify-center gap-1.5 rounded-sm text-body-sm font-medium',
-                    method === k ? 'bg-navy-900 text-white' : 'text-stone-700',
+                    method === k ? 'bg-primary text-on-primary' : 'text-on-surface',
                   )}
                 >
                   <Icon size={16} strokeWidth={1.5} aria-hidden /> {label}
@@ -251,12 +253,9 @@ export function CheckoutClient({
               )}
               {method === 'UPI' &&
                 (waiting ? (
-                  <div
-                    className="flex items-center gap-3 rounded-md border border-stone-200 p-4"
-                    role="status"
-                  >
+                  <div className="flex items-center gap-3 rounded border border-outline p-4" role="status">
                     <Spinner className="h-5 w-5" />
-                    <span className="text-body text-stone-800">Waiting for approval in your UPI app</span>
+                    <span className="text-body-md text-on-surface">Waiting for approval in your UPI app</span>
                   </div>
                 ) : (
                   <Field
@@ -277,21 +276,21 @@ export function CheckoutClient({
                 ))}
               {method === 'BANK_TRANSFER' && (
                 <dl className="grid grid-cols-[140px_1fr] gap-y-1 text-body-sm">
-                  <dt className="text-stone-600">Account name</dt>
+                  <dt className="text-text-secondary">Account name</dt>
                   <dd>
                     {currency === 'INR'
                       ? 'Miyo Global Private Limited'
                       : 'Prime Assets Education & Training Ltd.'}
                   </dd>
-                  <dt className="text-stone-600">Account number</dt>
+                  <dt className="text-text-secondary">Account number</dt>
                   <dd className="font-mono">
                     {currency === 'INR' ? '0000 1234 5678 90' : 'AE00 0000 0000 1234 5678 901'}
                   </dd>
-                  <dt className="text-stone-600">{currency === 'INR' ? 'IFSC' : 'SWIFT'}</dt>
+                  <dt className="text-text-secondary">{currency === 'INR' ? 'IFSC' : 'SWIFT'}</dt>
                   <dd className="font-mono">{currency === 'INR' ? 'DEMO0001234' : 'DEMOAEAD'}</dd>
-                  <dt className="text-stone-600">Reference</dt>
+                  <dt className="text-text-secondary">Reference</dt>
                   <dd className="font-mono">MIYO-PAY-{id.slice(-5).toUpperCase()}</dd>
-                  <dd className="col-span-2 mt-2 text-stone-700">
+                  <dd className="col-span-2 mt-2 text-on-surface">
                     Demo bank details. Your purchase activates when the MIYO desk marks the transfer as
                     received.
                   </dd>
