@@ -552,7 +552,7 @@ export async function revokeCompany(adminId: string, companyId: string, reason: 
   for (const m of pending) {
     await db.match.update({
       where: { id: m.id },
-      data: { status: 'CLOSED', closedReason: 'OTHER', closedAt: t },
+      data: { status: 'CLOSED', closedReason: 'VERIFICATION_REVOKED', closedAt: t },
     })
     await refundUnlock(m, 'COMPANY_REVOKED')
     await notifier.notify(m.candidate.userId, 'MATCH_WITHDRAWN', {

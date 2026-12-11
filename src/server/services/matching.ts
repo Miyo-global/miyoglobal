@@ -483,7 +483,7 @@ export async function withdrawRequest(ctx: RecruiterCtx, userId: string, matchId
   if (!m) return fail('MATCH_NOT_PENDING', 'This request is no longer pending.')
   await db.match.update({
     where: { id: m.id },
-    data: { status: 'CLOSED', closedReason: 'OTHER', closedAt: await now() },
+    data: { status: 'CLOSED', closedReason: 'COMPANY_WITHDREW', closedAt: await now() },
   })
   await notifier.notify(m.candidate.userId, 'MATCH_WITHDRAWN', {
     title: 'Request withdrawn',
