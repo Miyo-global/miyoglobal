@@ -5,6 +5,14 @@ export type ApiError = {
   [k: string]: unknown
 }
 
+/** A signed-in page whose session ended sends the person to sign in again, then back here. */
+function sessionEnded() {
+  if (typeof window === 'undefined') return
+  const here = window.location.pathname + window.location.search
+  if (!/^\/(c|r|admin|onboarding)(\/|$)/.test(window.location.pathname)) return
+  window.location.href = `/login?reason=expired&next=${encodeURIComponent(here)}`
+}
+
 export async function api<T = unknown>(
   url: string,
   init: RequestInit & { json?: unknown } = {},
@@ -20,6 +28,7 @@ export async function api<T = unknown>(
     })
     const text = await res.text()
     const parsed = text ? (JSON.parse(text) as { data?: T; error?: ApiError }) : {}
+    if (res.status === 401 && parsed.error?.code === 'UNAUTHENTICATED') sessionEnded()
     return { ...parsed, status: res.status }
   } catch {
     return {
