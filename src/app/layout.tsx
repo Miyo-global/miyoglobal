@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from 'next/font/google'
 import './globals.css'
+import { OfflineBanner } from '@/components/shell/OfflineBanner'
 
 const serif = Source_Serif_4({
   subsets: ['latin'],
@@ -32,7 +33,10 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="min-h-screen bg-surface font-body text-on-surface antialiased">{children}</body>
+      <body className="min-h-screen bg-surface font-body text-on-surface antialiased">
+        {children}
+        <OfflineBanner />
+      </body>
     </html>
   )
 }

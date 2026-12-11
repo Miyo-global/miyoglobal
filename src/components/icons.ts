@@ -98,5 +98,6 @@ export {
   FileBadge,
   SlidersVertical,
   ClipboardCheck,
+  WifiOff,
 } from 'lucide-react'
 export type { LucideIcon } from 'lucide-react'
