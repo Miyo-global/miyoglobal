@@ -90,21 +90,23 @@ export function MatchList({
           </EmptyState>
         </Card>
       ) : (
-        <ul className="divide-y divide-stone-200 overflow-hidden rounded-lg border border-stone-200 bg-white">
+        <ul className="divide-y divide-outline overflow-hidden rounded-md border border-outline bg-surface-card">
           {rows.map((m) => (
             <li key={m.id} data-testid={`match-row-${m.id}`}>
               <Link
                 href={`/r/matches/${m.id}`}
-                className={cn('block p-4 hover:bg-stone-100', activeId === m.id && 'bg-navy-100')}
+                className={cn('block p-4 hover:bg-surface-container', activeId === m.id && 'bg-navy-100')}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 font-semibold text-ink">
+                    <p className="flex items-center gap-2 font-semibold text-on-surface">
                       {m.name}
-                      {m.unread && <span className="h-2 w-2 rounded-full bg-gold-500" aria-label="Unread" />}
+                      {m.unread && (
+                        <span className="h-2 w-2 rounded-full bg-brand-gold" aria-label="Unread" />
+                      )}
                     </p>
-                    <p className="text-body-sm text-stone-600">{m.role}</p>
-                    {m.last && <p className="mt-1 truncate text-body-sm text-stone-700">{m.last}</p>}
+                    <p className="text-body-sm text-text-secondary">{m.role}</p>
+                    {m.last && <p className="mt-1 truncate text-body-sm text-on-surface">{m.last}</p>}
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     {m.replyBy ? (
@@ -117,7 +119,9 @@ export function MatchList({
                       </StatusChip>
                     )}
                     {m.lastAt && (
-                      <span className="font-mono text-[12px] text-stone-600">{formatTime(m.lastAt)}</span>
+                      <span className="font-mono text-[12px] text-text-secondary">
+                        {formatTime(m.lastAt)}
+                      </span>
                     )}
                   </div>
                 </div>

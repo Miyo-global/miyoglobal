@@ -41,12 +41,12 @@ export function ThreadMenu({
       </Button>
       {open && (
         <div
-          className="absolute right-0 z-30 mt-1 w-48 rounded-md border border-stone-200 bg-white py-1 shadow-2"
+          className="absolute right-0 z-30 mt-1 w-48 rounded border border-outline bg-surface-card py-1 shadow-2"
           role="menu"
         >
           <button
             role="menuitem"
-            className="block h-11 w-full px-3 text-left text-body-sm hover:bg-stone-100"
+            className="block h-11 w-full px-3 text-left text-body-sm hover:bg-surface-container"
             onClick={() => (setOpen(false), setReport(true))}
           >
             Report
@@ -54,7 +54,7 @@ export function ThreadMenu({
           {side === 'CANDIDATE' && canWithdraw && (
             <button
               role="menuitem"
-              className="block h-11 w-full px-3 text-left text-body-sm text-danger hover:bg-stone-100"
+              className="block h-11 w-full px-3 text-left text-body-sm text-danger hover:bg-surface-container"
               onClick={() => (setOpen(false), setWithdraw(true))}
             >
               Withdraw from this role

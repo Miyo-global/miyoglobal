@@ -17,7 +17,9 @@ export async function NotificationList({ userId, country }: { userId: string; co
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between">
-        <h1 className="font-serif text-h1-m text-navy-900 sm:text-h1">Notifications</h1>
+        <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+          Notifications
+        </h1>
         {unread > 0 && <MarkAllRead />}
       </div>
       {rows.length === 0 ? (
@@ -27,25 +29,25 @@ export async function NotificationList({ userId, country }: { userId: string; co
           </EmptyState>
         </Card>
       ) : (
-        <ul className="divide-y divide-stone-200 overflow-hidden rounded-lg border border-stone-200 bg-white">
+        <ul className="divide-y divide-outline overflow-hidden rounded-md border border-outline bg-surface-card">
           {rows.map((n) => (
             <li key={n.id}>
               <Link
                 href={n.href || '#'}
-                className={cn('block p-4 hover:bg-stone-100', !n.readAt && 'bg-gold-50')}
+                className={cn('block p-4 hover:bg-surface-container', !n.readAt && 'bg-gold-container')}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="flex items-center gap-2 font-semibold text-ink">
+                  <p className="flex items-center gap-2 font-semibold text-on-surface">
                     {!n.readAt && (
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-gold-500" aria-label="Unread" />
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-brand-gold" aria-label="Unread" />
                     )}
                     {n.title}
                   </p>
-                  <span className="shrink-0 font-mono text-[12px] text-stone-600">
+                  <span className="shrink-0 font-mono text-[12px] text-text-secondary">
                     {formatDateTime(n.createdAt, zone)}
                   </span>
                 </div>
-                <p className="mt-1 text-body-sm text-stone-700">{n.body}</p>
+                <p className="mt-1 text-body-sm text-on-surface">{n.body}</p>
               </Link>
             </li>
           ))}

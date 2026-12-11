@@ -20,13 +20,13 @@ export function NotesCard({
   const toast = useToast()
   return (
     <Card>
-      <h2 className="text-h3 text-ink">Private notes</h2>
-      <p className="text-body-sm text-stone-600">Only your company sees these.</p>
+      <h2 className="text-title-md text-on-surface">Private notes</h2>
+      <p className="text-body-sm text-text-secondary">Only your company sees these.</p>
       <ul className="mt-2 space-y-2 text-body-sm">
         {list.map((n) => (
           <li key={n.id}>
-            <p className="text-stone-800">{n.body}</p>
-            <p className="font-mono text-[12px] text-stone-600">
+            <p className="text-on-surface">{n.body}</p>
+            <p className="font-mono text-[12px] text-text-secondary">
               {n.author} · {formatDateTime(n.at)}
             </p>
           </li>
@@ -68,8 +68,8 @@ export function OutcomeCard({ interviewId, name }: { interviewId: string; name: 
     window.location.reload()
   }
   return (
-    <Card className="border-gold-300">
-      <h2 className="text-h3 text-ink">How did the interview with {name} go?</h2>
+    <Card className="border-brand-gold">
+      <h2 className="text-title-md text-on-surface">How did the interview with {name} go?</h2>
       <div className="mt-3 space-y-3">
         <Field label="Rating (private)">
           {(p) => (

@@ -74,9 +74,9 @@ function Lines({
 }) {
   return (
     <fieldset id={id}>
-      <legend className="mb-1.5 text-label text-stone-800">
+      <legend className="mb-1.5 text-label-md text-on-surface">
         {label}{' '}
-        <span className="font-mono text-stone-600">
+        <span className="font-mono text-text-secondary">
           ({items.length}/{max})
         </span>
       </legend>
@@ -92,7 +92,7 @@ function Lines({
             <button
               type="button"
               aria-label={`Remove ${label.toLowerCase()} ${i + 1}`}
-              className="flex h-10 w-10 shrink-0 items-center justify-center text-stone-600"
+              className="flex h-10 w-10 shrink-0 items-center justify-center text-text-secondary"
               onClick={() => onChange(items.filter((_, j) => j !== i))}
             >
               <X size={16} strokeWidth={1.5} />
@@ -264,7 +264,7 @@ export function RoleForm({
   return (
     <div>
       <div
-        className="mb-4 flex gap-1 rounded-md border border-stone-300 bg-white p-1 lg:hidden"
+        className="mb-4 flex gap-1 rounded border border-outline bg-surface-card p-1 lg:hidden"
         role="tablist"
       >
         {(['form', 'preview'] as const).map((t) => (
@@ -275,7 +275,7 @@ export function RoleForm({
             onClick={() => setTab(t)}
             className={cn(
               'h-9 flex-1 rounded-sm text-body-sm font-medium',
-              tab === t ? 'bg-navy-900 text-white' : 'text-stone-700',
+              tab === t ? 'bg-primary text-on-primary' : 'text-on-surface',
             )}
           >
             {t === 'form' ? 'Form' : 'Preview'}
@@ -301,8 +301,8 @@ export function RoleForm({
           )}
           <section className="space-y-4">
             <div>
-              <h2 className="text-h3 text-ink">Basics</h2>
-              <p className="text-body-sm text-stone-600">What the role is and who decides.</p>
+              <h2 className="text-title-md text-on-surface">Basics</h2>
+              <p className="text-body-sm text-text-secondary">What the role is and who decides.</p>
             </div>
             <Field
               id="rf-title"
@@ -404,15 +404,17 @@ export function RoleForm({
 
           <section className="space-y-4">
             <div>
-              <h2 className="text-h3 text-ink">Skills</h2>
-              <p className="text-body-sm text-stone-600">
+              <h2 className="text-title-md text-on-surface">Skills</h2>
+              <p className="text-body-sm text-text-secondary">
                 Required skills drive the ranking. Pick 1 to 6 with a minimum level.
               </p>
             </div>
             <div id="rf-requiredSkills" className="space-y-2">
               {v.requiredSkills.map((s, i) => (
                 <div key={s.skillId} className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate text-body text-ink">{name(s.skillId)}</span>
+                  <span className="min-w-0 flex-1 truncate text-body-md text-on-surface">
+                    {name(s.skillId)}
+                  </span>
                   <Select
                     aria-label={`${name(s.skillId)} minimum level`}
                     className="h-9 w-44"
@@ -435,7 +437,7 @@ export function RoleForm({
                   <button
                     type="button"
                     aria-label={`Remove ${name(s.skillId)}`}
-                    className="flex h-9 w-9 items-center justify-center text-stone-600"
+                    className="flex h-9 w-9 items-center justify-center text-text-secondary"
                     onClick={() =>
                       set(
                         'requiredSkills',
@@ -482,12 +484,12 @@ export function RoleForm({
               )}
             </div>
             <div className="space-y-2">
-              <p className="text-label text-stone-800">Nice to have ({v.niceSkills.length}/4)</p>
+              <p className="text-label-md text-on-surface">Nice to have ({v.niceSkills.length}/4)</p>
               <div className="flex flex-wrap gap-2">
                 {v.niceSkills.map((id) => (
                   <span
                     key={id}
-                    className="inline-flex h-8 items-center gap-1 rounded-sm border border-stone-300 bg-white pl-2 text-label"
+                    className="inline-flex h-8 items-center gap-1 rounded-sm border border-outline bg-surface-card pl-2 text-label-md"
                   >
                     {name(id)}
                     <button
@@ -543,8 +545,8 @@ export function RoleForm({
 
           <section className="space-y-4">
             <div>
-              <h2 className="text-h3 text-ink">Pay and location</h2>
-              <p className="text-body-sm text-stone-600">
+              <h2 className="text-title-md text-on-surface">Pay and location</h2>
+              <p className="text-body-sm text-text-secondary">
                 Candidates see the exact range. You see each candidate&apos;s band only.
               </p>
             </div>
@@ -646,8 +648,8 @@ export function RoleForm({
 
           <section className="space-y-4">
             <div>
-              <h2 className="text-h3 text-ink">Details</h2>
-              <p className="text-body-sm text-stone-600">Short and specific. One line each.</p>
+              <h2 className="text-title-md text-on-surface">Details</h2>
+              <p className="text-body-sm text-text-secondary">Short and specific. One line each.</p>
             </div>
             <Field
               id="rf-summary"
@@ -694,13 +696,13 @@ export function RoleForm({
                 onChange={(x) => set('asyncQuestions', x)}
               />
             ) : (
-              <p className="flex items-center gap-2 text-body-sm text-stone-600">
+              <p className="flex items-center gap-2 text-body-sm text-text-secondary">
                 <Lock size={16} strokeWidth={1.5} /> Async video questions are on Growth and Team.
               </p>
             )}
           </section>
 
-          <div className="sticky bottom-0 flex flex-col gap-2 border-t border-stone-200 bg-paper py-4 sm:flex-row">
+          <div className="sticky bottom-0 flex flex-col gap-2 border-t border-outline bg-surface py-4 sm:flex-row">
             <Button type="button" variant="secondary" size="lg" loading={busy === 'draft'} onClick={draft}>
               Save draft
             </Button>
@@ -717,7 +719,9 @@ export function RoleForm({
           </div>
         </form>
         <aside className={cn('lg:sticky lg:top-6 lg:self-start', tab === 'form' && 'hidden lg:block')}>
-          <p className="mb-2 text-overline uppercase text-stone-600">What candidates see</p>
+          <p className="mb-2 text-label-sm tracking-wider uppercase text-text-secondary">
+            What candidates see
+          </p>
           <RoleCard role={preview} />
         </aside>
       </div>

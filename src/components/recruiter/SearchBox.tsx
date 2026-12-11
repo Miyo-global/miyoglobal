@@ -25,7 +25,7 @@ export function SearchBox({ placeholder, param = 'q' }: { placeholder: string; p
       <Search
         size={16}
         strokeWidth={1.5}
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
         aria-hidden
       />
       <input
@@ -33,7 +33,7 @@ export function SearchBox({ placeholder, param = 'q' }: { placeholder: string; p
         value={v}
         onChange={(e) => setV(e.target.value)}
         placeholder={placeholder}
-        className="h-8 w-56 rounded-sm border border-stone-300 bg-white pl-9 pr-3 text-body-sm placeholder:text-stone-500"
+        className="h-8 w-56 rounded-sm border border-outline bg-surface-card pl-9 pr-3 text-body-sm placeholder:text-text-secondary"
       />
     </form>
   )
