@@ -48,7 +48,7 @@ export function ToastProvider({ children, initial }: { children: React.ReactNode
           <div
             role={toast.tone === 'error' ? 'alert' : 'status'}
             className={cn(
-              'pointer-events-auto flex max-w-md items-center gap-3 rounded-md px-4 py-3 text-body-sm shadow-3',
+              'pointer-events-auto flex max-w-md items-center gap-md rounded-md p-lg text-body-sm shadow-3',
               toast.tone === 'error'
                 ? 'border border-danger-container bg-danger-container text-danger'
                 : 'bg-primary text-on-primary',

@@ -24,7 +24,7 @@ export function Sheet({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-navy-950/50" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-deep-navy/50" />
         <Dialog.Content
           className={cn(
             'fixed z-50 flex max-h-[90vh] w-full flex-col overflow-hidden bg-surface-card shadow-3 focus:outline-none',
@@ -32,7 +32,7 @@ export function Sheet({
             wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
           )}
         >
-          <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
+          <div className="flex items-start justify-between gap-md px-xl pt-xl">
             <Dialog.Title className="font-headline text-headline-md text-primary">{title}</Dialog.Title>
             <Dialog.Close
               aria-label="Close"
@@ -41,7 +41,7 @@ export function Sheet({
               <X size={20} strokeWidth={1.5} />
             </Dialog.Close>
           </div>
-          <div className="overflow-y-auto px-5 pb-2 pt-3 sm:px-6">
+          <div className="overflow-y-auto px-xl pb-sm pt-md">
             {description ? (
               <Dialog.Description className="text-body-md text-on-surface">{description}</Dialog.Description>
             ) : (
