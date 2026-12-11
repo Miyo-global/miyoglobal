@@ -1,5 +1,6 @@
 'use client'
 
+import { cn } from '@/lib/cn'
 import { useEffect, useRef, useState } from 'react'
 import { Recorder } from '@/components/domain/Recorder'
 import { Button } from '@/components/ui/Button'
@@ -121,6 +122,50 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
         AI interview · {title} · question <span className="font-mono">{idx + 1}</span> of{' '}
         <span className="font-mono">{Math.max(total, 5)}</span>
       </p>
+      <ol className="flex gap-xs" aria-label="Interview progress">
+        {Array.from({ length: Math.max(total, 5) }).map((_, i) => (
+          <li
+            key={i}
+            className={cn(
+              'h-1.5 flex-1 rounded-full',
+              i < idx ? 'bg-success' : i === idx ? 'bg-brand-gold' : 'bg-surface-container',
+            )}
+          >
+            <span className="sr-only">
+              Question {i + 1}: {i < idx ? 'answered' : i === idx ? 'current' : 'to come'}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <ol className="grid grid-cols-3 gap-xs text-center text-label-sm" aria-label="Stage for this question">
+        {(
+          [
+            ['think', '1 · Think'],
+            ['answer', '2 · Answer'],
+            ['saving', '3 · Save'],
+          ] as const
+        ).map(([k, label]) => {
+          const order = { think: 0, answer: 1, saving: 2, failed: 1, scoring: 2 }
+          const on = order[phase] === order[k]
+          const done = order[phase] > order[k]
+          return (
+            <li
+              key={k}
+              aria-current={on ? 'step' : undefined}
+              className={cn(
+                'rounded-sm border px-sm py-xs',
+                on
+                  ? 'border-primary bg-primary text-on-primary'
+                  : done
+                    ? 'border-success-container bg-success-container text-on-success-container'
+                    : 'border-outline text-text-secondary',
+              )}
+            >
+              {label}
+            </li>
+          )
+        })}
+      </ol>
       <div className="rounded-md border border-outline bg-surface-card p-5" data-testid="interview-question">
         {item.kind === 'FOLLOW_UP' && (
           <p className="mb-1 text-label-sm tracking-wider uppercase text-on-surface">Follow-up</p>
@@ -150,6 +195,12 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
           <p className="text-body-md text-on-surface">
             Take <span className="font-mono">{think}</span> seconds to think. Recording opens after that.
           </p>
+          <div className="h-2 w-full rounded-full bg-surface-container" aria-hidden>
+            <div
+              className="h-2 rounded-full bg-brand-gold transition-[width] duration-1000 ease-linear motion-reduce:transition-none"
+              style={{ width: `${(think / 30) * 100}%` }}
+            />
+          </div>
           <Button variant="secondary" onClick={() => setPhase('answer')}>
             I&apos;m ready
           </Button>
