@@ -18,7 +18,6 @@ import {
   House,
   Inbox,
   Kanban,
-  ListChecks,
   MessageSquare,
   Award,
   Receipt,
