@@ -65,6 +65,13 @@ export function PreviewClient({
     [checks.profanity ? 'Transcript has words we can’t publish' : 'Transcript is clean', !checks.profanity],
   ]
 
+  const failed = rows.filter(([, ok]) => !ok).map(([l]) => l)
+  const fix = !checks.lengthOk
+    ? 'Record again and keep the whole pitch between 15 and 60 seconds.'
+    : !checks.audioOk
+      ? 'Check your microphone is on and not muted, then record again.'
+      : 'Record again without those words, or fix a typo in the transcript below.'
+
   return (
     <div className="space-y-5">
       <div>
@@ -79,6 +86,11 @@ export function PreviewClient({
         watermark={watermark}
       />
       {error && <Banner tone="danger">{error}</Banner>}
+      {failed.length > 0 && (
+        <Banner tone="danger" title="This pitch can't be sent yet">
+          {failed.join('. ')}. {fix}
+        </Banner>
+      )}
       <section>
         <h2 className="mb-2 text-title-md text-on-surface">Automatic checks</h2>
         <ul className="space-y-1.5">
@@ -126,7 +138,14 @@ export function PreviewClient({
         <LinkButton href="/c/pitch" variant="secondary" size="lg" full>
           Record again
         </LinkButton>
-        <Button variant="accent" size="lg" full loading={busy === 'submit'} onClick={submit}>
+        <Button
+          variant="accent"
+          size="lg"
+          full
+          loading={busy === 'submit'}
+          disabledReason={!checks.lengthOk || !checks.audioOk ? fix : null}
+          onClick={submit}
+        >
           Submit for review
         </Button>
       </div>
