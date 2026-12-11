@@ -23,6 +23,7 @@ export {
   Info,
   TriangleAlert,
   ShieldAlert,
+  UserCheck,
   CircleCheck,
   CircleX,
   Upload,
