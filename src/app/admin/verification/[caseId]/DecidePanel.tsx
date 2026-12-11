@@ -35,9 +35,9 @@ export function DecidePanel({
   }
   return (
     <Card>
-      <h2 className="text-title-md text-on-surface">Decision</h2>
+      <h2 className="font-headline text-title-lg text-primary">Verification decision</h2>
       {err && <p className="mt-2 text-body-sm text-danger">{err}</p>}
-      <div className="mt-3 space-y-3">
+      <div className="mt-lg flex flex-col gap-md">
         <Field label="Approve as">
           {(p) => (
             <Select {...p} value={tier} onChange={(e) => setTier(e.target.value)}>
@@ -48,7 +48,7 @@ export function DecidePanel({
           )}
         </Field>
         <Button
-          variant="accent"
+          size="lg"
           full
           loading={busy === 'a'}
           onClick={() =>

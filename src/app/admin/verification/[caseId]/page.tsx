@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation'
 import { db, json } from '@/server/db'
 import { storage } from '@/server/adapters/storage'
-import { Card, PageHeader } from '@/components/ui/Misc'
-import { Chip, StatusChip, TrustBadge } from '@/components/ui/Chips'
+import Link from 'next/link'
+import { Card } from '@/components/ui/Misc'
+import { ArrowLeft, TriangleAlert } from '@/components/icons'
+import { StatusChip, TrustBadge } from '@/components/ui/Chips'
 import { CHECK_LABEL, ENTITY_LABEL, FLAG_LABEL, normaliseName } from '@/lib/verification-rules'
 import { formatDateTime } from '@/lib/dates'
 import { DecidePanel } from './DecidePanel'
@@ -45,31 +47,53 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
     include: { actor: true },
     orderBy: { createdAt: 'desc' },
   })
+  const flags = json<string[]>(vc.redFlags, [])
   const docs = json<{ key: string; name: string; at: string }[]>(vc.documents, [])
   return (
-    <div className="space-y-6">
-      <PageHeader title={vc.company.displayName} kicker="Verification case">
-        {ENTITY_LABEL[vc.company.entityType]} · {vc.company.country} · submitted{' '}
-        {formatDateTime(vc.submittedAt)}
-      </PageHeader>
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusChip
-          tone={vc.status === 'MANUAL_REVIEW' ? 'warning' : vc.status === 'REJECTED' ? 'danger' : 'success'}
-        >
-          {vc.status.replace('_', ' ').toLowerCase()}
-        </StatusChip>
-        <span className="font-mono text-body-md">Score {vc.score}</span>
-        <TrustBadge tier={vc.tierComputed} />
-        {json<string[]>(vc.redFlags, []).map((f) => (
-          <Chip key={f} className="border-danger-container bg-danger-container text-danger">
-            {FLAG_LABEL[f] ?? f}
-          </Chip>
-        ))}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+    <div className="flex flex-col gap-xl">
+      <Link
+        href="/admin/verification"
+        className="inline-flex items-center gap-xs text-label-md text-text-secondary hover:text-primary"
+      >
+        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Back to verification queue
+      </Link>
+      <header className="flex flex-col justify-between gap-lg md:flex-row md:items-start">
+        <div>
+          <h1 className="font-headline text-headline-lg text-primary">{vc.company.displayName}</h1>
+          <p className="mt-xs text-body-sm text-text-secondary">
+            {vc.company.country === 'AE' ? 'UAE' : 'India'} corporate verification ·{' '}
+            {ENTITY_LABEL[vc.company.entityType]} · Submitted {formatDateTime(vc.submittedAt)}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-sm">
+          <StatusChip
+            tone={vc.status === 'MANUAL_REVIEW' ? 'warning' : vc.status === 'REJECTED' ? 'danger' : 'success'}
+          >
+            {vc.status.replace('_', ' ').toLowerCase()}
+          </StatusChip>
+          <TrustBadge tier={vc.tierComputed} />
+          <span className="rounded-sm border border-brand-gold bg-gold-container px-md py-xs font-mono text-mono-md font-semibold text-on-gold-container">
+            Trust score: {vc.score} / 100
+          </span>
+        </div>
+      </header>
+      <div className="grid gap-xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="flex flex-col gap-xl">
+          {flags.length > 0 && (
+            <div className="flex gap-md rounded-md border border-warning bg-warning-container p-lg text-on-warning-container">
+              <TriangleAlert size={20} strokeWidth={1.75} className="shrink-0" aria-hidden />
+              <div>
+                <p className="text-label-lg font-semibold">
+                  Discrepancy flagged: {flags.map((f) => FLAG_LABEL[f] ?? f).join(', ')}
+                </p>
+                <p className="mt-xs text-body-sm">
+                  Compare the entered details with the registry before approving, or request a document.
+                </p>
+              </div>
+            </div>
+          )}
           <Card>
-            <h2 className="text-title-md text-on-surface">Entered vs registry</h2>
+            <h2 className="font-headline text-title-lg text-primary">Entered vs registry</h2>
             <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
                 <dt className="text-body-sm text-text-secondary">Legal name entered</dt>
@@ -96,32 +120,50 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             </dl>
           </Card>
           <Card>
-            <h2 className="text-title-md text-on-surface">Checks</h2>
-            <ul className="mt-2 divide-y divide-outline">
+            <h2 className="font-headline text-title-lg text-primary">Checks</h2>
+            <ul className="mt-md divide-y divide-outline">
               {vc.checks.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 py-2 text-body-sm">
-                  <span className="w-48 font-medium text-on-surface">{CHECK_LABEL[c.kind] ?? c.kind}</span>
-                  <StatusChip
-                    tone={c.result === 'PASS' ? 'success' : c.result === 'FAIL' ? 'danger' : 'neutral'}
+                <li key={c.id} className="flex items-start justify-between gap-md py-md">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-sm text-label-lg font-semibold text-on-surface">
+                      {CHECK_LABEL[c.kind] ?? c.kind}
+                      <StatusChip
+                        tone={c.result === 'PASS' ? 'success' : c.result === 'FAIL' ? 'danger' : 'neutral'}
+                      >
+                        {c.result.toLowerCase().replace('_', ' ')}
+                      </StatusChip>
+                    </p>
+                    <p className="mt-xs truncate font-mono text-mono-sm text-text-secondary">
+                      {JSON.stringify(c.detail)}
+                    </p>
+                  </div>
+                  <span
+                    className={
+                      c.points > 0
+                        ? 'shrink-0 rounded-sm bg-success-container px-sm py-[2px] font-mono text-mono-sm text-on-success-container'
+                        : 'shrink-0 rounded-sm bg-surface-container px-sm py-[2px] font-mono text-mono-sm text-text-secondary'
+                    }
                   >
-                    {c.result.toLowerCase().replace('_', ' ')}
-                  </StatusChip>
-                  <span className="font-mono">+{c.points}</span>
-                  <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-text-secondary">
-                    {JSON.stringify(c.detail)}
+                    +{c.points} pts
                   </span>
                 </li>
               ))}
             </ul>
           </Card>
           <Card>
-            <h2 className="text-title-md text-on-surface">Documents</h2>
+            <h2 className="font-headline text-title-lg text-primary">Documents</h2>
             {docs.length ? (
-              <ul className="mt-2 space-y-1 text-body-sm">
+              <ul className="mt-md grid gap-md sm:grid-cols-2">
                 {docs.map((d) => (
-                  <li key={d.key}>
-                    <a href={storage.getSignedUrl(d.key)} className="text-primary underline">
+                  <li
+                    key={d.key}
+                    className="flex items-center justify-between gap-md rounded border border-outline p-md"
+                  >
+                    <span className="min-w-0 truncate text-label-md font-semibold text-on-surface">
                       {d.name}
+                    </span>
+                    <a href={storage.getSignedUrl(d.key)} className="text-label-md text-primary underline">
+                      Inspect
                     </a>
                   </li>
                 ))}
@@ -136,7 +178,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             )}
           </Card>
           <Card>
-            <h2 className="text-title-md text-on-surface">History</h2>
+            <h2 className="font-headline text-title-lg text-primary">History</h2>
             <ul className="mt-2 space-y-1 text-body-sm">
               {history.map((h) => (
                 <li key={h.id}>
@@ -148,7 +190,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             </ul>
           </Card>
         </div>
-        <div className="space-y-6">
+        <div className="flex flex-col gap-xl">
           <DecidePanel
             caseId={vc.id}
             companyId={vc.companyId}
@@ -156,7 +198,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             status={vc.status}
           />
           <Card>
-            <h2 className="text-title-md text-on-surface">Members</h2>
+            <h2 className="font-headline text-title-lg text-primary">Members</h2>
             <ul className="mt-2 space-y-1 text-body-sm">
               {vc.company.members.map((m) => (
                 <li key={m.id}>
@@ -166,7 +208,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             </ul>
           </Card>
           <Card>
-            <h2 className="text-title-md text-on-surface">Reports</h2>
+            <h2 className="font-headline text-title-lg text-primary">Reports</h2>
             {reports.length ? (
               <ul className="mt-2 space-y-2 text-body-sm">
                 {reports.map((r) => (
