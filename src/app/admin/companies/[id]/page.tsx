@@ -1,8 +1,9 @@
 import Link from 'next/link'
+import { ArrowLeft } from '@/components/icons'
 import { notFound } from 'next/navigation'
 import { db } from '@/server/db'
 import { unlockBalance } from '@/server/services/ledger'
-import { PageHeader, Card, DefList } from '@/components/ui/Misc'
+import { Card, DefList } from '@/components/ui/Misc'
 import { StatusChip, TrustBadge } from '@/components/ui/Chips'
 import { Table, Th, Td, Tr, TableEmpty } from '@/components/ui/Table'
 import { ActionButton } from '@/components/admin/ActionButton'
@@ -29,8 +30,23 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
   const bal = await unlockBalance(id)
   const matches = await db.match.count({ where: { companyId: id } })
   return (
-    <div className="space-y-6">
-      <PageHeader title={c.displayName} kicker="Company" actions={<TrustBadge tier={c.trustTier} />} />
+    <div className="flex flex-col gap-xl">
+      <Link
+        href="/admin/companies"
+        className="inline-flex items-center gap-xs text-label-md text-text-secondary hover:text-primary"
+      >
+        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Back to company directory
+      </Link>
+      <header className="flex flex-col justify-between gap-md md:flex-row md:items-start">
+        <div>
+          <h1 className="font-headline text-headline-lg text-primary">{c.displayName}</h1>
+          <p className="mt-xs text-body-sm text-text-secondary">
+            {c.country === 'AE' ? 'UAE' : 'India'} ·{' '}
+            {c.reliabilityScore === null ? 'New on MIYO' : `${c.reliabilityScore}% reliability score`}
+          </p>
+        </div>
+        <TrustBadge tier={c.trustTier} />
+      </header>
       <Card>
         <DefList
           items={[
@@ -105,7 +121,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </div>
       </Card>
       <Card>
-        <h2 className="text-title-md text-on-surface">Members</h2>
+        <h2 className="font-headline text-title-lg text-primary">Members</h2>
         <ul className="mt-2 space-y-1 text-body-sm">
           {c.members.map((m) => (
             <li key={m.id}>
@@ -116,7 +132,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </ul>
       </Card>
       <Card>
-        <h2 className="text-title-md text-on-surface">Verification history</h2>
+        <h2 className="font-headline text-title-lg text-primary">Verification history</h2>
         <ul className="mt-2 space-y-1 text-body-sm">
           {c.verifications.map((v) => (
             <li key={v.id}>
@@ -131,7 +147,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </ul>
       </Card>
       <section>
-        <h2 className="mb-2 text-title-md text-on-surface">Unlock ledger</h2>
+        <h2 className="mb-md font-headline text-title-lg text-primary">Unlock ledger</h2>
         <Table label="Ledger">
           <thead>
             <tr>
@@ -159,7 +175,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </Table>
       </section>
       <section>
-        <h2 className="mb-2 text-title-md text-on-surface">Roles and payments</h2>
+        <h2 className="mb-md font-headline text-title-lg text-primary">Roles and payments</h2>
         <ul className="mb-3 space-y-1 text-body-sm">
           {c.roles.map((r) => (
             <li key={r.id}>
