@@ -193,8 +193,8 @@ export default function Landing() {
                 </div>
               </article>
 
-              <div className="bg-surface-card border border-outline rounded-md p-lg flex items-center justify-between gap-lg">
-                <div className="flex items-center gap-md">
+              <div className="bg-surface-card border border-outline rounded-md p-lg flex flex-wrap items-center justify-between gap-lg">
+                <div className="flex min-w-0 items-center gap-md">
                   <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0">
                     MF
                   </div>

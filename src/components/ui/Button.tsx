@@ -84,7 +84,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       {btn}
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-max max-w-[260px] -translate-x-1/2 rounded bg-primary px-md py-sm text-body-sm text-on-primary opacity-0 shadow-2 transition-opacity duration-fast group-hover:opacity-100 group-focus:opacity-100"
+        className="pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-max max-w-[260px] rounded bg-primary px-md py-sm text-body-sm text-on-primary opacity-0 shadow-2 transition-opacity duration-fast group-hover:opacity-100 group-focus:opacity-100"
       >
         {disabledReason}
       </span>

@@ -15,7 +15,9 @@ export function PublicHeader() {
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-xl px-lg sm:px-xl">
         <Link href="/" className="flex shrink-0 items-center gap-md rounded">
           <Logo className="h-9" />
-          <span className="font-headline text-title-md tracking-tight text-primary">MIYO Global</span>
+          <span className="font-headline text-title-md tracking-tight text-primary max-[359px]:sr-only">
+            MIYO Global
+          </span>
         </Link>
         <nav aria-label="Primary navigation" className="hidden items-center gap-xl lg:flex">
           {NAV.map(([href, label]) => (
