@@ -237,7 +237,30 @@ export function VerifyClient({
 
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHeader title="Verify your company" kicker={company.name} />
+      <PageHeader title="Verify your company" kicker={company.name}>
+        Required before publishing roles and requesting candidate matches.
+      </PageHeader>
+      <ol className="mb-xl grid max-w-[780px] grid-cols-3 gap-md" aria-label="Verification steps">
+        {(
+          [
+            ['A', "1. What you'll need"],
+            ['B', '2. Registration details'],
+            ['C', '3. Checks & results'],
+          ] as const
+        ).map(([k, l]) => (
+          <li
+            key={k}
+            aria-current={step === k ? 'step' : undefined}
+            className={
+              step === k
+                ? 'rounded bg-primary px-md py-sm text-label-md text-on-primary'
+                : 'rounded border border-outline bg-surface-card px-md py-sm text-label-md text-on-surface'
+            }
+          >
+            {l}
+          </li>
+        ))}
+      </ol>
       {!canSubmit && (
         <Banner tone="info">
           Only the company owner or an admin can submit verification. You can see the status here.
@@ -246,7 +269,7 @@ export function VerifyClient({
 
       {step === 'A' && (
         <Card>
-          <h2 className="font-headline text-headline-md text-primary">What you&apos;ll need</h2>
+          <h2 className="text-title-md text-primary">What you&apos;ll need</h2>
           <p className="mt-2 text-body-md text-on-surface">
             About 5 minutes. We check these against public registries. Nothing is shown to candidates except
             your tier badge.
@@ -266,7 +289,7 @@ export function VerifyClient({
 
       {step === 'B' && (
         <Card>
-          <h2 className="font-headline text-headline-md text-primary">Registration details</h2>
+          <h2 className="text-title-md text-primary">Registration details</h2>
           <p className="mt-1 text-body-sm text-text-secondary">
             Legal name on file: <span className="font-semibold text-on-surface">{company.legalName}</span>
           </p>
@@ -353,7 +376,7 @@ export function VerifyClient({
       {step === 'C' && (
         <Card>
           <div className="flex items-baseline justify-between">
-            <h2 className="font-headline text-headline-md text-primary">Checks</h2>
+            <h2 className="text-title-md text-primary">Checks</h2>
             <p className="font-mono text-body-md text-on-surface" aria-live="polite">
               Score {running ? 0 : shownScore} of 100
             </p>
