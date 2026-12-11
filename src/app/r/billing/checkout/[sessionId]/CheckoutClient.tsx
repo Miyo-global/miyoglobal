@@ -88,8 +88,8 @@ export function CheckoutClient({
       : ''
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <div className="rounded border border-info-container bg-info-container px-3 py-2 text-center text-body-sm text-info">
+    <div className="mx-auto flex max-w-[860px] flex-col gap-xl">
+      <div className="-mx-lg -mt-lg bg-warning-container px-lg py-sm text-center text-label-md text-on-warning-container sm:-mx-2xl sm:-mt-2xl">
         Test checkout. No real payment is taken.
       </div>
       <div className="flex items-center justify-between">
@@ -141,33 +141,10 @@ export function CheckoutClient({
           )}
         </Card>
       ) : (
-        <>
+        <div className="grid items-start gap-xl md:grid-cols-[minmax(0,1fr)_320px]">
           <Card>
-            <h1 className="text-label-sm tracking-wider uppercase text-text-secondary">Order summary</h1>
-            <ul className="mt-3 space-y-2">
-              {lines.map((l, i) => (
-                <li key={i} className="flex justify-between gap-4 text-body-sm">
-                  <span className={cn(l.tax ? 'text-text-secondary' : 'text-on-surface')}>
-                    {l.description}
-                  </span>
-                  <span className="shrink-0 font-mono">{m(l.amountMinor)}</span>
-                </li>
-              ))}
-              <li className="flex justify-between gap-4 border-t border-outline pt-2 text-body-md font-semibold">
-                <span>Total</span>
-                <span className="font-mono">{m(total)}</span>
-              </li>
-            </ul>
-          </Card>
-          <Card>
-            <div
-              role="tablist"
-              className={cn(
-                'grid gap-1',
-                currency === 'INR' ? 'grid-cols-3' : 'grid-cols-2',
-                'rounded border border-outline bg-surface-card p-1',
-              )}
-            >
+            <h1 className="mb-lg font-headline text-headline-md text-primary">Payment method</h1>
+            <div role="tablist" className="flex flex-col gap-sm">
               {[
                 { k: 'CARD' as const, label: 'Card', Icon: CreditCard },
                 ...(currency === 'INR' ? [{ k: 'UPI' as const, label: 'UPI', Icon: Smartphone }] : []),
@@ -179,8 +156,8 @@ export function CheckoutClient({
                   aria-selected={method === k}
                   onClick={() => setMethod(k)}
                   className={cn(
-                    'flex h-10 items-center justify-center gap-1.5 rounded-sm text-body-sm font-medium',
-                    method === k ? 'bg-primary text-on-primary' : 'text-on-surface',
+                    'flex min-h-[44px] items-center gap-sm rounded border px-md text-left text-body-sm',
+                    method === k ? 'border-2 border-primary text-primary' : 'border-outline text-on-surface',
                   )}
                 >
                   <Icon size={16} strokeWidth={1.5} aria-hidden /> {label}
@@ -297,11 +274,28 @@ export function CheckoutClient({
                 </dl>
               )}
             </div>
-            <Button variant="accent" size="lg" full className="mt-4" loading={busy} onClick={pay}>
+            <Button size="lg" full className="mt-lg" loading={busy} onClick={pay}>
               {method === 'BANK_TRANSFER' ? 'I have sent the transfer' : `Pay ${m(total)}`}
             </Button>
           </Card>
-        </>
+          <Card>
+            <h2 className="text-title-md text-primary">Order summary</h2>
+            <ul className="mt-3 space-y-2">
+              {lines.map((l, i) => (
+                <li key={i} className="flex justify-between gap-4 text-body-sm">
+                  <span className={cn(l.tax ? 'text-text-secondary' : 'text-on-surface')}>
+                    {l.description}
+                  </span>
+                  <span className="shrink-0 font-mono">{m(l.amountMinor)}</span>
+                </li>
+              ))}
+              <li className="flex justify-between gap-4 border-t border-outline pt-sm text-title-md text-primary">
+                <span>Total</span>
+                <span className="font-mono">{m(total)}</span>
+              </li>
+            </ul>
+          </Card>
+        </div>
       )}
     </div>
   )
