@@ -40,23 +40,23 @@ export function TimerChip({
             : ''
   const tone =
     left <= 0
-      ? 'border-danger-border bg-danger-bg text-danger'
+      ? 'bg-danger-container text-on-danger-container'
       : left < 12 * 3600_000
-        ? 'border-warning-border bg-warning-bg text-warning'
-        : 'border-stone-300 bg-white text-stone-800'
+        ? 'bg-warning-container text-on-warning-container'
+        : 'bg-warning-container text-on-warning-container'
   const text = left <= 0 ? 'Expired' : `${formatRemaining(left)}${suffix}`
   return (
     <span
       data-testid="timer-chip"
       data-tone={left <= 0 ? 'expired' : left < 12 * 3600_000 ? 'warning' : 'neutral'}
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border font-mono tabular',
-        size === 'lg' ? 'h-9 px-3 text-body' : 'h-6 px-2 text-[13px]',
+        'inline-flex items-center gap-xs whitespace-nowrap rounded-sm font-mono tabular-nums',
+        size === 'lg' ? 'px-md py-sm text-mono-md' : 'px-sm py-xs text-mono-sm',
         tone,
         className,
       )}
     >
-      <Clock size={size === 'lg' ? 18 : 14} strokeWidth={1.5} aria-hidden />
+      <Clock size={size === 'lg' ? 16 : 14} strokeWidth={1.75} aria-hidden />
       <span suppressHydrationWarning>{text}</span>
       <span className="sr-only" aria-live="polite">
         {milestone}
