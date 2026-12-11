@@ -17,7 +17,15 @@ export type QuickCard = {
   tag: string
 }
 
-export function LoginClient({ cards, next }: { cards: QuickCard[]; next: string | null }) {
+export function LoginClient({
+  cards,
+  next,
+  notice,
+}: {
+  cards: QuickCard[]
+  next: string | null
+  notice?: React.ReactNode
+}) {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
@@ -87,6 +95,7 @@ export function LoginClient({ cards, next }: { cards: QuickCard[]; next: string 
         </div>
       </header>
       <main className="mx-auto max-w-[1080px] px-lg pb-4xl pt-2xl sm:px-xl">
+        {notice && <div className="mb-xl max-w-prose">{notice}</div>}
         <h1 className="font-headline text-headline-lg text-primary">Sign in to the MIYO beta</h1>
         <p className="mt-sm max-w-prose text-body-md text-text-secondary">
           Choose a demo persona for instant access, or sign in with an email address. No password needed on

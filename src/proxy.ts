@@ -32,10 +32,12 @@ export async function proxy(req: NextRequest) {
   }
   const guard = GUARDS.find((g) => pathname === g.prefix.replace(/\/$/, '') || pathname.startsWith(g.prefix))
   if (!guard) return NextResponse.next()
-  const claims = await verifySession(req.cookies.get(SESSION_COOKIE)?.value)
+  const cookie = req.cookies.get(SESSION_COOKIE)?.value
+  const claims = await verifySession(cookie)
   if (!claims) {
     const url = new URL('/login', req.url)
     url.searchParams.set('next', pathname + search)
+    if (cookie) url.searchParams.set('reason', 'expired')
     return NextResponse.redirect(url)
   }
   if (guard.role && claims.role !== guard.role)

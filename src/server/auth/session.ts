@@ -31,6 +31,14 @@ export const currentUser = cache(async () => {
   return user
 })
 
+/** Why a request with a session cookie has no usable user: the account is suspended, or the session ended. */
+export async function signedOutReason(): Promise<'suspended' | 'expired'> {
+  const claims = await verifySession((await cookies()).get(SESSION_COOKIE)?.value)
+  if (!claims) return 'expired'
+  const user = await db.user.findUnique({ where: { id: claims.sub }, select: { status: true } })
+  return user?.status === 'SUSPENDED' ? 'suspended' : 'expired'
+}
+
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>
 
 export async function pageUser(
@@ -38,7 +46,7 @@ export async function pageUser(
   opts: { allowOnboarding?: boolean } = {},
 ) {
   const u = await currentUser()
-  if (!u) redirect('/login')
+  if (!u) redirect(`/login?reason=${await signedOutReason()}`)
   if (role && u.role !== role) redirect(homeFor(u.role, u.onboardingStep === 'DONE'))
   if (!opts.allowOnboarding && u.role !== 'ADMIN' && u.onboardingStep !== 'DONE') {
     if (!(u.role === 'CANDIDATE' && u.onboardingStep === 'PROFILE')) redirect('/onboarding')
