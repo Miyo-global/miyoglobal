@@ -1,15 +1,23 @@
 # QA report: Beta MIYO Global
 
-Date and time (IST): 11 Dec 2026 00:28 IST
-Commit: see `git log -1` on `feat/beta-build` (report committed with the final fixes)
+Date and time (IST): 11 Dec 2026, 12:50 IST
+Branch: `beta` (release push of the beta completion work)
 
 ## Summary
 
 - Verdict: PASS
-- Specs: 53 passed / 0 failed / 0 skipped (desktop); 45 passed / 0 failed / 8 skipped (mobile, desktop-only tests by design)
-- Unit tests: 32 passed
-- axe: serious 0, critical 0
-- `npm run verify` (lint, prettier, design-lint, typecheck, Vitest, production build, Playwright desktop + mobile) green with zero retries.
+- Playwright on the production build (`next build && next start`): 132 passed, 0 failed, 8 skipped (desktop-only tests on the mobile project), 140 total across 15 spec files. Specs touched by the last overflow fix (00, 06, 12) were rerun afterwards: 19 passed, 1 skipped.
+- Unit tests (Vitest): 43 passed
+- Lint (ESLint, Prettier, design-lint): no errors; design-lint 369 files clean
+- Typecheck: clean. Production build: passes.
+- axe: serious 0, critical 0. Lighthouse accessibility 100 on 14 pages (`qa/BROWSER_VERIFICATION.md`).
+- Security: `qa/SECURITY_REPORT.md` (6 findings, all fixed or gated).
+
+## Beta completion (11 Dec 2026)
+
+- Gap list and master brief: see `docs/IMPLEMENTATION_CHECKLIST.md`.
+- New specs: `13-security` (auth, cross-company access, blind data, share links, unlock races, media signatures, headers, session-ended, suspended and offline states) and `14-route-sweep` (pages no journey opens directly, 404).
+- Fixed during this run: a video blob URL race in the recorder, a hydration race in the Select e2e, three horizontal overflows at 320 and 768 px.
 
 ## What was built
 
@@ -21,7 +29,7 @@ Commit: see `git log -1` on `feat/beta-build` (report committed with the final f
 - PRD_06 Deck and matching: blind-first deck with fit score, pay-band chips, filters, keyboard shortcuts, undo, touch swipe, unlock ledger, paywall, instant matches, 48 h expiry with refund, Roles for you.
 - PRD_07 Chat and pipeline: live thread, reply timers, video questions and answers, interview proposals with .ics, stages by drag and menu, hire with signed ATS webhook, withdraw, reports.
 - PRD_08 Select, billing and admin: Select requests and desk shortlist editor, mock checkout (card, UPI, bank transfer), GST/VAT invoices, upgrades and scheduled downgrades, analytics, full admin console with audit log and demo clock.
-- Counts: 67 pages, 133 API route handlers, 38 Prisma models.
+- Counts: 68 pages, 136 API route handlers, 38 Prisma models.
 
 ## Test results by spec
 
@@ -34,12 +42,14 @@ Commit: see `git log -1` on `feat/beta-build` (report committed with the final f
 | 04-assessments | 3 passed | 3 passed | |
 | 05-company-onboarding-verification | 5 passed | 3 passed, 2 skipped | Desk steps desktop only |
 | 06-roles | 4 passed | 4 passed | |
-| 07-deck-matching | 11 passed | 11 passed | Mobile swipe uses touch events |
+| 07-deck-matching | 11 passed | 11 passed | Mobile swipe uses pointer events |
 | 08-chat-pipeline | 6 passed | 6 passed | |
 | 09-select | 3 passed | 2 passed, 1 skipped | Desk editor desktop only |
 | 10-billing | 4 passed | 4 passed | |
 | 11-admin | 4 passed | 4 skipped | Admin console desktop only per QA doc |
 | 12-a11y-and-design | 5 passed | 4 passed, 1 skipped | Keyboard run desktop only |
+| 13-security | 13 passed | 13 passed | |
+| 14-route-sweep | 4 passed | 4 passed | |
 
 ## Manual click-through
 
@@ -87,3 +97,5 @@ Under `qa/screenshots/<project>/<role>/` (159 files, git-ignored):
 - KYB vendor, payment gateway accounts, R2/S3 bucket and live ATS endpoint are TBD.
 - Deployment on Vercel uses a per-instance SQLite copy in `/tmp` seeded at build time: data resets on cold starts and is not shared between instances. A managed Postgres and object storage are needed before real users.
 - Next.js lint warns about `window.location.href` navigation in a few client components (used to force a full reload after session changes).
+- The private-beta gate is off until `BETA_ACCESS_CODE` is set on the Vercel beta project.
+- No Content-Security-Policy yet (see `qa/SECURITY_REPORT.md`).

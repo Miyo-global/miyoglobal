@@ -33,7 +33,7 @@ Plus security and system states (spec 13) and the route sweep of pages no journe
 
 ### Responsive checks
 
-Specs run at 412 px (Pixel 7) and 1280 px. The earlier scripted pass also checked 320, 375, 768, 1024, 1440 and 1920 px for horizontal overflow and text under 12 px (see `qa/QA_REPORT.md`).
+Specs run at 412 px (Pixel 7) and 1280 px. A scripted pass on the production build loaded 23 pages (public, candidate, recruiter, admin, including the deck) at 320, 768 and 1920 px and checked for horizontal overflow. It found three: the public header and the home page's match row at 320 px, and an invisible disabled-button tooltip at 768 px. All three were fixed; the rerun is clean on all 69 page loads.
 
 ### Lighthouse 13 (local production build, default mobile preset with simulated throttling)
 
