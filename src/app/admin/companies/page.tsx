@@ -40,7 +40,7 @@ export default async function Companies() {
           {rows.map((c, i) => (
             <Tr key={c.id}>
               <Td>
-                <Link href={`/admin/companies/${c.id}`} className="text-navy-600 underline">
+                <Link href={`/admin/companies/${c.id}`} className="text-primary underline">
                   {c.displayName}
                 </Link>
               </Td>

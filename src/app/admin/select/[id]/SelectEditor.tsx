@@ -58,7 +58,7 @@ export function SelectEditor({
     <div className="space-y-6">
       {err && <Banner tone="danger">{err}</Banner>}
       <Card>
-        <h2 className="text-h3 text-ink">Search stats</h2>
+        <h2 className="text-title-md text-on-surface">Search stats</h2>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {(['scored', 'contacted', 'interested', 'screened'] as const).map((k) => (
             <Field key={k} label={k[0].toUpperCase() + k.slice(1)}>
@@ -91,7 +91,7 @@ export function SelectEditor({
       </Card>
       {editable && (
         <Card>
-          <h2 className="text-h3 text-ink">Find candidates</h2>
+          <h2 className="text-title-md text-on-surface">Find candidates</h2>
           <div className="mt-2 grid gap-3 sm:grid-cols-4">
             <Field label="Skill">
               {(p) => (
@@ -119,19 +119,19 @@ export function SelectEditor({
             </div>
           </div>
           {hits && (
-            <ul className="mt-3 divide-y divide-stone-200">
+            <ul className="mt-3 divide-y divide-outline">
               {hits.map((h) => (
                 <li key={h.candidateId} className="flex flex-wrap items-center gap-3 py-2">
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-ink">{h.name}</p>
-                    <p className="text-body-sm text-stone-600">
+                    <p className="font-semibold text-on-surface">{h.name}</p>
+                    <p className="text-body-sm text-text-secondary">
                       {h.title} · {h.city} · {h.why.join(' · ')}
                     </p>
                   </div>
                   <span className="font-mono">Fit {h.fit}</span>
                   <PayBandChip band={h.band} />
                   {h.taken ? (
-                    <span className="text-body-sm text-stone-600">Already in a match for this role</span>
+                    <span className="text-body-sm text-text-secondary">Already in a match for this role</span>
                   ) : (
                     <Button
                       size="sm"
@@ -151,21 +151,21 @@ export function SelectEditor({
                 </li>
               ))}
               {!hits.length && (
-                <li className="py-2 text-body-sm text-stone-700">No published candidates match.</li>
+                <li className="py-2 text-body-sm text-on-surface">No published candidates match.</li>
               )}
             </ul>
           )}
         </Card>
       )}
       <section className="space-y-3">
-        <h2 className="font-serif text-h2 text-navy-900">
-          Shortlist <span className="font-mono text-stone-600">{entries.length}/5</span>
+        <h2 className="font-headline text-headline-md text-primary">
+          Shortlist <span className="font-mono text-text-secondary">{entries.length}/5</span>
         </h2>
         {entries.map((e) => (
           <EntryEditor key={e.id} reqId={id} e={e} editable={editable} total={entries.length} />
         ))}
         {!entries.length && (
-          <p className="text-body text-stone-700">No candidates yet. Search above and add 3 to 5.</p>
+          <p className="text-body-md text-on-surface">No candidates yet. Search above and add 3 to 5.</p>
         )}
       </section>
       {editable && (
@@ -232,12 +232,12 @@ function EntryEditor({
   return (
     <Card testId="entry-editor">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="font-mono text-h3 text-stone-600">#{v.rank}</span>
-        <p className="font-semibold text-ink">{e.name}</p>
-        <p className="text-body-sm text-stone-600">{e.title}</p>
+        <span className="font-mono text-title-md text-text-secondary">#{v.rank}</span>
+        <p className="font-semibold text-on-surface">{e.name}</p>
+        <p className="text-body-sm text-text-secondary">{e.title}</p>
         <span className="ml-auto font-mono">Score {e.score}</span>
         {e.decision !== 'PENDING' && (
-          <span className="text-body-sm text-stone-600">Company: {e.decision.toLowerCase()}</span>
+          <span className="text-body-sm text-text-secondary">Company: {e.decision.toLowerCase()}</span>
         )}
       </div>
       {editable && (
@@ -255,7 +255,7 @@ function EntryEditor({
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <fieldset>
-              <legend className="text-label text-stone-800">Strengths (up to 3)</legend>
+              <legend className="text-label-md text-on-surface">Strengths (up to 3)</legend>
               {v.strengths.map((s, i) => (
                 <Input
                   key={i}
@@ -269,7 +269,7 @@ function EntryEditor({
               ))}
             </fieldset>
             <fieldset>
-              <legend className="text-label text-stone-800">Worth asking about (up to 3)</legend>
+              <legend className="text-label-md text-on-surface">Worth asking about (up to 3)</legend>
               {v.worthAsking.map((s, i) => (
                 <Input
                   key={i}

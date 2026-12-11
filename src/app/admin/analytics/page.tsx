@@ -100,7 +100,7 @@ export default async function AdminAnalytics({
           csvHref={csv('reliability')}
         />
       </div>
-      {d.synthetic && <p className="text-body-sm text-stone-600">Includes generated sample history</p>}
+      {d.synthetic && <p className="text-body-sm text-text-secondary">Includes generated sample history</p>}
     </div>
   )
 }

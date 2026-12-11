@@ -45,15 +45,15 @@ export default async function Reports() {
                   <StatusChip tone={r.status === 'OPEN' ? 'warning' : 'neutral'}>
                     {r.status.toLowerCase()}
                   </StatusChip>
-                  <span className="text-body-sm text-stone-600">
+                  <span className="text-body-sm text-text-secondary">
                     {r.reason.toLowerCase().replace('_', ' ')} · {r.targetType.toLowerCase()} · by{' '}
                     {users[r.reporterUserId]} · {formatDateTime(r.createdAt)}
                   </span>
                 </div>
-                <p className="mt-2 font-semibold text-ink">{detail[i]}</p>
-                {r.details && <p className="mt-1 text-body text-stone-800">&ldquo;{r.details}&rdquo;</p>}
+                <p className="mt-2 font-semibold text-on-surface">{detail[i]}</p>
+                {r.details && <p className="mt-1 text-body-md text-on-surface">&ldquo;{r.details}&rdquo;</p>}
                 {r.actionNote && (
-                  <p className="mt-1 text-body-sm text-stone-600">Desk note: {r.actionNote}</p>
+                  <p className="mt-1 text-body-sm text-text-secondary">Desk note: {r.actionNote}</p>
                 )}
                 {r.status === 'OPEN' && (
                   <div className="mt-3 flex flex-wrap gap-2">

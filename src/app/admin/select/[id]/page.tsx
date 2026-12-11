@@ -40,7 +40,7 @@ export default async function AdminSelectDetail({ params }: { params: Promise<{ 
         {desk?.fullName ?? 'nobody'}
       </PageHeader>
       <Card>
-        <h2 className="text-h3 text-ink">Brief</h2>
+        <h2 className="text-title-md text-on-surface">Brief</h2>
         <div className="mt-2 grid gap-3 text-body-sm sm:grid-cols-2">
           <ul className="list-disc pl-5">
             {brief.mustHaves.map((m) => (

@@ -39,7 +39,7 @@ export default async function AdminAssessments() {
             return (
               <Card key={a.id}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-h3 text-ink">
+                  <h2 className="text-title-md text-on-surface">
                     {a.candidate.firstName} {a.candidate.lastName} ·{' '}
                     {a.type === 'EXAM' ? `${a.skill?.name} exam` : `AI interview: ${a.targetRoleTitle}`}
                   </h2>
@@ -51,7 +51,7 @@ export default async function AdminAssessments() {
                         : 'Waiting for score'}
                   </StatusChip>
                 </div>
-                <p className="text-body-sm text-stone-600">
+                <p className="text-body-sm text-text-secondary">
                   Submitted{' '}
                   {a.submittedAt
                     ? `${formatDateTime(a.submittedAt)} · ${relativeAge(t.getTime() - a.submittedAt.getTime())}`
@@ -61,7 +61,7 @@ export default async function AdminAssessments() {
                   {integ.flags.length ? ` · flags: ${integ.flags.join(', ')}` : ''}
                 </p>
                 {a.humanReviewNote && (
-                  <p className="mt-2 text-body-sm text-stone-800">
+                  <p className="mt-2 text-body-sm text-on-surface">
                     Candidate wrote: &ldquo;{a.humanReviewNote}&rdquo;
                   </p>
                 )}
@@ -71,21 +71,21 @@ export default async function AdminAssessments() {
                   )}
                   <div className="space-y-3">
                     <details>
-                      <summary className="cursor-pointer text-body-sm text-navy-600">Answers</summary>
+                      <summary className="cursor-pointer text-body-sm text-primary">Answers</summary>
                       <ol className="mt-2 space-y-2 text-body-sm">
                         {a.items.map((i) => (
                           <li key={i.id}>
-                            <p className="font-medium text-ink">
+                            <p className="font-medium text-on-surface">
                               {i.order}. {i.prompt}
                             </p>
                             {i.responseVideoKey && (
                               <video
                                 src={storage.getSignedUrl(i.responseVideoKey)}
                                 controls
-                                className="mt-1 w-48 rounded-md bg-navy-950"
+                                className="mt-1 w-48 rounded bg-deep-navy"
                               />
                             )}
-                            <p className="text-stone-700">
+                            <p className="text-on-surface">
                               {i.kind === 'MCQ'
                                 ? i.response === null
                                   ? 'Not answered'

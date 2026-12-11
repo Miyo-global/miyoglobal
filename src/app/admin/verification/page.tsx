@@ -73,7 +73,7 @@ export default async function VerificationQueue({
           {rows.map((r) => (
             <Tr key={r.id}>
               <Td>
-                <Link href={`/admin/verification/${r.id}`} className="font-medium text-navy-600 underline">
+                <Link href={`/admin/verification/${r.id}`} className="font-medium text-primary underline">
                   {r.company.displayName}
                 </Link>
               </Td>
@@ -81,7 +81,9 @@ export default async function VerificationQueue({
               <Td>{ENTITY_LABEL[r.company.entityType] ?? r.company.entityType}</Td>
               <Td>
                 <span className="block">{relativeAge(t.getTime() - r.submittedAt.getTime())}</span>
-                <span className="font-mono text-[12px] text-stone-600">{formatDateTime(r.submittedAt)}</span>
+                <span className="font-mono text-[12px] text-text-secondary">
+                  {formatDateTime(r.submittedAt)}
+                </span>
               </Td>
               <Td num>{r.score}</Td>
               <Td>
@@ -90,7 +92,7 @@ export default async function VerificationQueue({
               <Td>
                 <div className="flex flex-wrap gap-1">
                   {json<string[]>(r.redFlags, []).map((f) => (
-                    <Chip key={f} className="border-danger-border bg-danger-bg text-danger">
+                    <Chip key={f} className="border-danger-container bg-danger-container text-danger">
                       {FLAG_LABEL[f] ?? f}
                     </Chip>
                   ))}

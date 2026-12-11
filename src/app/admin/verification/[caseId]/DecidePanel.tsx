@@ -35,7 +35,7 @@ export function DecidePanel({
   }
   return (
     <Card>
-      <h2 className="text-h3 text-ink">Decision</h2>
+      <h2 className="text-title-md text-on-surface">Decision</h2>
       {err && <p className="mt-2 text-body-sm text-danger">{err}</p>}
       <div className="mt-3 space-y-3">
         <Field label="Approve as">

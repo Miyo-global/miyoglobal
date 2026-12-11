@@ -72,7 +72,7 @@ export function PlansEditor({
         </tbody>
       </Table>
       <div className="flex flex-wrap items-end gap-3">
-        <p className="text-body-sm text-stone-700">
+        <p className="text-body-sm text-on-surface">
           Extra unlock: <span className="font-mono">{formatMoney(extraInr, 'INR')}</span> (fixed) ·
         </p>
         <CurrencyInput

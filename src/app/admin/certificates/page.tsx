@@ -43,7 +43,7 @@ export default async function Certificates() {
               <Td>{c.skillId ? skills[c.skillId] : '-'}</Td>
               <Td>
                 {c.fileKey ? (
-                  <a className="text-navy-600 underline" href={storage.getSignedUrl(c.fileKey)}>
+                  <a className="text-primary underline" href={storage.getSignedUrl(c.fileKey)}>
                     Open
                   </a>
                 ) : (

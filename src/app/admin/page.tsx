@@ -31,21 +31,23 @@ export default async function AdminHome() {
     <div className="space-y-8">
       <PageHeader title="MIYO desk" kicker="Overview" />
       <section>
-        <h2 className="mb-3 font-serif text-h2 text-navy-900">Queues</h2>
+        <h2 className="mb-3 font-headline text-headline-md text-primary">Queues</h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {queues.map((q) => (
             <li key={q.key}>
               <Link
                 href={q.href}
-                className="block rounded-lg border border-stone-200 bg-white p-4 hover:border-navy-300"
+                className="block rounded-md border border-outline bg-surface-card p-4 hover:border-navy-300"
                 data-testid={`queue-${q.key}`}
               >
-                <p className="text-body-sm text-stone-600">{q.label}</p>
-                <p className={cn('mt-1 font-mono text-h2', q.n ? 'text-ink' : 'text-success')}>
+                <p className="text-body-sm text-text-secondary">{q.label}</p>
+                <p
+                  className={cn('mt-1 font-mono text-headline-md', q.n ? 'text-on-surface' : 'text-success')}
+                >
                   {q.n ? q.n : '0 · clear'}
                 </p>
                 {q.n > 0 && q.age !== null && (
-                  <p className="text-body-sm text-stone-600">Oldest {relativeAge(q.age)}</p>
+                  <p className="text-body-sm text-text-secondary">Oldest {relativeAge(q.age)}</p>
                 )}
               </Link>
             </li>
@@ -53,13 +55,13 @@ export default async function AdminHome() {
         </ul>
       </section>
       <section>
-        <h2 className="mb-3 font-serif text-h2 text-navy-900">Numbers</h2>
+        <h2 className="mb-3 font-headline text-headline-md text-primary">Numbers</h2>
         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {tiles.map(([label, value, sub]) => (
-            <div key={label} className="rounded-lg border border-stone-200 bg-white p-4">
-              <dt className="text-body-sm text-stone-600">{label}</dt>
-              <dd className="mt-1 font-mono text-mono-lg text-ink">{value}</dd>
-              {sub && <dd className="text-body-sm text-stone-600">{sub}</dd>}
+            <div key={label} className="rounded-md border border-outline bg-surface-card p-4">
+              <dt className="text-body-sm text-text-secondary">{label}</dt>
+              <dd className="mt-1 font-mono text-mono-lg text-on-surface">{value}</dd>
+              {sub && <dd className="text-body-sm text-text-secondary">{sub}</dd>}
             </div>
           ))}
         </dl>

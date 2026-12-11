@@ -54,7 +54,7 @@ export default async function Users({
           {rows.map((u) => (
             <Tr key={u.id}>
               <Td>
-                <Link href={`/admin/users/${u.id}`} className="text-navy-600 underline">
+                <Link href={`/admin/users/${u.id}`} className="text-primary underline">
                   {u.fullName}
                 </Link>
               </Td>

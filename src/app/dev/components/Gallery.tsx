@@ -93,8 +93,8 @@ const role: RoleCardView = {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 border-t border-stone-200 py-8">
-      <h2 className="font-serif text-h2 text-navy-900">{title}</h2>
+    <section className="space-y-4 border-t border-outline py-8">
+      <h2 className="font-headline text-headline-md text-primary">{title}</h2>
       {children}
     </section>
   )
@@ -106,20 +106,20 @@ function Inner({ serverNow }: { serverNow: string }) {
   const t = new Date(serverNow).getTime()
   return (
     <div className="mx-auto max-w-content px-4 pb-24 sm:px-6">
-      <h1 className="pt-8 font-serif text-h1 text-navy-900">Components</h1>
-      <p className="text-body-sm text-stone-600">Every design-system component and state. Dev only.</p>
+      <h1 className="pt-8 font-headline text-headline-lg text-primary">Components</h1>
+      <p className="text-body-sm text-text-secondary">Every design-system component and state. Dev only.</p>
 
       <Section title="Type">
-        <p className="font-serif text-display-lg-m text-navy-900 sm:text-display-lg">Display large</p>
-        <p className="font-serif text-h1 text-navy-900">Heading 1</p>
-        <p className="font-serif text-h2 text-navy-900">Heading 2</p>
-        <p className="text-h3 text-ink">Heading 3</p>
+        <p className="font-headline text-display-md-mobile text-primary sm:text-display-lg">Display large</p>
+        <p className="font-headline text-headline-lg text-primary">Heading 1</p>
+        <p className="font-headline text-headline-md text-primary">Heading 2</p>
+        <p className="text-title-md text-on-surface">Heading 3</p>
         <p className="text-body-lg">Body large</p>
-        <p className="text-body">Body</p>
-        <p className="text-body-sm text-stone-600">Body small</p>
+        <p className="text-body-md">Body</p>
+        <p className="text-body-sm text-text-secondary">Body small</p>
         <Overline>Match request</Overline>
-        <p className="font-mono text-mono-lg text-ink">94</p>
-        <p className="font-mono text-mono">₹14,750 · MG-0142</p>
+        <p className="font-mono text-mono-lg text-on-surface">94</p>
+        <p className="font-mono text-mono-md">₹14,750 · MG-0142</p>
       </Section>
 
       <Section title="Buttons">
@@ -373,7 +373,7 @@ function Inner({ serverNow }: { serverNow: string }) {
       </Section>
 
       <Section title="Chat">
-        <div className="max-w-xl space-y-3 rounded-lg border border-stone-200 bg-paper p-4">
+        <div className="max-w-xl space-y-3 rounded-md border border-outline bg-surface p-4">
           <SystemLine>Match made on 10 Dec, 14:20 IST. Reply by 12 Dec, 14:20 IST.</SystemLine>
           <ChatBubble mine={false} time="14:31 IST" sender="Arjun Mehta">
             Hi Ananya, Arjun here. Free for 30 minutes this week?

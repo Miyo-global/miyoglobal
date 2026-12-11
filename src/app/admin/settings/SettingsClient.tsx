@@ -41,14 +41,14 @@ export function SettingsClient({
   return (
     <div className="space-y-6">
       <Card>
-        <h2 className="font-serif text-h2 text-navy-900">Demo clock</h2>
-        <p className="mt-2 text-body text-stone-800">
+        <h2 className="font-headline text-headline-md text-primary">Demo clock</h2>
+        <p className="mt-2 text-body-md text-on-surface">
           Demo time:{' '}
           <span className="font-mono" data-testid="demo-time">
             {time}
           </span>
         </p>
-        <p className="text-body-sm text-stone-600">
+        <p className="text-body-sm text-text-secondary">
           Offset <span className="font-mono">{offset} h</span>. 48-hour timers, monthly unlocks, cool-offs and
           Select deadlines read this clock.
         </p>
@@ -64,7 +64,7 @@ export function SettingsClient({
         </div>
       </Card>
       <Card>
-        <h2 className="font-serif text-h2 text-navy-900">Select fees and exchange rate</h2>
+        <h2 className="font-headline text-headline-md text-primary">Select fees and exchange rate</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <Field label="Select fee, INR">
             {(p) => (
@@ -120,8 +120,8 @@ export function SettingsClient({
       </Card>
       {tools && (
         <Card>
-          <h2 className="font-serif text-h2 text-navy-900">Reset demo data</h2>
-          <p className="mt-1 text-body text-stone-700">
+          <h2 className="font-headline text-headline-md text-primary">Reset demo data</h2>
+          <p className="mt-1 text-body-md text-on-surface">
             Runs the seed again. Every change made in the demo is lost and everyone is signed out.
           </p>
           <Button variant="danger" className="mt-3" onClick={() => setReset(true)}>

@@ -86,7 +86,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
       </Card>
       {matches.length > 0 && (
         <Card>
-          <h2 className="text-h3 text-ink">Matches</h2>
+          <h2 className="text-title-md text-on-surface">Matches</h2>
           <ul className="mt-2 space-y-1 text-body-sm">
             {matches.map((m) => (
               <li key={m.id}>
@@ -97,16 +97,16 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
         </Card>
       )}
       <Card>
-        <h2 className="text-h3 text-ink">Recent activity</h2>
+        <h2 className="text-title-md text-on-surface">Recent activity</h2>
         <ul className="mt-2 space-y-1 text-body-sm">
           {events.map((e) => (
             <li key={e.id}>
-              <span className="font-mono text-stone-600">{formatDateTime(e.createdAt)}</span> · {e.name}
+              <span className="font-mono text-text-secondary">{formatDateTime(e.createdAt)}</span> · {e.name}
             </li>
           ))}
-          {!events.length && <li className="text-stone-700">No activity recorded.</li>}
+          {!events.length && <li className="text-on-surface">No activity recorded.</li>}
         </ul>
-        <Link href="/admin/users" className="mt-3 inline-block text-body-sm text-navy-600 underline">
+        <Link href="/admin/users" className="mt-3 inline-block text-body-sm text-primary underline">
           All users
         </Link>
       </Card>

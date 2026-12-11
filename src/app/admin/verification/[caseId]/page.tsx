@@ -16,7 +16,7 @@ function Diff({ a, b }: { a: string; b: string }) {
       {normaliseName(a)
         .split(' ')
         .map((w, i) => (
-          <span key={i} className={tb.has(w) ? '' : 'bg-warning-bg px-0.5 text-warning'}>
+          <span key={i} className={tb.has(w) ? '' : 'bg-warning-container px-0.5 text-warning'}>
             {w}{' '}
           </span>
         ))}
@@ -58,10 +58,10 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
         >
           {vc.status.replace('_', ' ').toLowerCase()}
         </StatusChip>
-        <span className="font-mono text-body">Score {vc.score}</span>
+        <span className="font-mono text-body-md">Score {vc.score}</span>
         <TrustBadge tier={vc.tierComputed} />
         {json<string[]>(vc.redFlags, []).map((f) => (
-          <Chip key={f} className="border-danger-border bg-danger-bg text-danger">
+          <Chip key={f} className="border-danger-container bg-danger-container text-danger">
             {FLAG_LABEL[f] ?? f}
           </Chip>
         ))}
@@ -69,11 +69,11 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card>
-            <h2 className="text-h3 text-ink">Entered vs registry</h2>
+            <h2 className="text-title-md text-on-surface">Entered vs registry</h2>
             <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
-                <dt className="text-body-sm text-stone-600">Legal name entered</dt>
-                <dd className="font-mono text-body-sm text-ink">
+                <dt className="text-body-sm text-text-secondary">Legal name entered</dt>
+                <dd className="font-mono text-body-sm text-on-surface">
                   {registryName ? (
                     <Diff a={vc.company.legalName} b={registryName} />
                   ) : (
@@ -82,32 +82,32 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
                 </dd>
               </div>
               <div>
-                <dt className="text-body-sm text-stone-600">Legal name on registry</dt>
-                <dd className="font-mono text-body-sm text-ink">
+                <dt className="text-body-sm text-text-secondary">Legal name on registry</dt>
+                <dd className="font-mono text-body-sm text-on-surface">
                   {registryName ? <Diff a={registryName} b={vc.company.legalName} /> : 'Not found'}
                 </dd>
               </div>
               {Object.entries(inputs).map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-body-sm text-stone-600">{k}</dt>
-                  <dd className="font-mono text-body-sm text-ink">{v}</dd>
+                  <dt className="text-body-sm text-text-secondary">{k}</dt>
+                  <dd className="font-mono text-body-sm text-on-surface">{v}</dd>
                 </div>
               ))}
             </dl>
           </Card>
           <Card>
-            <h2 className="text-h3 text-ink">Checks</h2>
-            <ul className="mt-2 divide-y divide-stone-200">
+            <h2 className="text-title-md text-on-surface">Checks</h2>
+            <ul className="mt-2 divide-y divide-outline">
               {vc.checks.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 py-2 text-body-sm">
-                  <span className="w-48 font-medium text-ink">{CHECK_LABEL[c.kind] ?? c.kind}</span>
+                  <span className="w-48 font-medium text-on-surface">{CHECK_LABEL[c.kind] ?? c.kind}</span>
                   <StatusChip
                     tone={c.result === 'PASS' ? 'success' : c.result === 'FAIL' ? 'danger' : 'neutral'}
                   >
                     {c.result.toLowerCase().replace('_', ' ')}
                   </StatusChip>
                   <span className="font-mono">+{c.points}</span>
-                  <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-stone-600">
+                  <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-text-secondary">
                     {JSON.stringify(c.detail)}
                   </span>
                 </li>
@@ -115,36 +115,36 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             </ul>
           </Card>
           <Card>
-            <h2 className="text-h3 text-ink">Documents</h2>
+            <h2 className="text-title-md text-on-surface">Documents</h2>
             {docs.length ? (
               <ul className="mt-2 space-y-1 text-body-sm">
                 {docs.map((d) => (
                   <li key={d.key}>
-                    <a href={storage.getSignedUrl(d.key)} className="text-navy-600 underline">
+                    <a href={storage.getSignedUrl(d.key)} className="text-primary underline">
                       {d.name}
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-body-sm text-stone-700">No documents uploaded.</p>
+              <p className="mt-2 text-body-sm text-on-surface">No documents uploaded.</p>
             )}
             {vc.ownerResponse && (
-              <p className="mt-2 text-body-sm text-stone-800">
+              <p className="mt-2 text-body-sm text-on-surface">
                 Owner wrote: &ldquo;{vc.ownerResponse}&rdquo;
               </p>
             )}
           </Card>
           <Card>
-            <h2 className="text-h3 text-ink">History</h2>
+            <h2 className="text-title-md text-on-surface">History</h2>
             <ul className="mt-2 space-y-1 text-body-sm">
               {history.map((h) => (
                 <li key={h.id}>
-                  <span className="font-mono text-stone-600">{formatDateTime(h.createdAt)}</span> ·{' '}
+                  <span className="font-mono text-text-secondary">{formatDateTime(h.createdAt)}</span> ·{' '}
                   {h.actor.fullName} · {h.action}
                 </li>
               ))}
-              {!history.length && <li className="text-stone-700">No actions yet.</li>}
+              {!history.length && <li className="text-on-surface">No actions yet.</li>}
             </ul>
           </Card>
         </div>
@@ -156,7 +156,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             status={vc.status}
           />
           <Card>
-            <h2 className="text-h3 text-ink">Members</h2>
+            <h2 className="text-title-md text-on-surface">Members</h2>
             <ul className="mt-2 space-y-1 text-body-sm">
               {vc.company.members.map((m) => (
                 <li key={m.id}>
@@ -166,7 +166,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             </ul>
           </Card>
           <Card>
-            <h2 className="text-h3 text-ink">Reports</h2>
+            <h2 className="text-title-md text-on-surface">Reports</h2>
             {reports.length ? (
               <ul className="mt-2 space-y-2 text-body-sm">
                 {reports.map((r) => (
@@ -176,7 +176,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-body-sm text-stone-700">No reports against this company.</p>
+              <p className="mt-2 text-body-sm text-on-surface">No reports against this company.</p>
             )}
           </Card>
         </div>

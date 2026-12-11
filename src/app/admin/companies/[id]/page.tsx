@@ -105,7 +105,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </div>
       </Card>
       <Card>
-        <h2 className="text-h3 text-ink">Members</h2>
+        <h2 className="text-title-md text-on-surface">Members</h2>
         <ul className="mt-2 space-y-1 text-body-sm">
           {c.members.map((m) => (
             <li key={m.id}>
@@ -116,22 +116,22 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </ul>
       </Card>
       <Card>
-        <h2 className="text-h3 text-ink">Verification history</h2>
+        <h2 className="text-title-md text-on-surface">Verification history</h2>
         <ul className="mt-2 space-y-1 text-body-sm">
           {c.verifications.map((v) => (
             <li key={v.id}>
-              <Link className="text-navy-600 underline" href={`/admin/verification/${v.id}`}>
+              <Link className="text-primary underline" href={`/admin/verification/${v.id}`}>
                 {formatDate(v.submittedAt)}
               </Link>{' '}
               · {v.status.toLowerCase().replace('_', ' ')} · score{' '}
               <span className="font-mono">{v.score}</span>
             </li>
           ))}
-          {!c.verifications.length && <li className="text-stone-700">Not submitted yet.</li>}
+          {!c.verifications.length && <li className="text-on-surface">Not submitted yet.</li>}
         </ul>
       </Card>
       <section>
-        <h2 className="mb-2 text-h3 text-ink">Unlock ledger</h2>
+        <h2 className="mb-2 text-title-md text-on-surface">Unlock ledger</h2>
         <Table label="Ledger">
           <thead>
             <tr>
@@ -159,7 +159,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </Table>
       </section>
       <section>
-        <h2 className="mb-2 text-h3 text-ink">Roles and payments</h2>
+        <h2 className="mb-2 text-title-md text-on-surface">Roles and payments</h2>
         <ul className="mb-3 space-y-1 text-body-sm">
           {c.roles.map((r) => (
             <li key={r.id}>

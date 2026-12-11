@@ -43,8 +43,8 @@ export default async function Webhooks() {
               </Td>
               <Td>
                 <details>
-                  <summary className="cursor-pointer text-navy-600 underline">View payload</summary>
-                  <pre className="mt-2 max-w-md overflow-auto whitespace-pre-wrap rounded-md bg-stone-100 p-2 font-mono text-[12px]">
+                  <summary className="cursor-pointer text-primary underline">View payload</summary>
+                  <pre className="mt-2 max-w-md overflow-auto whitespace-pre-wrap rounded bg-surface-container p-2 font-mono text-[12px]">
                     {JSON.stringify(json(w.payload, {}), null, 2)}
                   </pre>
                 </details>

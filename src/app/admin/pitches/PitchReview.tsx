@@ -55,12 +55,12 @@ export function PitchReview({
         />
         <div className="min-w-0 space-y-3">
           <div>
-            <h2 className="text-h3 text-ink">{name}</h2>
-            <p className="text-body-sm text-stone-600">
+            <h2 className="text-title-md text-on-surface">{name}</h2>
+            <p className="text-body-sm text-text-secondary">
               {title} · version <span className="font-mono">{version}</span> ·{' '}
               <span className="font-mono">{pitch.durationSec}s</span>
             </p>
-            <p className="text-body-sm text-stone-600">Submitted {submitted}</p>
+            <p className="text-body-sm text-text-secondary">Submitted {submitted}</p>
           </div>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm">
             {[
@@ -79,10 +79,10 @@ export function PitchReview({
               </li>
             ))}
           </ul>
-          <p className="border-l-2 border-gold-500 pl-3 text-body text-stone-800">{pullQuote}</p>
+          <p className="border-l-2 border-brand-gold pl-3 text-body-md text-on-surface">{pullQuote}</p>
           <details>
-            <summary className="cursor-pointer text-body-sm text-navy-600">Transcript</summary>
-            <p className="mt-2 text-body-sm text-stone-800">{pitch.transcript}</p>
+            <summary className="cursor-pointer text-body-sm text-primary">Transcript</summary>
+            <p className="mt-2 text-body-sm text-on-surface">{pitch.transcript}</p>
           </details>
           <Field label="Note to the candidate" helper="Required for a retake or a rejection." error={err}>
             {(p) => (

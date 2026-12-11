@@ -50,7 +50,7 @@ export default async function AdminSelect() {
               <Tr key={r.id}>
                 <Td>{r.company.displayName}</Td>
                 <Td>
-                  <Link href={`/admin/select/${r.id}`} className="font-medium text-navy-600 underline">
+                  <Link href={`/admin/select/${r.id}`} className="font-medium text-primary underline">
                     {r.role.title}
                   </Link>
                 </Td>
