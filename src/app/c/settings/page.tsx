@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { SettingsClient } from './SettingsClient'
+import { readPrefs } from '@/lib/notify-prefs'
 
 export const metadata = { title: 'Settings' }
 
@@ -16,6 +17,7 @@ export default async function Settings() {
   return (
     <SettingsClient
       autoReveal={p.autoReveal}
+      prefs={readPrefs((await db.user.findUniqueOrThrow({ where: { id: u.id } })).notifyPrefs)}
       blocks={blocks.map((b) => ({ companyId: b.companyId, name: b.company.displayName }))}
     />
   )

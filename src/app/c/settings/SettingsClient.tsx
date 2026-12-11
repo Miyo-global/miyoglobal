@@ -7,12 +7,16 @@ import { Card } from '@/components/ui/Misc'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
+import { NotificationPrefs } from '@/components/shared/NotificationPrefs'
+import type { NotifyPrefs } from '@/lib/notify-prefs'
 
 export function SettingsClient({
   autoReveal,
   blocks,
+  prefs,
 }: {
   autoReveal: boolean
+  prefs: NotifyPrefs
   blocks: { companyId: string; name: string }[]
 }) {
   const toast = useToast()
@@ -67,9 +71,9 @@ export function SettingsClient({
       </Card>
       <Card className="p-lg sm:p-lg">
         <h2 className="font-title text-title-md font-semibold text-primary">Notifications</h2>
-        <p className="mt-1 text-body-md text-on-surface">
-          In the beta, notifications appear inside MIYO only. Email and WhatsApp come later.
-        </p>
+        <div className="mt-sm">
+          <NotificationPrefs initial={prefs} />
+        </div>
       </Card>
       <Card className="p-lg sm:p-lg">
         <h2 className="font-title text-title-md font-semibold text-primary">Your data</h2>
