@@ -78,5 +78,11 @@ export {
   Landmark,
   Smartphone,
   Gauge,
+  LayoutDashboard,
+  Layers,
+  Columns3,
+  FileBadge,
+  SlidersVertical,
+  ClipboardCheck,
 } from 'lucide-react'
 export type { LucideIcon } from 'lucide-react'
