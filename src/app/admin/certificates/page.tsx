@@ -15,32 +15,36 @@ export default async function Certificates() {
   })
   const skills = Object.fromEntries((await db.skill.findMany()).map((s) => [s.id, s.name]))
   return (
-    <div>
-      <PageHeader title="Certificates to check" kicker="Queue" />
+    <div className="flex flex-col gap-xl">
+      <PageHeader title="Candidate certificate review">
+        Check the issuing authority, skill and issue date before awarding a verified credential badge.
+      </PageHeader>
       <Table label="Certificates">
         <thead>
           <tr>
             <Th>Candidate</Th>
-            <Th>Certificate</Th>
-            <Th>Issuer</Th>
-            <Th>Issued</Th>
+            <Th>Certificate &amp; issuer</Th>
             <Th>Skill</Th>
+            <Th>Issued</Th>
             <Th>File</Th>
-            <Th>
-              <span className="sr-only">Actions</span>
-            </Th>
+            <Th num>Decision</Th>
           </tr>
         </thead>
         <tbody>
           {rows.map((c) => (
             <Tr key={c.id}>
               <Td>
-                {c.candidate.firstName} {c.candidate.lastName}
+                <span className="font-semibold text-on-surface">
+                  {c.candidate.firstName} {c.candidate.lastName}
+                </span>
               </Td>
-              <Td>{c.name}</Td>
-              <Td>{c.issuer}</Td>
-              <Td>{formatDate(c.issuedOn)}</Td>
+              <Td>
+                {c.name} · {c.issuer}
+              </Td>
               <Td>{c.skillId ? skills[c.skillId] : '-'}</Td>
+              <Td>
+                <span className="font-mono text-mono-sm">{formatDate(c.issuedOn)}</span>
+              </Td>
               <Td>
                 {c.fileKey ? (
                   <a className="text-primary underline" href={storage.getSignedUrl(c.fileKey)}>
@@ -50,15 +54,8 @@ export default async function Certificates() {
                   'None'
                 )}
               </Td>
-              <Td>
-                <div className="flex gap-2">
-                  <ActionButton
-                    url={`/api/admin/certificates/${c.id}/decide`}
-                    label="Verify"
-                    variant="primary"
-                    body={{ decision: 'VERIFIED' }}
-                    done="Certificate verified."
-                  />
+              <Td num>
+                <div className="flex justify-end gap-sm">
                   <ActionButton
                     url={`/api/admin/certificates/${c.id}/decide`}
                     label="Reject"
@@ -68,11 +65,18 @@ export default async function Certificates() {
                     noteLabel="Reason for the candidate"
                     done="Certificate rejected."
                   />
+                  <ActionButton
+                    url={`/api/admin/certificates/${c.id}/decide`}
+                    label="Verify"
+                    variant="primary"
+                    body={{ decision: 'VERIFIED' }}
+                    done="Certificate verified."
+                  />
                 </div>
               </Td>
             </Tr>
           ))}
-          {!rows.length && <TableEmpty cols={7}>No certificates waiting.</TableEmpty>}
+          {!rows.length && <TableEmpty cols={6}>No certificates waiting.</TableEmpty>}
         </tbody>
       </Table>
     </div>
