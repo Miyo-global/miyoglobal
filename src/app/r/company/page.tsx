@@ -4,7 +4,7 @@ import { pageUser } from '@/server/auth/session'
 import { recruiterContext, tierTooltip } from '@/server/services/company'
 import { currentCase } from '@/server/services/verification'
 import { json } from '@/server/db'
-import { Card, CompanyMark, PageHeader } from '@/components/ui/Misc'
+import { Card, CompanyMark } from '@/components/ui/Misc'
 import { StatusChip, TrustBadge } from '@/components/ui/Chips'
 import { LinkButton } from '@/components/ui/Button'
 import { CompanyBanner } from '@/components/recruiter/CompanyBanner'
@@ -30,17 +30,31 @@ export default async function CompanyPage() {
   const vc = await currentCase(c.id)
   const [label, tone] = STATUS[c.verificationStatus] ?? STATUS.UNVERIFIED
   return (
-    <div className="space-y-6">
-      <PageHeader title={c.displayName} kicker="Company" />
+    <div className="flex flex-col gap-xl">
+      <header className="flex flex-wrap items-center justify-between gap-md">
+        <div>
+          <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
+            {c.displayName}
+          </h1>
+          <p className="text-body-sm text-text-secondary">
+            {c.domain} · {c.city}, {c.country === 'AE' ? 'UAE' : 'India'} · {c.sizeBand} employees
+          </p>
+        </div>
+        <span className="rounded-sm border border-brand-gold bg-gold-container px-md py-xs text-label-md text-on-gold-container">
+          {label}
+          {c.reliabilityScore !== null && ` · ${c.reliabilityScore}% Reliability`}
+        </span>
+      </header>
       <CompanyBanner
         status={c.verificationStatus}
         flags={json<string[]>(vc?.redFlags, [])}
         infoRequest={vc?.status === 'INFO_REQUESTED' ? vc.infoRequest : null}
         adminNote={vc?.adminNote}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-xl lg:grid-cols-[1fr_360px]">
         <Card>
-          <div className="mb-4 flex items-center gap-3">
+          <h2 className="mb-md text-title-md text-primary">About the company</h2>
+          <div className="mb-lg flex items-center gap-md">
             <CompanyMark text={c.logoMonogram} size={48} />
             <div>
               <p className="text-body-md font-semibold text-on-surface">{c.legalName}</p>
@@ -61,9 +75,9 @@ export default async function CompanyPage() {
             }}
           />
         </Card>
-        <div className="space-y-4">
+        <div className="flex flex-col gap-lg">
           <Card>
-            <h2 className="text-title-md text-on-surface">Verification</h2>
+            <h2 className="text-title-md text-primary">Verification &amp; trust history</h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <StatusChip tone={tone}>{label}</StatusChip>
               <TrustBadge tier={c.trustTier} tooltip={tierTooltip(c.trustTier, vc?.checks ?? [])} />
@@ -84,8 +98,8 @@ export default async function CompanyPage() {
             </div>
           </Card>
           <Card>
-            <h2 className="text-title-md text-on-surface">Reliability</h2>
-            <p className="mt-2 font-mono text-mono-lg text-on-surface">
+            <h2 className="text-title-md text-primary">90-day 48h reply reliability</h2>
+            <p className="mt-sm font-mono text-mono-lg text-primary">
               {c.reliabilityScore === null ? 'New' : `${c.reliabilityScore}%`}
             </p>
             <p className="mt-1 text-body-sm text-on-surface">
