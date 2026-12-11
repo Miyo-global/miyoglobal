@@ -26,6 +26,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
   const c = (await loadCandidate(m.candidateId))!
   const v = toCandidateView(c, { revealed: true, at: d.t })
   const name = `${c.firstName} ${c.lastName}`
+  const hook = await db.outboundWebhook.findUnique({ where: { matchId: id } })
   const notes = await db.matchNote.findMany({ where: { matchId: id }, orderBy: { createdAt: 'asc' } })
   const authors = Object.fromEntries(
     (await db.user.findMany({ where: { id: { in: notes.map((n) => n.authorId) } } })).map((x) => [
@@ -151,6 +152,29 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+          {m.status === 'HIRED' && (
+            <div className="border-t border-outline pt-md" data-testid="ats-status">
+              <h3 className="text-label-md font-semibold text-primary">MIYO ATS</h3>
+              {hook ? (
+                <p className="mt-xs text-body-sm text-on-surface">
+                  <StatusChip tone={hook.status === 'FAILED' ? 'danger' : 'success'}>
+                    {hook.status === 'FAILED' ? 'Not delivered' : 'Hire sent'}
+                  </StatusChip>{' '}
+                  <span className="font-mono text-mono-sm text-text-secondary">
+                    {hook.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC
+                  </span>
+                  <span className="mt-xs block text-text-secondary">
+                    Signed hire record sent to the MIYO ATS (test adapter in this beta).
+                    {m.hiredStartDate && ` Start date ${m.hiredStartDate}.`}
+                  </span>
+                </p>
+              ) : (
+                <p className="mt-xs text-body-sm text-text-secondary">
+                  Waiting to send the hire to the MIYO ATS.
+                </p>
+              )}
             </div>
           )}
           <div className="border-t border-outline pt-md">
