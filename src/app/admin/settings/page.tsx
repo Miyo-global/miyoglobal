@@ -8,8 +8,10 @@ export const metadata = { title: 'Settings' }
 
 export default async function AdminSettings() {
   return (
-    <div>
-      <PageHeader title="Settings" />
+    <div className="flex flex-col gap-xl">
+      <PageHeader title="System settings">
+        Set MIYO Select fees and the reference exchange rate. Demo clock controls are kept separate.
+      </PageHeader>
       <SettingsClient
         demoTime={formatDateTimeLong(await now())}
         offset={Number(await getSetting('demo_clock_offset_hours'))}

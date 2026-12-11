@@ -20,7 +20,7 @@ const PAGES: [string, string, string][] = [
   ['/admin/webhooks', 'ATS webhooks', '13-webhooks'],
   ['/admin/plans', 'Subscription and unlock pricing', '14-plans'],
   ['/admin/audit', 'Audit log', '15-audit'],
-  ['/admin/settings', 'Settings', '17-settings'],
+  ['/admin/settings', 'System settings', '17-settings'],
 ]
 
 test('every admin page loads with data', async ({ page }, ti) => {

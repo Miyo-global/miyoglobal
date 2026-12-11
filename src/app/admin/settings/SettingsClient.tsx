@@ -39,9 +39,14 @@ export function SettingsClient({
     toast.show('Demo clock moved. Timers and expiries follow it.')
   }
   return (
-    <div className="space-y-6">
-      <Card>
-        <h2 className="font-headline text-headline-md text-primary">Demo clock</h2>
+    <div className="grid items-start gap-xl lg:grid-cols-2">
+      <Card className="border-warning bg-warning-container/40 lg:order-2">
+        <div className="flex items-center justify-between gap-md">
+          <h2 className="font-headline text-title-lg text-on-warning-container">Demo environment controls</h2>
+          <span className="rounded-sm border border-outline bg-surface-card px-sm py-[2px] text-label-sm">
+            Demo only
+          </span>
+        </div>
         <p className="mt-2 text-body-md text-on-surface">
           Demo time:{' '}
           <span className="font-mono" data-testid="demo-time">
@@ -63,9 +68,9 @@ export function SettingsClient({
           </Button>
         </div>
       </Card>
-      <Card>
-        <h2 className="font-headline text-headline-md text-primary">Select fees and exchange rate</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <Card className="lg:order-1">
+        <h2 className="font-headline text-title-lg text-primary">Commercial parameters</h2>
+        <div className="mt-md grid gap-md">
           <Field label="Select fee, INR">
             {(p) => (
               <CurrencyInput
@@ -119,8 +124,8 @@ export function SettingsClient({
         </Button>
       </Card>
       {tools && (
-        <Card>
-          <h2 className="font-headline text-headline-md text-primary">Reset demo data</h2>
+        <Card className="lg:order-3 lg:col-start-2">
+          <h2 className="font-headline text-title-lg text-primary">Reset demo data</h2>
           <p className="mt-1 text-body-md text-on-surface">
             Runs the seed again. Every change made in the demo is lost and everyone is signed out.
           </p>
