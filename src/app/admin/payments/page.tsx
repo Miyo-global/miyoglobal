@@ -28,8 +28,10 @@ export default async function Payments({
   const q = (o: Record<string, string | undefined>) =>
     `/admin/payments?${new URLSearchParams(Object.entries({ ...sp, ...o }).filter(([, v]) => v) as [string, string][])}`
   return (
-    <div>
-      <PageHeader title="Payments" />
+    <div className="flex flex-col gap-xl">
+      <PageHeader title="Payments and bank transfers">
+        Confirm India and UAE bank transfers, issue refunds and check GST and VAT invoices.
+      </PageHeader>
       <Toolbar count={`${rows.length} payments`}>
         <FilterChip href={q({ status: undefined })} active={!sp.status}>
           All
@@ -55,31 +57,34 @@ export default async function Payments({
       <Table label="Payments">
         <thead>
           <tr>
-            <Th>Date</Th>
-            <Th>Company</Th>
-            <Th>Purpose</Th>
-            <Th num>Total</Th>
-            <Th>Method</Th>
-            <Th>Status</Th>
             <Th>Invoice</Th>
-            <Th>
-              <span className="sr-only">Actions</span>
-            </Th>
+            <Th>Employer</Th>
+            <Th>Method</Th>
+            <Th num>Amount (incl. tax)</Th>
+            <Th>Status</Th>
+            <Th num>Actions</Th>
           </tr>
         </thead>
         <tbody>
           {rows.map((p) => (
             <Tr key={p.id}>
-              <Td>{formatDate(p.createdAt)}</Td>
-              <Td>{p.company.displayName}</Td>
-              <Td>{p.purpose.toLowerCase().replace('_', ' ')}</Td>
-              <Td num>{formatMoney(p.totalMinor, p.currency as Currency)}</Td>
-              <Td className="font-mono text-[13px]">
-                {p.method === 'CARD'
-                  ? `card ·${p.methodLast4OrHandle}`
-                  : p.method === 'UPI'
-                    ? p.methodLast4OrHandle
-                    : `bank ${p.methodLast4OrHandle}`}
+              <Td className="font-mono text-mono-sm text-text-secondary">{p.invoice?.number ?? '-'}</Td>
+              <Td>
+                <span className="block font-semibold text-on-surface">{p.company.displayName}</span>
+                <span className="text-body-sm text-text-secondary">
+                  {formatDate(p.createdAt)} · {p.purpose.toLowerCase().replace('_', ' ')}
+                </span>
+              </Td>
+              <Td>
+                <span className="block">
+                  {p.method === 'CARD' ? 'Card' : p.method === 'UPI' ? 'UPI' : 'Bank transfer'}
+                </span>
+                <span className="font-mono text-mono-sm text-text-secondary">
+                  {p.method === 'CARD' ? `·${p.methodLast4OrHandle}` : p.methodLast4OrHandle}
+                </span>
+              </Td>
+              <Td num>
+                <span className="font-mono">{formatMoney(p.totalMinor, p.currency as Currency)}</span>
               </Td>
               <Td>
                 <StatusChip
@@ -93,11 +98,12 @@ export default async function Payments({
                           : 'neutral'
                   }
                 >
-                  {p.status.toLowerCase()}
+                  {p.status === 'PENDING'
+                    ? 'Awaiting confirmation'
+                    : p.status[0] + p.status.slice(1).toLowerCase()}
                 </StatusChip>
               </Td>
-              <Td className="font-mono text-[13px]">{p.invoice?.number ?? ''}</Td>
-              <Td>
+              <Td num>
                 {p.status === 'PENDING' && (
                   <ActionButton
                     url={`/api/admin/payments/${p.id}/mark-paid`}
@@ -111,7 +117,7 @@ export default async function Payments({
                 {p.status === 'SUCCEEDED' && (
                   <ActionButton
                     url={`/api/admin/payments/${p.id}/refund`}
-                    label="Refund"
+                    label="Issue refund"
                     variant="danger"
                     noteField="note"
                     noteLabel="Reason (required)"
@@ -122,7 +128,7 @@ export default async function Payments({
             </Tr>
           ))}
           {!rows.length && (
-            <TableEmpty cols={8}>
+            <TableEmpty cols={6}>
               No payments match these filters.{' '}
               <Link href="/admin/payments" className="underline">
                 Clear filters
