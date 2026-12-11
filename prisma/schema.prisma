@@ -757,3 +757,12 @@ model OutboundWebhook {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+/// Uploaded media (pitch videos, posters, interview answers) kept in the database when the app runs
+/// on serverless hosting, where the local disk is per-instance and temporary.
+model MediaObject {
+  key         String   @id
+  contentType String
+  data        Bytes
+  createdAt   DateTime @default(now())
+}
