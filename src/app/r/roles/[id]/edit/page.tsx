@@ -23,6 +23,17 @@ export default async function EditRole({ params }: { params: Promise<{ id: strin
       {r.adminPauseReason && (
         <Banner tone="danger">The MIYO desk paused this role: {r.adminPauseReason}</Banner>
       )}
+      {r.status === 'OPEN' && (
+        <Banner tone="info" title="This role is live">
+          Saving updates candidate decks straight away. A new pay band re-ranks your deck; pending requests
+          stay open.
+        </Banner>
+      )}
+      {r.status === 'PAUSED' && !r.adminPauseReason && (
+        <Banner tone="warning" title="This role is paused">
+          Candidates can&apos;t see it. Save your changes, then resume it from the role page.
+        </Banner>
+      )}
       <RoleForm {...f} roleId={r.id} status={r.status} initial={roleToInput(r) as unknown as RoleFormValue} />
     </div>
   )
