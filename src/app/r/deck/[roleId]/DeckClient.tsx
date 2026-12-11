@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Bookmark, Keyboard, Share2, SlidersHorizontal, Users, X } from '@/components/icons'
+import { Bookmark, Keyboard, SlidersHorizontal, Users, X } from '@/components/icons'
+import { ShareLinkButton } from '@/components/recruiter/ShareLinkButton'
 import { SwipeCard } from '@/components/domain/SwipeCard'
 import type { PlayerHandle } from '@/components/domain/VideoPlayer'
 import { Button, LinkButton } from '@/components/ui/Button'
@@ -94,7 +95,6 @@ export function DeckClient({
   const [filterOpen, setFilterOpen] = useState(false)
   const [keysOpen, setKeysOpen] = useState(false)
   const [today, setToday] = useState(initialToday)
-  const [shareUrl, setShareUrl] = useState<string | null>(null)
   const player = useRef<PlayerHandle | null>(null)
   const lastViewed = useRef<string | null>(null)
   const top = cards[0]
@@ -250,15 +250,6 @@ export function DeckClient({
     setBuying(null)
     if (r.data) window.location.href = r.data.url
     else toast.show(r.error?.message ?? 'Try again.', { tone: 'error' })
-  }
-
-  const share = async () => {
-    if (!top) return
-    const r = await api<{ url: string }>(`/api/roles/${role.id}/share-links`, {
-      json: { candidateId: top.candidateId },
-    })
-    if (r.error) return toast.show(r.error.message, { tone: 'error' })
-    setShareUrl(r.data!.url)
   }
 
   useEffect(() => {
@@ -514,15 +505,13 @@ export function DeckClient({
             <p className="mt-1 text-body-sm text-on-surface">
               A 7-day link for a hiring manager without a login. Blind details only.
             </p>
-            {shareUrl ? (
-              <p className="mt-2 break-all font-mono text-[12px] text-primary" data-testid="share-url">
-                {shareUrl}
-              </p>
-            ) : (
-              <Button variant="secondary" size="sm" className="mt-2" onClick={share}>
-                <Share2 size={16} strokeWidth={1.5} /> Create share link
-              </Button>
-            )}
+            <ShareLinkButton
+              roleId={role.id}
+              candidateId={top.candidateId}
+              candidateName={top.displayName}
+              label="Create share link"
+              className="mt-2"
+            />
           </Card>
         )}
       </aside>

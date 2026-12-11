@@ -259,7 +259,14 @@ async function ShareTab({ roleId, at }: { roleId: string; at: Date }) {
                   {l.revokedAt ? 'Turned off' : live ? 'Live' : 'Expired'}
                 </StatusChip>
               </Td>
-              <Td>{live && <RevokeLink id={l.id} />}</Td>
+              <Td>
+                {live && (
+                  <RevokeLink
+                    id={l.id}
+                    name={`${l.candidate.firstName} ${l.candidate.lastName.slice(0, 1)}.`}
+                  />
+                )}
+              </Td>
             </Tr>
           )
         })}
