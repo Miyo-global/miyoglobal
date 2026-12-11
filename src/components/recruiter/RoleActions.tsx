@@ -23,6 +23,7 @@ export function RoleActions({
 }) {
   const [busy, setBusy] = useState<string | null>(null)
   const [closeOpen, setCloseOpen] = useState(false)
+  const [pauseOpen, setPauseOpen] = useState<null | 'pause' | 'resume'>(null)
   const [reason, setReason] = useState<string>(CLOSE_REASONS[0])
   const toast = useToast()
   const act = async (path: string, done: string, json?: unknown, go?: (d: unknown) => string) => {
@@ -48,22 +49,12 @@ export function RoleActions({
         </LinkButton>
       )}
       {status === 'OPEN' && (
-        <Button
-          variant="ghost"
-          size={size}
-          loading={busy === 'pause'}
-          onClick={() => act('pause', `${title} paused. It left all decks.`)}
-        >
+        <Button variant="ghost" size={size} onClick={() => setPauseOpen('pause')}>
           Pause
         </Button>
       )}
       {status === 'PAUSED' && (
-        <Button
-          variant="ghost"
-          size={size}
-          loading={busy === 'resume'}
-          onClick={() => act('resume', `${title} is open again.`)}
-        >
+        <Button variant="ghost" size={size} onClick={() => setPauseOpen('resume')}>
           Resume
         </Button>
       )}
@@ -82,6 +73,43 @@ export function RoleActions({
       >
         Duplicate
       </Button>
+      <Sheet
+        open={pauseOpen !== null}
+        onOpenChange={(o) => !o && setPauseOpen(null)}
+        title={pauseOpen === 'resume' ? `Resume ${title}?` : `Pause ${title}?`}
+        description={
+          pauseOpen === 'resume'
+            ? 'The role goes back into candidate decks today. It counts towards your open-role limit again.'
+            : 'The role leaves candidate decks and stops counting towards your open-role limit. Pending requests and active chats stay as they are. You can resume it at any time.'
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPauseOpen(null)}>
+              Cancel
+            </Button>
+            {pauseOpen === 'resume' ? (
+              <Button loading={busy === 'resume'} onClick={() => act('resume', `${title} is open again.`)}>
+                Resume role
+              </Button>
+            ) : (
+              <Button
+                loading={busy === 'pause'}
+                onClick={() => act('pause', `${title} paused. It left all decks.`)}
+              >
+                Pause role
+              </Button>
+            )}
+          </>
+        }
+      >
+        {pending ? (
+          <p className="text-body-sm text-on-surface">
+            <span className="font-mono">{pending}</span> pending{' '}
+            {pending === 1 ? 'request stays' : 'requests stay'} open until the candidate answers or the
+            request expires.
+          </p>
+        ) : null}
+      </Sheet>
       <Sheet
         open={closeOpen}
         onOpenChange={setCloseOpen}
