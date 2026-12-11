@@ -1,5 +1,6 @@
 'use client'
 
+import { Logo } from '@/components/shell/Wordmark'
 import { useState } from 'react'
 import { Bookmark, Inbox, X } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
@@ -106,8 +107,23 @@ function Inner({ serverNow }: { serverNow: string }) {
   const t = new Date(serverNow).getTime()
   return (
     <div className="mx-auto max-w-content px-4 pb-24 sm:px-6">
-      <h1 className="pt-8 font-headline text-headline-lg text-primary">Components</h1>
-      <p className="text-body-sm text-text-secondary">Every design-system component and state. Dev only.</p>
+      <header className="flex items-center justify-between gap-md border-b border-outline pb-lg pt-2xl">
+        <div className="flex items-center gap-md">
+          <Logo />
+          <div>
+            <h1 className="font-headline text-headline-md text-primary">MIYO Global component library</h1>
+            <p className="text-body-sm text-text-secondary">
+              Every design-system primitive, domain card, trust indicator and state. Dev only.
+            </p>
+          </div>
+        </div>
+        <a
+          href="/"
+          className="inline-flex min-h-[32px] items-center rounded border border-outline bg-surface-card px-md text-label-md font-semibold text-primary"
+        >
+          Back to landing
+        </a>
+      </header>
 
       <Section title="Type">
         <p className="font-headline text-display-md-mobile text-primary sm:text-display-lg">Display large</p>
