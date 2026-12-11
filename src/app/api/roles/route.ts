@@ -1,4 +1,4 @@
-import { db } from '@/server/db'
+import { db, ci } from '@/server/db'
 import { body, ok, route } from '@/server/http'
 import { apiUser } from '@/server/auth/session'
 import { requireRecruiter } from '@/server/services/company'
@@ -15,7 +15,7 @@ export const GET = route(async (req) => {
     where: {
       companyId: ctx.company.id,
       ...(status ? { status } : {}),
-      ...(q ? { OR: [{ title: { contains: q } }, { ref: { contains: q.toUpperCase() } }] } : {}),
+      ...(q ? { OR: [{ title: ci(q) }, { ref: ci(q) }] } : {}),
     },
     orderBy: { ref: 'asc' },
   })

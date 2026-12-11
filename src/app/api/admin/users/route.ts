@@ -1,4 +1,4 @@
-import { db } from '@/server/db'
+import { db, ci } from '@/server/db'
 import { ok, route } from '@/server/http'
 import { apiUser } from '@/server/auth/session'
 
@@ -11,7 +11,7 @@ export const GET = route(async (req) => {
     await db.user.findMany({
       where: {
         ...(role ? { role } : {}),
-        ...(q ? { OR: [{ fullName: { contains: q } }, { email: { contains: q.toLowerCase() } }] } : {}),
+        ...(q ? { OR: [{ fullName: ci(q) }, { email: ci(q) }] } : {}),
       },
       orderBy: { createdAt: 'asc' },
       take: 100,
