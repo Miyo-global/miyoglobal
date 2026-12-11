@@ -69,12 +69,15 @@ export function ConsentClient({
               ? [
                   ['Length', '20 minutes, timer on screen'],
                   ['Questions', '10 multiple choice and 1 short task'],
+                  ['Pass mark', '70 out of 100 adds a verified skill badge'],
+                  ['Retakes', 'One attempt every 30 days. A score stays valid for 12 months'],
                   ['Recorded', 'Your answers, time per question, tab switches and pastes'],
                   ['Who sees it', 'Only you and the MIYO desk, unless you choose to show it'],
                 ]
               : [
                   ['Length', 'About 15 minutes; 30 seconds to think and up to 2 minutes per answer'],
                   ['Questions', '4 about your work and 1 follow-up on your second answer'],
+                  ['Retakes', 'One attempt every 14 days. A score stays valid for 12 months'],
                   ['Recorded', 'Video of your answers and tab switches'],
                   ['Who sees it', 'Only you and the MIYO desk, unless you choose to show it'],
                 ]
