@@ -16,13 +16,14 @@ Nothing in this document touches production (`main`, www.miyoglobal.com, adm.miy
 
 ## Database
 
-The beta never connects to a shared database.
+The hosted beta uses its own Postgres database: Neon project `miyoglobal-beta-app`. That database is used for nothing else, and the `DATABASE_URL` on this Vercel project is never read.
 
-1. `scripts/vercel-build.ts` sets `DATABASE_URL=file:./beta.db`, runs migrations and the seed, and bundles `prisma/beta.db`.
-2. At runtime `src/server/runtime.ts` copies the bundled file to `/tmp/miyo/beta.db` and Prisma uses that path, whatever `DATABASE_URL` the project has.
-3. The Prisma provider is `sqlite`, so a Postgres URL could not be used even by mistake.
+1. `BETA_DATABASE_URL` (pooled, `pgbouncer=true`) and `BETA_DIRECT_URL` (direct, for schema changes) are set on the Vercel project.
+2. `scripts/vercel-build.ts` writes `prisma/schema.postgres.prisma` from `prisma/schema.prisma`, runs `prisma db push` (it never drops data), and seeds only when the database is empty. Set `BETA_RESEED=1` for a single deploy to reset the demo data.
+3. Uploads (pitch videos, posters, documents) are stored in the `MediaObject` table, so every server instance sees them.
+4. Without `BETA_DATABASE_URL`, the build falls back to a bundled SQLite demo copy per instance. Saves do not persist in that mode.
 
-Demo data resets on each cold start and is not shared between instances. That is expected for a demo.
+Local development and the test suites still use SQLite. To run the browser suite against Postgres, export both `BETA_*` variables and generate the Postgres client with `npx prisma generate --schema prisma/schema.postgres.prisma`.
 
 ## Environment variables (beta project)
 
