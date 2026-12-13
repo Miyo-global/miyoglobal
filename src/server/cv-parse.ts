@@ -19,7 +19,9 @@ import {
 
 export type { CvAutofill };
 
-export const autofillEnabled = () => !!process.env.OPENAI_API_KEY;
+/** The key as pasted into Vercel, without stray spaces, newlines or quotes. */
+const openAiKey = () => (process.env.OPENAI_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+export const autofillEnabled = () => !!openAiKey();
 
 /** Plain text from a PDF or DOCX (already checked by magic bytes). */
 export async function cvText(bytes: Uint8Array, name: string): Promise<string> {
@@ -185,7 +187,7 @@ export class AutofillError extends Error {}
 
 /** Reads the CV text with OpenAI structured output. The CV text is sent to OpenAI; nothing is stored there by us. */
 export async function extractProfile(text: string): Promise<CvAutofill> {
-  const key = process.env.OPENAI_API_KEY;
+  const key = openAiKey();
   if (!key) throw new AutofillError("not_configured");
   const cv = text
     .replace(/[ \t]+/g, " ")

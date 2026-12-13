@@ -17,10 +17,10 @@ const NOTICE = [
 ] as const;
 const STEPS = ["1. Profile", "2. Resume", "3. Screening", "4. Confirm"];
 
-type Props = { slug: string; jobRef: string; title: string; facts: string; questions: ScreeningQuestion[]; profile: Profile | null };
+type Props = { slug: string; jobRef: string; title: string; facts: string; questions: ScreeningQuestion[]; profile: Profile | null; base?: string };
 
 /** Stitch apply_for_job: one form, a step bar that fills as each section is completed, a local draft (never the file), and the success panel. */
-export function ApplyJobForm({ slug, jobRef, title, facts, questions, profile }: Props) {
+export function ApplyJobForm({ slug, jobRef, title, facts, questions, profile, base = "/careers" }: Props) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(submitApplication, null);
   const formRef = useRef<HTMLFormElement>(null);
   const [done, setDone] = useState([false, false, false, false]);
@@ -128,7 +128,7 @@ export function ApplyJobForm({ slug, jobRef, title, facts, questions, profile }:
             <Link href="/candidate" className="px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md">
               Track in Candidate Portal
             </Link>
-            <Link href="/careers" className="px-5 py-2.5 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-md">
+            <Link href={base} className="px-5 py-2.5 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-md">
               Browse More Jobs
             </Link>
           </div>

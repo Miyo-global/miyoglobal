@@ -22,7 +22,7 @@ const select = "px-3 py-2 rounded-DEFAULT bg-surface border border-outline-varia
 const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => Boolean(x)))].sort();
 
 /** Stitch "Published mandates": search and four filters over the live board, filtered in the browser like the design. */
-export function JobBoard({ jobs }: { jobs: BoardCard[] }) {
+export function JobBoard({ jobs, base = "/careers" }: { jobs: BoardCard[]; base?: string }) {
   const [q, setQ] = useState("");
   const [dept, setDept] = useState("");
   const [loc, setLoc] = useState("");
@@ -113,10 +113,10 @@ export function JobBoard({ jobs }: { jobs: BoardCard[] }) {
               <p className="font-body text-body-sm text-on-surface-variant">{j.summary}</p>
             </div>
             <div className="flex items-center justify-between gap-3 pt-4 border-t border-outline-variant">
-              <Link href={`/careers/${j.slug}`} className="font-label text-label-md text-on-surface hover:underline">
+              <Link href={`${base}/${j.slug}`} className="font-label text-label-md text-on-surface hover:underline">
                 View details
               </Link>
-              <Link href={`/careers/${j.slug}/apply`} className="px-4 py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <Link href={`${base}/${j.slug}/apply`} className="px-4 py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md hover:opacity-90">
                 Apply Now
               </Link>
             </div>
