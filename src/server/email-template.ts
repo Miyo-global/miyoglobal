@@ -1,4 +1,4 @@
-import { EMAIL } from "@/lib/brand";
+import { EMAIL } from "../lib/brand";
 
 // Branded HTML email layout. Table-based with inline styles so it renders the
 // same in Gmail, Outlook and Apple Mail. Every caller also sends a text body.
