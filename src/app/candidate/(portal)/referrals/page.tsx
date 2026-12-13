@@ -16,9 +16,12 @@ export default async function CandidateReferrals() {
           cells: [
             x.candidate,
             <span key="t" className="text-on-surface">
-              {x.title} <span className="text-on-surface-variant">({x.ref})</span>
+              {x.title}{" "}
+              <span className="text-on-surface-variant">({x.ref})</span>
             </span>,
-            <span key="d" className="text-on-surface-variant">{fmtDate(x.referredAt)}</span>,
+            <span key="d" className="text-on-surface-variant">
+              {fmtDate(x.referredAt)}
+            </span>,
             <StatusBadge key="s" status={x.status} label={x.statusLabel} />,
           ],
         }))}

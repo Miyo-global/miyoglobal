@@ -216,3 +216,20 @@ export function validateProfile(
     },
   };
 }
+
+/** What autofill hands back to the form. Every field is optional; the candidate reviews before saving. */
+export type CvAutofill = Partial<{
+  fullName: string;
+  phoneCountry: string;
+  phone: string;
+  currentTitle: string;
+  expYears: number;
+  expMonths: number;
+  noticePeriodDays: number;
+  location: string;
+  linkedinUrl: string;
+  qualification: string;
+  university: string;
+  graduationYear: number;
+  skills: string[];
+}>;
