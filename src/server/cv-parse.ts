@@ -270,7 +270,10 @@ export async function extractProfile(text: string): Promise<CvAutofill> {
   const statuses: number[] = [];
   for (const ai of list) {
     const out = await ask(ai, cv);
-    if (typeof out !== "number") return cleanAutofill(out);
+    if (typeof out !== "number") {
+      console.info(`cv-autofill: answered by ${ai.name} (${ai.model})`);
+      return cleanAutofill(out);
+    }
     statuses.push(out);
   }
   throw new AutofillError(statuses.every((s) => s === 401) ? "bad_key" : "upstream");
