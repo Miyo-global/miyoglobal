@@ -20,7 +20,9 @@ import {
   candidateSessions,
   candidates,
 } from "./db/schema";
+import { brandedEmailHtml } from "./email-template";
 import { sendMail } from "./mail";
+import { SITE_URL } from "@/lib/seo";
 
 /**
  * Candidate accounts kept by the site itself (no ATS). Staging only: CANDIDATE_PORTAL=true turns on the portal,
@@ -182,7 +184,16 @@ export async function startEmailSignIn(
   const sent = await sendMail({
     to: e,
     subject: `Your MIYO Global sign-in code: ${code}`,
-    text: `Use this code to sign in to the MIYO Global candidate portal:\n\n${code}\n\nOr open this link:\n${url}\n\nThe code and link expire in ${CODE_MINUTES} minutes and work once. If you did not ask to sign in, ignore this email.\n`,
+    text: `Hi,\n\nUse this code to sign in to the MIYO Global candidate portal:\n\n    ${code}\n\nOr sign in with this link:\n${url}\n\nThe code and link expire in ${CODE_MINUTES} minutes and work once. If you did not ask to sign in, you can ignore this email; nobody can sign in without the code.\n\nMIYO Global\n`,
+    html: brandedEmailHtml({
+      origin: new URL(linkBase).origin,
+      preheader: `Your sign-in code is ${code}. It expires in ${CODE_MINUTES} minutes.`,
+      heading: "Sign in to your MIYO Global account",
+      paragraphs: ["Hi,", "Enter this code on the sign-in page to continue to the candidate portal."],
+      code,
+      button: { label: "Sign in to MIYO Global", url },
+      note: `The code and button expire in ${CODE_MINUTES} minutes and work once. If you did not ask to sign in, you can ignore this email; nobody can sign in without the code.`,
+    }),
   });
   if (!sent) return { ok: false, status: 503 };
   return { ok: true };
@@ -483,10 +494,24 @@ export async function createApplication(
   if (!made.length) return { ok: false, duplicate: true };
   const [c] = await db.select({ email: candidates.email, name: candidates.fullName }).from(candidates).where(eq(candidates.id, a.candidateId));
   if (c) {
+    const first = c.name.split(" ")[0] || "there";
     await sendMail({
       to: c.email,
       subject: `Application received: ${a.job.title} (${a.job.ref})`,
-      text: `Hi ${c.name.split(" ")[0]},\n\nThanks for applying for ${a.job.title} (${a.job.ref}) at MIYO Global. Your application ID is ${code}.\n\nOur recruitment team reviews every application. If your profile fits, a recruiter will contact you by email or phone. You can see your applications any time in the candidate portal.\n\nMIYO Global\n`,
+      text: `Hi ${first},\n\nThanks for applying for ${a.job.title} (${a.job.ref}) at MIYO Global. Your application ID is ${code}.\n\nOur recruitment team reviews every application. If your profile fits, a recruiter will contact you by email or phone. You can see your applications any time in the candidate portal:\n${SITE_URL}/candidate\n\nMIYO Global\n`,
+      html: brandedEmailHtml({
+        origin: SITE_URL,
+        preheader: `We received your application for ${a.job.title}. Application ID ${code}.`,
+        heading: "We received your application",
+        paragraphs: [`Hi ${first},`, `Thanks for applying for ${a.job.title} at MIYO Global. Our recruitment team reviews every application. If your profile fits, a recruiter will contact you by email or phone.`],
+        facts: [
+          ["Application ID", code],
+          ["Role", a.job.title],
+          ["Job reference", a.job.ref],
+          ["Status", "Submitted"],
+        ],
+        button: { label: "View my applications", url: `${SITE_URL}/candidate` },
+      }),
     }).catch(() => false);
   }
   return { ok: true, code };
