@@ -123,8 +123,10 @@ const sections: LegalSection[] = [
         with Google&quot;, Google handles that sign-in under its own privacy
         policy and shares your name and email with us. Sign-in codes and account
         emails are delivered by our email provider (Zoho ZeptoMail), and account
-        data is stored with our database provider (Neon). No other third-party
-        resources load on this site.
+        data is stored with our database provider (Neon). If you use
+        &quot;Upload CV to autofill&quot;, the text of that CV is sent to OpenAI
+        to suggest your profile details; nothing is saved until you review and
+        save your profile. No other third-party resources load on this site.
       </p>
     ),
   },
