@@ -1,10 +1,9 @@
+import { EMAIL } from "@/lib/brand";
+
 // Branded HTML email layout. Table-based with inline styles so it renders the
 // same in Gmail, Outlook and Apple Mail. Every caller also sends a text body.
 
-const NAVY = "#0b192f";
-const GOLD = "#e0b458";
-const INK = "#1f2937";
-const MUTED = "#6b7280";
+const { navy: NAVY, gold: GOLD, ink: INK, muted: MUTED } = EMAIL;
 const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
@@ -38,22 +37,22 @@ export function brandedEmailHtml(m: BrandedEmail): string {
   const p = (t: string) =>
     `<p style="margin:0 0 16px;font:400 15px/1.6 ${FONT};color:${INK};">${esc(t)}</p>`;
   const code = m.code
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 24px;"><tr><td align="center" style="background:#f6f3ea;border:1px solid #eadfc2;border-radius:10px;padding:20px 12px;">
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 24px;"><tr><td align="center" style="background:${EMAIL.codeBg};border:1px solid ${EMAIL.codeLine};border-radius:10px;padding:20px 12px;">
 <div style="font:600 12px/1 ${FONT};letter-spacing:.12em;text-transform:uppercase;color:${MUTED};margin-bottom:10px;">Your sign-in code</div>
 <div style="font:700 36px/1.1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;letter-spacing:.32em;color:${NAVY};">${esc(m.code)}</div>
 </td></tr></table>`
     : "";
   const facts = m.facts?.length
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 24px;border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;">${m.facts
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 24px;border:1px solid ${EMAIL.line};border-radius:10px;border-collapse:separate;">${m.facts
         .map(
           ([k, v], i) =>
-            `<tr><td style="padding:12px 16px;font:400 13px/1.4 ${FONT};color:${MUTED};${i ? "border-top:1px solid #e5e7eb;" : ""}width:40%;">${esc(k)}</td><td style="padding:12px 16px;font:600 14px/1.4 ${FONT};color:${INK};${i ? "border-top:1px solid #e5e7eb;" : ""}">${esc(v)}</td></tr>`,
+            `<tr><td style="padding:12px 16px;font:400 13px/1.4 ${FONT};color:${MUTED};${i ? `border-top:1px solid ${EMAIL.line};` : ""}width:40%;">${esc(k)}</td><td style="padding:12px 16px;font:600 14px/1.4 ${FONT};color:${INK};${i ? `border-top:1px solid ${EMAIL.line};` : ""}">${esc(v)}</td></tr>`,
         )
         .join("")}</table>`
     : "";
   const button = m.button
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px;"><tr><td align="center" bgcolor="${NAVY}" style="border-radius:8px;">
-<a href="${esc(m.button.url)}" target="_blank" style="display:inline-block;padding:14px 32px;font:600 15px/1 ${FONT};color:#ffffff;text-decoration:none;border-radius:8px;border-bottom:3px solid ${GOLD};">${esc(m.button.label)}</a>
+<a href="${esc(m.button.url)}" target="_blank" style="display:inline-block;padding:14px 32px;font:600 15px/1 ${FONT};color:${EMAIL.card};text-decoration:none;border-radius:8px;border-bottom:3px solid ${GOLD};">${esc(m.button.label)}</a>
 </td></tr></table>`
     : "";
   const note = m.note
@@ -63,10 +62,10 @@ export function brandedEmailHtml(m: BrandedEmail): string {
 
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(m.heading)}</title></head>
-<body style="margin:0;padding:0;background:#f3f4f6;">
+<body style="margin:0;padding:0;background:${EMAIL.page};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(m.preheader)}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f3f4f6;"><tr><td align="center" style="padding:32px 12px;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(11,25,47,.08);">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${EMAIL.page};"><tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background:${EMAIL.card};border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(11,25,47,.08);">
 <tr><td style="background:${NAVY};padding:22px 32px;border-bottom:3px solid ${GOLD};">
 <a href="${esc(origin)}/" target="_blank" style="text-decoration:none;"><img src="${esc(origin)}/images/logo-web.png" width="89" height="48" alt="MIYO Global" style="display:block;border:0;height:48px;width:89px;"></a>
 </td></tr>
@@ -75,7 +74,7 @@ export function brandedEmailHtml(m: BrandedEmail): string {
 ${m.paragraphs.map(p).join("\n")}
 ${code}${facts}${button}${note}
 </td></tr>
-<tr><td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 32px;">
+<tr><td style="background:${EMAIL.footer};border-top:1px solid ${EMAIL.line};padding:20px 32px;">
 <p style="margin:0 0 6px;font:600 13px/1.5 ${FONT};color:${NAVY};">MIYO Global</p>
 <p style="margin:0;font:400 12px/1.6 ${FONT};color:${MUTED};">You are receiving this because this address was used on the MIYO Global candidate portal.<br>
 <a href="${esc(origin)}/privacy-policy" style="color:${MUTED};text-decoration:underline;">Privacy policy</a> &nbsp;·&nbsp; <a href="${esc(origin)}/contact" style="color:${MUTED};text-decoration:underline;">Contact us</a><br>© ${year} MIYO Global</p>
