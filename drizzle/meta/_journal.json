@@ -8,6 +8,13 @@
       "when": 1793719856770,
       "tag": "0000_dazzling_silver_surfer",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797132181865,
+      "tag": "0001_candidates",
+      "breakpoints": true
     }
   ]
 }

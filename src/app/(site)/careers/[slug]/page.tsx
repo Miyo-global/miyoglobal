@@ -8,7 +8,6 @@ import { parseBody, postedLabel, sectorName, statedType, typeName, type Block, t
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
 import { expLabel, workModeLabel } from "@/lib/portal";
 import { absolute, ORG_ID, titleFor } from "@/lib/seo";
-import { atsJob, type AtsJobDetail } from "@/server/ats";
 import { getJob } from "@/server/job-board";
 
 export const dynamic = "force-dynamic";
@@ -17,27 +16,24 @@ type Props = { params: Promise<{ slug: string }> };
 
 const day = (iso: string | null) => (iso ? postedLabel(iso.slice(0, 10)) : null);
 
-/** The board's job plus the ATS's full detail, folded into what the page shows. */
+/** The board's job, folded into what the page shows. */
 async function load(slug: string) {
   const job = await getJob(slug);
   if (!job) return null;
-  const d = await atsJob(job.ref);
-  const type = statedType(d?.contractType) ?? (job.type === "not-stated" ? null : job.type);
-  const workMode = workModeLabel(d?.workMode) ?? job.workMode ?? null;
+  const type = job.type === "not-stated" ? null : job.type;
   return {
     job,
-    detail: d,
-    overview: d?.description ? parseBody(d.description) : job.body,
-    responsibilities: d?.responsibilities?.length ? d.responsibilities : job.responsibilities,
-    requirements: d?.requirements?.length ? d.requirements : job.requirements,
-    city: d?.city || job.location,
-    place: d?.city ? [d.city, d.country].filter(Boolean).join(", ") : job.location,
-    workMode,
+    overview: job.body,
+    responsibilities: job.responsibilities,
+    requirements: job.requirements,
+    city: job.location,
+    place: job.location,
+    workMode: job.workMode ?? null,
     type: type ? typeName(type) : null,
-    experience: d ? expLabel(d.expMin, d.expMax, "years experience") : null,
-    department: d?.department || job.department || sectorName(job.sector),
-    posted: day(d?.postedAt ?? job.postedAt),
-    closing: day(d?.deadline ?? null),
+    experience: null as string | null,
+    department: job.department || sectorName(job.sector),
+    posted: day(job.postedAt),
+    closing: null as string | null,
   };
 }
 
@@ -62,24 +58,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const EMPLOYMENT: Record<string, string> = { permanent: "FULL_TIME", contract: "CONTRACTOR", "contract-to-hire": "CONTRACTOR" };
 
-function jobPosting(job: Job, d: AtsJobDetail | null, overview: Block[], url: string) {
-  const datePosted = d?.postedAt ?? job.postedAt;
-  if (!datePosted) return [];
+function jobPosting(job: Job, overview: Block[], url: string) {
+  // Sample roles never carry JobPosting markup.
+  if (!job.postedAt || job.isSample) return [];
   const text = overview.map((b) => (b.kind === "ul" ? b.items.join("\n") : b.text)).join("\n\n") || job.summary;
-  const type = statedType(d?.contractType) ?? job.type;
   return [
     {
       "@type": "JobPosting",
       "@id": `${url}#job`,
       title: job.title,
       description: text,
-      datePosted,
-      ...(d?.deadline ? { validThrough: d.deadline } : {}),
-      ...(EMPLOYMENT[type] ? { employmentType: EMPLOYMENT[type] } : {}),
+      datePosted: job.postedAt,
+      ...(EMPLOYMENT[job.type] ? { employmentType: EMPLOYMENT[job.type] } : {}),
       identifier: { "@type": "PropertyValue", name: "MIYO Global", value: job.ref },
       hiringOrganization: { "@id": ORG_ID },
-      jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: d?.city || job.location, ...(d?.country ? { addressCountry: d.country } : {}) } },
-      ...(workModeLabel(d?.workMode) === "Remote" ? { jobLocationType: "TELECOMMUTE" } : {}),
+      jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location } },
+      ...(job.workMode === "Remote" ? { jobLocationType: "TELECOMMUTE" } : {}),
     },
   ];
 }
@@ -110,7 +104,7 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <div className="bg-surface-container-low py-section">
-      <JsonLd data={pageGraph(def, jobPosting(job, v.detail, v.overview, absolute(def.path)))} />
+      <JsonLd data={pageGraph(def, jobPosting(job, v.overview, absolute(def.path)))} />
       <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-8 flex flex-col gap-8">
           <div className="p-8 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">

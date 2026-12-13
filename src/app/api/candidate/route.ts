@@ -1,7 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_ERROR, resumeBytesOk } from "@/lib/resume";
-import { atsLinked, atsUserError, needsSignIn, sendToAts } from "@/server/ats";
+import { addDocument, createApplication, currentCandidateId, portalEnabled } from "@/server/candidates";
 import { formsLive } from "@/server/forms";
 import { getBoard } from "@/server/job-board";
 import { sendMail } from "@/server/mail";
@@ -27,7 +26,8 @@ const line = (s: string) => s.replace(/[\r\n]+/g, " ");
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ ok: false, error: "Forbidden" }, 403);
-  if (await needsSignIn()) return json({ ok: false, error: "Please sign in with Google first." }, 401);
+  const candidateId = portalEnabled() ? await currentCandidateId() : null;
+  if (portalEnabled() && !candidateId) return json({ ok: false, error: "Please sign in first." }, 401);
   if (tooLarge(req, MAX_RESUME_BYTES + 64 * 1024)) return json({ ok: false, error: RESUME_ERROR }, 413);
   const live = formsLive();
   const ip = clientIp(req);
@@ -56,20 +56,17 @@ export async function POST(req: Request) {
     if (!job) return json({ ok: false, error: "This role is no longer open." }, 410);
   }
 
-  // Staging with the ATS linked: hand the submission to the ATS (it rate-limits and stores); no site DB row or email.
-  if (atsLinked()) {
-    const opt = (s: string) => s || undefined;
-    const r = await sendToAts({
-      kind: d.kind,
-      submissionId: randomUUID(),
-      candidate: { fullName: d.name, email: d.email, phone: opt(d.phone), location: opt(d.location), note: opt(d.note) },
-      jobRef: job?.ref,
-      cv: { fileName: file.name.slice(0, 120), mimeType: file.type || "application/octet-stream", base64: Buffer.from(bytes).toString("base64") },
-    });
-    if (r.ok) return json({ ok: true, mode: "ats" });
-    const error = atsUserError(r);
-    if (error) return json({ ok: false, error }, r.status);
-    return json({ ok: false, error: "Could not send right now. Please email staffing@miyoglobal.com directly." }, 502);
+  // Staging with the candidate portal: the application (or CV) is kept on the candidate's account; no email.
+  if (candidateId) {
+    const cvFile = { fileName: file.name, mimeType: file.type || "application/octet-stream", bytes };
+    if (!job) {
+      await addDocument(candidateId, { kind: "cv", ...cvFile });
+      return json({ ok: true, mode: "portal" });
+    }
+    const r = await createApplication({ candidateId, job, details: { name: d.name, phone: d.phone, location: d.location, note: d.note }, cv: cvFile }).catch(() => null);
+    if (!r) return json({ ok: false, error: "Could not send right now. Please email staffing@miyoglobal.com directly." }, 502);
+    if (!r.ok) return json({ ok: false, error: "You have already applied for this role." }, 409);
+    return json({ ok: true, mode: "portal", code: r.code });
   }
 
   // Staging: validated end to end, nothing sent, written or uploaded.

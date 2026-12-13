@@ -127,7 +127,9 @@ export function ReferralForm({ selected, onClearSelection, onChooseRole, hasRole
         text:
           d.mode === "dry-run"
             ? `Referral checked. ${file.name} passed every check. This is a test site, so nothing was saved or sent.`
-            : `Referral submitted. ${file.name} has been saved, the referral log is updated, and the hiring team has been notified.`,
+            : d.mode === "portal"
+              ? `Referral submitted. You can see it under My Referrals in your candidate account.`
+              : `Referral submitted. ${file.name} has been saved, the referral log is updated, and the hiring team has been notified.`,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "unknown error";

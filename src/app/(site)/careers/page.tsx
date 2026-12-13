@@ -20,7 +20,7 @@ const def: PageDef = {
 };
 
 export const metadata = defineMeta(def);
-// The ATS feed itself is cached for 5 minutes (src/server/ats.ts).
+// The jobs feed itself is cached for 5 minutes (src/server/jobs.ts).
 export const dynamic = "force-dynamic";
 
 const BTN = "inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT font-label text-label-lg transition-colors duration-state-change";

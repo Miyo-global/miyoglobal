@@ -6,7 +6,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2 } from "@/components
 import { toRole } from "@/components/referrals/types";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
 import { SignInPrompt } from "@/components/candidate/SignInPrompt";
-import { needsSignIn } from "@/server/ats";
+import { needsSignIn } from "@/server/candidates";
 import { getBoard } from "@/server/job-board";
 
 const def: PageDef = {

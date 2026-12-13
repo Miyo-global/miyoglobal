@@ -1,27 +1,19 @@
-import { atsFetch, atsLinked, candidateSession } from "@/server/ats";
+import { currentCandidateId, getDocument, portalEnabled } from "@/server/candidates";
 
-/** Streams one of the signed-in candidate's documents from the ATS (which checks ownership by the session). */
+/** Downloads one of the signed-in candidate's own documents. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!atsLinked()) return new Response(null, { status: 404 });
-  const login = () => Response.redirect(new URL("/candidate/login", req.url), 303);
-  const session = await candidateSession();
-  if (!session) return login();
+  if (!portalEnabled()) return new Response(null, { status: 404 });
+  const me = await currentCandidateId();
+  if (!me) return Response.redirect(new URL("/candidate/login", req.url), 303);
   const { id } = await params;
   if (!/^[\w-]{1,80}$/.test(id)) return new Response(null, { status: 404 });
-  const res = await atsFetch(`/api/site/portal/documents/${id}`, { session });
-  if (!res) return new Response(null, { status: 502 });
-  if (res.status === 401) return login();
-  if (!res.ok || !res.body) return new Response(null, { status: res.status === 404 || res.status === 403 ? 404 : 502 });
-  const raw = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(res.headers.get("content-disposition") ?? "")?.[1];
-  let name = raw;
-  try {
-    name = raw && decodeURIComponent(raw);
-  } catch {}
-  return new Response(res.body, {
+  const d = await getDocument(me, id);
+  if (!d) return new Response(null, { status: 404 });
+  return new Response(new Uint8Array(d.data), {
     headers: {
-      "Content-Type": res.headers.get("content-type") ?? "application/octet-stream",
+      "Content-Type": d.mimeType,
       // Always a download, never rendered inline on this origin.
-      "Content-Disposition": `attachment${name ? `; filename="${name.replace(/["\\\r\n]/g, "_")}"` : ""}`,
+      "Content-Disposition": `attachment; filename="${d.fileName.replace(/["\\\r\n]/g, "_")}"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

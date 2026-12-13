@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { AppTable, StatusBadge, linkCls } from "@/components/candidate/AppTable";
-import { fmtDate, fmtSlot, fmtUpdated } from "@/lib/portal";
-import { getMe } from "@/server/ats";
+import { AppTable, StatusBadge } from "@/components/candidate/AppTable";
+import { fmtDate, fmtUpdated } from "@/lib/portal";
+import { getMe } from "@/server/candidates";
 
 const lastActive = (iso: string | null) => {
   if (!iso) return null;
@@ -11,15 +11,12 @@ const lastActive = (iso: string | null) => {
 
 export default async function CandidateDashboard() {
   const me = await getMe();
-  const active = me.applications.filter((a) => a.status !== "closed").length;
   const first = me.profile.fullName.trim().split(/\s+/)[0];
-  const stats: [number, string][] = [
-    [me.stats.total, "Total Applications"],
-    [me.stats.underReview, "Under Review"],
-    [me.stats.shortlisted, "Shortlisted"],
-    [me.stats.interviews, "Interviews Scheduled"],
-    [me.stats.offers, "Offers Received"],
-    [me.stats.closed, "Applications Closed"],
+  const stats: [string, string, string][] = [
+    [String(me.stats.total), "Applications Submitted", "/careers"],
+    [String(me.referralCount), "Referrals Made", "/candidate/referrals"],
+    [String(me.documentCount), "Documents on File", "/candidate/profile"],
+    [`${me.completion}%`, "Profile Complete", "/candidate/profile"],
   ];
   const seen = lastActive(me.lastActiveAt);
 
@@ -38,20 +35,20 @@ export default async function CandidateDashboard() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        {stats.map(([n, label]) => (
-          <div key={label} className="p-5 rounded-lg bg-surface border border-outline-variant flex flex-col gap-1">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map(([n, label, href]) => (
+          <Link key={label} href={href} className="p-5 rounded-lg bg-surface border border-outline-variant flex flex-col gap-1 hover:border-outline">
             <span className="font-headline text-headline-sm text-on-surface tabular-nums">{n}</span>
             <span className="font-body text-body-sm text-on-surface-variant">{label}</span>
-          </div>
+          </Link>
         ))}
       </div>
 
       <AppTable
         title="My Applications"
-        count={`${active} active application${active === 1 ? "" : "s"}`}
-        head={["Application ID", "Job Title", "Applied Date", "Current Status", "Last Updated", "Action"]}
-        empty="No applications yet."
+        count={`${me.stats.total} application${me.stats.total === 1 ? "" : "s"}`}
+        head={["Application ID", "Job Title", "Applied Date", "Status"]}
+        empty="No applications yet. Browse open positions to apply."
         rows={me.applications.map((a) => ({
           key: a.id,
           cells: [
@@ -61,51 +58,13 @@ export default async function CandidateDashboard() {
             </span>,
             <span key="d" className="text-on-surface-variant">{fmtDate(a.appliedAt)}</span>,
             <StatusBadge key="s" status={a.status} label={a.statusLabel} />,
-            <span key="u" className="text-on-surface-variant">{fmtUpdated(a.updatedAt)}</span>,
-            <Link key="l" href={`/candidate/applications/${a.id}`} className={linkCls}>
-              {a.status === "offer" ? "Review Offer" : "View Details"}
-            </Link>,
           ],
         }))}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="p-6 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
-          <h2 className="font-headline text-title-lg text-on-surface">Upcoming Interviews</h2>
-          {me.interviews.length ? (
-            me.interviews.map((i) => (
-              <div key={i.id} className="p-4 rounded-DEFAULT bg-surface-container-low border border-outline-variant flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-headline text-title-md text-on-surface">{i.title}</span>
-                  <span className="font-label text-label-sm text-on-surface-variant">{fmtSlot(i.startsAt)}</span>
-                </div>
-                <p className="font-body text-body-sm text-on-surface-variant">
-                  {me.applications.find((a) => a.id === i.applicationId)?.title ?? i.ref} ({i.ref}) · {i.joinUrl ? "Video Link Ready" : i.mode}
-                </p>
-                <Link href={`/candidate/applications/${i.applicationId}`} className={`${linkCls} self-start`}>
-                  View meeting link &amp; prep
-                </Link>
-              </div>
-            ))
-          ) : (
-            <p className="font-body text-body-sm text-on-surface-variant">No upcoming interviews.</p>
-          )}
-        </section>
-        <section className="p-6 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
-          <h2 className="font-headline text-title-lg text-on-surface">Recent Notifications</h2>
-          {me.notifications.length ? (
-            <ul className="flex flex-col gap-3 font-body text-body-sm">
-              {me.notifications.map((n) => (
-                <li key={n.id} className="p-3 rounded-DEFAULT bg-surface-container-low border border-outline-variant text-on-surface-variant">
-                  {n.text}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="font-body text-body-sm text-on-surface-variant">No notifications.</p>
-          )}
-        </section>
-      </div>
+      <p className="font-body text-body-sm text-on-surface-variant">
+        Our recruitment team reviews every application. If your profile fits a role, a recruiter will contact you by email or phone.
+      </p>
     </div>
   );
 }

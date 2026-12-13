@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_MIME, resumeOk } from "@/lib/resume";
-import { atsLinked, atsUserError, needsSignIn, sendToAts } from "@/server/ats";
+import { createReferral, currentCandidateId, portalEnabled } from "@/server/candidates";
+import { getBoard } from "@/server/job-board";
 import { formsLive } from "@/server/forms";
 import { fetchJobs } from "@/server/jobs";
 import { allow, clientIp, sameOrigin, tooLarge } from "@/server/request";
@@ -30,7 +30,8 @@ const json = (data: object, status = 200) => Response.json(data, { status });
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ status: "error", message: "Forbidden" }, 403);
-  if (await needsSignIn()) return json({ status: "error", message: "Please sign in with Google first." }, 401);
+  const referrerId = portalEnabled() ? await currentCandidateId() : null;
+  if (portalEnabled() && !referrerId) return json({ status: "error", message: "Please sign in first." }, 401);
 
   if (tooLarge(req, 4_400_000)) return json({ status: "error", message: "Resume must be a PDF or DOCX under 3MB" }, 413);
   const live = formsLive();
@@ -46,20 +47,21 @@ export async function POST(req: Request) {
   if (!resumeOk(fields.resumeBase64, fields.resumeFileName)) {
     return json({ status: "error", message: "Resume must be a PDF or DOCX under 3MB" }, 422);
   }
-  // Staging with the ATS linked: the ATS takes the referral instead of the sheet (it rate-limits and stores).
-  if (atsLinked()) {
-    const r = await sendToAts({
-      kind: "referral",
-      submissionId: randomUUID(),
-      candidate: { fullName: fields.candidateName, email: fields.candidateEmail, phone: fields.candidatePhone, note: fields.jobApplied || undefined },
-      jobRef: fields.jobId,
-      referrer: { name: fields.referrerName, email: fields.referrerContact, phone: fields.referrerPhone },
-      cv: { fileName: fields.resumeFileName, mimeType: fields.resumeMimeType, base64: fields.resumeBase64 },
-    });
-    if (r.ok) return json({ status: "success", mode: "ats" });
-    const message = atsUserError(r);
-    if (message) return json({ status: "error", message }, r.status);
-    return json({ status: "error", message: "Could not submit right now" }, 502);
+  // Staging with the candidate portal: the referral is kept on the referrer's account (My Referrals); no sheet or email.
+  if (referrerId) {
+    const { jobs } = await getBoard();
+    const job = jobs.find((j) => j.ref === fields.jobId || j.id === fields.jobId);
+    if (!job) return json({ status: "error", message: "This role is no longer open." }, 410);
+    const ok = await createReferral({
+      referrerId,
+      candidate: { name: fields.candidateName, email: fields.candidateEmail, phone: fields.candidatePhone },
+      job: { ref: job.ref, title: job.title },
+      cv: { fileName: fields.resumeFileName, mimeType: fields.resumeMimeType, bytes: Buffer.from(fields.resumeBase64, "base64") },
+    })
+      .then(() => true)
+      .catch(() => false);
+    if (!ok) return json({ status: "error", message: "Could not submit right now" }, 502);
+    return json({ status: "success", mode: "portal" });
   }
 
   // Staging: everything above ran, nothing below (sheet write, upload, email) does.

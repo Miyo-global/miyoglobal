@@ -73,7 +73,9 @@ export function ApplyForm({ selected, hasRoles, onClearSelection, onChooseRole }
         text:
           d.mode === "dry-run"
             ? `${what} passed every check. This is a test site, so nothing was saved or sent.`
-            : `${what} has reached our recruitment team. If your profile fits, a recruiter will contact you by email.`,
+            : d.mode === "portal"
+              ? `${what} is saved to your candidate account. You can see it on your dashboard.`
+              : `${what} has reached our recruitment team. If your profile fits, a recruiter will contact you by email.`,
       });
     } catch (err) {
       show({ tone: "err", text: `${err instanceof Error ? err.message : "Something went wrong."} You can also email your CV to ${CONTACT_EMAIL}.` });

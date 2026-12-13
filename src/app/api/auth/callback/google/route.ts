@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { toNextJsHandler } from "better-auth/next-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { CANDIDATE_COOKIE, atsJson } from "@/server/ats";
+import { CANDIDATE_COOKIE, cookieOptions, portalEnabled, signInWithGoogle } from "@/server/candidates";
 import { getAuth } from "@/server/auth";
 import { GOOGLE_NEXT_COOKIE, GOOGLE_STATE_COOKIE, googleEnabled, googleIdentity, safeNext } from "@/server/google";
 
@@ -20,16 +20,16 @@ export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state") ?? "";
   const expected = req.cookies.get(GOOGLE_STATE_COOKIE)?.value ?? "";
-  if (!googleEnabled() || !code || !expected || !same(state, expected)) return fail;
+  if (!portalEnabled() || !googleEnabled() || !code || !expected || !same(state, expected)) return fail;
 
   const who = await googleIdentity(req.nextUrl.origin, code);
   if (!who) return fail;
-  const r = await atsJson<{ session: string; expiresAt: string; isNew?: boolean }>("/api/site/portal/google", { method: "POST", body: { email: who.email, fullName: who.name } });
-  if (!r.data?.session) return fail;
+  const r = await signInWithGoogle(who.email, who.name).catch(() => null);
+  if (!r) return fail;
 
-  const to = r.data.isNew ? `/candidate/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}` : (next ?? "/candidate");
+  const to = r.isNew ? `/candidate/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}` : (next ?? "/candidate");
   const ok = done(NextResponse.redirect(new URL(to, req.url)));
-  ok.cookies.set(CANDIDATE_COOKIE, r.data.session, { httpOnly: true, secure: true, sameSite: "lax", path: "/", expires: new Date(r.data.expiresAt) });
+  ok.cookies.set(CANDIDATE_COOKIE, r.token, cookieOptions(r.expiresAt));
   return ok;
 }
 

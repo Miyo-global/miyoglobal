@@ -1,9 +1,8 @@
 import { ProfileForm } from "@/components/candidate/ProfileForm";
-import type { PortalDocument } from "@/lib/portal";
-import { getMe, portal } from "@/server/ats";
+import { getMe, listDocuments, requireCandidate } from "@/server/candidates";
 
 export default async function CandidateProfile() {
-  const [me, docs] = await Promise.all([getMe(), portal<{ documents: PortalDocument[] }>("/api/site/portal/documents")]);
+  const [me, documents] = await Promise.all([getMe(), requireCandidate().then(listDocuments)]);
   const pct = Math.max(0, Math.min(100, Math.round(me.completion)));
   return (
     <div className="max-w-5xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
@@ -19,7 +18,7 @@ export default async function CandidateProfile() {
           </div>
         </div>
       </div>
-      <ProfileForm profile={me.profile} documents={docs.data?.documents ?? []} />
+      <ProfileForm profile={me.profile} documents={documents} />
     </div>
   );
 }

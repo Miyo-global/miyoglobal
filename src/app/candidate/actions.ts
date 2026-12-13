@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { RESUME_ERROR, resumeBytesOk } from "@/lib/resume";
-import { atsJson, clearCandidateSession, candidateSession, portal, setCandidateSession } from "@/server/ats";
+import { addDocument, endSession, portalEnabled, requireCandidate, setCandidateCookie, startEmailSignIn, updateProfile, verifyEmailSignIn } from "@/server/candidates";
 import { safeNext } from "@/server/google";
 import { sameOrigin } from "@/server/request";
 
@@ -20,52 +20,35 @@ export type EmailState = { error?: string; sentTo?: string } | null;
 
 /** Sends one email with a sign-in link and a 6-digit code. New candidates get an account on first sign-in. */
 export async function sendSignInEmail(_prev: EmailState, form: FormData): Promise<EmailState> {
-  if (!(await origin())) return { error: "Forbidden" };
+  if (!portalEnabled() || !(await origin())) return { error: "Forbidden" };
   const p = z.email().max(200).safeParse(str(form, "email").trim().toLowerCase());
   if (!p.success) return { error: "Enter a valid email address." };
   const h = await headers();
   const linkBase = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/api/candidate/email`;
   const next = safeNext(str(form, "next")) ?? undefined;
-  const r = await atsJson("/api/site/portal/email/start", { method: "POST", body: { email: p.data, linkBase, next } });
-  if (!r.data) return { error: r.status === 429 && r.error ? r.error : GENERIC };
+  const r = await startEmailSignIn(p.data, linkBase, next).catch(() => ({ ok: false as const, status: 500 as const, error: undefined }));
+  if (!r.ok) {
+    if (r.status === 503) return { error: "We couldn't send the email just now. Please use Continue with Google, or try again later." };
+    return { error: r.error ?? GENERIC };
+  }
   return { sentTo: p.data };
 }
 
 export async function verifySignInCode(_prev: FormState, form: FormData): Promise<FormState> {
-  if (!(await origin())) return FORBIDDEN;
+  if (!portalEnabled() || !(await origin())) return FORBIDDEN;
   const p = z.object({ email: z.email().max(200), code: z.string().regex(/^\d{6}$/) }).safeParse(pick(form, ["email", "code"]));
   if (!p.success) return { error: "Enter the 6-digit code from the email." };
-  const r = await atsJson<{ session: string; expiresAt: string; isNew?: boolean }>("/api/site/portal/email/verify", { method: "POST", body: p.data });
-  if (!r.data?.session) return { error: r.status && r.status < 500 && r.error ? r.error : GENERIC };
-  await setCandidateSession(r.data.session, r.data.expiresAt);
+  const r = await verifyEmailSignIn(p.data).catch(() => ({ error: GENERIC }));
+  if ("error" in r) return { error: r.error };
+  await setCandidateCookie(r);
   const next = safeNext(str(form, "next"));
-  redirect(r.data.isNew ? `/candidate/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}` : (next ?? "/candidate"));
+  redirect(r.isNew ? `/candidate/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}` : (next ?? "/candidate"));
 }
 
 export async function signOut() {
   if (!(await origin())) return;
-  const session = await candidateSession();
-  if (session) await atsJson("/api/site/portal/logout", { method: "POST", session });
-  await clearCandidateSession();
+  await endSession();
   redirect("/candidate/login");
-}
-
-const appId = z.string().regex(/^[\w-]{1,80}$/);
-
-export async function respondToOffer(form: FormData) {
-  if (!(await origin())) return;
-  const p = z.object({ id: appId, decision: z.enum(["accept", "decline"]) }).safeParse(pick(form, ["id", "decision"]));
-  if (!p.success) return;
-  await portal(`/api/site/portal/applications/${p.data.id}/offer`, { method: "POST", body: { decision: p.data.decision } });
-  revalidatePath(`/candidate/applications/${p.data.id}`);
-}
-
-export async function withdrawApplication(form: FormData) {
-  if (!(await origin())) return;
-  const p = appId.safeParse(str(form, "id"));
-  if (!p.success) return;
-  await portal(`/api/site/portal/applications/${p.data}/withdraw`, { method: "POST" });
-  revalidatePath(`/candidate/applications/${p.data}`);
 }
 
 const optText = (max: number) => z.string().trim().max(max);
@@ -101,28 +84,26 @@ export async function saveProfile(_prev: FormState, form: FormData): Promise<For
     if (!resumeBytesOk(bytes, upload.name)) return { error: RESUME_ERROR };
   }
 
-  const r = await portal("/api/site/portal/profile", {
-    method: "PATCH",
-    body: {
-      ...d,
-      phone: blank(d.phone),
-      experienceYears: blank(d.experienceYears),
-      noticePeriodDays: blank(d.noticePeriodDays),
-      graduationYear: blank(d.graduationYear),
-      linkedinUrl: blank(d.linkedinUrl),
-      skills: d.skills.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 50),
-    },
+  const id = await requireCandidate();
+  await updateProfile(id, {
+    fullName: d.fullName,
+    phone: d.phone || null,
+    currentTitle: d.currentTitle || null,
+    experienceYears: blank(d.experienceYears),
+    noticePeriodDays: blank(d.noticePeriodDays),
+    location: d.location || null,
+    expectedCtc: d.expectedCtc || null,
+    linkedinUrl: blank(d.linkedinUrl),
+    qualification: d.qualification || null,
+    university: d.university || null,
+    graduationYear: blank(d.graduationYear),
+    skills: d.skills.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 50),
   });
-  if (!r.data) return { error: r.status && r.status < 500 && r.error ? r.error : GENERIC };
 
   if (upload && bytes) {
-    // ponytail: the design has one upload box labelled "Cover Letter / Certificates"; the kind is read from the file name. Add a kind picker if the design gets one.
-    const kind = /cover/i.test(upload.name) ? "cover_letter" : "certificate";
-    const doc = await portal("/api/site/portal/documents", {
-      method: "POST",
-      body: { kind, fileName: upload.name.slice(0, 120), mimeType: upload.type || "application/octet-stream", base64: Buffer.from(bytes).toString("base64") },
-    });
-    if (!doc.data) return { error: doc.status && doc.status < 500 && doc.error ? doc.error : "Your profile was saved, but the document could not be uploaded." };
+    // The design has one upload box labelled "Cover Letter / Certificates"; a CV is stored as the CV, other kinds are read from the file name.
+    const kind = /cv|resume/i.test(upload.name) ? "cv" : /cover/i.test(upload.name) ? "cover_letter" : "certificate";
+    await addDocument(id, { kind, fileName: upload.name, mimeType: upload.type || "application/octet-stream", bytes });
   }
   revalidatePath("/candidate", "layout");
   return { notice: "Profile changes saved successfully." };
