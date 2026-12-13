@@ -41,6 +41,7 @@ import {
   type FieldErrors,
 } from "@/lib/profile-schema";
 import { MAX_RESUME_BYTES } from "@/lib/resume";
+import { CvAutofillCard, mergeAutofill, type CvAutofill } from "./CvAutofill";
 import { TagInput } from "./TagInput";
 
 const BASE =
@@ -129,12 +130,22 @@ function fileError(f: File | null): string | undefined {
 
 /** Candidate profile: job-portal style picklists and typeahead, validated as you go and again on the server. */
 export function ProfileForm({
-  profile,
+  profile: saved,
   documents,
+  autofill = false,
 }: {
   profile: Profile;
   documents: PortalDocument[];
+  /** Show "Autofill from your CV" (only when OPENAI_API_KEY is set). */
+  autofill?: boolean;
 }) {
+  // Values read from a CV replace the saved ones as the form's starting values; the form remounts to show them.
+  const [fill, setFill] = useState<{
+    version: number;
+    fields: CvAutofill;
+    file: File;
+  } | null>(null);
+  const profile = fill ? mergeAutofill(saved, fill.fields) : saved;
   const [state, action, pending] = useActionState<ProfileFormState, FormData>(
     saveProfile,
     null,
@@ -146,6 +157,27 @@ export function ProfileForm({
 
   const phone = parsePhone(profile.phone);
   const [country, setCountry] = useState(phone.iso);
+  const [filledFrom, setFilledFrom] = useState(fill?.version);
+  if (fill && filledFrom !== fill.version) {
+    setFilledFrom(fill.version);
+    setCountry(phone.iso);
+  }
+  // After an autofill remount, attach the same CV to the upload field so saving stores it.
+  useEffect(() => {
+    if (!fill || !formRef.current) return;
+    const input = formRef.current.elements.namedItem(
+      "document",
+    ) as HTMLInputElement | null;
+    const kind = formRef.current.elements.namedItem(
+      "documentKind",
+    ) as HTMLSelectElement | null;
+    if (input) {
+      const dt = new DataTransfer();
+      dt.items.add(fill.file);
+      input.files = dt.files;
+    }
+    if (kind) kind.value = "cv";
+  }, [fill]);
   const c = countryByIso(country);
   const exp = fromExperience(profile.experienceYears);
   const hasCv = documents.some((d) => d.kind === "cv");
@@ -220,7 +252,18 @@ export function ProfileForm({
         </p>
       ) : null}
 
+      {autofill ? (
+        <CvAutofillCard
+          onFilled={(fields, file) => {
+            tried.current = false;
+            setErrors({});
+            setFill((f) => ({ version: (f?.version ?? 0) + 1, fields, file }));
+          }}
+        />
+      ) : null}
+
       <form
+        key={fill?.version ?? 0}
         ref={formRef}
         noValidate
         onChange={revalidate}

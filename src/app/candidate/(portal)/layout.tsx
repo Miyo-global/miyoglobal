@@ -6,7 +6,11 @@ import { getMe } from "@/server/candidates";
 export const dynamic = "force-dynamic";
 
 /** Stitch candidate portal header (dashboard, profile, referrals). Redirects to /candidate/login without a valid session. */
-export default async function PortalLayout({ children }: { children: React.ReactNode }) {
+export default async function PortalLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const me = await getMe();
   return (
     <>
@@ -17,9 +21,14 @@ export default async function PortalLayout({ children }: { children: React.React
             <PortalNav />
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden sm:inline font-body text-body-sm text-on-surface-variant">{me.profile.fullName}</span>
+            <span className="hidden sm:inline font-body text-body-sm text-on-surface-variant">
+              {me.profile.fullName}
+            </span>
             <form action={signOut}>
-              <button type="submit" className="px-3.5 py-1.5 rounded-DEFAULT border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container-low">
+              <button
+                type="submit"
+                className="px-3.5 py-1.5 rounded-DEFAULT border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+              >
                 Logout
               </button>
             </form>
