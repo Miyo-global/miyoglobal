@@ -148,7 +148,7 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
                       Selected
                     </span>
                   ) : (
-                    r.pickable && <span className="font-label text-label-md text-on-surface-variant">{formName === "referral" ? "Refer for this role" : "Apply for this role"} →</span>
+                    r.pickable && <span aria-hidden="true" className="font-label text-label-md text-on-surface-variant">{formName === "referral" ? "Refer for this role" : "Apply for this role"} →</span>
                   )}
                 </span>
               </button>
