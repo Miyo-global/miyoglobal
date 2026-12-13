@@ -27,7 +27,9 @@ export function AppTable({
   head,
   rows,
   empty,
+  id,
 }: {
+  id?: string;
   title: string;
   count: string;
   head: string[];
@@ -35,7 +37,7 @@ export function AppTable({
   empty: string;
 }) {
   return (
-    <section className="rounded-lg bg-surface border border-outline-variant overflow-hidden">
+    <section id={id} className="rounded-lg bg-surface border border-outline-variant overflow-hidden scroll-mt-28">
       <div className="px-6 py-5 border-b border-outline-variant flex items-center justify-between gap-4">
         <h2 className="font-headline text-title-lg text-on-surface">{title}</h2>
         <span className="font-body text-body-sm text-on-surface-variant">

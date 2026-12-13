@@ -464,8 +464,29 @@ export type ApplicationInput = {
   candidateId: string;
   job: { ref: string; title: string };
   details: Record<string, unknown>;
-  cv: { fileName: string; mimeType: string; bytes: Uint8Array };
+  /** A new CV upload, or the id of a CV already on the candidate's profile (one-click apply). */
+  cv: { fileName: string; mimeType: string; bytes: Uint8Array } | { documentId: string };
 };
+
+/** Roles the candidate already applied to, keyed by job reference, with the application ID. */
+export async function appliedJobs(candidateId: string): Promise<Record<string, string>> {
+  const rows = await db
+    .select({ ref: candidateApplications.jobRef, code: candidateApplications.code })
+    .from(candidateApplications)
+    .where(eq(candidateApplications.candidateId, candidateId));
+  return Object.fromEntries(rows.map((r) => [r.ref, r.code]));
+}
+
+/** The candidate's most recent CV on file (uploaded on the profile or with an application), or null. */
+export async function latestCv(candidateId: string): Promise<{ id: string; name: string; uploadedAt: string } | null> {
+  const [d] = await db
+    .select({ id: candidateDocuments.id, name: candidateDocuments.fileName, at: candidateDocuments.createdAt })
+    .from(candidateDocuments)
+    .where(and(eq(candidateDocuments.candidateId, candidateId), eq(candidateDocuments.kind, "cv")))
+    .orderBy(desc(candidateDocuments.createdAt))
+    .limit(1);
+  return d ? { id: d.id, name: d.name, uploadedAt: d.at.toISOString() } : null;
+}
 
 /** Stores an application with its CV. `duplicate` when the candidate already applied to this role. */
 export async function createApplication(
@@ -481,7 +502,12 @@ export async function createApplication(
       ),
     );
   if (dup) return { ok: false, duplicate: true };
-  const documentId = await addDocument(a.candidateId, { kind: "cv", ...a.cv });
+  let documentId: string;
+  if ("documentId" in a.cv) {
+    const own = await getDocument(a.candidateId, a.cv.documentId);
+    if (!own || own.kind !== "cv") throw new Error("cv not found");
+    documentId = own.id;
+  } else documentId = await addDocument(a.candidateId, { kind: "cv", ...a.cv });
   const code = appCode();
   const made = await db
     .insert(candidateApplications)

@@ -22,7 +22,8 @@ const select = "px-3 py-2 rounded-DEFAULT bg-surface border border-outline-varia
 const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => Boolean(x)))].sort();
 
 /** Stitch "Published mandates": search and four filters over the live board, filtered in the browser like the design. */
-export function JobBoard({ jobs, base = "/careers" }: { jobs: BoardCard[]; base?: string }) {
+export function JobBoard({ jobs, base = "/careers", applied }: { jobs: BoardCard[]; base?: string; applied?: Record<string, string> }) {
+  const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
   const [dept, setDept] = useState("");
   const [loc, setLoc] = useState("");
@@ -41,8 +42,13 @@ export function JobBoard({ jobs, base = "/careers" }: { jobs: BoardCard[]; base?
       (!loc || j.cities.some((c) => c.slug === loc)) &&
       (!type || j.type === type) &&
       (!work || j.workMode === work) &&
+      (!status || (status === "applied") === Boolean(applied?.[j.ref])) &&
       (!needle || [j.ref, j.title, j.department, j.location, j.type, j.workMode, j.summary].join(" ").toLowerCase().includes(needle)),
   );
+
+  const reset = () => [setQ, setDept, setLoc, setType, setWork, setStatus].forEach((f) => f(""));
+  const filtered = Boolean(q || dept || loc || type || work || status);
+  const appliedCount = applied ? jobs.filter((j) => applied[j.ref]).length : 0;
 
   return (
     <>
@@ -56,7 +62,7 @@ export function JobBoard({ jobs, base = "/careers" }: { jobs: BoardCard[]; base?
         </span>
       </div>
 
-      <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+      <div className={`p-5 rounded-lg bg-surface-container-low border border-outline-variant mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4 ${applied ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
         <div className="lg:col-span-2 relative">
           <Icon name="search" className="size-[18px] absolute left-3 top-2.5 text-on-surface-variant pointer-events-none" />
           <input
@@ -94,7 +100,25 @@ export function JobBoard({ jobs, base = "/careers" }: { jobs: BoardCard[]; base?
             <option key={w}>{w}</option>
           ))}
         </select>
+        {applied && (
+          <select aria-label="Filter by application status" value={status} onChange={(e) => setStatus(e.target.value)} className={select}>
+            <option value="">All Roles</option>
+            <option value="open">Not Applied</option>
+            <option value="applied">Applied ({appliedCount})</option>
+          </select>
+        )}
       </div>
+
+      {shown.length === 0 && (
+        <div className="p-10 rounded-lg bg-surface border border-outline-variant flex flex-col items-center gap-3 text-center">
+          <p className="font-body text-body-md text-on-surface-variant">No roles match these filters.</p>
+          {filtered && (
+            <button type="button" onClick={reset} className="px-4 py-2 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-md hover:bg-surface-container-low">
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
         {shown.map((j) => (
@@ -116,9 +140,15 @@ export function JobBoard({ jobs, base = "/careers" }: { jobs: BoardCard[]; base?
               <Link href={`${base}/${j.slug}`} className="font-label text-label-md text-on-surface hover:underline">
                 View details
               </Link>
-              <Link href={`${base}/${j.slug}/apply`} className="px-4 py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md hover:opacity-90">
-                Apply Now
-              </Link>
+              {applied?.[j.ref] ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-DEFAULT bg-success-container text-on-success-container font-label text-label-md">
+                  <Icon name="check_circle" className="size-[18px]" /> Applied
+                </span>
+              ) : (
+                <Link href={`${base}/${j.slug}/apply`} className="px-4 py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+                  Apply Now
+                </Link>
+              )}
             </div>
           </article>
         ))}
