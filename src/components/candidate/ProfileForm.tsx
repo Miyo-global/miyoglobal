@@ -136,7 +136,7 @@ export function ProfileForm({
 }: {
   profile: Profile;
   documents: PortalDocument[];
-  /** Show "Autofill from your CV" (only when OPENAI_API_KEY is set). */
+  /** Show "Autofill from your CV" (only when OPENROUTER_API_KEY or OPENAI_API_KEY is set). */
   autofill?: boolean;
 }) {
   // Values read from a CV replace the saved ones as the form's starting values; the form remounts to show them.

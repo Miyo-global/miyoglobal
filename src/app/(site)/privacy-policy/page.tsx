@@ -124,7 +124,7 @@ const sections: LegalSection[] = [
         policy and shares your name and email with us. Sign-in codes and account
         emails are delivered by our email provider (Zoho ZeptoMail), and account
         data is stored with our database provider (Neon). If you use
-        &quot;Upload CV to autofill&quot;, the text of that CV is sent to OpenAI
+        &quot;Upload CV to autofill&quot;, the text of that CV is sent to an AI model (OpenAI, through OpenRouter)
         to suggest your profile details; nothing is saved until you review and
         save your profile. No other third-party resources load on this site.
       </p>

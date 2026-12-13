@@ -19,9 +19,37 @@ import {
 
 export type { CvAutofill };
 
-/** The key as pasted into Vercel, without stray spaces, newlines or quotes. */
-const openAiKey = () => (process.env.OPENAI_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
-export const autofillEnabled = () => !!openAiKey();
+/** An env value as pasted into Vercel, without stray spaces, newlines or quotes. */
+const env = (name: string) => (process.env[name] ?? "").trim().replace(/^["']|["']$/g, "");
+
+/** OpenRouter when OPENROUTER_API_KEY is set, else OpenAI directly. Both speak the same Chat Completions API. */
+type Provider = { name: string; url: string; key: string; model: string; extra: Record<string, unknown>; headers: Record<string, string> };
+
+function provider(): Provider | null {
+  const router = env("OPENROUTER_API_KEY");
+  if (router)
+    return {
+      name: "OpenRouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      key: router,
+      model: env("OPENROUTER_MODEL") || "openai/gpt-5-mini",
+      // Only route to providers that honour json_schema output.
+      extra: { provider: { require_parameters: true } },
+      headers: { "HTTP-Referer": "https://www.miyoglobal.com", "X-Title": "MIYO Global" },
+    };
+  const key = env("OPENAI_API_KEY");
+  if (key)
+    return {
+      name: "OpenAI",
+      url: "https://api.openai.com/v1/chat/completions",
+      key,
+      model: env("OPENAI_MODEL") || "gpt-5-mini",
+      extra: {},
+      headers: {},
+    };
+  return null;
+}
+export const autofillEnabled = () => provider() !== null;
 
 /** Plain text from a PDF or DOCX (already checked by magic bytes). */
 export async function cvText(bytes: Uint8Array, name: string): Promise<string> {
@@ -185,24 +213,26 @@ export function cleanAutofill(r: Raw): CvAutofill {
 
 export class AutofillError extends Error {}
 
-/** Reads the CV text with OpenAI structured output. The CV text is sent to OpenAI; nothing is stored there by us. */
+/** Reads the CV text with structured output via OpenRouter or OpenAI. The CV text is sent to that service; nothing is stored there by us. */
 export async function extractProfile(text: string): Promise<CvAutofill> {
-  const key = openAiKey();
-  if (!key) throw new AutofillError("not_configured");
+  const ai = provider();
+  if (!ai) throw new AutofillError("not_configured");
   const cv = text
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
     .slice(0, 30000);
   if (cv.length < 80) throw new AutofillError("no_text");
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const res = await fetch(ai.url, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${key}`,
+      Authorization: `Bearer ${ai.key}`,
       "Content-Type": "application/json",
+      ...ai.headers,
     },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || "gpt-5-mini",
+      ...ai.extra,
+      model: ai.model,
       messages: [
         {
           role: "system",
@@ -223,7 +253,7 @@ export async function extractProfile(text: string): Promise<CvAutofill> {
   }).catch(() => null);
   if (!res?.ok) {
     console.error(
-      "cv-autofill: OpenAI request failed",
+      `cv-autofill: ${ai.name} request failed`,
       res?.status,
       res ? (await res.text().catch(() => "")).slice(0, 300) : "",
     );
