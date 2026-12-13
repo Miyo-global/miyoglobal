@@ -481,6 +481,14 @@ export async function createApplication(
     .onConflictDoNothing()
     .returning({ id: candidateApplications.id });
   if (!made.length) return { ok: false, duplicate: true };
+  const [c] = await db.select({ email: candidates.email, name: candidates.fullName }).from(candidates).where(eq(candidates.id, a.candidateId));
+  if (c) {
+    await sendMail({
+      to: c.email,
+      subject: `Application received: ${a.job.title} (${a.job.ref})`,
+      text: `Hi ${c.name.split(" ")[0]},\n\nThanks for applying for ${a.job.title} (${a.job.ref}) at MIYO Global. Your application ID is ${code}.\n\nOur recruitment team reviews every application. If your profile fits, a recruiter will contact you by email or phone. You can see your applications any time in the candidate portal.\n\nMIYO Global\n`,
+    }).catch(() => false);
+  }
   return { ok: true, code };
 }
 
