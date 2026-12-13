@@ -8,7 +8,8 @@ import { redirects } from "@/server/db/schema";
 import { blogTargetExists } from "@/server/services/public";
 
 const adminOnly = /^\/(studio|api\/auth)(\/|$)/;
-const shared = /^\/(_next|media\/|images\/|favicon\.(svg|ico)|apple-touch-icon\.png|icon-\d+\.png|manifest\.webmanifest)/;
+const shared =
+  /^\/(_next|media\/|images\/|favicon\.(svg|ico)|apple-touch-icon\.png|icon-\d+\.png|manifest\.webmanifest)/;
 const postPath = /^\/blog\/(?!search$)[a-z0-9-]+$/;
 
 const PUBLIC_HOST = "www.miyoglobal.com";
@@ -17,17 +18,40 @@ const PUBLIC_HOST = "www.miyoglobal.com";
 const NOT_FOUND_PATH = "/_blog-404";
 const pagePaths = new Set(STATIC_PAGES.map((p) => p.path));
 
+/** Readable hint for the header's "My Account" link, kept in step with the httpOnly session cookie. Holds no secret. */
+const SIGNED_IN_HINT = "mg_signed_in";
+function syncSignedInHint<T extends NextResponse>(req: NextRequest, res: T): T {
+  if (process.env.CANDIDATE_PORTAL !== "true") return res;
+  const session = req.cookies.get("mg_candidate");
+  const hint = req.cookies.has(SIGNED_IN_HINT);
+  if (session && !hint)
+    res.cookies.set(SIGNED_IN_HINT, "1", {
+      path: "/",
+      sameSite: "lax",
+      secure: req.nextUrl.protocol === "https:",
+      maxAge: 30 * 86400,
+    });
+  else if (!session && hint) res.cookies.delete(SIGNED_IN_HINT);
+  return res;
+}
+
 function notFound() {
   return new NextResponse(null, { status: 404 });
 }
 
-function noindex<T extends NextResponse>(res: T, value = "noindex, nofollow"): T {
+function noindex<T extends NextResponse>(
+  res: T,
+  value = "noindex, nofollow",
+): T {
   res.headers.set("X-Robots-Tag", value);
   return res;
 }
 
 async function findRedirect(path: string) {
-  const [row] = await db.select({ to: redirects.toPath }).from(redirects).where(eq(redirects.fromPath, path));
+  const [row] = await db
+    .select({ to: redirects.toPath })
+    .from(redirects)
+    .where(eq(redirects.fromPath, path));
   return row?.to ?? null;
 }
 
@@ -37,13 +61,21 @@ export async function proxy(req: NextRequest) {
 
   if (host !== ADMIN_HOST) {
     // Previews (*.vercel.app) and any other alias must never be indexed.
-    const tag = <T extends NextResponse>(res: T) => (host === PUBLIC_HOST ? res : noindex(res));
+    const tag = <T extends NextResponse>(res: T) =>
+      syncSignedInHint(req, host === PUBLIC_HOST ? res : noindex(res));
     if (adminOnly.test(pathname)) return tag(notFound());
     // Careers and the candidate portal exist only where CANDIDATE_PORTAL=true (staging); elsewhere they are the branded 404.
-    if (process.env.CANDIDATE_PORTAL !== "true" && /^\/(careers|candidate)(\/|$)/i.test(pathname)) return noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
+    if (
+      process.env.CANDIDATE_PORTAL !== "true" &&
+      /^\/(careers|candidate)(\/|$)/i.test(pathname)
+    )
+      return noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
     // Every public page and blog URL is lower-case: send wrong-case links (/About, /Blog/Post) to the real URL instead of a 404.
     const lower = pathname.toLowerCase();
-    if (lower !== pathname && (pagePaths.has(lower) || /^\/blog(\/|$)/.test(lower))) {
+    if (
+      lower !== pathname &&
+      (pagePaths.has(lower) || /^\/blog(\/|$)/.test(lower))
+    ) {
       const url = req.nextUrl.clone();
       url.pathname = lower;
       return tag(NextResponse.redirect(url, 308));
@@ -56,7 +88,9 @@ export async function proxy(req: NextRequest) {
     // notFound(), so the check runs here: rewriting to a path no route matches renders src/app/not-found.tsx with a 404 status.
     const target = parseBlogPath(pathname);
     if (target && !(await blogTargetExists(target).catch(() => true))) {
-      const res = noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
+      const res = noindex(
+        NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)),
+      );
       // Replace the 5-minute edge cache next.config.ts puts on blog URLs: a cached 404 would hide a post published at this URL.
       res.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
       return res;
@@ -68,7 +102,11 @@ export async function proxy(req: NextRequest) {
 
   if (pathname === "/robots.txt") {
     return new NextResponse("User-agent: *\nDisallow: /\n", {
-      headers: { "Content-Type": "text/plain", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow, noarchive" },
+      headers: {
+        "Content-Type": "text/plain",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+      },
     });
   }
 
