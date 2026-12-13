@@ -33,7 +33,7 @@ function providers(): Provider[] {
       name: "OpenRouter",
       url: "https://openrouter.ai/api/v1/chat/completions",
       key: router,
-      model: env("OPENROUTER_MODEL") || "openai/gpt-5-mini",
+      model: env("OPENROUTER_MODEL") || "openai/gpt-6.1-terra",
       // Only route to providers that honour json_schema output.
       extra: { provider: { require_parameters: true } },
       headers: { "HTTP-Referer": "https://www.miyoglobal.com", "X-Title": "MIYO Global" },
@@ -44,7 +44,7 @@ function providers(): Provider[] {
       name: "OpenAI",
       url: "https://api.openai.com/v1/chat/completions",
       key,
-      model: env("OPENAI_MODEL") || "gpt-5-mini",
+      model: env("OPENAI_MODEL") || "gpt-6.1-terra",
       extra: {},
       headers: {},
     });
