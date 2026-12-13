@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppTable, StatusBadge } from "@/components/candidate/AppTable";
 import { fmtDate, fmtUpdated } from "@/lib/portal";
 import { getMe } from "@/server/candidates";
+import { getBoard } from "@/server/job-board";
 
 const lastActive = (iso: string | null) => {
   if (!iso) return null;
@@ -10,10 +11,11 @@ const lastActive = (iso: string | null) => {
 };
 
 export default async function CandidateDashboard() {
-  const me = await getMe();
+  const [me, { jobs }] = await Promise.all([getMe(), getBoard()]);
+  const slugOf = new Map(jobs.map((j) => [j.ref, j.slug]));
   const first = me.profile.fullName.trim().split(/\s+/)[0];
   const stats: [string, string, string][] = [
-    [String(me.stats.total), "Applications Submitted", "/candidate/jobs"],
+    [String(me.stats.total), "Applications Submitted", "/candidate#applications"],
     [String(me.referralCount), "Referrals Made", "/candidate/referrals"],
     [String(me.documentCount), "Documents on File", "/candidate/profile"],
     [`${me.completion}%`, "Profile Complete", "/candidate/profile"],
@@ -59,6 +61,7 @@ export default async function CandidateDashboard() {
       </div>
 
       <AppTable
+        id="applications"
         title="My Applications"
         count={`${me.stats.total} application${me.stats.total === 1 ? "" : "s"}`}
         head={["Application ID", "Job Title", "Applied Date", "Status"]}
@@ -68,7 +71,13 @@ export default async function CandidateDashboard() {
           cells: [
             a.code,
             <span key="t" className="text-on-surface">
-              {a.title}{" "}
+              {slugOf.get(a.ref) ? (
+                <Link href={`/candidate/jobs/${slugOf.get(a.ref)}`} className="hover:underline">
+                  {a.title}
+                </Link>
+              ) : (
+                a.title
+              )}{" "}
               <span className="text-on-surface-variant">({a.ref})</span>
             </span>,
             <span key="d" className="text-on-surface-variant">

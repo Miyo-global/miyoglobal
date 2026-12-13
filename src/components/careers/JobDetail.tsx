@@ -42,7 +42,7 @@ function List({ items }: { items: string[] }) {
 
 
 /** Job details with the apply panel. `base` is /careers on the public site and /candidate/jobs inside the portal, so links stay where the visitor is. */
-export function JobDetail({ v, base, crumb, referHref }: { v: JobView; base: string; crumb: string; referHref: string }) {
+export function JobDetail({ v, base, crumb, referHref, applied = null }: { v: JobView; base: string; crumb: string; referHref: string; applied?: string | null }) {
   const { job } = v;
   const apply = `${base}/${job.slug}/apply`;
   const facts = [
@@ -128,13 +128,29 @@ export function JobDetail({ v, base, crumb, referHref }: { v: JobView; base: str
 
         <aside className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-28">
           <div className="p-6 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
-            <h2 className="font-headline text-title-lg text-on-surface">Apply for this role</h2>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              Your application is tracked under Job ID <strong className="text-on-surface">{job.ref}</strong> in the MIYO Global Candidate Portal.
-            </p>
-            <Link href={apply} className="w-full inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
-              Apply Now
-            </Link>
+            {applied ? (
+              <>
+                <h2 className="font-headline text-title-lg text-on-surface inline-flex items-center gap-2">
+                  <Icon name="check_circle" className="size-6 text-success" /> You applied
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Application ID <strong className="text-on-surface tabular-nums">{applied}</strong>. Our recruitment team will contact you if your profile fits.
+                </p>
+                <Link href="/candidate#applications" className="w-full inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+                  View My Applications
+                </Link>
+              </>
+            ) : (
+              <>
+                <h2 className="font-headline text-title-lg text-on-surface">Apply for this role</h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Your application is tracked under Job ID <strong className="text-on-surface">{job.ref}</strong> in the MIYO Global Candidate Portal.
+                </p>
+                <Link href={apply} className="w-full inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+                  Apply Now
+                </Link>
+              </>
+            )}
             <Link
               href={referHref}
               className="w-full inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-md hover:bg-surface-container-low"
