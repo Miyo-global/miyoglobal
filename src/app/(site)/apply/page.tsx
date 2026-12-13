@@ -6,7 +6,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2 } from "@/components
 import { toRole } from "@/components/referrals/types";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
 import { SignInPrompt } from "@/components/candidate/SignInPrompt";
-import { needsSignIn } from "@/server/candidates";
+import { needsSignIn, portalEnabled } from "@/server/candidates";
 import { getBoard } from "@/server/job-board";
 
 const def: PageDef = {
@@ -31,7 +31,7 @@ const STEPS = [
 
 export default async function ApplyPage() {
   const [board, gated] = await Promise.all([getBoard(), needsSignIn()]);
-  const roles = board.jobs.map(toRole);
+  const roles = board.jobs.map((j) => toRole(j, portalEnabled()));
 
   return (
     <>

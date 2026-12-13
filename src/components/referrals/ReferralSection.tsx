@@ -34,10 +34,10 @@ export function ReferralSection({ roles, live }: { roles: Role[]; live: boolean 
   const [selectedId, setSelectedId] = useState("");
   const [modalRole, setModalRole] = useState<Role | null>(null);
   const selected = roles.find((r) => r.id === selectedId) ?? null;
-  const realRoles = roles.some((r) => !r.isSample);
+  const realRoles = roles.some((r) => r.pickable);
 
   const open = (r: Role) => {
-    if (!r.isSample) setSelectedId(r.id);
+    if (r.pickable) setSelectedId(r.id);
     setModalRole(r);
   };
 
@@ -45,7 +45,7 @@ export function ReferralSection({ roles, live }: { roles: Role[]; live: boolean 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("job");
     if (!wanted) return;
-    const r = roles.find((x) => !x.isSample && (x.ref === wanted || x.id === wanted));
+    const r = roles.find((x) => x.pickable && (x.ref === wanted || x.id === wanted));
     if (!r) return;
     // After hydration, so the dialog opens on a settled page.
     const t = setTimeout(() => {
@@ -69,19 +69,19 @@ export function ReferralSection({ roles, live }: { roles: Role[]; live: boolean 
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-      <div className="lg:col-span-5 flex flex-col gap-4">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-12">
+      <div className="flex flex-col gap-4">
         <span className="font-label text-label-sm uppercase text-on-surface-variant">Open mandates</span>
         <h2 className="font-headline text-headline-sm text-on-surface">Select an open position</h2>
         {!realRoles && <Notice live={live} />}
         {roles.length ? <RoleList roles={roles} selectedId={selectedId} onOpen={open} /> : null}
       </div>
 
-      <div className="lg:col-span-7 p-6 sm:p-8 rounded-lg bg-surface-container-low border border-outline-variant">
+      <div className="w-full max-w-4xl mx-auto p-6 sm:p-8 rounded-lg bg-surface-container-low border border-outline-variant">
         <span className="font-label text-label-sm uppercase text-on-surface-variant">Submit a referral</span>
         <h2 className="font-headline text-headline-sm text-on-surface mt-1 mb-2">Refer a candidate</h2>
         <p className="font-body text-body-sm text-on-surface-variant mb-6">Positions are pulled live from our open mandates. All fields are required.</p>
-        <ReferralForm selected={selected} hasRoles={realRoles} onClearSelection={() => setSelectedId("")} onChooseRole={chooseRole} />
+        <ReferralForm selected={selected} hasRoles={realRoles} onClearSelection={() => setSelectedId("")} onChooseRole={chooseRole} roles={roles} onSelect={setSelectedId} />
       </div>
 
       <JobModal role={modalRole} selected={Boolean(modalRole && modalRole.id === selectedId)} onClose={() => setModalRole(null)} onRefer={continueForm} />

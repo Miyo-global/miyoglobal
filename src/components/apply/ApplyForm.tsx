@@ -20,10 +20,12 @@ type Props = {
   hasRoles: boolean;
   onClearSelection: () => void;
   onChooseRole: () => void;
+  roles: Role[];
+  onSelect: (id: string) => void;
 };
 
 /** Candidate application. With a role selected it applies for that role; without one it sends the CV for future roles. */
-export function ApplyForm({ selected, hasRoles, onClearSelection, onChooseRole }: Props) {
+export function ApplyForm({ selected, hasRoles, onClearSelection, onChooseRole, roles, onSelect }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -92,38 +94,29 @@ export function ApplyForm({ selected, hasRoles, onClearSelection, onChooseRole }
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
 
       <div className="flex flex-col gap-1.5">
-        <p id="role-label" className={labelCls}>
+        <label id="role-label" htmlFor="apply-role" className={labelCls}>
           Role
-        </p>
-        <div
-          role="group"
-          aria-labelledby="role-label"
-          className={`flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-DEFAULT bg-surface border ${selected ? "border-primary" : "border-outline-variant"}`}
+        </label>
+        <select
+          id="apply-role"
+          value={selected?.id ?? ""}
+          onChange={(e) => (e.target.value ? onSelect(e.target.value) : onClearSelection())}
+          className={`w-full rounded-DEFAULT bg-surface border px-3.5 py-2.5 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary ${selected ? "border-primary" : "border-outline-variant"}`}
         >
-          {selected ? (
-            <p className="font-body text-body-sm text-on-surface">
-              <span className="font-semibold">{selected.title}</span>
-              <span className="text-on-surface-variant">
-                {" "}
-                · {selected.location} · ID {selected.ref}
-              </span>
-            </p>
-          ) : (
-            <p className="font-body text-body-sm text-on-surface-variant">No role selected. We will keep your CV on file for suitable future roles.</p>
-          )}
-          <div className="flex gap-4">
-            {selected && (
-              <button type="button" onClick={onClearSelection} className="font-label text-label-md text-on-surface-variant underline underline-offset-4 hover:no-underline py-1">
-                Clear
-              </button>
-            )}
-            {hasRoles && (
-              <button type="button" onClick={onChooseRole} className="font-label text-label-md text-primary underline underline-offset-4 hover:no-underline py-1">
-                {selected ? "Change role" : "Choose a role"}
-              </button>
-            )}
-          </div>
-        </div>
+          <option value="">No specific role: keep my CV for future roles</option>
+          {roles
+            .filter((r) => r.pickable)
+            .map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.title} · {r.location} · ID {r.ref}
+              </option>
+            ))}
+        </select>
+        {hasRoles && (
+          <button type="button" onClick={onChooseRole} className="self-start font-label text-label-md text-primary underline underline-offset-4 hover:no-underline py-1">
+            Browse roles with full descriptions
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
