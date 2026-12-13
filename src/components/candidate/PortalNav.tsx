@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/candidate", label: "Dashboard" },
-  { href: "/careers", label: "Open Positions" },
+  { href: "/candidate/jobs", label: "Open Positions" },
   { href: "/candidate/profile", label: "Profile & Documents" },
   { href: "/candidate/referrals", label: "My Referrals" },
 ];
@@ -18,7 +18,7 @@ export function PortalNav() {
       aria-label="Candidate Portal Navigation"
     >
       {LINKS.map((l) =>
-        path === l.href ? (
+        (l.href === "/candidate" ? path === l.href : path.startsWith(l.href)) ? (
           <Link
             key={l.href}
             href={l.href}

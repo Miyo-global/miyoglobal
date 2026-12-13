@@ -13,7 +13,7 @@ export default async function CandidateDashboard() {
   const me = await getMe();
   const first = me.profile.fullName.trim().split(/\s+/)[0];
   const stats: [string, string, string][] = [
-    [String(me.stats.total), "Applications Submitted", "/careers"],
+    [String(me.stats.total), "Applications Submitted", "/candidate/jobs"],
     [String(me.referralCount), "Referrals Made", "/candidate/referrals"],
     [String(me.documentCount), "Documents on File", "/candidate/profile"],
     [`${me.completion}%`, "Profile Complete", "/candidate/profile"],
@@ -34,7 +34,7 @@ export default async function CandidateDashboard() {
           </p>
         </div>
         <Link
-          href="/careers"
+          href="/candidate/jobs"
           className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md hover:opacity-90"
         >
           Browse Open Positions

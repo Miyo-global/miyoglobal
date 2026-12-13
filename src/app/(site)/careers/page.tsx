@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { JobBoard, type BoardCard } from "@/components/careers/JobBoard";
+import { toBoardCards } from "@/components/careers/board-cards";
+import { JobBoard } from "@/components/careers/JobBoard";
 import { Breadcrumb } from "@/components/marketing/Breadcrumb";
 import { SitePhoto } from "@/components/marketing/SitePhoto";
 import { CONTAINER, EYEBROW } from "@/components/marketing/styles";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { PHOTOS } from "@/content/photos";
-import { cityName, postedLabel, sectorName, typeName } from "@/lib/jobs";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { redirect } from "next/navigation";
+import { currentCandidateId } from "@/server/candidates";
 import { getBoard } from "@/server/job-board";
 
 const def: PageDef = {
@@ -32,20 +34,10 @@ const WHY: [IconName, string, string][] = [
 ];
 
 export default async function CareersPage() {
+  // Signed-in candidates browse inside their portal.
+  if (await currentCandidateId()) redirect("/candidate/jobs");
   const { jobs } = await getBoard();
-  const cards: BoardCard[] = jobs.map((j) => ({
-    slug: j.slug,
-    ref: j.ref,
-    title: j.title,
-    posted: j.postedAt ? postedLabel(j.postedAt) : null,
-    department: j.department ?? sectorName(j.sector),
-    location: j.location,
-    cities: j.cities.map((slug) => ({ slug, name: cityName(slug) })),
-    type: j.type === "not-stated" ? null : typeName(j.type),
-    workMode: j.workMode ?? null,
-    experience: j.experience ?? null,
-    summary: j.summary,
-  }));
+  const cards = toBoardCards(jobs);
 
   return (
     <>
