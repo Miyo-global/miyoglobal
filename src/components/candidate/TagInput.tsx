@@ -40,10 +40,15 @@ export function TagInput({
     onChange?.(next);
   };
   const add = (raw: string) => {
-    const t = raw.replace(/,/g, " ").trim().replace(/\s+/g, " ").slice(0, maxLength);
+    const t = raw
+      .replace(/,/g, " ")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, maxLength);
     setText("");
     if (!t || values.length >= max) return;
-    const known = suggestions.find((s) => s.toLowerCase() === t.toLowerCase()) ?? t;
+    const known =
+      suggestions.find((s) => s.toLowerCase() === t.toLowerCase()) ?? t;
     if (values.some((v) => v.toLowerCase() === known.toLowerCase())) return;
     commit([...values, known]);
   };
@@ -57,7 +62,10 @@ export function TagInput({
     >
       <input type="hidden" name={name} value={values.join(", ")} />
       {values.map((v, i) => (
-        <span key={v} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
+        <span
+          key={v}
+          className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md"
+        >
           {v}
           <button
             type="button"
@@ -79,14 +87,24 @@ export function TagInput({
         value={text}
         disabled={full}
         maxLength={maxLength}
-        placeholder={full ? `Maximum ${max} reached` : values.length ? "Add another…" : placeholder}
+        placeholder={
+          full
+            ? `Maximum ${max} reached`
+            : values.length
+              ? "Add another…"
+              : placeholder
+        }
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onChange={(e) => {
           const t = e.target.value;
           const type = (e.nativeEvent as InputEvent).inputType;
           // Picking from the suggestion list inserts the whole value at once.
-          if ((!type || type === "insertReplacementText") && suggestions.some((s) => s === t)) return add(t);
+          if (
+            (!type || type === "insertReplacementText") &&
+            suggestions.some((s) => s === t)
+          )
+            return add(t);
           if (t.includes(",")) return add(t);
           setText(t);
         }}

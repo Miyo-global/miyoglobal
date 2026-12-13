@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { fromExperience, parsePhone, phoneError } from "./profile-options";
-import { normalizeLinkedIn, validateProfile, type ProfileInput } from "./profile-schema";
+import {
+  normalizeLinkedIn,
+  validateProfile,
+  type ProfileInput,
+} from "./profile-schema";
 
 const good: Partial<ProfileInput> = {
   fullName: "Asha  Rao",
@@ -40,23 +44,52 @@ describe("validateProfile", () => {
 
   it("reports every bad field", () => {
     const r = validateProfile(
-      { ...good, fullName: "1", phone: "12345", expYears: "", noticePeriodDays: "7", expectedCtc: "lots", linkedinUrl: "https://example.com/me", qualification: "", graduationYear: "1900", skills: "", consent: "" },
+      {
+        ...good,
+        fullName: "1",
+        phone: "12345",
+        expYears: "",
+        noticePeriodDays: "7",
+        expectedCtc: "lots",
+        linkedinUrl: "https://example.com/me",
+        qualification: "",
+        graduationYear: "1900",
+        skills: "",
+        consent: "",
+      },
       { needConsent: true },
     );
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(Object.keys(r.errors).sort()).toEqual(
-      ["consent", "expYears", "expectedCtc", "fullName", "graduationYear", "linkedinUrl", "noticePeriodDays", "phone", "qualification", "skills"].sort(),
+      [
+        "consent",
+        "expYears",
+        "expectedCtc",
+        "fullName",
+        "graduationYear",
+        "linkedinUrl",
+        "noticePeriodDays",
+        "phone",
+        "qualification",
+        "skills",
+      ].sort(),
     );
   });
 
   it("lets freshers skip the designation and skips consent once given", () => {
-    const r = validateProfile({ ...good, expYears: "0", expMonths: "0", currentTitle: "", consent: "" }, { needConsent: false });
+    const r = validateProfile(
+      { ...good, expYears: "0", expMonths: "0", currentTitle: "", consent: "" },
+      { needConsent: false },
+    );
     expect(r.ok).toBe(true);
   });
 
   it("needs a designation with experience", () => {
-    const r = validateProfile({ ...good, currentTitle: "" }, { needConsent: false });
+    const r = validateProfile(
+      { ...good, currentTitle: "" },
+      { needConsent: false },
+    );
     expect(r.ok ? null : r.errors.currentTitle).toBeTruthy();
   });
 });
@@ -71,9 +104,18 @@ describe("phone", () => {
     expect(phoneError("US", "415555010")).toMatch(/10 digits/);
   });
   it("parses stored and legacy numbers", () => {
-    expect(parsePhone("+971 501234567")).toEqual({ iso: "AE", national: "501234567" });
-    expect(parsePhone("+91-98765 43210")).toEqual({ iso: "IN", national: "9876543210" });
-    expect(parsePhone("919876543210")).toEqual({ iso: "IN", national: "9876543210" });
+    expect(parsePhone("+971 501234567")).toEqual({
+      iso: "AE",
+      national: "501234567",
+    });
+    expect(parsePhone("+91-98765 43210")).toEqual({
+      iso: "IN",
+      national: "9876543210",
+    });
+    expect(parsePhone("919876543210")).toEqual({
+      iso: "IN",
+      national: "9876543210",
+    });
     expect(parsePhone(null)).toEqual({ iso: "IN", national: "" });
   });
 });
@@ -81,5 +123,7 @@ describe("phone", () => {
 it("round-trips experience", () => {
   expect(fromExperience(4.5)).toEqual({ years: 4, months: 6 });
   expect(fromExperience(2.92)).toEqual({ years: 2, months: 11 });
-  expect(normalizeLinkedIn("http://in.linkedin.com/in/x")).toBe("https://in.linkedin.com/in/x");
+  expect(normalizeLinkedIn("http://in.linkedin.com/in/x")).toBe(
+    "https://in.linkedin.com/in/x",
+  );
 });

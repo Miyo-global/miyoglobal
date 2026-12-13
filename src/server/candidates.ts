@@ -303,8 +303,11 @@ async function loadProfile(
 ): Promise<{ profile: Profile; lastActiveAt: Date | null } | null> {
   const [c] = await db.select().from(candidates).where(eq(candidates.id, id));
   if (!c) return null;
-  const { id: _id, createdAt: _c, lastActiveAt, ...profile } = c;
-  return { profile, lastActiveAt };
+  const { id: _id, createdAt: _c, lastActiveAt, consentAt, ...rest } = c;
+  return {
+    profile: { ...rest, consentAt: consentAt?.toISOString() ?? null },
+    lastActiveAt,
+  };
 }
 
 export async function listDocuments(
@@ -397,7 +400,9 @@ export async function signedInProfile(): Promise<Profile | null> {
 export const needsSignIn = async () =>
   portalEnabled() && !(await currentCandidateId());
 
-export type ProfileUpdate = Omit<Profile, "email">;
+export type ProfileUpdate = Omit<Profile, "email" | "consentAt"> & {
+  consentAt?: Date;
+};
 
 export async function updateProfile(id: string, p: ProfileUpdate) {
   await db.update(candidates).set(p).where(eq(candidates.id, id));

@@ -15,6 +15,13 @@
       "when": 1797132181865,
       "tag": "0001_candidates",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797145465724,
+      "tag": "0002_candidate_profile_fields",
+      "breakpoints": true
     }
   ]
 }

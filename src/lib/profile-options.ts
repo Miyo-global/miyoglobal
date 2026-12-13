@@ -6,7 +6,14 @@
  */
 
 /** national = digits after the country code; India mobiles start 6-9. */
-export type Country = { iso: string; name: string; dial: string; min: number; max: number; pattern?: RegExp };
+export type Country = {
+  iso: string;
+  name: string;
+  dial: string;
+  min: number;
+  max: number;
+  pattern?: RegExp;
+};
 
 const POPULAR: Country[] = [
   { iso: "IN", name: "India", dial: "91", min: 10, max: 10, pattern: /^[6-9]/ },
@@ -63,7 +70,8 @@ export const DEFAULT_COUNTRY = "IN";
 export const countryByIso = (iso: string) => ALL.find((c) => c.iso === iso);
 
 /** National digits as typed: drop spaces, dashes, brackets and one trunk "0". */
-export const nationalDigits = (s: string) => s.replace(/[\s\-().]/g, "").replace(/^0/, "");
+export const nationalDigits = (s: string) =>
+  s.replace(/[\s\-().]/g, "").replace(/^0/, "");
 
 /** Returns an error message, or null when the number fits the country. */
 export function phoneError(iso: string, national: string): string | null {
@@ -73,16 +81,23 @@ export function phoneError(iso: string, national: string): string | null {
   if (!d) return "Enter your mobile number.";
   if (!/^\d+$/.test(d)) return "Use digits only.";
   if (d.length < c.min || d.length > c.max)
-    return c.min === c.max ? `${c.name} numbers have ${c.min} digits after +${c.dial}.` : `${c.name} numbers have ${c.min} to ${c.max} digits after +${c.dial}.`;
-  if (c.pattern && !c.pattern.test(d)) return "Indian mobile numbers start with 6, 7, 8 or 9.";
+    return c.min === c.max
+      ? `${c.name} numbers have ${c.min} digits after +${c.dial}.`
+      : `${c.name} numbers have ${c.min} to ${c.max} digits after +${c.dial}.`;
+  if (c.pattern && !c.pattern.test(d))
+    return "Indian mobile numbers start with 6, 7, 8 or 9.";
   return null;
 }
 
 /** Stored form: "+91 9876543210". */
-export const formatPhone = (iso: string, national: string) => `+${countryByIso(iso)!.dial} ${nationalDigits(national)}`;
+export const formatPhone = (iso: string, national: string) =>
+  `+${countryByIso(iso)!.dial} ${nationalDigits(national)}`;
 
 /** Splits a stored phone back into country and national digits (old free-text values fall back to India). */
-export function parsePhone(stored: string | null): { iso: string; national: string } {
+export function parsePhone(stored: string | null): {
+  iso: string;
+  national: string;
+} {
   if (!stored) return { iso: DEFAULT_COUNTRY, national: "" };
   const m = stored.trim().match(/^\+(\d{1,4})\s*([\d\s-]+)$/);
   if (m) {
@@ -90,15 +105,24 @@ export function parsePhone(stored: string | null): { iso: string; national: stri
     if (c) return { iso: c.iso, national: m[2].replace(/\D/g, "") };
   }
   const digits = stored.replace(/\D/g, "");
-  return { iso: DEFAULT_COUNTRY, national: digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits };
+  return {
+    iso: DEFAULT_COUNTRY,
+    national:
+      digits.length === 12 && digits.startsWith("91")
+        ? digits.slice(2)
+        : digits,
+  };
 }
 
 /* ---------- experience, notice, salary ---------- */
 
 export const EXPERIENCE_YEARS = Array.from({ length: 31 }, (_, i) => i); // 0..30, 31 = "30+"
 export const EXPERIENCE_MONTHS = Array.from({ length: 12 }, (_, i) => i);
-export const toExperience = (years: number, months: number) => Math.round((years + months / 12) * 100) / 100;
-export function fromExperience(v: number | null): { years: number; months: number } | null {
+export const toExperience = (years: number, months: number) =>
+  Math.round((years + months / 12) * 100) / 100;
+export function fromExperience(
+  v: number | null,
+): { years: number; months: number } | null {
   if (v == null) return null;
   let years = Math.floor(v + 1e-6);
   let months = Math.round((v - years) * 12);
@@ -161,7 +185,11 @@ export const QUALIFICATIONS = [
 const thisYear = () => new Date().getFullYear();
 export const GRADUATION_MIN = 1970;
 export const graduationMax = () => thisYear() + 5;
-export const graduationYears = () => Array.from({ length: graduationMax() - GRADUATION_MIN + 1 }, (_, i) => graduationMax() - i);
+export const graduationYears = () =>
+  Array.from(
+    { length: graduationMax() - GRADUATION_MIN + 1 },
+    (_, i) => graduationMax() - i,
+  );
 
 export const UNIVERSITIES = [
   "Acharya Nagarjuna University",
@@ -287,7 +315,11 @@ export const CITIES = [
   "Sydney",
   "Melbourne",
 ];
-export const PREFERRED_EXTRA = ["Remote", "Anywhere in India", "Open to relocate abroad"];
+export const PREFERRED_EXTRA = [
+  "Remote",
+  "Anywhere in India",
+  "Open to relocate abroad",
+];
 
 export const DESIGNATIONS = [
   "Oracle HCM Consultant",

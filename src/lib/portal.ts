@@ -16,6 +16,10 @@ export type Profile = {
   university: string | null;
   graduationYear: number | null;
   skills: string[];
+  preferredLocations: string[];
+  currentCtc: string | null;
+  /** ISO time the candidate agreed to the privacy notice, or null. */
+  consentAt: string | null;
 };
 
 export type ApplicationRow = { id: string; code: string; ref: string; title: string; appliedAt: string; status: PortalStatus; statusLabel: string; updatedAt: string };

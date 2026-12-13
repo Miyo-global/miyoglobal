@@ -170,6 +170,10 @@ export const candidates = pgTable(
     university: text("university"),
     graduationYear: integer("graduation_year"),
     skills: jsonb("skills").$type<string[]>().notNull().default([]),
+    preferredLocations: jsonb("preferred_locations").$type<string[]>().notNull().default([]),
+    currentCtc: text("current_ctc"),
+    /** When the candidate agreed to the privacy notice for storing their profile. */
+    consentAt: timestamp("consent_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     lastActiveAt: timestamp("last_active_at"),
   },
