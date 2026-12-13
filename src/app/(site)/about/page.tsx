@@ -23,14 +23,12 @@ const STORY = [
 ] as const;
 
 const leaders = PEOPLE.filter((p) => p.group === "leadership");
-const advisors = PEOPLE.filter((p) => p.group === "advisor");
 const india = OFFICES.find((o) => o.countryCode === "IN")!;
 const uae = OFFICES.find((o) => o.countryCode === "AE")!;
 
 export default function AboutPage() {
   const people = [
     ...leaders.map((p) => personNode(p.name, p.role.replace(" · ", ", "), p.bio, "worksFor")),
-    ...advisors.map((p) => personNode(p.name, p.role.replace(" · ", ", "), p.bio, "affiliation")),
   ];
   return (
     <>
@@ -91,17 +89,6 @@ export default function AboutPage() {
           </div>
           <ul className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 items-stretch">
             {leaders.map((p) => (
-              <li key={p.name}>
-                <PersonCard person={p} />
-              </li>
-            ))}
-          </ul>
-
-          <h2 id="about-advisors" className="mb-6 font-label text-label-sm uppercase text-on-surface-variant">
-            Domain advisors
-          </h2>
-          <ul aria-labelledby="about-advisors" className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch mb-10">
-            {advisors.map((p) => (
               <li key={p.name}>
                 <PersonCard person={p} />
               </li>
