@@ -6,6 +6,7 @@ import { CITIES, SECTORS } from "@/lib/jobs";
 import { SampleBadge } from "./SampleBadge";
 import type { Role } from "./types";
 
+const PAGE = 9;
 const field = "w-full rounded-DEFAULT bg-surface border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary";
 
 type Props = {
@@ -27,6 +28,8 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
   const sectorOptions = useMemo(() => SECTORS.filter((s) => roles.some((r) => r.sector === s.slug)), [roles]);
   const realCount = roles.filter((r) => !r.isSample).length;
   const sampleCount = roles.length - realCount;
+  const pickableCount = roles.filter((r) => r.pickable).length;
+  const [showAll, setShowAll] = useState(false);
 
   const shown = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -40,10 +43,12 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
   }, [roles, q, city, sector]);
 
   const filtered = Boolean(q.trim() || city || sector);
+  const visible = showAll || filtered ? shown : shown.slice(0, PAGE);
+  const hidden = shown.length - visible.length;
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const status = !filtered
-    ? realCount
-      ? `${plural(realCount, "open position")}${sampleCount ? ` and ${plural(sampleCount, "sample role")}` : ""}. Search or select a mandate below to pre-fill the ${formName} form.`
+    ? pickableCount
+      ? `${plural(realCount, "open position")}${sampleCount ? ` and ${plural(sampleCount, "sample role")}` : ""}. Pick a role to see the full description and pre-fill the ${formName} form.`
       : `${plural(sampleCount, "sample role")}, shown for illustration only. Sample roles cannot be ${formName === "referral" ? "referred" : "applied for"}.`
     : shown.length
       ? `${shown.length} of ${roles.length} positions match.`
@@ -55,15 +60,15 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
         {status}
       </p>
 
-      <div className="flex flex-col gap-3">
-        <div className="relative">
+      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr_1fr] gap-3 items-end">
+        <div className="relative self-end">
           <label htmlFor={`${uid}-q`} className="sr-only">
             Search open positions
           </label>
           <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-on-surface-variant pointer-events-none" />
           <input id={`${uid}-q`} type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" placeholder="Search by role, skill, city or job ID" className={`${field} pl-10 pr-4 py-2.5`} />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="contents">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${uid}-city`} className="font-label text-label-md text-on-surface">
               Location
@@ -91,6 +96,7 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
             </select>
           </div>
         </div>
+      </div>
         {filtered && (
           <button
             type="button"
@@ -104,40 +110,45 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
             Clear search and filters
           </button>
         )}
-      </div>
 
-      <ul id="open-roles" className="flex flex-col gap-3 max-h-[540px] overflow-y-auto pr-1" aria-label="Open positions" tabIndex={-1}>
-        {shown.map((r) => {
+      <ul id="open-roles" className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-label="Open positions" tabIndex={-1}>
+        {visible.map((r) => {
           const on = r.id === selectedId;
           return (
-            <li key={r.id}>
+            <li key={r.id} className="flex">
               <button
                 type="button"
                 onClick={() => onOpen(r)}
                 aria-haspopup="dialog"
-                className={`w-full text-left p-4 rounded-lg border transition-colors duration-state-change ${
-                  on ? "bg-surface border-primary ring-1 ring-primary" : "bg-surface-container-low border-outline-variant hover:border-primary"
+                className={`w-full flex flex-col text-left p-5 rounded-lg border transition-colors duration-state-change ${
+                  on ? "bg-surface border-primary ring-1 ring-primary" : "bg-surface border-outline-variant hover:border-primary hover:shadow-sm"
                 }`}
               >
-                <span className="flex items-start justify-between gap-3 mb-1">
-                  <span className="font-headline text-title-md text-on-surface">{r.title}</span>
-                  <span className="flex shrink-0 items-center gap-2 pt-1">
-                    {r.isSample && <SampleBadge />}
-                    <span className="font-label text-label-sm text-on-surface-variant">ID {r.ref}</span>
+                <span className="flex items-center gap-2 mb-2">
+                  <span className="font-label text-label-sm text-on-surface-variant">ID {r.ref}</span>
+                  {r.isSample && <SampleBadge />}
+                </span>
+                <span className="font-headline text-title-lg text-on-surface">{r.title}</span>
+                <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-body text-body-sm text-on-surface-variant">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon name="location_on" className="size-4 shrink-0" />
+                    {r.location}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon name="work" className="size-4 shrink-0" />
+                    {r.sectorName}
                   </span>
                 </span>
-                <span className="flex items-center gap-1.5 font-body text-body-sm text-on-surface-variant">
-                  <Icon name="location_on" className="size-4 shrink-0" />
-                  {r.location}
-                </span>
-                {r.summary && r.summary !== r.title && <span className="mt-1.5 block font-body text-body-sm text-on-surface-variant line-clamp-2">{r.summary}</span>}
-                <span className="mt-2 flex items-center justify-between gap-3">
-                  <span className="font-label text-label-md text-primary underline underline-offset-4">View full description</span>
-                  {on && (
+                {r.summary && r.summary !== r.title && <span className="mt-3 block font-body text-body-sm text-on-surface-variant line-clamp-3">{r.summary}</span>}
+                <span className="mt-auto pt-4 flex items-center justify-between gap-3">
+                  <span className="font-label text-label-md text-primary underline underline-offset-4">View details</span>
+                  {on ? (
                     <span className="inline-flex items-center gap-1 font-label text-label-md text-success">
                       <Icon name="check_circle" className="size-5" />
                       Selected
                     </span>
+                  ) : (
+                    r.pickable && <span className="font-label text-label-md text-on-surface-variant">{formName === "referral" ? "Refer for this role" : "Apply for this role"} →</span>
                   )}
                 </span>
               </button>
@@ -145,6 +156,15 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
           );
         })}
       </ul>
+      {hidden > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="self-center inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low"
+        >
+          Show all {shown.length} roles
+        </button>
+      )}
     </div>
   );
 }

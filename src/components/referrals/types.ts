@@ -18,6 +18,8 @@ export type Role = {
   /** Plain-text description sent with the referral (max 5000 characters, the API's limit). */
   text: string;
   isSample: boolean;
+  /** Can be referred or applied for. Sample roles are pickable only on staging with the candidate portal on. */
+  pickable: boolean;
 };
 
 export const MAX_DESCRIPTION = 5000;
@@ -33,7 +35,7 @@ function plainText(job: Job): string {
   return lines.join("\n").slice(0, MAX_DESCRIPTION);
 }
 
-export function toRole(job: Job): Role {
+export function toRole(job: Job, samplesPickable = false): Role {
   return {
     id: job.id,
     ref: job.ref,
@@ -48,5 +50,6 @@ export function toRole(job: Job): Role {
     requirements: job.requirements,
     text: plainText(job),
     isSample: job.isSample,
+    pickable: !job.isSample || samplesPickable,
   };
 }

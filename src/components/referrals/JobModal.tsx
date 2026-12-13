@@ -167,7 +167,7 @@ export function JobModal({ role, selected, onClose, onRefer, mode = "refer" }: P
               )}
             </ul>
 
-            {role.isSample && (
+            {!role.pickable && (
               <p className="mb-5 p-4 rounded-DEFAULT bg-accent-container text-on-accent-container font-body text-body-sm">
                 {copyText.sample}
               </p>
@@ -214,7 +214,7 @@ export function JobModal({ role, selected, onClose, onRefer, mode = "refer" }: P
 
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-outline-variant">
             <p className="font-body text-body-sm text-on-surface-variant">
-              {role.isSample ? "Sample roles are for illustration only." : selected ? copyText.selected : copyText.pick}
+              {!role.pickable ? "Sample roles are for illustration only." : selected ? copyText.selected : copyText.pick}
             </p>
             <div className="flex flex-wrap gap-3">
               {!role.isSample && (
@@ -227,7 +227,7 @@ export function JobModal({ role, selected, onClose, onRefer, mode = "refer" }: P
                   <span aria-live="polite">{share.label}</span>
                 </button>
               )}
-              {!role.isSample ? (
+              {role.pickable ? (
                 <button
                   type="button"
                   onClick={() => {

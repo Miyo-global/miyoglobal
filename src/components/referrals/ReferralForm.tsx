@@ -38,9 +38,12 @@ type Props = {
   /** Move focus to the list of open roles. */
   onChooseRole: () => void;
   hasRoles: boolean;
+  /** Roles for the Position dropdown. */
+  roles: Role[];
+  onSelect: (id: string) => void;
 };
 
-export function ReferralForm({ selected, onClearSelection, onChooseRole, hasRoles }: Props) {
+export function ReferralForm({ selected, onClearSelection, onChooseRole, hasRoles, roles, onSelect }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const [ack, setAck] = useState(false);
@@ -72,7 +75,7 @@ export function ReferralForm({ selected, onClearSelection, onChooseRole, hasRole
     const fail = (name: string, text: string) => {
       setInvalid(name);
       show({ tone: "err", text });
-      const el = name === "position" ? null : (f.elements.namedItem(name) as HTMLElement | null);
+      const el = name === "position" ? document.getElementById("position") : (f.elements.namedItem(name) as HTMLElement | null);
       if (el) el.focus();
       else onChooseRole();
     };
@@ -82,7 +85,7 @@ export function ReferralForm({ selected, onClearSelection, onChooseRole, hasRole
     if (!val("candidateName")) return fail("candidateName", "Please enter the candidate name.");
     if (!okEmail(val("candidateEmail"))) return fail("candidateEmail", "Please enter a valid candidate email.");
     if (digits(val("candidatePhone")).length !== 10) return fail("candidatePhone", "Candidate phone must be exactly 10 digits.");
-    if (!selected || selected.isSample) return fail("position", "Please select a position from the open mandates.");
+    if (!selected || !selected.pickable) return fail("position", "Please select a position from the open mandates.");
     if (!file) return fail("resume", "Please upload the candidate's resume.");
     if (!ext) return fail("resume", "Resume must be a PDF or DOCX file.");
     if (file.size > MAX_RESUME_BYTES) return fail("resume", `Resume must be less than ${MAX_RESUME_MB}MB.`);
@@ -202,29 +205,34 @@ export function ReferralForm({ selected, onClearSelection, onChooseRole, hasRole
 
       <div className="flex flex-col gap-4 pt-4 border-t border-outline-variant">
         <div className="flex flex-col gap-1.5">
-          <p id="position-label" className={labelCls}>Position</p>
-          <div
-            aria-labelledby="position-label"
-            role="group"
-            className={`flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-DEFAULT bg-surface border ${invalid === "position" ? "border-error" : selected ? "border-primary" : "border-outline-variant"}`}
-          >
-            {selected ? (
-              <p className="font-body text-body-sm text-on-surface">
-                <span className="font-semibold">{selected.title}</span>
-                <span className="text-on-surface-variant">
-                  {" "}
-                  · {selected.location} · ID {selected.ref}
-                </span>
-              </p>
-            ) : (
-              <p className="font-body text-body-sm text-on-surface-variant">{hasRoles ? "No position selected yet. Pick an open mandate from the list." : "No open positions are available to select right now."}</p>
-            )}
-            {hasRoles && (
-              <button type="button" onClick={onChooseRole} className="font-label text-label-md text-primary underline underline-offset-4 hover:no-underline py-1">
-                {selected ? "Change position" : "Choose a position"}
-              </button>
-            )}
-          </div>
+          <label id="position-label" htmlFor="position" className={labelCls}>
+            Position
+          </label>
+          {hasRoles ? (
+            <select
+              id="position"
+              value={selected?.id ?? ""}
+              onChange={(e) => onSelect(e.target.value)}
+              aria-invalid={invalid === "position" || undefined}
+              className={`w-full rounded-DEFAULT bg-surface border px-3.5 py-2.5 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary ${invalid === "position" ? "border-error" : selected ? "border-primary" : "border-outline-variant"}`}
+            >
+              <option value="">Select a position…</option>
+              {roles
+                .filter((r) => r.pickable)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.title} · {r.location} · ID {r.ref}
+                  </option>
+                ))}
+            </select>
+          ) : (
+            <p className="px-3.5 py-2.5 rounded-DEFAULT bg-surface border border-outline-variant font-body text-body-sm text-on-surface-variant">No open positions are available to select right now.</p>
+          )}
+          {hasRoles && (
+            <button type="button" onClick={onChooseRole} className="self-start font-label text-label-md text-primary underline underline-offset-4 hover:no-underline py-1">
+              Browse roles with full descriptions
+            </button>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
