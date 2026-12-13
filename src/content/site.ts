@@ -107,18 +107,18 @@ export const PEOPLE: Person[] = [
     group: "leadership",
   },
   {
-    initials: "KR",
-    name: "Kalyan Reddy",
-    role: "Consultant · Digital Solutions",
-    bio: "Over 16 years across top LSPs including Keywords Studios, Pactera EDGE, Centific, and Localsoft. Large-scale multilingual delivery and AI data operations.",
-    group: "advisor",
+    initials: "RR",
+    name: "Rajesh Chandra Roy",
+    role: "Vice President",
+    bio: "Transition and transformation leader with 30+ years building learning ecosystems that enable enterprise change across Energy & Utilities, Financial Services, and Telecommunications. Leads capability building, LMS strategy, workforce AI readiness, and business continuity for mission-critical programmes.",
+    group: "leadership",
   },
   {
-    initials: "SR",
-    name: "Sushanth Reddy, MBBS",
-    role: "Consultant · Healthcare & Life Sciences",
-    bio: "MBBS-qualified, with deep expertise in clinical workflows, medical content review, and healthcare AI data operations.",
-    group: "advisor",
+    initials: "SS",
+    name: "Shivji Srivastav",
+    role: "Operation Head, Staff Augmentation",
+    bio: "17+ years in business management, growth, and staffing solutions across India and the MEA region. Owns P&L across operations, workforce transitions, and IT rebadging, with end-to-end delivery for SI and product clients and MEA expansion through payroll and compliance partners.",
+    group: "leadership",
   },
 ];
 
