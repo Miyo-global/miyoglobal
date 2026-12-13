@@ -1,5 +1,8 @@
 import {
   boolean,
+  customType,
+  real,
+  uniqueIndex,
   index,
   integer,
   jsonb,
@@ -145,4 +148,101 @@ export const contactRateLimit = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [index("contact_rate_key_idx").on(t.key, t.createdAt)],
+);
+
+/* Candidate accounts (staging: candidate portal without the ATS). Sign-in by emailed code/link or Google; no passwords. */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+export const candidates = pgTable(
+  "candidates",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    fullName: text("full_name").notNull(),
+    phone: text("phone"),
+    currentTitle: text("current_title"),
+    experienceYears: real("experience_years"),
+    noticePeriodDays: integer("notice_period_days"),
+    location: text("location"),
+    expectedCtc: text("expected_ctc"),
+    linkedinUrl: text("linkedin_url"),
+    qualification: text("qualification"),
+    university: text("university"),
+    graduationYear: integer("graduation_year"),
+    skills: jsonb("skills").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    lastActiveAt: timestamp("last_active_at"),
+  },
+  (t) => [uniqueIndex("candidates_email_idx").on(t.email)],
+);
+
+export const candidateSessions = pgTable(
+  "candidate_sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    candidateId: text("candidate_id").notNull().references(() => candidates.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("candidate_sessions_candidate_idx").on(t.candidateId)],
+);
+
+export const candidateLoginCodes = pgTable(
+  "candidate_login_codes",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    codeHash: text("code_hash").notNull(),
+    linkHash: text("link_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: timestamp("expires_at").notNull(),
+    usedAt: timestamp("used_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("candidate_login_codes_email_idx").on(t.email, t.createdAt), uniqueIndex("candidate_login_codes_link_idx").on(t.linkHash)],
+);
+
+export const candidateDocuments = pgTable(
+  "candidate_documents",
+  {
+    id: text("id").primaryKey(),
+    candidateId: text("candidate_id").notNull().references(() => candidates.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    data: bytea("data").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("candidate_documents_candidate_idx").on(t.candidateId)],
+);
+
+export const candidateApplications = pgTable(
+  "candidate_applications",
+  {
+    id: text("id").primaryKey(),
+    code: text("code").notNull(),
+    candidateId: text("candidate_id").notNull().references(() => candidates.id, { onDelete: "cascade" }),
+    jobRef: text("job_ref").notNull(),
+    jobTitle: text("job_title").notNull(),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    documentId: text("document_id").references(() => candidateDocuments.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("candidate_applications_code_idx").on(t.code), uniqueIndex("candidate_applications_job_idx").on(t.candidateId, t.jobRef)],
+);
+
+export const candidateReferrals = pgTable(
+  "candidate_referrals",
+  {
+    id: text("id").primaryKey(),
+    referrerId: text("referrer_id").notNull().references(() => candidates.id, { onDelete: "cascade" }),
+    candidateName: text("candidate_name").notNull(),
+    candidateEmail: text("candidate_email").notNull(),
+    candidatePhone: text("candidate_phone"),
+    jobRef: text("job_ref").notNull(),
+    jobTitle: text("job_title").notNull(),
+    documentId: text("document_id").references(() => candidateDocuments.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("candidate_referrals_referrer_idx").on(t.referrerId)],
 );

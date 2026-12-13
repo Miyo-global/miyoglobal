@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ProfileForm } from "@/components/candidate/ProfileForm";
-import { getMe } from "@/server/ats";
+import { getMe } from "@/server/candidates";
 import { safeNext } from "@/server/google";
 
-/** First stop after a new candidate's Google sign-in: name and email come from Google, the rest is filled in here. */
+/** First stop after a new candidate's sign-in: email comes from sign-in, the rest is filled in here. */
 export default async function CandidateWelcome({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const [me, { next }] = await Promise.all([getMe(), searchParams]);
   const to = safeNext(next) ?? "/candidate";

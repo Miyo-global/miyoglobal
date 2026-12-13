@@ -1,6 +1,6 @@
 import "server-only";
 
-/** Candidate "Continue with Google": the site runs the OAuth code flow; the ATS only receives the confirmed email. */
+/** Candidate "Continue with Google": the site runs the OAuth code flow; the confirmed email signs in or creates the candidate account. */
 export const googleEnabled = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 export const GOOGLE_STATE_COOKIE = "mg_google_state";
 export const GOOGLE_NEXT_COOKIE = "mg_google_next";

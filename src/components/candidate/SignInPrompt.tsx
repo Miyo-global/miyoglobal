@@ -1,6 +1,6 @@
 import { loginUrl } from "@/server/google";
 
-/** Stands in for the apply or referral form until the visitor signs in with Google. */
+/** Stands in for the apply or referral form until the visitor signs in. */
 export function SignInPrompt({ next, text }: { next: string; text: string }) {
   return (
     <div className="max-w-7xl mx-auto px-6 lg:px-8">

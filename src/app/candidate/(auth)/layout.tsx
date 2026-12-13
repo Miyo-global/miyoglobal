@@ -3,7 +3,6 @@ import { Logo } from "@/components/candidate/Logo";
 
 /** Stitch candidate_login_registration header and centred card area, for candidate sign-in. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  const ats = (process.env.ATS_URL ?? "").replace(/\/+$/, "");
   return (
     <>
       <header className="bg-surface border-b border-outline-variant">
@@ -13,9 +12,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Link href="/careers" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
               Browse Open Positions
             </Link>
-            <a href={`${ats}/sign-in`} className="font-label text-label-sm text-on-surface-variant hover:text-on-surface">
-              Internal ATS Login
-            </a>
           </div>
         </div>
       </header>

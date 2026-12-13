@@ -1,7 +1,7 @@
 import { signOut } from "@/app/candidate/actions";
 import { Logo } from "@/components/candidate/Logo";
 import { PortalNav } from "@/components/candidate/PortalNav";
-import { getMe } from "@/server/ats";
+import { getMe } from "@/server/candidates";
 
 export const dynamic = "force-dynamic";
 

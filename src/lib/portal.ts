@@ -27,6 +27,8 @@ export type Me = {
   completion: number;
   lastActiveAt: string | null;
   stats: { total: number; underReview: number; shortlisted: number; interviews: number; offers: number; closed: number };
+  referralCount: number;
+  documentCount: number;
   applications: ApplicationRow[];
   interviews: Interview[];
   notifications: { id: string; text: string; at: string }[];

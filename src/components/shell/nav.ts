@@ -10,8 +10,8 @@ export const NAV = [
   { href: "/blog", label: "Blog" },
 ] as const;
 
-/** Staging with the ATS linked: the newer Stitch careers nav (Careers replaces Case Studies and Apply; Candidate Login is a header button). */
-export const NAV_ATS = [
+/** Staging with the candidate portal on: the newer Stitch careers nav (Careers replaces Case Studies and Apply; Candidate Login is a header button). */
+export const NAV_PORTAL = [
   { href: "/", label: "Home" },
   { href: "/staffing-solutions", label: "Staffing Solutions" },
   { href: "/digital-solutions", label: "Digital Solutions" },

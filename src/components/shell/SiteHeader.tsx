@@ -5,11 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { isActive, NAV, NAV_ATS } from "./nav";
+import { isActive, NAV, NAV_PORTAL } from "./nav";
 
-/** `ats` (staging with the ATS linked) switches to the careers nav and adds Candidate Login. */
-export function SiteHeader({ ats = false }: { ats?: boolean }) {
-  const nav = ats ? NAV_ATS : NAV;
+/** `portal` (staging with the candidate portal on) switches to the careers nav and adds Candidate Login. */
+export function SiteHeader({ portal = false }: { portal?: boolean }) {
+  const nav = portal ? NAV_PORTAL : NAV;
   const path = usePathname() ?? "/";
   // The drawer remembers the path it was opened on, so navigating closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function SiteHeader({ ats = false }: { ats?: boolean }) {
           <Image src="/images/logo-web.png" alt="MIYO Global" width={89} height={48} priority className="h-10 w-auto" />
         </Link>
 
-        <nav className={`hidden lg:flex items-center ${ats ? "gap-6" : "gap-7"}`} aria-label="Primary">
+        <nav className={`hidden lg:flex items-center ${portal ? "gap-6" : "gap-7"}`} aria-label="Primary">
           {nav.map((n) =>
             isActive(n.href, path) ? (
               <Link key={n.href} href={n.href} aria-current="page" className="font-label text-label-md text-on-surface border-b-2 border-accent pb-1">
@@ -37,7 +37,7 @@ export function SiteHeader({ ats = false }: { ats?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-3">
-          {ats && (
+          {portal && (
             <Link
               href="/candidate/login"
               className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-md transition-colors duration-state-change hover:bg-surface-container-low"
@@ -77,7 +77,7 @@ export function SiteHeader({ ats = false }: { ats?: boolean }) {
               {n.label}
             </Link>
           ))}
-          {ats && (
+          {portal && (
             <Link
               href="/candidate/login"
               aria-current={isActive("/candidate", path) ? "page" : undefined}

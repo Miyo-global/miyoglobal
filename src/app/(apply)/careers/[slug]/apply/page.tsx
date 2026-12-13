@@ -4,10 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { ApplyJobForm } from "@/components/careers/ApplyJobForm";
 import { Logo } from "@/components/candidate/Logo";
 import { Icon } from "@/components/ui/Icon";
-import { statedType, typeName } from "@/lib/jobs";
-import { workModeLabel } from "@/lib/portal";
+import { typeName } from "@/lib/jobs";
 import { titleFor } from "@/lib/seo";
-import { atsJob, atsLinked, signedInCandidate } from "@/server/ats";
+import { signedInProfile } from "@/server/candidates";
 import { loginUrl } from "@/server/google";
 import { getJob } from "@/server/job-board";
 
@@ -26,10 +25,10 @@ export default async function ApplyJobPage({ params }: Props) {
   const { slug } = await params;
   const job = await getJob(slug);
   if (!job) notFound();
-  const [detail, me] = await Promise.all([atsJob(job.ref), signedInCandidate()]);
-  if (atsLinked() && !me) redirect(loginUrl(`/careers/${slug}/apply`));
-  const type = statedType(detail?.contractType) ?? (job.type === "not-stated" ? null : job.type);
-  const facts = [detail?.city || job.location, type && typeName(type), workModeLabel(detail?.workMode) ?? job.workMode].filter(Boolean).join(" · ");
+  const profile = await signedInProfile();
+  if (!profile) redirect(loginUrl(`/careers/${slug}/apply`));
+  const type = job.type === "not-stated" ? null : job.type;
+  const facts = [job.location, type && typeName(type), job.workMode].filter(Boolean).join(" · ");
 
   return (
     <>
@@ -44,7 +43,7 @@ export default async function ApplyJobPage({ params }: Props) {
       </header>
       <main id="main" className="flex-1 py-12">
         <div className="max-w-4xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
-          <ApplyJobForm slug={slug} jobRef={job.ref} title={job.title} facts={facts} questions={detail?.screeningQuestions ?? []} profile={me?.profile ?? null} />
+          <ApplyJobForm slug={slug} jobRef={job.ref} title={job.title} facts={facts} questions={[]} profile={profile} />
         </div>
       </main>
     </>

@@ -1,11 +1,9 @@
 import { AppTable, StatusBadge } from "@/components/candidate/AppTable";
-import { fmtDate, type Referral } from "@/lib/portal";
-import { portal } from "@/server/ats";
+import { fmtDate } from "@/lib/portal";
+import { listReferrals, requireCandidate } from "@/server/candidates";
 
 export default async function CandidateReferrals() {
-  const r = await portal<{ referrals: Referral[] }>("/api/site/portal/referrals");
-  if (!r.data) throw new Error(`ats: portal/referrals returned ${r.status}`);
-  const list = r.data.referrals;
+  const list = await listReferrals(await requireCandidate());
   return (
     <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
       <AppTable
