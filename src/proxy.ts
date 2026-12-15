@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { parseBlogPath } from "@/lib/blog-path";
-import { ADMIN_HOST, normalizeHost } from "@/lib/hosts";
+import { ADMIN_HOST, CMS_HOST, normalizeHost } from "@/lib/hosts";
 import { STATIC_PAGES } from "@/lib/pages";
 import { db } from "@/server/db";
 import { redirects } from "@/server/db/schema";
@@ -59,7 +59,8 @@ export async function proxy(req: NextRequest) {
   const host = normalizeHost(req.headers.get("host") ?? "");
   const { pathname } = req.nextUrl;
 
-  if (host !== ADMIN_HOST) {
+  // Studio (adm.) and the CMS (cms.) are both served from the Studio routes; everything else is the public site.
+  if (host !== ADMIN_HOST && host !== CMS_HOST) {
     // Previews (*.vercel.app) and any other alias must never be indexed.
     const tag = <T extends NextResponse>(res: T) =>
       syncSignedInHint(req, host === PUBLIC_HOST ? res : noindex(res));

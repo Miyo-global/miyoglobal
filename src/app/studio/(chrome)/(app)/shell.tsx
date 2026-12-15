@@ -7,9 +7,9 @@ import { useState } from "react";
 import { signOut } from "../actions";
 import { Icon, type IconName } from "../icons";
 
-const NAV: { href: string; label: string; icon: IconName; admin?: boolean }[] = [
+const NAV: { href: string; label: string; icon: IconName; admin?: boolean; cms?: boolean }[] = [
   { href: "/", label: "Dashboard", icon: "dashboard" },
-  { href: "/content", label: "Site content", icon: "pages" },
+  { href: "/content", label: "Site content", icon: "pages", cms: true },
   { href: "/posts", label: "Posts", icon: "posts" },
   { href: "/media", label: "Media", icon: "media" },
   { href: "/taxonomy", label: "Categories & Tags", icon: "tags" },
@@ -18,7 +18,7 @@ const NAV: { href: string; label: string; icon: IconName; admin?: boolean }[] = 
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
-export function Shell({ user, canManageUsers, children }: { user: { name: string; email: string; role: string }; canManageUsers: boolean; children: React.ReactNode }) {
+export function Shell({ user, cms, canManageUsers, children }: { user: { name: string; email: string; role: string }; cms: boolean; canManageUsers: boolean; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
@@ -28,12 +28,12 @@ export function Shell({ user, canManageUsers, children }: { user: { name: string
     <div className={`shell${open ? " nav-open" : ""}`} onKeyDown={(e) => { if (open && e.key === "Escape") setOpen(false); }}>
       <a className="skip" href="#main">Skip to content</a>
       <aside className="sidebar" id="studio-nav">
-        <Link href="/" className="sidebar-brand" onClick={() => setOpen(false)} aria-label="MIYO Studio home">
+        <Link href="/" className="sidebar-brand" onClick={() => setOpen(false)} aria-label={cms ? "MIYO CMS home" : "MIYO Studio home"}>
           <Image src="/images/logo-web.png" alt="" width={59} height={32} priority />
-          <span>Studio</span>
+          <span>{cms ? "CMS" : "Studio"}</span>
         </Link>
         <nav aria-label="Studio">
-          {NAV.filter((n) => !n.admin || canManageUsers).map((n) => (
+          {NAV.filter((n) => (!n.admin || canManageUsers) && (!n.cms || cms)).map((n) => (
             <Link key={n.href} href={n.href} className={active(n.href) ? "active" : undefined} aria-current={active(n.href) ? "page" : undefined} onClick={() => setOpen(false)}>
               <Icon name={n.icon} />
               {n.label}
