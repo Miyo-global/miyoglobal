@@ -60,6 +60,9 @@ export default async function ContentPage() {
                     {status === "draft" ? "Unpublished changes" : status === "published" ? "Edited" : "Original"}
                   </span>
                   <span className="muted small nowrap">{e?.publishedAt ? `Published ${formatIst(e.publishedAt)}` : "Never published"}</span>
+                  <Link href={`/content/${encodeURIComponent(s.key)}`} className="btn secondary sm" aria-label={`Edit ${s.label}`}>
+                    Edit
+                  </Link>
                 </li>
               );
             })}
