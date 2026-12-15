@@ -87,6 +87,23 @@ const cellAttrs = (a: Record<string, unknown>) => ({
   colwidth: Array.isArray(a.colwidth) && a.colwidth.every((w) => int(w, 1, 4000) !== null) ? a.colwidth.map(Number) : null,
 });
 
+export const HTML_BLOCK_MAX = 200_000;
+
+/** Every custom HTML block's code, in document order (used to gate who may change them). */
+export const htmlBlocks = (doc: Doc | null | undefined): string[] => (doc ? collect(doc, "htmlBlock").map((n) => String(n.attrs?.code ?? "")) : []);
+
+// Reports the block's height to the post page (listener in post-view) so the frame grows with its content.
+const RESIZE = `<script>(function(){var s=function(){parent.postMessage({miyoHtmlHeight:Math.ceil(document.documentElement.scrollHeight)},"*")};addEventListener("load",s);new ResizeObserver(s).observe(document.documentElement);s()})()</script>`;
+
+/**
+ * Custom HTML/CSS/JS runs in a sandboxed srcdoc iframe: scripts execute (innerHTML scripts never do), but in an opaque
+ * origin with no access to the page, its cookies or top navigation. It inherits the page CSP (inline scripts allowed).
+ */
+export function htmlBlockFrame(code: string): string {
+  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>html,body{margin:0}</style></head><body>${code}${RESIZE}</body></html>`;
+  return `<iframe class="b-html" title="Interactive tool" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads" srcdoc="${esc(doc)}" style="display:block;width:100%;height:480px;border:0"></iframe>`;
+}
+
 /** Allowed node types and the attrs each may keep; anything else is dropped on save. */
 const NODE_ATTRS: Record<string, ((a: Record<string, unknown>) => Record<string, unknown> | null) | null> = {
   doc: null,
@@ -107,6 +124,7 @@ const NODE_ATTRS: Record<string, ((a: Record<string, unknown>) => Record<string,
     const src = safeUrl(a.src);
     return src ? { src, alt: str(a.alt, 300) ?? "", title: str(a.title, 300), width: int(a.width, 1, 10000), height: int(a.height, 1, 10000) } : null;
   },
+  htmlBlock: (a) => (typeof a.code === "string" && a.code.trim() ? { code: a.code.slice(0, HTML_BLOCK_MAX) } : null),
   table: null,
   tableRow: null,
   tableHeader: cellAttrs,
@@ -216,6 +234,8 @@ export function renderHtml(doc: Doc): string {
         return `<pre><code>${esc(nodeText(n))}</code></pre>`;
       case "horizontalRule":
         return "<hr>";
+      case "htmlBlock":
+        return typeof n.attrs?.code === "string" && n.attrs.code.trim() ? htmlBlockFrame(n.attrs.code) : "";
       case "image": {
         const src = safeUrl(n.attrs?.src);
         if (!src) return "";

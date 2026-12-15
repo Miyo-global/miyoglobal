@@ -30,6 +30,9 @@ const personOf = (a: NonNullable<AuthorRow>) => ({
   sameAs: a.sameAs.length ? a.sameAs : undefined,
 });
 
+// Grows each custom HTML frame to the height its content reports (see htmlBlockFrame); only the frame's own window counts.
+const FRAME_RESIZE = `addEventListener("message",function(e){var h=e.data&&e.data.miyoHtmlHeight;if(typeof h!=="number")return;document.querySelectorAll("iframe.b-html").forEach(function(f){if(f.contentWindow===e.source)f.style.height=Math.min(Math.max(h,40),20000)+"px"})})`;
+
 /** A table of contents is printed on long posts only: three or more H2/H3 sections. */
 const TOC_MIN = 3;
 
@@ -191,6 +194,7 @@ export async function PostView({ data, preview = false }: { data: PostData; prev
               </div>
             )}
             <div className="b-body" dangerouslySetInnerHTML={{ __html: html }} />
+            {html.includes('class="b-html"') && <script dangerouslySetInnerHTML={{ __html: FRAME_RESIZE }} />}
             {post.faq.length > 0 && (
               <section className="flex flex-col gap-4 pt-4 border-t border-outline-variant" aria-labelledby="faq">
                 <h2 id="faq" className="font-headline text-headline-sm text-on-surface scroll-mt-28">

@@ -1,6 +1,6 @@
 import "server-only";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
-import { canonical, readingMinutes, sanitizeDoc, type Doc } from "@/lib/content";
+import { canonical, htmlBlocks, readingMinutes, sanitizeDoc, type Doc } from "@/lib/content";
 import { checkHealth, type Issue } from "@/lib/health";
 import { can } from "@/lib/roles";
 import { isValidSlug, slugify } from "@/lib/slug";
@@ -95,6 +95,9 @@ export async function savePost(id: number, userId: string, role: string, input: 
     if (!can(role, "customJsonLd")) throw new PostError("Only admins can set custom JSON-LD");
     const parsed = parseCustomJsonLd(input.customJsonLd);
     if (!parsed.ok) throw new PostError(parsed.error);
+  }
+  if (!can(role, "customHtml") && canonical(htmlBlocks(input.content as Doc)) !== canonical(htmlBlocks(existing.content as Doc))) {
+    throw new PostError("Only admins can add, change or remove custom HTML blocks");
   }
   if (!can(role, "customJsonLd") && existing.customJsonLd) input = { ...input, customJsonLd: existing.customJsonLd };
 

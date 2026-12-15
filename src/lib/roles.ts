@@ -6,6 +6,7 @@ export const capabilities = {
   manageTaxonomy: ["admin", "editor"],
   deletePosts: ["admin"],
   customJsonLd: ["admin"],
+  customHtml: ["admin"],
   manageUsers: ["admin"],
   editContent: ["admin", "editor"],
   publishContent: ["admin", "editor"],

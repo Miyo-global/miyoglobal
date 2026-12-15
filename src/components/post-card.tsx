@@ -64,7 +64,7 @@ export function FeaturedCard({ post }: { post: CardPost }) {
         {post.coverUrl ? (
           <Image
             src={post.coverUrl}
-            alt=""
+            alt={post.coverAlt || post.title}
             width={post.coverWidth ?? 1200}
             height={post.coverHeight ?? 750}
             sizes="(max-width: 1024px) 100vw, 640px"
