@@ -1,8 +1,11 @@
 import "server-only";
 import { AwsClient } from "aws4fetch";
 import { eq } from "drizzle-orm";
+import { NOINDEX } from "@/lib/seo";
 import { db } from "./db";
 import { mediaObjects } from "./db/schema";
+
+const PRODUCTION_SITE = "https://www.miyoglobal.com";
 
 export const MEDIA_NAME = /^[a-f0-9-]{36}(-og|-avif)?\.(webp|avif)$/;
 
@@ -92,7 +95,14 @@ export async function readObject(name: string): Promise<Response | null> {
   }
   // Images uploaded where R2 is off (staging), or carried over by a content promotion.
   const [row] = await db.select().from(mediaObjects).where(eq(mediaObjects.name, name));
-  return row ? new Response(new Uint8Array(row.data), { headers: { "Content-Type": row.contentType } }) : null;
+  if (row) return new Response(new Uint8Array(row.data), { headers: { "Content-Type": row.contentType } });
+  // Staging has no R2 keys, and its database is a copy of production's: images uploaded on production live only in
+  // production's bucket, so read them through the production site. Read-only; staging never writes or deletes there.
+  if (NOINDEX && !r2Configured()) {
+    const res = await fetch(`${PRODUCTION_SITE}/media/${name}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    if (res?.ok) return res;
+  }
+  return null;
 }
 
 export async function removeObject(url: string): Promise<void> {
