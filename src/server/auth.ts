@@ -2,9 +2,12 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { emailOTP, magicLink } from "better-auth/plugins";
 import { and, count, desc, eq, gt } from "drizzle-orm";
-import { ADMIN_URL } from "@/lib/hosts";
+import { authPathAllowed, cmsLink, isCmsEmail } from "@/lib/cms-access";
+import { ADMIN_URL, CMS_HOST, CMS_URL, normalizeHost } from "@/lib/hosts";
 import { db } from "./db";
+import { sendMail } from "./mail";
 import * as schema from "./db/schema";
 
 const GUARDED = new Set(["/sign-in/email"]);
@@ -31,6 +34,27 @@ async function lockedOut(target: string): Promise<boolean> {
   return n >= MAX_FAILURES;
 }
 
+function onCmsHost(headers: Headers | undefined): boolean {
+  return normalizeHost(headers?.get("host") ?? "") === CMS_HOST;
+}
+
+async function sendCmsCode(email: string, otp: string) {
+  await sendMail({
+    to: email,
+    subject: `${otp} is your MIYO CMS sign-in code`,
+    text: `Your MIYO CMS sign-in code is ${otp}\n\nIt expires in 10 minutes. If you did not try to sign in, ignore this email.\n\n${CMS_URL}`,
+  });
+}
+
+async function sendCmsLink(email: string, url: string) {
+  const link = cmsLink(url, CMS_URL);
+  await sendMail({
+    to: email,
+    subject: "Your MIYO CMS sign-in link",
+    text: `Open this link to sign in to the MIYO CMS:\n\n${link}\n\nIt works once and expires in 10 minutes. If you did not try to sign in, ignore this email.`,
+  });
+}
+
 export function googleConfigured(): boolean {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
@@ -42,7 +66,7 @@ function build() {
 
   return betterAuth({
     baseURL,
-    trustedOrigins: [baseURL, ADMIN_URL],
+    trustedOrigins: [baseURL, ADMIN_URL, CMS_URL],
     secret,
     database: drizzleAdapter(db, { provider: "pg", schema }),
     // Google sign-in is for existing staff only: sign-up is off, and a Google login links to the Studio user with the same email.
@@ -55,6 +79,14 @@ function build() {
       disableSignUp: true,
       minPasswordLength: 12,
       maxPasswordLength: 128,
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          // Only CMS emails can create an account (code and link emails go nowhere else); they get full access.
+          before: async (u) => ({ data: { ...u, name: u.name || u.email.split("@")[0], role: isCmsEmail(u.email) ? "admin" : u.role } }),
+        },
+      },
     },
     user: {
       additionalFields: {
@@ -70,6 +102,9 @@ function build() {
       customRules: {
         "/sign-in/email": { window: 60, max: 5 },
         "/change-password": { window: 60, max: 5 },
+        "/email-otp/send-verification-otp": { window: 600, max: 3 },
+        "/sign-in/magic-link": { window: 600, max: 3 },
+        "/sign-in/email-otp": { window: 60, max: 5 },
       },
     },
     advanced: {
@@ -79,6 +114,8 @@ function build() {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (!authPathAllowed(onCmsHost(ctx.headers), ctx.path)) throw new APIError("NOT_FOUND");
+        if (ctx.path === "/sign-in/email-otp" && !isCmsEmail(ctx.body?.email)) throw new APIError("BAD_REQUEST", { message: "Invalid OTP" });
         if (!GUARDED.has(ctx.path)) return;
         const target = auditTarget(ctx.body?.email);
         if (await lockedOut(target)) {
@@ -94,7 +131,24 @@ function build() {
         await db.insert(schema.auditLog).values({ userId: ctx.context.newSession?.user.id ?? null, action: failed ? "auth.failed" : "auth.ok", target });
       }),
     },
-    plugins: [nextCookies()],
+    plugins: [
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 600,
+        allowedAttempts: 3,
+        // Unknown emails get the same "sent" answer and no email, so the form does not reveal who has access.
+        sendVerificationOTP: async ({ email, otp, type }) => {
+          if (type === "sign-in" && isCmsEmail(email)) await sendCmsCode(email, otp);
+        },
+      }),
+      magicLink({
+        expiresIn: 600,
+        sendMagicLink: async ({ email, url }) => {
+          if (isCmsEmail(email)) await sendCmsLink(email, url);
+        },
+      }),
+      nextCookies(),
+    ],
   });
 }
 

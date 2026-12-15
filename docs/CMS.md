@@ -1,7 +1,10 @@
 # Site content (CMS)
 
-The site's copy is edited in **Studio → Site content**. Studio is the same admin that runs the blog; it is served on its
-own host (`NEXT_PUBLIC_ADMIN_URL`): `adm-staging.miyoglobal.com` for staging, `adm.miyoglobal.com` for production.
+The site's copy is edited in the **CMS** at `NEXT_PUBLIC_CMS_URL` (default `https://cms.miyoglobal.com`, served by the
+staging project). The CMS runs the Studio screens (Site content, posts, media, categories, authors) on its own host and
+sign-in: only `tarun@miyoglobal.com` and `kalyan@miyoglobal.com` (`src/lib/cms-access.ts`), by a 6-digit code or a
+one-time link sent by email (ZeptoMail). No passwords, no Google, no user management; both people are admins. Studio on
+`NEXT_PUBLIC_ADMIN_URL` (`adm-staging.` / `adm.`) keeps password and Google sign-in for the blog and has no Site content.
 
 ## How it works
 
@@ -19,7 +22,7 @@ own host (`NEXT_PUBLIC_ADMIN_URL`): `adm-staging.miyoglobal.com` for staging, `a
   any earlier publish for review.
 - Images: picked from the Studio media library. Where R2 keys are not set (staging) uploads are stored in Postgres
   (`media_objects`) and served from `/media/<name>`, the same URLs R2 uses.
-- Roles: admins and editors edit and publish; only admins promote to production.
+- Access: Site content, publish and promote exist only on the CMS host, for the two CMS emails (both admins).
 - Not editable in the CMS (by design): legal policy wording (reviewed text, stays in code), header menu, jobs (Google
   sheet), blog posts (Studio → Posts).
 

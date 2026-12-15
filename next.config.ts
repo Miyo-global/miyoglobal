@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { ADMIN_HOST, ADMIN_URL } from "./src/lib/hosts";
+import { ADMIN_HOST, ADMIN_URL, CMS_HOST } from "./src/lib/hosts";
 import { HTML_PAGE_NAMES, REWRITTEN_PAGES } from "./src/lib/pages";
 
 const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL ? new URL(process.env.NEXT_PUBLIC_MEDIA_URL) : null;
@@ -37,7 +37,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   // The share-image route reads its font and the logo from disk.
   outputFileTracingIncludes: { "/og": ["./src/assets/**", "./public/images/logo-web.png"] },
-  experimental: { serverActions: { bodySizeLimit: "5mb", allowedOrigins: [new URL(ADMIN_URL).host] } },
+  experimental: { serverActions: { bodySizeLimit: "5mb", allowedOrigins: [new URL(ADMIN_URL).host, CMS_HOST] } },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: mediaUrl ? [{ protocol: "https", hostname: mediaUrl.hostname }] : [],
@@ -48,7 +48,7 @@ const config: NextConfig = {
     return [
       {
         source: "/:path*",
-        missing: [{ type: "host", value: ADMIN_HOST }],
+        missing: [{ type: "host", value: ADMIN_HOST }, { type: "host", value: CMS_HOST }],
         headers: [
           ...baseHeaders,
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -58,6 +58,17 @@ const config: NextConfig = {
       {
         source: "/:path*",
         has: [{ type: "host", value: ADMIN_HOST }],
+        headers: [
+          ...baseHeaders,
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: adminCsp },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: CMS_HOST }],
         headers: [
           ...baseHeaders,
           { key: "X-Frame-Options", value: "DENY" },
