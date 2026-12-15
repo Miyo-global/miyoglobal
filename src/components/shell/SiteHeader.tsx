@@ -3,26 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { isActive, NAV, NAV_PORTAL } from "./nav";
+import { isActive, NAV } from "./nav";
 
-/** `portal` (staging with the candidate portal on) switches to the careers nav and adds Candidate Login. */
-const noop = () => () => {};
-/** The proxy mirrors the httpOnly session cookie into a readable "mg_signed_in" hint, so static pages can show "My Account". */
-const useSignedIn = () =>
-  useSyncExternalStore(
-    noop,
-    () => /(?:^|;\s*)mg_signed_in=1/.test(document.cookie),
-    () => false,
-  );
-
-export function SiteHeader({ portal = false }: { portal?: boolean }) {
-  const nav = portal ? NAV_PORTAL : NAV;
-  const signedIn = useSignedIn() && portal;
-  const account = signedIn
-    ? { href: "/candidate", label: "My Account" }
-    : { href: "/candidate/login", label: "Candidate Login" };
+export function SiteHeader() {
   const path = usePathname() ?? "/";
   // The drawer remembers the path it was opened on, so navigating closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -47,10 +32,10 @@ export function SiteHeader({ portal = false }: { portal?: boolean }) {
         </Link>
 
         <nav
-          className={`hidden lg:flex items-center ${portal ? "gap-6" : "gap-7"}`}
+          className="hidden lg:flex items-center gap-7"
           aria-label="Primary"
         >
-          {nav.map((n) =>
+          {NAV.map((n) =>
             isActive(n.href, path) ? (
               <Link
                 key={n.href}
@@ -73,14 +58,6 @@ export function SiteHeader({ portal = false }: { portal?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-3">
-          {portal && (
-            <Link
-              href={account.href}
-              className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-md transition-colors duration-state-change hover:bg-surface-container-low"
-            >
-              {account.label}
-            </Link>
-          )}
           <Link
             href="/contact"
             data-event="cta_lets_talk"
@@ -107,7 +84,7 @@ export function SiteHeader({ portal = false }: { portal?: boolean }) {
         className="lg:hidden border-t border-outline-variant bg-surface px-6 py-4"
       >
         <nav className="flex flex-col gap-3" aria-label="Mobile">
-          {nav.map((n) => (
+          {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -117,15 +94,6 @@ export function SiteHeader({ portal = false }: { portal?: boolean }) {
               {n.label}
             </Link>
           ))}
-          {portal && (
-            <Link
-              href={account.href}
-              aria-current={isActive("/candidate", path) ? "page" : undefined}
-              className={`font-label py-1.5 ${isActive("/candidate", path) ? "text-label-lg text-on-surface" : "text-label-md text-on-surface-variant"}`}
-            >
-              {account.label}
-            </Link>
-          )}
           <Link
             href="/contact"
             className="mt-2 inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-lg"

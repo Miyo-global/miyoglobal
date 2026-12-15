@@ -1,11 +1,5 @@
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_MIME, resumeOk } from "@/lib/resume";
-import {
-  createReferral,
-  currentCandidateId,
-  portalEnabled,
-} from "@/server/candidates";
-import { getBoard } from "@/server/job-board";
 import { formsLive } from "@/server/forms";
 import { fetchJobs } from "@/server/jobs";
 import { allow, clientIp, sameOrigin, tooLarge } from "@/server/request";
@@ -38,9 +32,6 @@ const json = (data: object, status = 200) => Response.json(data, { status });
 export async function POST(req: Request) {
   if (!sameOrigin(req))
     return json({ status: "error", message: "Forbidden" }, 403);
-  const referrerId = portalEnabled() ? await currentCandidateId() : null;
-  if (portalEnabled() && !referrerId)
-    return json({ status: "error", message: "Please sign in first." }, 401);
 
   if (tooLarge(req, 4_400_000))
     return json(
@@ -73,47 +64,7 @@ export async function POST(req: Request) {
       422,
     );
   }
-  // Candidate portal: the referral is kept on the referrer's account (My Referrals).
-  const store = async () => {
-    const { jobs } = await getBoard();
-    const job = jobs.find(
-      (j) => j.ref === fields.jobId || j.id === fields.jobId,
-    );
-    if (!job || !referrerId) return job ? true : null;
-    return createReferral({
-      referrerId,
-      candidate: {
-        name: fields.candidateName,
-        email: fields.candidateEmail,
-        phone: fields.candidatePhone,
-      },
-      job: { ref: job.ref, title: job.title },
-      cv: {
-        fileName: fields.resumeFileName,
-        mimeType: fields.resumeMimeType,
-        bytes: Buffer.from(fields.resumeBase64, "base64"),
-      },
-    })
-      .then(() => true)
-      .catch(() => false);
-  };
-  // Staging: stored on the account only; no sheet write, upload or email.
-  if (referrerId && !live) {
-    const ok = await store();
-    if (ok === null)
-      return json(
-        { status: "error", message: "This role is no longer open." },
-        410,
-      );
-    if (!ok)
-      return json(
-        { status: "error", message: "Could not submit right now" },
-        502,
-      );
-    return json({ status: "success", mode: "portal" });
-  }
-
-  // Staging without the portal: everything above ran, nothing below (sheet write, upload, email) does.
+  // Staging: everything above ran, nothing below (sheet write, upload, email) does.
   if (!live) return json({ status: "success", mode: "dry-run" });
 
   const endpoint = process.env.REFERRAL_SCRIPT_URL;
@@ -152,14 +103,6 @@ export async function POST(req: Request) {
       { status: "error", message: "Could not submit right now" },
       502,
     );
-  }
-  // Production with the portal: HR has it via the sheet; keep a copy on the referrer's account too.
-  if (referrerId) {
-    if (!(await store()))
-      console.error(
-        "referral: sent to the sheet but not stored on the account",
-      );
-    return json({ status: "success", mode: "portal" });
   }
   return json({ status: "success" });
 }

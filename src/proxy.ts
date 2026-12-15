@@ -18,23 +18,6 @@ const PUBLIC_HOST = "www.miyoglobal.com";
 const NOT_FOUND_PATH = "/_blog-404";
 const pagePaths = new Set(STATIC_PAGES.map((p) => p.path));
 
-/** Readable hint for the header's "My Account" link, kept in step with the httpOnly session cookie. Holds no secret. */
-const SIGNED_IN_HINT = "mg_signed_in";
-function syncSignedInHint<T extends NextResponse>(req: NextRequest, res: T): T {
-  if (process.env.CANDIDATE_PORTAL !== "true") return res;
-  const session = req.cookies.get("mg_candidate");
-  const hint = req.cookies.has(SIGNED_IN_HINT);
-  if (session && !hint)
-    res.cookies.set(SIGNED_IN_HINT, "1", {
-      path: "/",
-      sameSite: "lax",
-      secure: req.nextUrl.protocol === "https:",
-      maxAge: 30 * 86400,
-    });
-  else if (!session && hint) res.cookies.delete(SIGNED_IN_HINT);
-  return res;
-}
-
 function notFound() {
   return new NextResponse(null, { status: 404 });
 }
@@ -63,26 +46,8 @@ export async function proxy(req: NextRequest) {
   if (host !== ADMIN_HOST && host !== CMS_HOST) {
     // Previews (*.vercel.app) and any other alias must never be indexed.
     const tag = <T extends NextResponse>(res: T) =>
-      syncSignedInHint(req, host === PUBLIC_HOST ? res : noindex(res));
+      host === PUBLIC_HOST ? res : noindex(res);
     if (adminOnly.test(pathname)) return tag(notFound());
-    // Careers and the candidate portal exist only where CANDIDATE_PORTAL=true (staging); elsewhere they are the branded 404.
-    if (
-      process.env.CANDIDATE_PORTAL !== "true" &&
-      /^\/(careers|candidate)(\/|$)/i.test(pathname)
-    )
-      return noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
-    // Signed-out visitors opening a portal page (e.g. a shared /candidate/jobs/<role> link) sign in and come back to it.
-    if (
-      process.env.CANDIDATE_PORTAL === "true" &&
-      /^\/candidate(\/|$)/.test(pathname) &&
-      !/^\/candidate\/login(\/|$)/.test(pathname) &&
-      !req.cookies.has("mg_candidate")
-    ) {
-      const url = new URL("/candidate/login", req.url);
-      const next = pathname + req.nextUrl.search;
-      if (next !== "/candidate") url.searchParams.set("next", next);
-      return tag(NextResponse.redirect(url));
-    }
     // Every public page and blog URL is lower-case: send wrong-case links (/About, /Blog/Post) to the real URL instead of a 404.
     const lower = pathname.toLowerCase();
     if (

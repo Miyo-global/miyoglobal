@@ -1,11 +1,5 @@
 import { z } from "zod";
 import { MAX_RESUME_BYTES, RESUME_ERROR, resumeBytesOk } from "@/lib/resume";
-import {
-  addDocument,
-  createApplication,
-  currentCandidateId,
-  portalEnabled,
-} from "@/server/candidates";
 import { formsLive } from "@/server/forms";
 import { getBoard } from "@/server/job-board";
 import { emailApplicationToHr } from "@/server/hr";
@@ -30,9 +24,6 @@ const json = (data: object, status = 200) => Response.json(data, { status });
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ ok: false, error: "Forbidden" }, 403);
-  const candidateId = portalEnabled() ? await currentCandidateId() : null;
-  if (portalEnabled() && !candidateId)
-    return json({ ok: false, error: "Please sign in first." }, 401);
   if (tooLarge(req, MAX_RESUME_BYTES + 64 * 1024))
     return json({ ok: false, error: RESUME_ERROR }, 413);
   const live = formsLive();
@@ -86,12 +77,7 @@ export async function POST(req: Request) {
       return json({ ok: false, error: "This role is no longer open." }, 410);
   }
 
-  const cvFile = {
-    fileName: file.name,
-    mimeType: file.type || "application/octet-stream",
-    bytes,
-  };
-  const toHr = (code?: string) =>
+  const toHr = () =>
     emailApplicationToHr({
       job,
       name: d.name,
@@ -99,56 +85,9 @@ export async function POST(req: Request) {
       phone: d.phone,
       location: d.location,
       note: d.note,
-      code,
       ip,
-      file: { name: file.name, mimeType: cvFile.mimeType, bytes },
+      file: { name: file.name, mimeType: file.type || "application/octet-stream", bytes },
     });
-
-  // Candidate portal: the application (or CV) is kept on the candidate's account. On production it also goes to the recruitment inbox.
-  if (candidateId) {
-    if (live && job?.isSample)
-      return json(
-        { ok: false, error: "Sample roles cannot receive applications." },
-        422,
-      );
-    if (!job) {
-      await addDocument(candidateId, { kind: "cv", ...cvFile });
-      if (live && !(await toHr()))
-        console.error("candidate: stored CV but the HR email failed");
-      return json({ ok: true, mode: "portal" });
-    }
-    const r = await createApplication({
-      candidateId,
-      job,
-      details: {
-        name: d.name,
-        phone: d.phone,
-        location: d.location,
-        note: d.note,
-      },
-      cv: cvFile,
-    }).catch(() => null);
-    if (!r)
-      return json(
-        {
-          ok: false,
-          error:
-            "Could not send right now. Please email staffing@miyoglobal.com directly.",
-        },
-        502,
-      );
-    if (!r.ok)
-      return json(
-        { ok: false, error: "You have already applied for this role." },
-        409,
-      );
-    if (live && !(await toHr(r.code)))
-      console.error(
-        "candidate: stored application but the HR email failed",
-        r.code,
-      );
-    return json({ ok: true, mode: "portal", code: r.code });
-  }
 
   // Staging: validated end to end, nothing sent, written or uploaded.
   if (!live) return json({ ok: true, mode: "dry-run" });
