@@ -18,7 +18,7 @@ export type Role = {
   /** Plain-text description sent with the referral (max 5000 characters, the API's limit). */
   text: string;
   isSample: boolean;
-  /** Can be referred or applied for. Sample roles are pickable only on staging with the candidate portal on. */
+  /** Can be referred or applied for. Sample roles are pickable only where they are shown (staging). */
   pickable: boolean;
 };
 

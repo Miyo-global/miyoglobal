@@ -76,7 +76,7 @@ ${code}${facts}${button}${note}
 </td></tr>
 <tr><td style="background:${EMAIL.footer};border-top:1px solid ${EMAIL.line};padding:20px 32px;">
 <p style="margin:0 0 6px;font:600 13px/1.5 ${FONT};color:${NAVY};">MIYO Global</p>
-<p style="margin:0;font:400 12px/1.6 ${FONT};color:${MUTED};">You are receiving this because this address was used on the MIYO Global candidate portal.<br>
+<p style="margin:0;font:400 12px/1.6 ${FONT};color:${MUTED};">You are receiving this because this address was used to sign in to MIYO Global.<br>
 <a href="${esc(origin)}/privacy-policy" style="color:${MUTED};text-decoration:underline;">Privacy policy</a> &nbsp;·&nbsp; <a href="${esc(origin)}/contact" style="color:${MUTED};text-decoration:underline;">Contact us</a><br>© ${year} MIYO Global</p>
 </td></tr>
 </table>

@@ -6,7 +6,9 @@ import { emailOTP, magicLink } from "better-auth/plugins";
 import { and, count, desc, eq, gt } from "drizzle-orm";
 import { authPathAllowed, cmsLink, isCmsEmail } from "@/lib/cms-access";
 import { ADMIN_URL, CMS_HOST, CMS_URL, normalizeHost } from "@/lib/hosts";
+import { SITE_URL } from "@/lib/seo";
 import { db } from "./db";
+import { brandedEmailHtml } from "./email-template";
 import { sendMail } from "./mail";
 import * as schema from "./db/schema";
 
@@ -38,20 +40,23 @@ function onCmsHost(headers: Headers | undefined): boolean {
   return normalizeHost(headers?.get("host") ?? "") === CMS_HOST;
 }
 
-async function sendCmsCode(email: string, otp: string) {
-  await sendMail({
-    to: email,
-    subject: `${otp} is your MIYO CMS sign-in code`,
-    text: `Your MIYO CMS sign-in code is ${otp}\n\nIt expires in 10 minutes. If you did not try to sign in, ignore this email.\n\n${CMS_URL}`,
-  });
-}
-
+/** One email with both: the link signs in on any device, the code is for typing on the open page. */
 async function sendCmsLink(email: string, url: string) {
   const link = cmsLink(url, CMS_URL);
+  const code = await getAuth().api.createVerificationOTP({ body: { email, type: "sign-in" } });
   await sendMail({
     to: email,
-    subject: "Your MIYO CMS sign-in link",
-    text: `Open this link to sign in to the MIYO CMS:\n\n${link}\n\nIt works once and expires in 10 minutes. If you did not try to sign in, ignore this email.`,
+    subject: `${code} is your MIYO CMS sign-in code`,
+    text: `Sign in to the MIYO CMS with this link:\n\n${link}\n\nOr type this code on the sign-in page: ${code}\n\nThe link and code work once and expire in 10 minutes. If you did not try to sign in, ignore this email.`,
+    html: brandedEmailHtml({
+      origin: SITE_URL,
+      preheader: `Your sign-in code is ${code}. It expires in 10 minutes.`,
+      heading: "Sign in to the MIYO CMS",
+      paragraphs: ["Use the button, or type the code on the sign-in page."],
+      code,
+      button: { label: "Sign in to the CMS", url: link },
+      note: "The link and code work once and expire in 10 minutes. If you did not try to sign in, ignore this email.",
+    }),
   });
 }
 
@@ -136,13 +141,12 @@ function build() {
         otpLength: 6,
         expiresIn: 600,
         allowedAttempts: 3,
-        // Unknown emails get the same "sent" answer and no email, so the form does not reveal who has access.
-        sendVerificationOTP: async ({ email, otp, type }) => {
-          if (type === "sign-in" && isCmsEmail(email)) await sendCmsCode(email, otp);
-        },
+        // The code goes out inside the sign-in link email (sendCmsLink), so this send path emails nothing.
+        sendVerificationOTP: async () => {},
       }),
       magicLink({
         expiresIn: 600,
+        // Unknown emails get the same "sent" answer and no email, so the form does not reveal who has access.
         sendMagicLink: async ({ email, url }) => {
           if (isCmsEmail(email)) await sendCmsLink(email, url);
         },

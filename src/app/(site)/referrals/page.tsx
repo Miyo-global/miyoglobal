@@ -6,9 +6,7 @@ import { toRole } from "@/components/referrals/types";
 import { referralsSection } from "@/cms/sections";
 import { cmsMeta, pageGraph, type PageDef } from "@/lib/meta";
 import { getContent } from "@/server/cms";
-import { SignInPrompt } from "@/components/candidate/SignInPrompt";
-import { needsSignIn, portalEnabled } from "@/server/candidates";
-import { getBoard } from "@/server/job-board";
+import { getBoard, SHOW_SAMPLE_JOBS } from "@/server/job-board";
 
 const def: PageDef = {
   path: "/referrals",
@@ -29,8 +27,8 @@ const btnPrimary = "inline-flex items-center justify-center px-6 py-3 rounded-DE
 const btnSecondary = "inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change";
 
 export default async function ReferralsPage() {
-  const [board, gated, c] = await Promise.all([getBoard(), needsSignIn(), getContent(referralsSection)]);
-  const roles = board.jobs.map((j) => toRole(j, portalEnabled()));
+  const [board, c] = await Promise.all([getBoard(), getContent(referralsSection)]);
+  const roles = board.jobs.map((j) => toRole(j, SHOW_SAMPLE_JOBS));
 
   return (
     <>
@@ -118,7 +116,7 @@ export default async function ReferralsPage() {
 
       {/* Open mandates and the referral form */}
       <section id="referral-form" className="bg-surface py-section border-b border-outline-variant" aria-label="Submit a referral">
-        {gated ? <SignInPrompt next="/referrals#referral-form" text="Sign in with Google or your email to refer a candidate and track your referrals." /> : <ReferralSection roles={roles} live={board.live} />}
+        <ReferralSection roles={roles} live={board.live} />
       </section>
 
       {/* Closing CTA */}

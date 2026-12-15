@@ -43,14 +43,11 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Through the contact form we collect your name, work email, and
-        optionally company, phone, and message. If you create a candidate
-        account (to apply for roles or refer someone), we also collect your
-        email address and, if you sign in with Google, the name and email Google
-        shares with us; the profile details you choose to add (phone, location,
-        experience, notice period, salary range, education, skills, LinkedIn
-        URL); the CVs and documents you upload; your applications; and the
-        referrals you submit, including the referred person&apos;s name, email,
-        phone and CV. We also use Google Analytics, through a Google tag, to
+        optionally company, phone, and message. Through the apply form we collect
+        your name, email, phone, location, the details you add about your
+        experience, notice period, expected salary and LinkedIn URL, and your
+        CV. Through the referral form we collect your name, email and phone, and
+        the referred person&apos;s name, email, phone and CV. We also use Google Analytics, through a Google tag, to
         measure how visitors use the site (described below). We do not run
         advertising scripts on this site.
       </p>
@@ -63,9 +60,8 @@ const sections: LegalSection[] = [
       <p>
         Contact form submissions are emailed to our staffing team and used
         solely to respond to your enquiry and, where relevant, to discuss a
-        potential engagement. Candidate account data is used to sign you in, to
-        show you your applications and referrals, and to let our recruiters
-        consider you for open roles and contact you about them. We do not sell
+        potential engagement. Applications and referrals are used to consider
+        candidates for open roles and to contact them about those roles. We do not sell
         personal data, and we do not use it for marketing without your consent.
       </p>
     ),
@@ -79,11 +75,9 @@ const sections: LegalSection[] = [
         to a business enquiry you initiated) or, where applicable, consent.
         Enquiry emails are retained for as long as needed to handle the enquiry
         and any resulting engagement, after which they are deleted in the normal
-        course. Candidate account data is processed on the basis of the consent
-        you give when you save your profile; we record the date you gave it. We
-        keep it while your account is active, and you can withdraw consent and
-        ask us to delete your account and its data at any time by emailing{" "}
-        {mail}.
+        course. Applications and referrals are processed on the basis of the
+        consent you give when you submit the form. You can withdraw consent and
+        ask us to delete that data at any time by emailing {mail}.
       </p>
     ),
   },
@@ -93,9 +87,9 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Enquiry data is shared only within the MIYO Global group entities named
-        above and with the email infrastructure that delivers it. Candidate
-        profiles, CVs and applications are shared with our recruiters and, for a
-        specific role, with the hiring client for that role. We do not share
+        above and with the email infrastructure that delivers it. Applications,
+        referrals and CVs are shared with our recruiters and, for a specific
+        role, with the hiring client for that role. We do not share
         personal data with advertisers or data brokers.
       </p>
     ),
@@ -109,11 +103,7 @@ const sections: LegalSection[] = [
         tell visits apart and measure page views. This site does not set
         advertising cookies. We use one item of browser local storage
         (&quot;miyo-consent&quot;) to remember that you dismissed the cookie
-        notice. If you sign in to a candidate account, we set a secure,
-        http-only session cookie (&quot;mg_candidate&quot;) that keeps you
-        signed in for up to 30 days, and a companion cookie
-        (&quot;mg_signed_in&quot;) that only tells the page to show &quot;My
-        Account&quot;. Signing out removes them. That is all.
+        notice. That is all.
       </p>
     ),
   },
@@ -124,14 +114,10 @@ const sections: LegalSection[] = [
       <p>
         Google Analytics, loaded through Google Tag Manager, receives page views
         and standard request data (such as your IP address, browser and device
-        type) under Google&apos;s privacy policy. If you choose &quot;Continue
-        with Google&quot;, Google handles that sign-in under its own privacy
-        policy and shares your name and email with us. Sign-in codes and account
-        emails are delivered by our email provider (Zoho ZeptoMail), and account
-        data is stored with our database provider (Neon). If you use
-        &quot;Upload CV to autofill&quot;, the text of that CV is sent to an AI model (OpenAI, through OpenRouter)
-        to suggest your profile details; nothing is saved until you review and
-        save your profile. No other third-party resources load on this site.
+        type) under Google&apos;s privacy policy. Form emails are delivered by
+        our email provider (Zoho ZeptoMail), and referrals are logged in our
+        referral tracker (Google Workspace). No other third-party resources load
+        on this site.
       </p>
     ),
   },
@@ -165,9 +151,7 @@ const sections: LegalSection[] = [
     heading: "10. Candidates",
     body: (
       <p>
-        Sections 2 to 6 describe what a candidate account holds and how it is
-        used. You can see and edit your profile and documents in your account at
-        any time. If you apply for a role through us, additional
+        If you apply for a role through us, additional
         recruitment-specific privacy terms may be provided during the process.
         Note: MIYO Global never asks candidates for money, original documents,
         or cheques at any stage of hiring.

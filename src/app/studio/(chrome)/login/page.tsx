@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="auth-card">
           <Image src="/images/logo-web.png" alt="MIYO Global" width={89} height={48} priority className="auth-logo" />
           <h1>Sign in to the CMS</h1>
-          <p className="muted">Edit the content of miyoglobal.com. We email you a one-time code or link.</p>
+          <p className="muted">Edit the content of miyoglobal.com. We email you a sign-in link and code.</p>
           {error && <p className="error" role="alert">That sign-in link is invalid or has expired. Request a new one.</p>}
           <CmsLoginForm />
         </div>
