@@ -70,6 +70,18 @@ export async function proxy(req: NextRequest) {
       /^\/(careers|candidate)(\/|$)/i.test(pathname)
     )
       return noindex(NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url)));
+    // Signed-out visitors opening a portal page (e.g. a shared /candidate/jobs/<role> link) sign in and come back to it.
+    if (
+      process.env.CANDIDATE_PORTAL === "true" &&
+      /^\/candidate(\/|$)/.test(pathname) &&
+      !/^\/candidate\/login(\/|$)/.test(pathname) &&
+      !req.cookies.has("mg_candidate")
+    ) {
+      const url = new URL("/candidate/login", req.url);
+      const next = pathname + req.nextUrl.search;
+      if (next !== "/candidate") url.searchParams.set("next", next);
+      return tag(NextResponse.redirect(url));
+    }
     // Every public page and blog URL is lower-case: send wrong-case links (/About, /Blog/Post) to the real URL instead of a 404.
     const lower = pathname.toLowerCase();
     if (
