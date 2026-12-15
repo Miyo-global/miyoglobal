@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { legalSection } from "@/cms/sections";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
 const def: PageDef = {
   path: "/disclosure",
@@ -11,7 +13,10 @@ const def: PageDef = {
   og: { title: "Disclosure", eyebrow: "Legal" },
 };
 
-export const metadata = defineMeta(def);
+export async function generateMetadata() {
+  const c = (await getContent(legalSection)).disclosure;
+  return defineMeta({ ...def, title: c.metaTitle, description: c.metaDescription });
+}
 
 const sections: LegalSection[] = [
   { id: "we-sell-the-services-we-write-about", heading: "1. We sell the services we write about", body: <p>MIYO Global provides staffing and digital delivery services. Blog articles may mention those services and link to our own service pages.</p> },
@@ -27,16 +32,17 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function DisclosurePage() {
+export default async function DisclosurePage() {
+  const c = (await getContent(legalSection)).disclosure;
   return (
     <>
-      <JsonLd data={pageGraph(def)} />
+      <JsonLd data={pageGraph({ ...def, title: c.metaTitle, description: c.metaDescription })} />
       <LegalPage
         crumb="Disclosure"
         path={def.path}
-        title="Our Disclosure"
-        lead="How commercial relationships affect what we publish."
-        updated="November 2026"
+        title={c.title}
+        lead={c.lead}
+        updated={c.updated}
         sections={sections}
         ctaTitle={null}
       />

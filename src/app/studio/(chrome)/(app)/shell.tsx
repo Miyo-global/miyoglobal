@@ -9,6 +9,7 @@ import { Icon, type IconName } from "../icons";
 
 const NAV: { href: string; label: string; icon: IconName; admin?: boolean }[] = [
   { href: "/", label: "Dashboard", icon: "dashboard" },
+  { href: "/content", label: "Site content", icon: "pages" },
   { href: "/posts", label: "Posts", icon: "posts" },
   { href: "/media", label: "Media", icon: "media" },
   { href: "/taxonomy", label: "Categories & Tags", icon: "tags" },

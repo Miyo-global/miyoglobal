@@ -5,10 +5,11 @@ import { CtaBand } from "@/components/marketing/CtaBand";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { BTN_PRIMARY, CONTAINER, EYEBROW } from "@/components/marketing/styles";
 import { SitePhoto } from "@/components/marketing/SitePhoto";
-import { PHOTOS } from "@/content/photos";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { CAPABILITIES, EMPLOYER_FAQ, MODELS, PRIME_LEARNING_STAFFING_URL } from "@/content/site";
-import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
+import { photo } from "@/cms/photo";
+import { companySection, photosSection, staffingSection } from "@/cms/sections";
+import { cmsMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
 const def: PageDef = {
   path: "/staffing-solutions",
@@ -18,12 +19,9 @@ const def: PageDef = {
   og: { title: "Build teams with precision and full ownership", eyebrow: "Staffing Solutions" },
 };
 
-export const metadata = defineMeta(def);
-
-const FEATURED: { id: (typeof CAPABILITIES)[number]["id"]; eyebrow: string; title: string }[] = [
-  { id: "gcc", eyebrow: "Plan · Stand up · Scale", title: "Stand up your capability centre in India" },
-  { id: "technology", eyebrow: "Rigorously screened", title: "Engineering talent that clears your bar" },
-];
+export async function generateMetadata() {
+  return cmsMeta(def, (await getContent(staffingSection)).seo);
+}
 
 const MORE_ICONS: Record<string, IconName> = {
   "executive-search": "person_search",
@@ -32,19 +30,21 @@ const MORE_ICONS: Record<string, IconName> = {
   surge: "speed",
 };
 
-const byId = (id: string) => CAPABILITIES.find((c) => c.id === id)!;
-const more = CAPABILITIES.filter((c) => c.id in MORE_ICONS);
-
-export default function StaffingSolutionsPage() {
+export default async function StaffingSolutionsPage() {
+  const [c, company, photos] = await Promise.all([getContent(staffingSection), getContent(companySection), getContent(photosSection)]);
+  const hero = photo("staffing", photos.staffing);
+  // Fixed lists: the ids (page anchors, icons) are kept from the defaults; only the words are edited.
+  const featured = c.featured;
+  const more = c.more.items;
   return (
     <>
       <JsonLd
-        data={pageGraph(def, [
-          ...CAPABILITIES.map((c) => {
+        data={pageGraph({ ...def, title: c.seo.title, description: c.seo.description }, [
+          ...[...featured, ...more].map((c) => {
             const node = serviceNode(def.path, c.name, c.line);
             return { ...node, "@id": node["@id"].replace(/#service$/, `#${c.id}`) };
           }),
-          faqNode(def.path, EMPLOYER_FAQ),
+          faqNode(def.path, c.faq),
         ])}
       />
 
@@ -53,22 +53,20 @@ export default function StaffingSolutionsPage() {
         <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-12 items-center`}>
           <div className="lg:col-span-7 flex flex-col gap-5">
             <Breadcrumb current="Staffing Solutions" />
-            <span className={EYEBROW}>Staffing Solutions</span>
+            <span className={EYEBROW}>{c.hero.eyebrow}</span>
             <h1 id="staffing-title" className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
-              Build teams with precision and full ownership
+              {c.hero.title}
             </h1>
-            <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
-              From a single hard-to-fill role to a complete capability centre, we source, vet, and deploy teams that plug into your operations and own outcomes.
-            </p>
+            <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">{c.hero.lead}</p>
             <div className="pt-2">
               <Link href="/contact" data-event="cta_lets_talk" className={BTN_PRIMARY}>
-                Discuss your hiring plan
+                {c.hero.cta}
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <SitePhoto src={PHOTOS.staffing.src} alt={PHOTOS.staffing.alt} ratio="4/3" priority />
+            <SitePhoto src={hero.src} alt={hero.alt} ratio="4/3" priority />
           </div>
         </div>
       </section>
@@ -76,8 +74,8 @@ export default function StaffingSolutionsPage() {
       {/* GCC and IT staffing */}
       <section className="bg-surface-container-low py-section border-b border-outline-variant" aria-label="Core staffing capabilities">
         <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch`}>
-          {FEATURED.map((f) => {
-            const c = byId(f.id);
+          {featured.map((c) => {
+            const f = c;
             return (
               <article key={c.id} id={c.id} className="h-full p-8 rounded-lg bg-surface border border-outline-variant flex flex-col gap-5" aria-labelledby={`${c.id}-title`}>
                 <span className={EYEBROW}>{f.eyebrow}</span>
@@ -104,16 +102,16 @@ export default function StaffingSolutionsPage() {
       <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="staffing-more">
         <div className={CONTAINER}>
           <div className="max-w-2xl mb-12 flex flex-col gap-2">
-            <span className={EYEBROW}>More specialisms</span>
+            <span className={EYEBROW}>{c.more.eyebrow}</span>
             <h2 id="staffing-more" className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
-              The full staffing engine
+              {c.more.title}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch mb-10">
             {more.map((c) => (
               <div key={c.id} id={c.id} className="h-full p-6 rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-3">
-                <Icon name={MORE_ICONS[c.id]} className="size-7 text-primary" />
+                <Icon name={MORE_ICONS[c.id] ?? "groups"} className="size-7 text-primary" />
                 <h3 className="font-headline text-title-lg text-on-surface">{c.name}</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">{c.line}</p>
               </div>
@@ -124,18 +122,18 @@ export default function StaffingSolutionsPage() {
             <div className="p-6 rounded-lg bg-surface border border-outline-variant flex items-start gap-4">
               <Icon name="shield" className="size-7 shrink-0 text-primary" />
               <div>
-                <h3 className="font-headline text-title-md text-on-surface mb-1">Full compliance shield</h3>
-                <p className="font-body text-body-sm text-on-surface-variant">100% compliant with Indian labour law: Contract Labour (R&amp;A) Act, EPF / ESI, and Shop &amp; Establishment.</p>
+                <h3 className="font-headline text-title-md text-on-surface mb-1">{c.more.complianceTitle}</h3>
+                <p className="font-body text-body-sm text-on-surface-variant">{c.more.complianceText}</p>
               </div>
             </div>
             <div className="p-6 rounded-lg bg-surface border border-outline-variant flex items-start gap-4">
               <Icon name="hub" className="size-7 shrink-0 text-primary" />
               <div>
-                <h3 className="font-headline text-title-md text-on-surface mb-1">Staff augmentation, group-wide</h3>
+                <h3 className="font-headline text-title-md text-on-surface mb-1">{c.more.groupTitle}</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">
-                  Our India staff augmentation practice also operates under Prime Learning.{" "}
-                  <a href={PRIME_LEARNING_STAFFING_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-on-surface underline font-medium">
-                    See Prime Learning Staff Augmentation
+                  {c.more.groupText}{" "}
+                  <a href={company.primeLearningStaffingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-on-surface underline font-medium">
+                    {c.more.groupLink}
                     <Icon name="open_in_new" className="size-4" />
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
@@ -150,14 +148,14 @@ export default function StaffingSolutionsPage() {
       <section id="models" className="bg-surface-container-low py-section border-b border-outline-variant" aria-labelledby="staffing-models">
         <div className={CONTAINER}>
           <div className="max-w-2xl mb-12 flex flex-col gap-2">
-            <span className={EYEBROW}>Engagement models</span>
+            <span className={EYEBROW}>{c.models.eyebrow}</span>
             <h2 id="staffing-models" className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
-              Models that fit how you operate
+              {c.models.title}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-            {MODELS.map((m) => (
+            {c.models.items.map((m) => (
               <div key={m.name} className="h-full p-6 rounded-lg bg-surface border border-outline-variant flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
                   <h3 className="font-headline text-title-lg text-on-surface">{m.name}</h3>
@@ -179,7 +177,7 @@ export default function StaffingSolutionsPage() {
         </div>
       </section>
 
-      <FaqSection items={EMPLOYER_FAQ} title="Hiring with MIYO, answered" id="staffing-faq" tone="surface" />
+      <FaqSection items={c.faq} title={c.faqTitle} id="staffing-faq" tone="surface" />
 
       <CtaBand />
     </>

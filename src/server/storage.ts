@@ -1,5 +1,8 @@
 import "server-only";
 import { AwsClient } from "aws4fetch";
+import { eq } from "drizzle-orm";
+import { db } from "./db";
+import { mediaObjects } from "./db/schema";
 
 export const MEDIA_NAME = /^[a-f0-9-]{36}(-og|-avif)?\.(webp|avif)$/;
 
@@ -23,6 +26,12 @@ export function describeError(e: unknown) {
 
 // One client per server instance. R2 = S3 API, region "auto", path-style URL (<account>.r2.cloudflarestorage.com/<bucket>/<key>).
 let client: { client: AwsClient; objectUrl: (name: string) => string } | undefined;
+
+/** R2 keys present. Without them (staging), image bytes are kept in Postgres (media_objects) and served by /media/<name>. */
+export function r2Configured(): boolean {
+  const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BUCKET } = process.env;
+  return Boolean(R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_PUBLIC_BUCKET);
+}
 
 function r2() {
   if (client) return client;
@@ -56,6 +65,10 @@ async function put(name: string, body: Buffer, contentType: string) {
 }
 
 export async function store(name: string, body: Buffer, contentType: string): Promise<string> {
+  if (!r2Configured()) {
+    await db.insert(mediaObjects).values({ name, contentType, data: body }).onConflictDoUpdate({ target: mediaObjects.name, set: { contentType, data: body } });
+    return `/media/${name}`;
+  }
   for (let attempt = 1; ; attempt++) {
     try {
       await put(name, body, contentType);
@@ -72,14 +85,21 @@ export async function store(name: string, body: Buffer, contentType: string): Pr
 
 export async function readObject(name: string): Promise<Response | null> {
   if (!MEDIA_NAME.test(name)) return null;
-  const { client, objectUrl } = r2();
-  const res = await client.fetch(objectUrl(name));
-  return res.ok ? res : null;
+  if (r2Configured()) {
+    const { client, objectUrl } = r2();
+    const res = await client.fetch(objectUrl(name));
+    if (res.ok) return res;
+  }
+  // Images uploaded where R2 is off (staging), or carried over by a content promotion.
+  const [row] = await db.select().from(mediaObjects).where(eq(mediaObjects.name, name));
+  return row ? new Response(new Uint8Array(row.data), { headers: { "Content-Type": row.contentType } }) : null;
 }
 
 export async function removeObject(url: string): Promise<void> {
   const name = url.split("/").pop() ?? "";
   if (!MEDIA_NAME.test(name)) return;
+  await db.delete(mediaObjects).where(eq(mediaObjects.name, name));
+  if (!r2Configured()) return;
   const { client, objectUrl } = r2();
   const res = await client.fetch(objectUrl(name), { method: "DELETE" });
   if (!res.ok && res.status !== 404) throw new Error(`R2 delete failed with status ${res.status}`);

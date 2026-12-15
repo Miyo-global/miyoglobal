@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { CookieBar } from "@/components/cookie-bar";
 import { GoogleTag } from "@/components/google-tag";
 import { portalEnabled } from "@/server/candidates";
+import { PreviewBar } from "./PreviewBar";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { TrackClicks } from "./TrackClicks";
@@ -16,6 +17,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
+      <PreviewBar />
       <SiteHeader portal={portalEnabled()} />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

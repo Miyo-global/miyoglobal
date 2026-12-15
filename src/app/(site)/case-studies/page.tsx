@@ -3,8 +3,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumb } from "@/components/marketing/Breadcrumb";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { CONTAINER, EYEBROW } from "@/components/marketing/styles";
-import { CASES, type CaseStudy } from "@/content/site";
-import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { caseStudiesPageSection, casesSection } from "@/cms/sections";
+import { cmsMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 import { SITE_URL } from "@/lib/seo";
 
 const def: PageDef = {
@@ -16,25 +17,20 @@ const def: PageDef = {
   type: "CollectionPage",
 };
 
-export const metadata = defineMeta(def);
+export async function generateMetadata() {
+  return cmsMeta(def, (await getContent(caseStudiesPageSection)).seo);
+}
 
-/** One paragraph per dossier, joined from the published challenge, approach and outcome sentences. */
-const BODY: Record<CaseStudy["id"], string> = {
-  healthcare:
-    "Vetted and deployed licensed US physicians to review AI-generated health answers for safety and accuracy at a global AI services firm. A 10-day pilot extended to three months on performance.",
-  radiology: "Board-certified radiologists producing comprehensive CT and MRI reports in English, with full findings and impressions, delivered on the OneForma platform.",
-  "ai-data": "Sourced, trained, and managed 100+ native-speaker contributors labeling multilingual text in images, held to a strict accuracy bar with daily checks.",
-};
-
-export default function CaseStudiesPage() {
+export default async function CaseStudiesPage() {
+  const [page, { cases, note }] = await Promise.all([getContent(caseStudiesPageSection), getContent(casesSection)]);
   return (
     <>
       <JsonLd
-        data={pageGraph(def, [
+        data={pageGraph({ ...def, title: page.seo.title, description: page.seo.description }, [
           {
             "@type": "ItemList",
             "@id": `${SITE_URL}${def.path}#dossiers`,
-            itemListElement: CASES.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: `${SITE_URL}${def.path}#${c.id}` })),
+            itemListElement: cases.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: `${SITE_URL}${def.path}#${c.id}` })),
           },
         ])}
       />
@@ -44,13 +40,11 @@ export default function CaseStudiesPage() {
         <div className={CONTAINER}>
           <div className="max-w-3xl flex flex-col gap-4">
             <Breadcrumb current="Case studies" />
-            <span className={EYEBROW}>Proof</span>
+            <span className={EYEBROW}>{page.hero.eyebrow}</span>
             <h1 id="cases-title" className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
-              Delivered, not promised
+              {page.hero.title}
             </h1>
-            <p className="font-body text-body-lg text-on-surface-variant text-pretty">
-              Specialist teams stood up fast, held to measurable quality. A sample of engagements delivered by our practice teams.
-            </p>
+            <p className="font-body text-body-lg text-on-surface-variant text-pretty">{page.hero.lead}</p>
           </div>
         </div>
       </section>
@@ -58,7 +52,7 @@ export default function CaseStudiesPage() {
       {/* Case studies */}
       <section className="bg-surface-container-low py-section border-b border-outline-variant" aria-label="Case studies">
         <div className={`${CONTAINER} flex flex-col gap-8`}>
-          {CASES.map((c) => (
+          {cases.map((c) => (
             <article
               key={c.id}
               id={c.id}
@@ -70,7 +64,7 @@ export default function CaseStudiesPage() {
                 <h2 id={`${c.id}-title`} className="font-headline text-headline-sm text-on-surface text-balance">
                   {c.title}
                 </h2>
-                <p className="font-body text-body-md text-on-surface-variant">{BODY[c.id]}</p>
+                <p className="font-body text-body-md text-on-surface-variant">{c.body}</p>
               </div>
               <dl className="lg:col-span-5 grid grid-cols-3 gap-4 p-6 rounded-lg bg-surface-container-low border border-outline-variant">
                 {c.metrics.map((m) => (
@@ -84,11 +78,16 @@ export default function CaseStudiesPage() {
           ))}
 
           <p className="font-body text-body-md text-on-surface-variant">
-            Delivered by our practice teams, led by the domain consultants on the{" "}
-            <Link href="/about" className="text-on-surface underline font-medium">
-              About page
-            </Link>
-            .
+            {note.replace(/\s*on the About page\.?$/, "")}
+            {/on the About page\.?$/.test(note) && (
+              <>
+                {" "}on the{" "}
+                <Link href="/about" className="text-on-surface underline font-medium">
+                  About page
+                </Link>
+                .
+              </>
+            )}
           </p>
         </div>
       </section>

@@ -302,3 +302,19 @@
   .studio .editor-bar .row.nowrap{flex-wrap:wrap}
   .studio .cards{grid-template-columns:1fr}
 }
+
+/* Site content (CMS) editor */
+.studio .block{display:block}
+.studio .label{display:block;font-weight:600;font-size:.9rem;margin-bottom:var(--s1)}
+.studio .cms-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);position:sticky;top:var(--s2);z-index:5}
+.studio .cms-fields{display:flex;flex-direction:column}
+.studio .cms-group{border:1px solid var(--border);border-radius:var(--r);padding:var(--s4);margin:0 0 var(--s4)}
+.studio .cms-group legend{padding:0 var(--s2)}
+.studio .cms-items{list-style:none;margin:0 0 var(--s3);padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.studio .cms-items details{border:1px solid var(--border);border-radius:var(--r);background:var(--card)}
+.studio .cms-items summary{cursor:pointer;padding:var(--s3) var(--s4);font-weight:600;display:flex;gap:var(--s2)}
+.studio .cms-items summary.bad{color:var(--danger)}
+.studio .cms-item-body{padding:0 var(--s4) var(--s4)}
+.studio .cms-image figure{margin:0 0 var(--s2)}
+.studio .cms-image img{border-radius:8px;border:1px solid var(--border);height:auto;max-width:240px}
+.studio .error.banner ul{margin:var(--s2) 0 0;padding-left:var(--s5)}

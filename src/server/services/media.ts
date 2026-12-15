@@ -4,7 +4,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import sharp from "sharp";
 import { detectImage, isHeic, MAX_UPLOAD_BYTES, MIN_UPLOAD_WIDTH, validateAlt } from "@/lib/image-type";
 import { db } from "../db";
-import { media, posts } from "../db/schema";
+import { cmsEntries, media, posts } from "../db/schema";
 import { describeError, removeObject, StorageError, store } from "../storage";
 
 export class UploadError extends Error {}
@@ -93,6 +93,12 @@ export async function deleteMedia(id: number) {
     .where(sql`${posts.coverMediaId} = ${id} or ${posts.content}::text like ${`%${row.url}%`}`)
     .limit(1);
   if (used) throw new UploadError("This image is used by a post");
+  const [inContent] = await db
+    .select({ key: cmsEntries.key })
+    .from(cmsEntries)
+    .where(sql`coalesce(${cmsEntries.published}::text, '') || coalesce(${cmsEntries.draft}::text, '') like ${`%${row.url}%`}`)
+    .limit(1);
+  if (inContent) throw new UploadError("This image is used in Site content");
   await Promise.all([row.url, row.avifUrl, row.ogUrl].filter((u): u is string => !!u).map(removeObject));
   await db.delete(media).where(eq(media.id, id));
 }

@@ -7,6 +7,9 @@ export const capabilities = {
   deletePosts: ["admin"],
   customJsonLd: ["admin"],
   manageUsers: ["admin"],
+  editContent: ["admin", "editor"],
+  publishContent: ["admin", "editor"],
+  promoteContent: ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof capabilities;

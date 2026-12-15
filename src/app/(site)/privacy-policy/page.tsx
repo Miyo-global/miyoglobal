@@ -1,6 +1,8 @@
 import { JsonLd } from "@/components/JsonLd";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { legalSection } from "@/cms/sections";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
 const def: PageDef = {
   path: "/privacy-policy",
@@ -11,7 +13,10 @@ const def: PageDef = {
   og: { title: "Privacy & Cookie Policy", eyebrow: "Legal" },
 };
 
-export const metadata = defineMeta(def);
+export async function generateMetadata() {
+  const c = (await getContent(legalSection)).privacy;
+  return defineMeta({ ...def, title: c.metaTitle, description: c.metaDescription });
+}
 
 const mail = (
   <a href="mailto:staffing@miyoglobal.com">staffing@miyoglobal.com</a>
@@ -181,17 +186,19 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const c = (await getContent(legalSection)).privacy;
   return (
     <>
-      <JsonLd data={pageGraph(def)} />
+      <JsonLd data={pageGraph({ ...def, title: c.metaTitle, description: c.metaDescription })} />
       <LegalPage
         crumb="Privacy & Cookies"
         path={def.path}
-        title={<>Privacy &amp; Cookie Policy</>}
-        lead="How MIYO Global collects, uses, and protects information on this website."
-        updated="December 2026"
+        title={c.title}
+        lead={c.lead}
+        updated={c.updated}
         sections={sections}
+        ctaTitle={c.ctaTitle}
       />
     </>
   );

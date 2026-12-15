@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { legalSection } from "@/cms/sections";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
 const def: PageDef = {
   path: "/editorial-policy",
@@ -11,7 +13,10 @@ const def: PageDef = {
   og: { title: "Editorial Policy", eyebrow: "Legal" },
 };
 
-export const metadata = defineMeta(def);
+export async function generateMetadata() {
+  const c = (await getContent(legalSection)).editorial;
+  return defineMeta({ ...def, title: c.metaTitle, description: c.metaDescription });
+}
 
 const sections: LegalSection[] = [
   {
@@ -71,17 +76,19 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function EditorialPolicyPage() {
+export default async function EditorialPolicyPage() {
+  const c = (await getContent(legalSection)).editorial;
   return (
     <>
-      <JsonLd data={pageGraph(def)} />
+      <JsonLd data={pageGraph({ ...def, title: c.metaTitle, description: c.metaDescription })} />
       <LegalPage
         crumb="Editorial Policy"
         path={def.path}
-        title="Editorial Policy"
-        lead="How the MIYO Global blog is researched, written, reviewed and corrected."
-        updated="November 2026"
+        title={c.title}
+        lead={c.lead}
+        updated={c.updated}
         sections={sections}
+        ctaTitle={c.ctaTitle}
       />
     </>
   );

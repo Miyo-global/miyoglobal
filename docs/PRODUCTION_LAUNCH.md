@@ -18,6 +18,8 @@ Do not run any of this from staging. Production is `main` on the Vercel project 
 
 ## Content and data
 
+- [ ] Apply `drizzle/0003_cms.sql` (Site content tables) to the production database, with 0001 and 0002.
+- [ ] Set the same `CMS_REVALIDATE_SECRET` on both Vercel projects, then switch on promotion on staging (docs/CMS.md) and promote the staging Site content.
 - [ ] Remove any remaining Sample content that real content has replaced.
 
 ## After deploy

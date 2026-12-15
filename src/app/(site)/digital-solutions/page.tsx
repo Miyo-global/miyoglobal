@@ -5,10 +5,11 @@ import { CtaBand } from "@/components/marketing/CtaBand";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { BTN_PRIMARY, CONTAINER, EYEBROW, TEXT_LINK } from "@/components/marketing/styles";
 import { SitePhoto } from "@/components/marketing/SitePhoto";
-import { PHOTOS } from "@/content/photos";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { DIGITAL_LINES, PRIME_LEARNING_URL, TRAINING, type Faq } from "@/content/site";
-import { defineMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
+import { photo } from "@/cms/photo";
+import { companySection, digitalSection, photosSection } from "@/cms/sections";
+import { cmsMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
 const def: PageDef = {
   path: "/digital-solutions",
@@ -18,35 +19,25 @@ const def: PageDef = {
   og: { title: "Managed digital delivery", eyebrow: "Digital solutions" },
 };
 
-export const metadata = defineMeta(def);
+export async function generateMetadata() {
+  return cmsMeta(def, (await getContent(digitalSection)).seo);
+}
 
-const DIGITAL_FAQ: Faq[] = [
-  { q: "What do you deliver as a managed service?", a: "AI data services, localization and multilingual work, healthcare AI review, and trust and safety operations, with human review and QA built in." },
-  { q: "How many languages do you cover?", a: "Our localization pipelines run across 120+ languages: translation, review, LQA, terminology, and subtitling, with human review at every step." },
-  {
-    q: "Who reviews health-related AI output?",
-    a: "Licensed clinicians review AI health output for safety and accuracy. In one engagement, licensed US physicians reviewed AI-generated health answers, and a 10-day pilot extended to three months on performance.",
-  },
-  { q: "Can the work run inside our platform?", a: "Yes. Native speakers and trained annotators collect, label, and validate data inside your platform, and people work inside your tools and process, under your brand." },
-];
-
-const LINE_UI: Record<(typeof DIGITAL_LINES)[number]["id"], { eyebrow: string; icon: IconName }> = {
-  "ai-data": { eyebrow: "Model-ready data", icon: "dataset" },
-  localization: { eyebrow: "120+ languages", icon: "translate" },
-  "healthcare-ai": { eyebrow: "Clinician-led", icon: "health_and_safety" },
-};
+const LINE_ICON: Record<string, IconName> = { "ai-data": "dataset", localization: "translate", "healthcare-ai": "health_and_safety" };
 
 
-export default function DigitalSolutionsPage() {
+export default async function DigitalSolutionsPage() {
+  const [c, company, photos] = await Promise.all([getContent(digitalSection), getContent(companySection), getContent(photosSection)]);
+  const hero = photo("digital", photos.digital);
   return (
     <>
       <JsonLd
-        data={pageGraph(def, [
-          ...DIGITAL_LINES.map((l) => {
+        data={pageGraph({ ...def, title: c.seo.title, description: c.seo.description }, [
+          ...c.lines.map((l) => {
             const node = serviceNode(def.path, l.name, l.line);
             return { ...node, "@id": node["@id"].replace(/#service$/, `#${l.id}`) };
           }),
-          faqNode(def.path, DIGITAL_FAQ),
+          faqNode(def.path, c.faq),
         ])}
       />
 
@@ -55,22 +46,20 @@ export default function DigitalSolutionsPage() {
         <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-12 items-center`}>
           <div className="lg:col-span-7 flex flex-col gap-5">
             <Breadcrumb current="Digital Solutions" />
-            <span className={EYEBROW}>Digital Solutions</span>
+            <span className={EYEBROW}>{c.hero.eyebrow}</span>
             <h1 id="digital-title" className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
-              Managed delivery for your digital operations
+              {c.hero.title}
             </h1>
-            <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
-              Beyond seats, we deliver the work: AI data operations, multilingual localization, trust &amp; safety, and enterprise training, run as managed services with measurable quality.
-            </p>
+            <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">{c.hero.lead}</p>
             <div className="pt-2">
               <Link href="/contact" data-event="cta_lets_talk" className={BTN_PRIMARY}>
-                Scope a managed program
+                {c.hero.cta}
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <SitePhoto src={PHOTOS.digital.src} alt={PHOTOS.digital.alt} ratio="4/3" priority />
+            <SitePhoto src={hero.src} alt={hero.alt} ratio="4/3" priority />
           </div>
         </div>
       </section>
@@ -78,11 +67,11 @@ export default function DigitalSolutionsPage() {
       {/* Service pillars */}
       <section id="lines" className="bg-surface-container-low py-section border-b border-outline-variant" aria-label="Service lines">
         <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch`}>
-          {DIGITAL_LINES.map((l) => (
+          {c.lines.map((l) => (
             <article key={l.id} id={l.id} className="h-full p-8 rounded-lg bg-surface border border-outline-variant flex flex-col gap-5" aria-labelledby={`${l.id}-title`}>
               <div className="flex items-center justify-between gap-4">
-                <span className={EYEBROW}>{LINE_UI[l.id].eyebrow}</span>
-                <Icon name={LINE_UI[l.id].icon} className="size-7 text-primary" />
+                <span className={EYEBROW}>{l.eyebrow}</span>
+                <Icon name={LINE_ICON[l.id] ?? "dataset"} className="size-7 text-primary" />
               </div>
               <h2 id={`${l.id}-title`} className="font-headline text-headline-sm text-on-surface">
                 {l.name}
@@ -103,18 +92,18 @@ export default function DigitalSolutionsPage() {
           <article id="training" className="h-full p-8 rounded-lg bg-surface border border-outline-variant flex flex-col justify-between gap-5" aria-labelledby="training-title">
             <div className="flex flex-col gap-5">
               <div className="flex items-center justify-between gap-4">
-                <span className={EYEBROW}>{TRAINING.name}</span>
+                <span className={EYEBROW}>{c.training.eyebrow}</span>
                 <Icon name="school" className="size-7 text-primary" />
               </div>
               <h2 id="training-title" className="font-headline text-headline-sm text-on-surface">
-                Corporate Training
+                {c.training.name}
               </h2>
-              <p className="font-headline text-title-lg text-on-surface">{TRAINING.title}</p>
-              <p className="font-body text-body-md text-on-surface-variant">{TRAINING.line}</p>
+              <p className="font-headline text-title-lg text-on-surface">{c.training.title}</p>
+              <p className="font-body text-body-md text-on-surface-variant">{c.training.line}</p>
             </div>
             <div className="pt-4 border-t border-outline-variant">
-              <a href={PRIME_LEARNING_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
-                Visit Prime Learning
+              <a href={company.primeLearningUrl} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                {c.training.link}
                 <Icon name="open_in_new" className="size-5" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
@@ -123,7 +112,7 @@ export default function DigitalSolutionsPage() {
         </div>
       </section>
 
-      <FaqSection items={DIGITAL_FAQ} title="Managed delivery, answered" id="digital-faq" tone="surface" />
+      <FaqSection items={c.faq} title={c.faqTitle} id="digital-faq" tone="surface" />
 
       <CtaBand />
     </>
