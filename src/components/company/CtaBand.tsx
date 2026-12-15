@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { CTA_LINE } from "@/content/site";
+import { companySection } from "@/cms/sections";
+import { getContent } from "@/server/cms";
 
 /** Navy CTA band used at the foot of company pages. */
-export function CtaBand({
-  title = "Ready to build your team?",
-  text = CTA_LINE,
+export async function CtaBand({
+  title: titleProp,
+  text: textProp,
   href = "/contact",
-  label = "Let's Talk",
+  label: labelProp,
   secondary,
 }: {
   title?: string;
@@ -15,6 +16,10 @@ export function CtaBand({
   label?: string;
   secondary?: { href: string; label: string };
 }) {
+  const c = await getContent(companySection);
+  const title = titleProp ?? c.ctaTitle;
+  const text = textProp ?? c.ctaLine;
+  const label = labelProp ?? c.ctaButton;
   const external = href.startsWith("mailto:");
   const cls = "inline-flex items-center justify-center px-6 py-3.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change";
   return (

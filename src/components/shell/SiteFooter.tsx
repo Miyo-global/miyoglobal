@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { ENTITIES, RECRUITMENT_NOTICE } from "@/content/site";
+import { companySection } from "@/cms/sections";
+import { getContent } from "@/server/cms";
 import { FOOTER_COMPANY, FOOTER_LEGAL } from "./nav";
 
 const ext = "hover:text-on-primary";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const c = await getContent(companySection);
   return (
     <footer className="bg-primary text-on-primary">
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-16">
@@ -12,7 +14,7 @@ export function SiteFooter() {
           <div className="md:col-span-4 flex flex-col gap-4">
             <span className="font-headline text-title-lg text-on-primary">MIYO GLOBAL</span>
             <p className="font-body text-body-sm text-primary-container max-w-sm">
-              Enterprise staffing and digital delivery from India and the UAE. GCC build-outs, technology talent, and managed digital services, under your brand.
+              {c.footerBlurb}
             </p>
           </div>
           <nav className="md:col-span-3 flex flex-col gap-3" aria-labelledby="ft-company">
@@ -42,9 +44,9 @@ export function SiteFooter() {
           <div className="md:col-span-3 flex flex-col gap-3">
             <h2 className="font-label text-label-sm uppercase text-accent">Get in touch</h2>
             <ul className="flex flex-col gap-2 font-body text-body-sm text-primary-container">
-              <li><a href="mailto:staffing@miyoglobal.com" className={ext}>staffing@miyoglobal.com</a></li>
-              <li><a href="https://primelearning.ae/" target="_blank" rel="noopener noreferrer" className={ext}>Prime Learning</a></li>
-              <li><a href="https://primelearning.ae/staffing" target="_blank" rel="noopener noreferrer" className={ext}>PL Staff Augmentation</a></li>
+              <li><a href={`mailto:${c.contactEmail}`} className={ext}>{c.contactEmail}</a></li>
+              <li><a href={c.primeLearningUrl} target="_blank" rel="noopener noreferrer" className={ext}>Prime Learning</a></li>
+              <li><a href={c.primeLearningStaffingUrl} target="_blank" rel="noopener noreferrer" className={ext}>PL Staff Augmentation</a></li>
               <li><a href="https://www.linkedin.com/company/prime-learning-ae" target="_blank" rel="noopener noreferrer" className={ext}>LinkedIn</a></li>
               <li className="pt-2">Hyderabad, India</li>
               <li>Ras Al Khaimah, UAE</li>
@@ -52,10 +54,10 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="pt-8 flex flex-col gap-4 font-body text-body-sm text-primary-container">
-          <p>Recruitment notice: {RECRUITMENT_NOTICE}</p>
+          <p>Recruitment notice: {c.recruitmentNotice}</p>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>© {new Date().getFullYear()} MIYO Global. All rights reserved.</span>
-            <span>{ENTITIES}</span>
+            <span>{c.entities}</span>
           </div>
         </div>
       </div>

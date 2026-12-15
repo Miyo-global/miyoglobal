@@ -250,3 +250,38 @@ export const candidateReferrals = pgTable(
   },
   (t) => [index("candidate_referrals_referrer_idx").on(t.referrerId)],
 );
+
+/* Site CMS (Studio > Site content). One row per section in src/cms/sections.ts; values are merged over the code defaults. */
+export const cmsEntries = pgTable("cms_entries", {
+  key: text("key").primaryKey(),
+  /** Unpublished edits. null = nothing pending. */
+  draft: jsonb("draft").$type<Record<string, unknown>>(),
+  /** What the public site shows. null = code defaults. */
+  published: jsonb("published").$type<Record<string, unknown>>(),
+  publishedAt: timestamp("published_at"),
+  publishedBy: text("published_by"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  updatedBy: text("updated_by"),
+});
+
+export const cmsRevisions = pgTable(
+  "cms_revisions",
+  {
+    id: serial("id").primaryKey(),
+    key: text("key").notNull(),
+    /** publish | reset | promote */
+    action: text("action").notNull(),
+    data: jsonb("data").$type<Record<string, unknown> | null>(),
+    userId: text("user_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("cms_revisions_key_idx").on(t.key, t.createdAt)],
+);
+
+/** Image bytes for /media/<name> when R2 is not configured (staging). Same names as the R2 objects. */
+export const mediaObjects = pgTable("media_objects", {
+  name: text("name").primaryKey(),
+  contentType: text("content_type").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

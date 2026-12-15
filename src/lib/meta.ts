@@ -71,3 +71,8 @@ export function pageGraph(p: PageDef, extra: Record<string, unknown>[] = []) {
     ],
   };
 }
+
+/** Page metadata with the Studio-edited search title and description (Site content > page > Search & sharing). */
+export function cmsMeta(p: PageDef, seo: { title: string; description: string }): Metadata {
+  return defineMeta({ ...p, title: seo.title, description: seo.description });
+}

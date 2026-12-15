@@ -1,18 +1,19 @@
 import type { ReactNode } from "react";
 import { Breadcrumb, Eyebrow } from "@/components/company/Breadcrumb";
 import { CtaBand } from "@/components/company/CtaBand";
-import { LEGAL_CTA } from "@/content/legal";
+import { companySection, legalSection } from "@/cms/sections";
+import { getContent } from "@/server/cms";
 
 export type LegalSection = { id: string; heading: string; body: ReactNode };
 
 /** Stitch legal template shared by the privacy, terms, disclosure and editorial-policy pages. */
-export function LegalPage({
+export async function LegalPage({
   crumb,
   title,
   lead,
   updated,
   sections,
-  ctaTitle = LEGAL_CTA.title,
+  ctaTitle = "Questions about this policy?",
 }: {
   crumb: string;
   /** Kept for callers; the breadcrumb JSON-LD comes from pageGraph. */
@@ -25,6 +26,8 @@ export function LegalPage({
   /** null leaves the CTA band out (the newer Stitch disclosure design has none). */
   ctaTitle?: string | null;
 }) {
+  const [legal, company] = await Promise.all([getContent(legalSection), getContent(companySection)]);
+  const email = company.contactEmail;
   return (
     <>
       <section className="bg-surface py-section">
@@ -56,7 +59,9 @@ export function LegalPage({
           </div>
         </div>
       </section>
-      {ctaTitle !== null && <CtaBand title={ctaTitle} text={LEGAL_CTA.text} href={LEGAL_CTA.primary.href} label={LEGAL_CTA.primary.label} secondary={LEGAL_CTA.secondary} />}
+      {ctaTitle !== null && (
+        <CtaBand title={ctaTitle} text={legal.ctaText.replaceAll("{email}", email)} href={`mailto:${email}`} label={legal.ctaButton} secondary={{ href: "/contact", label: legal.ctaSecondary }} />
+      )}
     </>
   );
 }

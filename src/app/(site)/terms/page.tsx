@@ -1,6 +1,8 @@
 import { JsonLd } from "@/components/JsonLd";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { legalSection } from "@/cms/sections";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
 const def: PageDef = {
   path: "/terms",
@@ -10,7 +12,10 @@ const def: PageDef = {
   og: { title: "Terms of Use", eyebrow: "Legal" },
 };
 
-export const metadata = defineMeta(def);
+export async function generateMetadata() {
+  const c = (await getContent(legalSection)).terms;
+  return defineMeta({ ...def, title: c.metaTitle, description: c.metaDescription });
+}
 
 const sections: LegalSection[] = [
   { id: "using-this-site", heading: "1. Using this site", body: <p>This website gives general information about MIYO Global and its services. By using it you agree to these terms. If you do not agree, please do not use the site.</p> },
@@ -29,18 +34,19 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const c = (await getContent(legalSection)).terms;
   return (
     <>
-      <JsonLd data={pageGraph(def)} />
+      <JsonLd data={pageGraph({ ...def, title: c.metaTitle, description: c.metaDescription })} />
       <LegalPage
         crumb="Terms of Use"
         path={def.path}
-        title="Terms of Use"
-        lead="The terms that apply when you use this website."
-        updated="November 2026"
+        title={c.title}
+        lead={c.lead}
+        updated={c.updated}
         sections={sections}
-        ctaTitle="Questions about these terms?"
+        ctaTitle={c.ctaTitle}
       />
     </>
   );
