@@ -5,7 +5,8 @@ import { checkHealth } from "./health";
 import { planRedirect } from "./redirects";
 import { fromIstInput, toIstInput } from "./ist";
 import { normalizeHost } from "./hosts";
-import { BLOG_NAME, BLOG_TITLE, jsonLdScript, parseCustomJsonLd, titleFor } from "./seo";
+import { pageGraph, serviceNode } from "./meta";
+import { BLOG_NAME, BLOG_TITLE, jsonLdScript, ORG_ID, parseCustomJsonLd, SITE_URL, titleFor } from "./seo";
 import { isValidSlug, slugify } from "./slug";
 
 const p = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
@@ -183,6 +184,18 @@ describe("hosts and titles", () => {
     expect(titleFor("Short", "")).toBe("Short | MIYO Global");
     expect(titleFor("Own | Brand", "")).toBe("Own | Brand");
   });
+  it("drops the brand suffix before cutting, and cuts long titles at a word boundary", () => {
+    const long = "What Is a GCC? India's Global Capability Centres Explained for Enterprise Leaders";
+    const t = titleFor("", long);
+    expect(t.length).toBeLessThanOrEqual(60);
+    expect(t).not.toContain("...");
+    expect(t).not.toContain("MIYO Global");
+    expect(long.startsWith(t)).toBe(true);
+    expect(long.charAt(t.length)).toBe(" ");
+    expect(titleFor("", "What Is a GCC? A Guide for Enterprise Leaders")).toBe("What Is a GCC? A Guide for Enterprise Leaders | MIYO Global");
+    expect(titleFor("", "x".repeat(90))).toBe("x".repeat(60));
+    expect(titleFor("", "")).toBe("");
+  });
 });
 
 describe("json-ld", () => {
@@ -194,6 +207,17 @@ describe("json-ld", () => {
     expect(parseCustomJsonLd('{"@type":"Product"}').ok).toBe(false);
     expect(parseCustomJsonLd("5").ok).toBe(false);
     expect(parseCustomJsonLd('{"@type":"Organization"}').ok).toBe(true);
+  });
+  it("builds one graph whose @id references all resolve, on the configured site URL", () => {
+    const def = { path: "/employers/rpo", title: "t", description: "d", crumbs: [{ name: "Employers", href: "/employers" }, { name: "RPO", href: "/employers/rpo" }] };
+    const graph = JSON.parse(JSON.stringify(pageGraph(def, [serviceNode(def.path, "RPO", "d")])["@graph"]));
+    const ids = graph.map((n: { "@id"?: string }) => n["@id"]);
+    const refs = [...JSON.stringify(graph).matchAll(/\{"@id":"([^"]+)"\}/g)].map((m) => m[1]);
+    expect(refs.length).toBeGreaterThan(3);
+    for (const ref of refs) expect(ids).toContain(ref);
+    expect(ORG_ID.startsWith(SITE_URL)).toBe(true);
+    const crumbs = graph.find((n: { "@type": string }) => n["@type"] === "BreadcrumbList");
+    expect(crumbs.itemListElement).toHaveLength(3);
   });
 });
 

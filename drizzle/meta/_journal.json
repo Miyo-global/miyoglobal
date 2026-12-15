@@ -8,6 +8,27 @@
       "when": 1793719856770,
       "tag": "0000_dazzling_silver_surfer",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797132181865,
+      "tag": "0001_candidates",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797145465724,
+      "tag": "0002_candidate_profile_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797341823257,
+      "tag": "0003_cms",
+      "breakpoints": true
     }
   ]
 }

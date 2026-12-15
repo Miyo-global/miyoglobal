@@ -15,7 +15,7 @@ export type HealthInput = {
   coverWidth?: number;
 };
 
-export const SERVICE_PATHS = ["/staffing-solutions", "/digital-solutions", "/contact", "/referrals"];
+export const SERVICE_PATHS = ["/staffing-solutions", "/digital-solutions", "/contact", "/apply", "/referrals"];
 
 export function internalLinks(doc: Doc): string[] {
   return collect(doc, "text")

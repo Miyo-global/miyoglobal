@@ -132,6 +132,7 @@
 .studio .auth-card h1{font-size:1.45rem;margin-bottom:var(--s1)}
 .studio .auth-card > p{margin-bottom:var(--s5)}
 .studio .auth-card .btn{margin-top:var(--s2)}
+.studio .auth-or{text-align:center;margin:var(--s3) 0 var(--s1);font-size:.85rem}
 
 /* badges */
 .studio .pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:600;background:var(--tint);color:var(--muted);border:1px solid var(--border);text-transform:capitalize;vertical-align:middle;letter-spacing:.01em;white-space:nowrap}
@@ -302,6 +303,21 @@
   .studio .cards{grid-template-columns:1fr}
 }
 
+/* Site content (CMS) editor */
+.studio .block{display:block}
+.studio .label{display:block;font-weight:600;font-size:.9rem;margin-bottom:var(--s1)}
+.studio .cms-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);position:sticky;top:var(--s2);z-index:5}
+.studio .cms-fields{display:flex;flex-direction:column}
+.studio .cms-group{border:1px solid var(--border);border-radius:var(--r);padding:var(--s4);margin:0 0 var(--s4)}
+.studio .cms-group legend{padding:0 var(--s2)}
+.studio .cms-items{list-style:none;margin:0 0 var(--s3);padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.studio .cms-items details{border:1px solid var(--border);border-radius:var(--r);background:var(--card)}
+.studio .cms-items summary{cursor:pointer;padding:var(--s3) var(--s4);font-weight:600;display:flex;gap:var(--s2)}
+.studio .cms-items summary.bad{color:var(--danger)}
+.studio .cms-item-body{padding:0 var(--s4) var(--s4)}
+.studio .cms-image figure{margin:0 0 var(--s2)}
+.studio .cms-image img{border-radius:8px;border:1px solid var(--border);height:auto;max-width:240px}
+.studio .error.banner ul{margin:var(--s2) 0 0;padding-left:var(--s5)}
 /* Custom HTML / Script block in the post editor */
 .tiptap .html-block { margin: 16px 0; padding: 12px; border: 1px dashed currentColor; border-radius: 8px; }
 .tiptap .html-block-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; font-size: 13px; }

@@ -1,69 +1,120 @@
-import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { pageJsonLd, pageMetadata, type SitePage } from "@/lib/page-meta";
-import { jsonLdScript } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { Breadcrumb } from "@/components/marketing/Breadcrumb";
+import { CtaBand } from "@/components/marketing/CtaBand";
+import { FaqSection } from "@/components/marketing/FaqSection";
+import { BTN_PRIMARY, CONTAINER, EYEBROW, TEXT_LINK } from "@/components/marketing/styles";
+import { SitePhoto } from "@/components/marketing/SitePhoto";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { photo } from "@/cms/photo";
+import { companySection, digitalSection, photosSection } from "@/cms/sections";
+import { cmsMeta, faqNode, pageGraph, serviceNode, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
-const page: SitePage = {
+const def: PageDef = {
   path: "/digital-solutions",
-  title: "AI Data, Localization & Trust and Safety Services — MIYO Global",
-  description: "Managed digital delivery: AI data services, localization in 120+ languages, trust and safety operations, and enterprise training.",
-  image: "/images/og/digital.webp",
-  imageAlt: "Data and AI delivery team reviewing a managed digital solution",
-  crumb: "Digital Solutions",
+  title: "AI Data, Localization and Trust and Safety | MIYO Global",
+  description: "Managed digital delivery from India and the UAE: AI data services, localization in 120+ languages, healthcare AI review, trust and safety, and training.",
+  crumbs: [{ name: "Digital Solutions", href: "/digital-solutions" }],
+  og: { title: "Managed digital delivery", eyebrow: "Digital solutions" },
 };
 
-export const metadata: Metadata = pageMetadata(page);
+export async function generateMetadata() {
+  return cmsMeta(def, (await getContent(digitalSection)).seo);
+}
 
-export default function DigitalSolutionsPage() {
+const LINE_ICON: Record<string, IconName> = { "ai-data": "dataset", localization: "translate", "healthcare-ai": "health_and_safety" };
+
+
+export default async function DigitalSolutionsPage() {
+  const [c, company, photos] = await Promise.all([getContent(digitalSection), getContent(companySection), getContent(photosSection)]);
+  const hero = photo("digital", photos.digital);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(pageJsonLd(page)) }} />
-      <section className="phero"><span className="rbg"></span><span className="rbg two"></span>
-            <div className="wrap"><div className="crumb"><Link href="/">Home</Link> / Digital Solutions</div>
-            <span className="eyebrow" style={{ marginTop: "10px" }}># Digital Solutions</span>
-            <h1>Managed delivery for your <span className="g">digital operations</span></h1><p>Beyond seats, we deliver the work: AI data operations, multilingual localization, trust &amp; safety, and enterprise training, run as managed services with measurable quality.</p></div></section>
-      <section className="sec"><div className="wrap">
-        <div className="frow reveal">
-          <div className="fx gfx"><Image src="/images/ai-data.jpg" alt="AI data operations" fill sizes="(max-width: 980px) 100vw, 50vw" /><span className="ring a"></span><span className="ring b"></span>
-            <div className="glyph"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M9 9h6v6H9z" /></svg></div>
-            <span className="cap">Model-ready data</span></div>
-          <div><div className="tag">AI Data Services</div>
-            <h2>Data your models can learn from</h2>
-            <p>Native speakers and trained annotators collect, label, and validate multilingual training data inside your platform, held to strict accuracy with daily checks.</p>
-            <ul className="roles"><li>Data labeling &amp; annotation</li><li>Multilingual data collection</li><li>Prompt &amp; response evaluation</li><li>RLHF / preference rating</li><li>Red-teaming &amp; safety review</li><li>Data operations leads</li></ul></div>
+      <JsonLd
+        data={pageGraph({ ...def, title: c.seo.title, description: c.seo.description }, [
+          ...c.lines.map((l) => {
+            const node = serviceNode(def.path, l.name, l.line);
+            return { ...node, "@id": node["@id"].replace(/#service$/, `#${l.id}`) };
+          }),
+          faqNode(def.path, c.faq),
+        ])}
+      />
+
+      {/* Hero */}
+      <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="digital-title">
+        <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-12 items-center`}>
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            <Breadcrumb current="Digital Solutions" />
+            <span className={EYEBROW}>{c.hero.eyebrow}</span>
+            <h1 id="digital-title" className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+              {c.hero.title}
+            </h1>
+            <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">{c.hero.lead}</p>
+            <div className="pt-2">
+              <Link href="/contact" data-event="cta_lets_talk" className={BTN_PRIMARY}>
+                {c.hero.cta}
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <SitePhoto src={hero.src} alt={hero.alt} ratio="4/3" priority />
+          </div>
         </div>
-        <div className="frow rev reveal">
-          <div className="fx gfx"><Image src="/images/localization.jpg" alt="Localization delivery" fill sizes="(max-width: 980px) 100vw, 50vw" /><span className="ring a"></span><span className="ring b"></span>
-            <div className="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20" /></svg></div>
-            <span className="cap">120+ languages</span></div>
-          <div><div className="tag">Localization &amp; Multilingual</div>
-            <h2>Products that read native in every market</h2>
-            <p>Full localization pipelines across 120+ languages, translation, review, LQA, terminology, and subtitling, with human review at every step and consistency built in.</p>
-            <ul className="roles"><li>Translation &amp; transcreation</li><li>Review &amp; proofreading</li><li>Localization QA (LQA)</li><li>Terminology management</li><li>Subtitling &amp; OST / OCR</li><li>Localization program management</li></ul></div>
+      </section>
+
+      {/* Service pillars */}
+      <section id="lines" className="bg-surface-container-low py-section border-b border-outline-variant" aria-label="Service lines">
+        <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch`}>
+          {c.lines.map((l) => (
+            <article key={l.id} id={l.id} className="h-full p-8 rounded-lg bg-surface border border-outline-variant flex flex-col gap-5" aria-labelledby={`${l.id}-title`}>
+              <div className="flex items-center justify-between gap-4">
+                <span className={EYEBROW}>{l.eyebrow}</span>
+                <Icon name={LINE_ICON[l.id] ?? "dataset"} className="size-7 text-primary" />
+              </div>
+              <h2 id={`${l.id}-title`} className="font-headline text-headline-sm text-on-surface">
+                {l.name}
+              </h2>
+              <p className="font-headline text-title-lg text-on-surface">{l.title}</p>
+              <p className="font-body text-body-md text-on-surface-variant">{l.line}</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-outline-variant font-body text-body-sm text-on-surface">
+                {l.points.map((p) => (
+                  <li key={p} className="flex items-center gap-2">
+                    <Icon name="check_circle" className="size-5 shrink-0 text-primary" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+
+          <article id="training" className="h-full p-8 rounded-lg bg-surface border border-outline-variant flex flex-col justify-between gap-5" aria-labelledby="training-title">
+            <div className="flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-4">
+                <span className={EYEBROW}>{c.training.eyebrow}</span>
+                <Icon name="school" className="size-7 text-primary" />
+              </div>
+              <h2 id="training-title" className="font-headline text-headline-sm text-on-surface">
+                {c.training.name}
+              </h2>
+              <p className="font-headline text-title-lg text-on-surface">{c.training.title}</p>
+              <p className="font-body text-body-md text-on-surface-variant">{c.training.line}</p>
+            </div>
+            <div className="pt-4 border-t border-outline-variant">
+              <a href={company.primeLearningUrl} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                {c.training.link}
+                <Icon name="open_in_new" className="size-5" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          </article>
         </div>
-        <div className="frow reveal">
-          <div className="fx gfx"><Image src="/images/healthcare.jpg" alt="Clinical review" fill sizes="(max-width: 980px) 100vw, 50vw" /><span className="ring a"></span><span className="ring b"></span>
-            <div className="glyph"><svg viewBox="0 0 24 24"><path d="M3 12h4l2 5 4-10 2 5h6" /></svg></div>
-            <span className="cap">Clinician-led</span></div>
-          <div><div className="tag">Healthcare AI &amp; Trust &amp; Safety</div>
-            <h2>High-stakes content, expertly reviewed</h2>
-            <p>Licensed clinicians review AI health output for safety and accuracy, and trained analysts run trust &amp; safety operations across languages with clear policy playbooks.</p>
-            <ul className="roles"><li>Medical AI review &amp; safety checks</li><li>Health data structuring &amp; QA</li><li>Policy &amp; content moderation</li><li>Escalation workflows &amp; reporting</li></ul></div>
-        </div>
-      </div></section>
-      <section className="sec alt"><div className="wrap reveal">
-        <div className="navy-band"><span className="ring"></span><div className="row">
-          <div><span className="eyebrow" style={{ color: "#F2D184" }}>Corporate Training · Prime Learning</span>
-            <h2 style={{ marginTop: "8px" }}>Upskill the teams behind the work</h2>
-            <p>Outcomes-driven, expert-led cohort programmes in AI, data, cloud, and leadership, delivered by Prime Learning across India, the UAE, and global markets.</p></div>
-          <a className="btn btn-gold" href="https://primelearning.ae" target="_blank" rel="noopener">Visit Prime Learning →</a>
-        </div></div>
-      </div></section>
-      <section className="sec tight"><div className="wrap reveal"><div className="navy-band"><span className="ring"></span>
-        <div className="row"><div><h2>Ready to build your team?</h2>
-        <p>Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast.</p></div>
-        <Link className="btn btn-gold" href="/contact">Let&apos;s Talk</Link></div></div></div></section>
+      </section>
+
+      <FaqSection items={c.faq} title={c.faqTitle} id="digital-faq" tone="surface" />
+
+      <CtaBand />
     </>
   );
 }

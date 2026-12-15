@@ -1,26 +1,7 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
 import type { NextConfig } from "next";
-import { ADMIN_HOST, ADMIN_URL } from "./src/lib/hosts";
-import { HTML_PAGE_NAMES, REWRITTEN_PAGES, STATIC_PAGES } from "./src/lib/pages";
+import { ADMIN_HOST, ADMIN_URL, CMS_HOST } from "./src/lib/hosts";
+import { HTML_PAGE_NAMES, REWRITTEN_PAGES } from "./src/lib/pages";
 
-const git = (...args: string[]) => {
-  try {
-    return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return "";
-  }
-};
-// Shallow clones (Vercel) graft history at a boundary commit that looks like it touched every file: treat those dates as unknown.
-const shallowFile = git("rev-parse", "--git-path", "shallow");
-const shallow = new Set(shallowFile && existsSync(shallowFile) ? readFileSync(shallowFile, "utf8").split("\n").filter(Boolean) : []);
-// Last commit date per page source file; falls back to file mtime (checkout time on CI) when git history is missing.
-const lastmod = (file: string) => {
-  const [hash, date] = git("log", "-1", "--format=%H %cI", "--", file).split(" ");
-  const when = hash && !shallow.has(hash) ? new Date(date) : statSync(file).mtime;
-  return when.toISOString().slice(0, 10);
-};
-const lastmods = Object.fromEntries(STATIC_PAGES.map((p) => [p.path, lastmod(p.file)]));
 const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL ? new URL(process.env.NEXT_PUBLIC_MEDIA_URL) : null;
 
 const policy = (google: boolean) => {
@@ -28,8 +9,9 @@ const policy = (google: boolean) => {
   const ga = google ? " https://*.google-analytics.com https://*.analytics.google.com" : "";
   return [
     "default-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    // Fonts are self-hosted by next/font, so no third-party font origin is allowed.
+    "font-src 'self'",
     `script-src 'self' 'unsafe-inline'${gtm}`,
     `img-src 'self' data:${mediaUrl ? ` ${mediaUrl.origin}` : ""}${gtm}${google ? " https://*.google-analytics.com" : ""}`,
     `connect-src 'self'${gtm}${ga}`,
@@ -53,8 +35,9 @@ const baseHeaders = [
 const config: NextConfig = {
   trailingSlash: false,
   poweredByHeader: false,
-  env: { STATIC_LASTMOD: JSON.stringify(lastmods) },
-  experimental: { serverActions: { bodySizeLimit: "5mb", allowedOrigins: [new URL(ADMIN_URL).host] } },
+  // The share-image route reads its font and the logo from disk.
+  outputFileTracingIncludes: { "/og": ["./src/assets/**", "./public/images/logo-web.png"] },
+  experimental: { serverActions: { bodySizeLimit: "5mb", allowedOrigins: [new URL(ADMIN_URL).host, CMS_HOST] } },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: mediaUrl ? [{ protocol: "https", hostname: mediaUrl.hostname }] : [],
@@ -65,7 +48,7 @@ const config: NextConfig = {
     return [
       {
         source: "/:path*",
-        missing: [{ type: "host", value: ADMIN_HOST }],
+        missing: [{ type: "host", value: ADMIN_HOST }, { type: "host", value: CMS_HOST }],
         headers: [
           ...baseHeaders,
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -75,6 +58,17 @@ const config: NextConfig = {
       {
         source: "/:path*",
         has: [{ type: "host", value: ADMIN_HOST }],
+        headers: [
+          ...baseHeaders,
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: adminCsp },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: CMS_HOST }],
         headers: [
           ...baseHeaders,
           { key: "X-Frame-Options", value: "DENY" },
@@ -100,7 +94,7 @@ const config: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [{ source: `/:page(${REWRITTEN_PAGES.join("|")})`, destination: "/:page.html" }],
+      beforeFiles: REWRITTEN_PAGES.length ? [{ source: `/:page(${REWRITTEN_PAGES.join("|")})`, destination: "/:page.html" }] : [],
       afterFiles: [],
       fallback: [],
     };

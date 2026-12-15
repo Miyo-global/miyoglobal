@@ -1,36 +1,61 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { ContactForm } from "@/components/contact-form";
-import { pageJsonLd, pageMetadata, type SitePage } from "@/lib/page-meta";
-import { jsonLdScript } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { Breadcrumb, Eyebrow } from "@/components/company/Breadcrumb";
+import { ContactForm } from "@/components/company/ContactForm";
+import { companySection, contactSection, officesSection } from "@/cms/sections";
+import { cmsMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
 
-const page: SitePage = {
+const def: PageDef = {
   path: "/contact",
-  title: "Contact — MIYO Global",
-  description: "Talk to MIYO Global about staffing solutions, GCC build-outs, or managed digital delivery. Offices in Hyderabad and Ras Al Khaimah.",
-  image: "/images/og/contact.webp",
-  imageAlt: "Colleagues across India and the UAE discussing a staffing enquiry",
-  crumb: "Contact",
+  title: "Contact MIYO Global: Send a Hiring Brief or a Question",
+  description: "Send MIYO Global a hiring brief or a general question. Email staffing@miyoglobal.com, or find our Hyderabad and Ras Al Khaimah office addresses.",
+  crumbs: [{ name: "Contact", href: "/contact" }],
+  og: { title: "Tell us what you need", eyebrow: "Contact" },
+  type: "ContactPage",
 };
 
-export const metadata: Metadata = pageMetadata(page);
+export async function generateMetadata() {
+  return cmsMeta(def, (await getContent(contactSection)).seo);
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const [c, { contactEmail: CONTACT_EMAIL }, { offices: OFFICES }] = await Promise.all([getContent(contactSection), getContent(companySection), getContent(officesSection)]);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(pageJsonLd(page)) }} />
-      <section className="phero"><span className="rbg"></span><span className="rbg two"></span>
-            <div className="wrap"><div className="crumb"><Link href="/">Home</Link> / Contact</div>
-            <span className="eyebrow" style={{ marginTop: "10px" }}># Get in touch</span>
-            <h1>Let’s build your <span className="g">team</span></h1><p>Tell us what you need, a role, a pod, a GCC, or a digital program, and we will come back with a plan and ramp-up timelines.</p></div></section>
-      <section className="sec"><div className="wrap contact-2">
-        <ContactForm />
-        <div className="cinfo reveal">
-          <div className="office"><div className="loc"><span className="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m3 6 9 7 9-7" /></svg></span><div><div className="region">Email</div><div className="city" style={{ fontSize: "1.02rem" }}><a href="mailto:staffing@miyoglobal.com" className="g">staffing@miyoglobal.com</a></div></div></div></div>
-          <div className="office"><div className="loc"><span className="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg></span><div><div className="region">India · Operations HQ</div><div className="city">Hyderabad</div></div></div><address>MIYO Global Office (Trendz Trinity), Plot No. 21, Madhapur, Gafoornagar, Hyderabad, Telangana 500081</address></div>
-          <div className="office"><div className="loc"><span className="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg></span><div><div className="region">UAE</div><div className="city">Ras Al Khaimah</div></div></div><address>Prime Assets Education &amp; Training Ltd., Office A, RAK DAO Business Centre, Al Riffa, Sheikh Mohammed Bin Zayed Road</address></div>
+      <JsonLd data={pageGraph({ ...def, title: c.seo.title, description: c.seo.description })} />
+      <section className="bg-surface py-section border-b border-outline-variant">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <Breadcrumb current="Contact" />
+            <Eyebrow>{c.hero.eyebrow}</Eyebrow>
+            <h1 className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">{c.hero.title}</h1>
+            <p className="font-body text-body-lg text-on-surface-variant">{c.hero.lead}</p>
+
+            <div className="flex flex-col gap-6 pt-6 border-t border-outline-variant">
+              <div>
+                <Eyebrow className="block mb-1">Email</Eyebrow>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="font-headline text-title-md text-on-surface underline-offset-4 hover:underline">
+                  {CONTACT_EMAIL}
+                </a>
+                <p className="font-body text-body-sm text-on-surface-variant">{c.emailNote}</p>
+              </div>
+              {OFFICES.map((o) => (
+                <div key={o.slug}>
+                  <Eyebrow className="block mb-1">{o.region}</Eyebrow>
+                  <p className="font-headline text-title-md text-on-surface">{o.city}</p>
+                  <address className="not-italic font-body text-body-sm text-on-surface-variant">{o.address}</address>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 rounded-lg bg-surface-container-low border border-outline-variant">
+            <h2 className="font-headline text-headline-sm text-on-surface mb-2">{c.formTitle}</h2>
+            <p className="font-body text-body-sm text-on-surface-variant mb-6">{c.formLead}</p>
+            <ContactForm />
+          </div>
         </div>
-      </div></section>
+      </section>
     </>
   );
 }

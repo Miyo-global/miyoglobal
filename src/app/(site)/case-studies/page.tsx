@@ -1,42 +1,98 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { pageJsonLd, pageMetadata, type SitePage } from "@/lib/page-meta";
-import { jsonLdScript } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { Breadcrumb } from "@/components/marketing/Breadcrumb";
+import { CtaBand } from "@/components/marketing/CtaBand";
+import { CONTAINER, EYEBROW } from "@/components/marketing/styles";
+import { caseStudiesPageSection, casesSection } from "@/cms/sections";
+import { cmsMeta, pageGraph, type PageDef } from "@/lib/meta";
+import { getContent } from "@/server/cms";
+import { SITE_URL } from "@/lib/seo";
 
-const page: SitePage = {
+const def: PageDef = {
   path: "/case-studies",
-  title: "Staffing Case Studies: Healthcare, Radiology & AI Data — MIYO Global",
-  description: "Proof: specialist teams deployed fast and held to measurable quality across healthcare, radiology, and AI data.",
-  image: "/images/og/cases.webp",
-  imageAlt: "Global capability centre team celebrating a completed build-out engagement",
-  crumb: "Case studies",
+  title: "Case Studies: Clinical Review, Radiology, AI Data Work",
+  description: "Three delivery dossiers: 11 US physicians live in two weeks, 3,750 CT and MRI reports by 45 radiologists, and 95%+ accuracy held by 100+ data contributors.",
+  crumbs: [{ name: "Case studies", href: "/case-studies" }],
+  og: { title: "Delivered, not promised", eyebrow: "Case studies" },
+  type: "CollectionPage",
 };
 
-export const metadata: Metadata = pageMetadata(page);
+export async function generateMetadata() {
+  return cmsMeta(def, (await getContent(caseStudiesPageSection)).seo);
+}
 
-export default function CaseStudiesPage() {
+export default async function CaseStudiesPage() {
+  const [page, { cases, note }] = await Promise.all([getContent(caseStudiesPageSection), getContent(casesSection)]);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(pageJsonLd(page)) }} />
-      <section className="phero"><span className="rbg"></span><span className="rbg two"></span>
-            <div className="wrap"><div className="crumb"><Link href="/">Home</Link> / Case studies</div>
-            <span className="eyebrow" style={{ marginTop: "10px" }}># Proof</span>
-            <h1>Delivered, <span className="g">not promised</span></h1><p>Specialist teams stood up fast, held to measurable quality. A sample of engagements delivered by our practice teams.</p></div></section>
-      <section className="sec"><div className="wrap"><div className="grid g3">
-        <div className="case reveal"><div className="tag"><span className="mini"><svg viewBox="0 0 24 24"><path d="M3 12h4l2 5 4-10 2 5h6" /></svg></span>Healthcare &amp; Life Sciences</div>
-          <p>Vetted and deployed licensed US physicians to review AI-generated health answers for safety and accuracy at a global AI services firm. A 10-day pilot extended to three months on performance.</p>
-          <div className="metrics"><div><div className="num">11</div><div className="lab">Physicians</div></div><div><div className="num">2 wks</div><div className="lab">Request to live</div></div><div><div className="num">3 mo</div><div className="lab">Pilot extended</div></div></div></div>
-        <div className="case reveal"><div className="tag"><span className="mini"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 3v18" /></svg></span>Radiology · Imaging</div>
-          <p>Board-certified radiologists producing comprehensive CT and MRI reports in English, with full findings and impressions, delivered on the OneForma platform.</p>
-          <div className="metrics"><div><div className="num">45</div><div className="lab">Radiologists</div></div><div><div className="num">3,750</div><div className="lab">CT &amp; MRI reports</div></div><div><div className="num">40 min</div><div className="lab">Avg per report</div></div></div></div>
-        <div className="case reveal"><div className="tag"><span className="mini"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M9 9h6v6H9z" /></svg></span>AI Data Services</div>
-          <p>Sourced, trained, and managed 100+ native-speaker contributors labeling multilingual text in images, held to a strict accuracy bar with daily checks.</p>
-          <div className="metrics"><div><div className="num">100+</div><div className="lab">Contributors</div></div><div><div className="num">95%+</div><div className="lab">Accuracy held</div></div><div><div className="num">4</div><div className="lab">Label types</div></div></div></div>
-      </div><p className="note reveal">Delivered by our practice teams, led by the domain consultants on the About page.</p></div></section>
-      <section className="sec tight"><div className="wrap reveal"><div className="navy-band"><span className="ring"></span>
-        <div className="row"><div><h2>Ready to build your team?</h2>
-        <p>Start with a pilot role, a managed pod, or a GCC conversation. We come back with a plan and ramp-up timelines, fast.</p></div>
-        <Link className="btn btn-gold" href="/contact">Let&apos;s Talk</Link></div></div></div></section>
+      <JsonLd
+        data={pageGraph({ ...def, title: page.seo.title, description: page.seo.description }, [
+          {
+            "@type": "ItemList",
+            "@id": `${SITE_URL}${def.path}#dossiers`,
+            itemListElement: cases.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: `${SITE_URL}${def.path}#${c.id}` })),
+          },
+        ])}
+      />
+
+      {/* Page header */}
+      <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="cases-title">
+        <div className={CONTAINER}>
+          <div className="max-w-3xl flex flex-col gap-4">
+            <Breadcrumb current="Case studies" />
+            <span className={EYEBROW}>{page.hero.eyebrow}</span>
+            <h1 id="cases-title" className="font-headline text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+              {page.hero.title}
+            </h1>
+            <p className="font-body text-body-lg text-on-surface-variant text-pretty">{page.hero.lead}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Case studies */}
+      <section className="bg-surface-container-low py-section border-b border-outline-variant" aria-label="Case studies">
+        <div className={`${CONTAINER} flex flex-col gap-8`}>
+          {cases.map((c) => (
+            <article
+              key={c.id}
+              id={c.id}
+              className="p-8 lg:p-10 rounded-lg bg-surface border border-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              aria-labelledby={`${c.id}-title`}
+            >
+              <div className="lg:col-span-7 flex flex-col gap-4">
+                <span className={EYEBROW}>{c.sector}</span>
+                <h2 id={`${c.id}-title`} className="font-headline text-headline-sm text-on-surface text-balance">
+                  {c.title}
+                </h2>
+                <p className="font-body text-body-md text-on-surface-variant">{c.body}</p>
+              </div>
+              <dl className="lg:col-span-5 grid grid-cols-3 gap-4 p-6 rounded-lg bg-surface-container-low border border-outline-variant">
+                {c.metrics.map((m) => (
+                  <div key={m.label} className="flex flex-col">
+                    <dt className="font-body text-body-sm text-on-surface-variant">{m.label}</dt>
+                    <dd className="order-first font-headline text-headline-sm text-on-surface tabular-nums">{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+
+          <p className="font-body text-body-md text-on-surface-variant">
+            {note.replace(/\s*on the About page\.?$/, "")}
+            {/on the About page\.?$/.test(note) && (
+              <>
+                {" "}on the{" "}
+                <Link href="/about" className="text-on-surface underline font-medium">
+                  About page
+                </Link>
+                .
+              </>
+            )}
+          </p>
+        </div>
+      </section>
+
+      <CtaBand />
     </>
   );
 }
