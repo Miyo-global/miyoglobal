@@ -78,11 +78,6 @@ export default async function HomePage() {
               <div className="relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low shadow-xl aspect-[4/3]">
                 <Image src={heroPhoto.src} alt={heroPhoto.alt} fill priority placeholder={typeof heroPhoto.src === "string" ? "empty" : "blur"} sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
               </div>
-              <div className="absolute left-0 top-0 flex max-w-[10rem] flex-col gap-1 rounded-lg bg-primary p-3 sm:max-w-[13rem] sm:p-4 text-on-primary shadow-lg">
-                <Icon name="translate" className="hidden size-5 text-accent sm:block" />
-                <p className="font-headline text-headline-sm tabular-nums">{c.hero.statValue}</p>
-                <p className="font-body text-body-sm text-primary-container">{c.hero.statLabel}</p>
-              </div>
               <div className="absolute bottom-0 right-0 flex max-w-[16rem] items-center gap-3 rounded-lg border border-outline-variant bg-surface p-3.5 shadow-lg">
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15">
                   <Icon name="schedule" className="size-5 text-on-surface" />
