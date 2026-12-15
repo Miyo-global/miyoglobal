@@ -64,7 +64,12 @@ export async function proxy(req: NextRequest) {
     // Previews (*.vercel.app) and any other alias must never be indexed.
     const tag = <T extends NextResponse>(res: T) =>
       syncSignedInHint(req, host === PUBLIC_HOST ? res : noindex(res));
-    if (adminOnly.test(pathname)) return tag(notFound());
+    // Google sends candidates back to the shared redirect URI on this host; the route tells them apart by the state cookie.
+    const candidateGoogle =
+      process.env.CANDIDATE_PORTAL === "true" &&
+      pathname === "/api/auth/callback/google" &&
+      req.cookies.has("mg_google_state");
+    if (adminOnly.test(pathname) && !candidateGoogle) return tag(notFound());
     // Careers and the candidate portal exist only where CANDIDATE_PORTAL=true (staging); elsewhere they are the branded 404.
     if (
       process.env.CANDIDATE_PORTAL !== "true" &&
