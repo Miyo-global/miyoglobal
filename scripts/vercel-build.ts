@@ -20,6 +20,9 @@ if (shared) {
   run('npx', ['prisma', 'generate', '--schema', 'prisma/schema.postgres.prisma'])
   run('npx', ['prisma', 'db', 'push', '--schema', 'prisma/schema.postgres.prisma', '--skip-generate'])
   run('node', ['--import', 'tsx', 'scripts/seed-if-empty.ts'])
+  // Additive sample data for a database that already has testers' changes. A second run is a no-op.
+  run('node', ['--import', 'tsx', 'scripts/fixture-update.ts'])
+  run('node', ['--import', 'tsx', 'scripts/fixture-update.ts', '--apply'])
 } else {
   for (const f of ['prisma/beta.db', 'prisma/beta.db-journal']) rmSync(f, { force: true })
   run('npx', ['prisma', 'generate'])
