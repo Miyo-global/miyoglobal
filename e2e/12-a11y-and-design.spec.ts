@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { test, expect, resetDb, loginAs, shot, expectNoA11yViolations, ids, isMobile } from './fixtures'
+import { test, expect, resetDb, loginAs, shot, expectNoA11yViolations, ids, isMobile, db } from './fixtures'
 
 test.describe.configure({ timeout: 300_000 })
 test.beforeAll(async ({ request }) => resetDb(request))
@@ -77,6 +77,7 @@ test('key pages have no serious axe violations and follow the design rules', asy
     '/c/assessments',
     `/c/matches/${await match('MG-0101', 'Ananya')}`,
   ])
+  await visit('cand-imran', ['/c/select', '/c/roles'])
   await visit('cand-sameer', ['/onboarding'])
   await visit('rec-kavya', [
     '/r/roles',
@@ -84,13 +85,16 @@ test('key pages have no serious axe violations and follow the design rules', asy
     `/r/deck/${await role('MG-0101')}`,
     `/r/matches/${await match('MG-0101', 'Ananya')}`,
     '/r/billing',
+    '/r/select',
   ])
+  const s1 = await db.selectRequest.findFirstOrThrow({ where: { role: { ref: 'MG-0108' } } })
+  await visit('rec-omar', [`/r/select/${s1.id}`])
   const r = await page.request.post('/api/billing/checkout', {
     data: { purpose: 'EXTRA_UNLOCKS', quantity: 1 },
   })
   await page.goto((await r.json()).data.url)
   await expectNoA11yViolations(page)
-  await visit('admin-divya', ['/admin', '/admin/verification'])
+  await visit('admin-divya', ['/admin', '/admin/verification', '/admin/select', `/admin/select/${s1.id}`])
 })
 
 test('the recorder passes axe once the camera is on', async ({ page }) => {
@@ -110,9 +114,11 @@ test('keyboard-only deck and confirm sheet', async ({ page }, ti) => {
   await page.keyboard.press('ArrowRight')
   await expect(card).not.toHaveAttribute('data-candidate', first!)
   await page.keyboard.press('Enter')
-  const dlg = page.getByRole('dialog', { name: 'Request a match' })
+  const dlg = page.getByRole('dialog', { name: 'Request an introduction' })
   await expect(dlg).toBeVisible()
-  await expect(dlg.getByRole('button', { name: 'Send request' })).toBeFocused()
+  // A second Enter must never spend an unlock.
+  await expect(dlg.getByRole('button', { name: 'Send request' })).not.toBeFocused()
+  await expect(dlg).toContainText('1 unlock. You have')
   await page.keyboard.press('Escape')
   await expect(dlg).toHaveCount(0)
 })
@@ -124,9 +130,9 @@ test('reduced motion: no rotation while dragging', async ({ page }) => {
   await page.goto(`/r/deck/${await role('MG-0101')}`)
   const card = page.getByTestId('swipe-card')
   const box = (await card.boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 40)
+  await page.mouse.move(box.x + box.width / 2, box.y + 60)
   await page.mouse.down()
-  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height - 40, { steps: 4 })
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + 60, { steps: 4 })
   const transform = await card.evaluate((e) => getComputedStyle(e).transform)
   expect(transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)').toBe(true)
   await page.mouse.up()

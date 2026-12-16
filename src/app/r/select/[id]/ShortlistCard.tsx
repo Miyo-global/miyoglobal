@@ -91,6 +91,7 @@ export function ShortlistCard({
             hasAudio={v.pitch?.hasAudio}
             sample={v.pitch?.sample}
             watermark={watermark}
+            compact
             transcriptFallback={v.pitch?.transcript}
             onRetry={() => window.location.reload()}
             aspect="aspect-square w-full"
@@ -111,17 +112,17 @@ export function ShortlistCard({
           {e.evidence.length > 0 && (
             <div>
               <h4 className="text-label-lg text-on-surface">Against your must-haves</h4>
-              <dl className="mt-xs divide-y divide-outline border-y border-outline">
+              <ul className="mt-xs divide-y divide-outline border-y border-outline">
                 {e.evidence.map((x) => (
-                  <div key={x.criterion} className="flex gap-sm py-sm text-body-sm">
+                  <li key={x.criterion} className="flex gap-sm py-sm text-body-sm">
                     <Check size={18} strokeWidth={2} className="mt-px shrink-0 text-success" aria-hidden />
                     <div>
-                      <dt className="font-semibold text-on-surface">{x.criterion}</dt>
-                      <dd className="text-text-secondary">{x.evidence}</dd>
+                      <p className="font-semibold text-on-surface">{x.criterion}</p>
+                      <p className="text-text-secondary">{x.evidence}</p>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </dl>
+              </ul>
               <p className="mt-xs text-body-sm text-text-secondary">
                 From the desk&apos;s screening call. The details are what the candidate told us.
               </p>
@@ -130,11 +131,23 @@ export function ShortlistCard({
           <dl className="grid gap-md text-body-sm sm:grid-cols-2">
             <div>
               <dt className="text-text-secondary">Strong at</dt>
-              <dd>{e.strengths.join('. ')}</dd>
+              <dd>
+                <ul>
+                  {e.strengths.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
             <div>
               <dt className="text-text-secondary">Ask them</dt>
-              <dd>{e.worthAsking.join(' ')}</dd>
+              <dd>
+                <ul>
+                  {e.worthAsking.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
             <div>
               <dt className="text-text-secondary">Availability</dt>

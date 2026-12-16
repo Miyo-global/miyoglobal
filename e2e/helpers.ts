@@ -1,5 +1,5 @@
-import { request as pwRequest, type Page, type APIRequestContext } from '@playwright/test'
-import { expect, loginApi, db } from './fixtures'
+import type { Page } from '@playwright/test'
+import { expect, asSeeded, db } from './fixtures'
 
 export async function recordPitch(page: Page, seconds = 6) {
   await page.getByRole('button', { name: 'Allow camera' }).click()
@@ -13,11 +13,7 @@ export async function recordPitch(page: Page, seconds = 6) {
   await page.waitForURL(/\/c\/pitch\/preview$/, { timeout: 60_000 })
 }
 
-export async function asUser(seedKey: string): Promise<APIRequestContext> {
-  const ctx = await pwRequest.newContext({ baseURL: 'http://localhost:3000' })
-  await loginApi(ctx, seedKey)
-  return ctx
-}
+export const asUser = asSeeded
 
 export async function onboardSameerViaApi(page: Page, skills = ['React']) {
   const ids = await db.skill.findMany({ where: { name: { in: skills } } })

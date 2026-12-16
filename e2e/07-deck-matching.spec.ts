@@ -62,14 +62,14 @@ test('keyboard shortcuts and undo, or drag on mobile', async ({ page }, ti) => {
   await page.locator('h1').click()
   await page.keyboard.press('ArrowLeft')
   await expect(card).not.toHaveAttribute('data-candidate', first!)
-  await page.getByRole('button', { name: 'Undo' }).click()
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(card).toHaveAttribute('data-candidate', first!)
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByText('Harini K. shortlisted.')).toBeVisible()
-  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByText('Harini K. shortlisted.', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(card).toHaveAttribute('data-candidate', first!)
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog', { name: 'Request a match' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Request an introduction' })).toBeVisible()
   await shot(page, ti, 'recruiter', '04-confirm-sheet')
   await page.keyboard.press('Escape')
 })
@@ -78,8 +78,8 @@ test('instant match with Harini opens the chat', async ({ page }) => {
   const { role, cand } = await ids()
   await loginAs(page, 'rec-kavya')
   await page.goto(`/r/deck/${await role('MG-0101')}?confirm=${await cand('Harini')}`)
-  const dialog = page.getByRole('dialog', { name: 'Request a match' })
-  await expect(dialog).toContainText('already marked this role Interested')
+  const dialog = page.getByRole('dialog', { name: 'Request an introduction' })
+  await expect(dialog).toContainText('agreed to share contact details')
   await dialog.getByRole('button', { name: 'Send request' }).click()
   await page.waitForURL(/\/r\/matches\//)
   const m = await db.match.findFirstOrThrow({
@@ -94,7 +94,7 @@ test('double-clicking Send request creates one match and one ledger row', async 
   const zoya = await cand('Zoya')
   await page.goto(`/r/deck/${await role('MG-0101')}?confirm=${zoya}`)
   await page
-    .getByRole('dialog', { name: 'Request a match' })
+    .getByRole('dialog', { name: 'Request an introduction' })
     .getByRole('button', { name: 'Send request' })
     .dblclick()
   await expect(page.getByText(/Request sent to Zoya M\./)).toBeVisible()
@@ -125,7 +125,7 @@ test('Sneha spends her last unlock, hits the paywall, buys one and requests Hari
   await expect(page.getByText('Paid ₹413 (₹350 + ₹63 GST).', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Back to your deck' }).click()
   await page.waitForURL(/\/r\/deck\//)
-  const dialog = page.getByRole('dialog', { name: 'Request a match' })
+  const dialog = page.getByRole('dialog', { name: 'Request an introduction' })
   await expect(dialog).toContainText('Harini K.')
   await dialog.getByRole('button', { name: 'Send request' }).click()
   await expect(page.getByText(/Request sent to Harini K\./)).toBeVisible()
@@ -216,9 +216,9 @@ test('Roles for you: verified companies only, swipe to empty', async ({ page }, 
   await shot(page, ti, 'candidate', '09-roles-for-you')
   let n = 0
   while ((await page.getByTestId('role-card').count()) && n < 20) {
-    await page.getByRole('button', { name: n % 2 ? 'Not for me' : 'Interested' }).click()
+    await page.getByRole('button', { name: n % 2 ? 'Not for me' : 'Interested', exact: true }).click()
     n++
-    await page.waitForTimeout(150)
+    await page.waitForTimeout(250)
   }
   await expect(
     page.getByText(
@@ -276,7 +276,7 @@ test('an unverified company previews its draft deck without requests', async ({ 
     page.getByText('Preview: publish this role and verify your company to request matches.').first(),
   ).toBeVisible()
   if (await page.getByTestId('swipe-card').count())
-    await expect(page.getByRole('button', { name: /Request match/ })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /Request introduction/ })).toBeDisabled()
 })
 
 test('end of deck explains what to change', async ({ page }, ti) => {
@@ -286,7 +286,7 @@ test('end of deck explains what to change', async ({ page }, ti) => {
   await page.waitForLoadState('networkidle')
   let n = 0
   while ((await page.getByTestId('swipe-card').count()) && n < 25) {
-    await page.getByRole('button', { name: 'Pass (Free)', exact: true }).click()
+    await page.getByRole('button', { name: 'Pass', exact: true }).click()
     n++
     await page.waitForTimeout(150)
   }

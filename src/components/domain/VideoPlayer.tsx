@@ -24,6 +24,7 @@ export function VideoPlayer({
   hasAudio = true,
   sample = false,
   onRetry,
+  compact = false,
 }: {
   src: string | null
   poster?: string | null
@@ -40,6 +41,8 @@ export function VideoPlayer({
   sample?: boolean
   /** Called by Try again, so the page can fetch a fresh link when the old one has run out. */
   onRetry?: () => void
+  /** For narrow cards: leaves out playback speed so the seek bar stays usable. */
+  compact?: boolean
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -248,13 +251,15 @@ export function VideoPlayer({
         >
           <Captions size={18} strokeWidth={1.5} />
         </button>
-        <button
-          aria-label={`Playback speed ${rate}×`}
-          className="h-11 w-11 rounded font-mono text-mono-sm hover:bg-white/10"
-          onClick={() => setRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
-        >
-          {rate}×
-        </button>
+        {!compact && (
+          <button
+            aria-label={`Playback speed ${rate}×`}
+            className="h-11 w-11 rounded font-mono text-mono-sm hover:bg-white/10"
+            onClick={() => setRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
+          >
+            {rate}×
+          </button>
+        )}
         <button
           aria-label="Full screen"
           className="hidden h-11 w-9 items-center justify-center rounded hover:bg-white/10 sm:flex"

@@ -14,6 +14,7 @@ import { Sheet } from '@/components/ui/Sheet'
 import { flashNext, useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/cn'
+import { stop } from '@/lib/sample-people'
 import { formatDateTime, GST, IST } from '@/lib/dates'
 import { PAY_BAND_LABEL, type PayBand } from '@/lib/types'
 import type { DeckCard } from '@/lib/views'
@@ -197,7 +198,8 @@ export function DeckClient({
     }
     setHistory((h) => [...h, { card, action }])
     if (action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: t.shortlisted + 1 }))
-    const said = action === 'PASS' ? `Passed on ${card.displayName}.` : `${card.displayName} shortlisted.`
+    const said =
+      action === 'PASS' ? stop(`Passed on ${card.displayName}`) : `${card.displayName} shortlisted.`
     next(rest, said)
     toast.show(said)
   }
@@ -220,7 +222,7 @@ export function DeckClient({
   }
 
   const openRequest = () => {
-    if (!top || requestDisabled || busy) return
+    if (!top || requestDisabled) return
     if (unlocks.total <= 0) {
       setPayOpen(true)
       void api(`/api/deck/${role.id}/viewed`, {

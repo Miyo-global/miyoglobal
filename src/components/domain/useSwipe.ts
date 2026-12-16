@@ -72,7 +72,7 @@ export function useSwipe(onLeft: () => void, onRight: () => void, enabled = true
       if (dir) commit(dir)
       else setDx(0)
     },
-    { axis: 'x', filterTaps: true, pointer: { touch: true } },
+    { axis: 'x', filterTaps: true },
   )
 
   const shownDx = reduced ? 0 : exit ? exit * 600 : dx

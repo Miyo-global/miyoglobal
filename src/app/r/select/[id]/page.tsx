@@ -188,26 +188,24 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
               </ul>
             </dd>
           </div>
-          <div className="flex flex-col gap-sm">
-            <div>
-              <dt className="text-text-secondary">Deal-breakers</dt>
-              <dd>{brief.dealBreakers || 'None'}</dd>
-            </div>
-            <div>
-              <dt className="text-text-secondary">Interview times</dt>
-              <dd>
-                {brief.interviewAvailability.length
-                  ? `${brief.interviewAvailability.join(', ')} ${zone.label}`
-                  : 'To be agreed'}
-              </dd>
-            </div>
-            {r.approvedAt && (
-              <div>
-                <dt className="text-text-secondary">Approved</dt>
-                <dd>{formatDateTimeLong(r.approvedAt, zone)}</dd>
-              </div>
-            )}
+          <div>
+            <dt className="text-text-secondary">Deal-breakers</dt>
+            <dd>{brief.dealBreakers || 'None'}</dd>
           </div>
+          <div>
+            <dt className="text-text-secondary">Interview times</dt>
+            <dd>
+              {brief.interviewAvailability.length
+                ? `${brief.interviewAvailability.join(', ')} ${zone.label}`
+                : 'To be agreed'}
+            </dd>
+          </div>
+          {r.approvedAt && (
+            <div>
+              <dt className="text-text-secondary">Approved</dt>
+              <dd>{formatDateTimeLong(r.approvedAt, zone)}</dd>
+            </div>
+          )}
         </dl>
         {['AWAITING_PAYMENT', 'SUBMITTED'].includes(r.status) && ctx.canAdminBilling && (
           <CancelOrder id={r.id} paid={!!r.paymentId} />

@@ -1,4 +1,14 @@
-import { newPage, test, expect, resetDb, loginAs, shot, db, isMobile } from './fixtures'
+import type { Page } from '@playwright/test'
+import { setSession, newPage, test, expect, resetDb, loginAs, shot, db, isMobile } from './fixtures'
+
+/** A company owner who has not set anything up yet. They belong to the sample data, like every other person here. */
+async function newRecruiter(page: Page, email: string, fullName: string) {
+  const u = await db.user.create({
+    data: { email, fullName, role: 'RECRUITER', onboardingStep: 'ROLE_SETUP', seedKey: `test-${email}` },
+  })
+  await setSession(page, u)
+  await page.goto('/onboarding')
+}
 
 test.describe.configure({ timeout: 180_000 })
 test.beforeAll(async ({ request }) => resetDb(request))
@@ -48,13 +58,7 @@ test('a cancelled GSTIN goes to manual review; a short GSTIN shows the exact err
   const email = `owner.${ti.project.name}@cancelledtraders.example`
   await db.user.deleteMany({ where: { email } })
   await db.company.deleteMany({ where: { domain: 'cancelledtraders.example' } })
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByRole('button', { name: 'Create a company account' }).click()
-  await page.getByLabel('Full name').fill('Test Owner')
-  await page.getByRole('button', { name: 'Create company account' }).click()
-  await page.waitForURL(/\/onboarding$/)
+  await newRecruiter(page, email, 'Test Owner')
   await page.getByLabel('Company name candidates see').fill('Cancelled Traders')
   await page.getByLabel('Legal name').fill('Test Cancelled Traders Private Limited')
   await page.getByLabel('City').fill('Mumbai')
@@ -84,12 +88,7 @@ test('a cancelled GSTIN goes to manual review; a short GSTIN shows the exact err
 test('a second account on a taken domain sees the join banner', async ({ page }, ti) => {
   const email = `test.${ti.project.name}@northbridgesystems.example`
   await db.user.deleteMany({ where: { email } })
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByRole('button', { name: 'Create a company account' }).click()
-  await page.getByLabel('Full name').fill('Test Person')
-  await page.getByRole('button', { name: 'Create company account' }).click()
+  await newRecruiter(page, email, 'Test Person')
   await expect(
     page.getByText(
       'Northbridge Systems already uses northbridgesystems.example. Ask Kavya Reddy to add you, or request to join.',

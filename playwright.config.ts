@@ -26,7 +26,7 @@ export default defineConfig({
     command: 'npm run build && npm run start',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
+    timeout: 300_000,
     env: {
       DEMO_LOGIN_ENABLED: 'true',
       DEMO_TOOLS_ENABLED: 'true',
@@ -35,6 +35,14 @@ export default defineConfig({
       PAYMENTS_PROVIDER: 'mock',
       STORAGE_PROVIDER: 'local',
       ATS_WEBHOOK_MODE: 'mock',
+      NEXT_PUBLIC_ENV: 'local',
+      // Real sign-in against a local mail sink. Google and X stay unregistered here on purpose.
+      ACCOUNTS_ENABLED: 'true',
+      ACCOUNT_AUTH_SECRET: 'e2e-only-account-secret-0123456789abcdef',
+      ACCOUNT_BASE_URL: 'http://localhost:3000',
+      MAIL_TRANSPORT: 'sink',
+      GOOGLE_CLIENT_ID: '',
+      X_CLIENT_ID: '',
     },
   },
 })

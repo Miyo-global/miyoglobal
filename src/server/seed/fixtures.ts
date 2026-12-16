@@ -34,7 +34,7 @@ const S1_EVIDENCE: Record<string, { evidence: string[]; availability: string }> 
   'cand-faisal': {
     evidence: [
       'Five years in fleet and warehouse coordination.',
-      'Has led up to 20 people; not yet a large shift.',
+      'Runs the 85-truck dispatch shift, with three leads reporting to him.',
       'Keeps driver-hours checks and has had no lapse in two years.',
     ],
     availability: 'Can start 15 days after an offer. Free any weekday after 16:00.',
