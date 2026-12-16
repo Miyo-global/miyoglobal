@@ -640,6 +640,8 @@ model SelectCandidate {
   mustHaveEvidence      Json             @default("[]")
   availability          String           @default("")
   availabilityCheckedAt DateTime?
+  /// Set when the company can see this person. Replacements are published one at a time.
+  publishedAt           DateTime?
   candidateConfirmedAt  DateTime?
   decision              String           @default("PENDING")
   passReason            String?

@@ -70,7 +70,7 @@ export type CandidateView = {
 
 export type FitView = { total: number; why: string[]; band: PayBand }
 
-export type DeckCard = CandidateView & { fit: FitView; interested: boolean }
+export type DeckCard = CandidateView & { fit: FitView; interested: boolean; sharesNow: boolean }
 
 export type RoleCardView = {
   roleId: string

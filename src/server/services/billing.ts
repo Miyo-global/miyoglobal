@@ -11,6 +11,7 @@ import { fail } from '@/lib/errors'
 import { invoiceNumber, proRate, taxFor } from '@/lib/billing-math'
 import { formatDate, monthKey } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
+import { SELECT_DAYS } from '@/lib/select-terms'
 import type { Currency } from '@/lib/types'
 
 export type Line = { description: string; amountMinor: number; tax?: boolean }
@@ -140,6 +141,7 @@ export async function quote(
     })
     if (!req) return fail('NOT_FOUND', 'Select request not found.')
     if (req.status !== 'AWAITING_PAYMENT') fail('CONFLICT', 'This request is already paid.')
+    if (!req.approvedAt) fail('CONFLICT', 'Approve the brief before you pay.')
     amount = req.feeMinor
     lines.push({
       description: `MIYO Select shortlist: ${req.role.title} (${req.role.ref})`,
@@ -255,6 +257,7 @@ export async function confirmCheckout(ctx: RecruiterCtx, userId: string, id: str
     return { payment: p, status: 'PENDING' as const, reference: p.methodLast4OrHandle }
   }
   const inv = await fulfil(p.id)
+  if (!inv) fail('CONFLICT', 'This order was already paid or changed, so this test payment was returned.')
   return { payment: p, status: 'SUCCEEDED' as const, invoice: inv?.number ?? null, returnTo: s.returnTo }
 }
 
@@ -298,10 +301,32 @@ export async function fulfil(paymentId: string) {
         },
       })
     } else if (p.purpose === 'SELECT_FEE') {
-      await tx.selectRequest.update({
-        where: { id: String(payload.selectRequestId) },
-        data: { status: 'SUBMITTED', paymentId: p.id, dueAt: new Date(t.getTime() + 7 * 864e5) },
+      // The clock starts at the later of the approved brief and this payment.
+      const order = await tx.selectRequest.findUnique({ where: { id: String(payload.selectRequestId) } })
+      const kickoffAt = order?.approvedAt && order.approvedAt > t ? order.approvedAt : t
+      const taken = await tx.selectRequest.updateMany({
+        where: { id: String(payload.selectRequestId), status: 'AWAITING_PAYMENT', feeMinor: p.amountMinor },
+        data: {
+          status: 'SUBMITTED',
+          paymentId: p.id,
+          kickoffAt,
+          dueAt: new Date(kickoffAt.getTime() + SELECT_DAYS * 864e5),
+        },
       })
+      if (!taken.count) {
+        // Paid twice, cancelled meanwhile, or the price moved: give it back rather than keep it.
+        await tx.payment.update({
+          where: { id: p.id },
+          data: {
+            status: 'REFUNDED',
+            paidAt: p.paidAt ?? t,
+            fulfilledAt: t,
+            refundedAt: t,
+            refundNote: 'This order was already paid, cancelled or re-quoted.',
+          },
+        })
+        return null
+      }
     }
     if (s) await tx.checkoutSession.update({ where: { id: s.id }, data: { status: 'COMPLETED' } })
     await tx.checkoutSession.updateMany({
@@ -319,6 +344,10 @@ export async function fulfil(paymentId: string) {
       t,
     )
   })
+  if (!inv) {
+    await payments.refund(p.providerRef)
+    return null
+  }
   const currency = p.currency as Currency
   const tax = taxFor(currency, p.company.taxId, p.amountMinor)
   await notifyMany(await memberUserIds(p.companyId), 'PAYMENT_SUCCEEDED', {
@@ -336,7 +365,11 @@ export async function fulfil(paymentId: string) {
   if (p.purpose === 'EXTRA_UNLOCKS')
     await track('unlocks_purchased', { qty: payload.quantity }, { companyId: p.companyId })
   if (p.purpose === 'SELECT_FEE') {
-    await track('select_paid', { currency, amount: p.totalMinor }, { companyId: p.companyId })
+    await track(
+      'select_paid',
+      { currency, amount: p.totalMinor, requestId: payload.selectRequestId, simulated: true },
+      { companyId: p.companyId, once: p.id },
+    )
     await notifyMany(await adminUserIds(), 'SELECT_SUBMITTED', {
       title: 'New MIYO Select request',
       body: `${p.company.displayName} paid for a shortlist.`,
@@ -458,7 +491,7 @@ export async function refundPayment(adminId: string, paymentId: string, note: st
   }
   if (p.purpose === 'SELECT_FEE')
     await db.selectRequest.updateMany({
-      where: { paymentId: p.id },
+      where: { paymentId: p.id, status: { notIn: ['CLOSED', 'CANCELLED'] } },
       data: { status: 'CLOSED', outcome: 'CANCELLED', closedAt: t },
     })
   await audit(
@@ -470,5 +503,11 @@ export async function refundPayment(adminId: string, paymentId: string, note: st
     { status: 'REFUNDED', note, reversedUnlocks: reversed },
   )
   await track('admin_action', { action: 'payment.refund', targetType: 'PAYMENT' }, { userId: adminId })
+  if (p.purpose === 'SELECT_FEE')
+    await track(
+      'select_refunded',
+      { currency: p.currency, amount: p.totalMinor, simulated: true },
+      { companyId: p.companyId, once: p.id },
+    )
   return { status: 'REFUNDED', reversedUnlocks: reversed }
 }

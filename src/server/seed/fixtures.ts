@@ -219,6 +219,7 @@ export async function applyFixtures(
               mustHaveEvidence: must.map((criterion, i) => ({ criterion, evidence: x.evidence[i] ?? '' })),
               availability: x.availability,
               availabilityCheckedAt: ago(2 * D),
+              publishedAt: req.shortlistSharedAt,
             },
           })
         report.updated.push(`select evidence ${key}`)
@@ -228,6 +229,21 @@ export async function applyFixtures(
       // Joseph agreed to be shown, but wants to be asked again before his contact details are released.
       if (key !== 'cand-joseph') await permit(req, key, 'INTRODUCTION')
     }
+  }
+
+  // Shortlists that testers published before cards carried their own date.
+  for (const r of await db.selectRequest.findMany({
+    where: { shortlistSharedAt: { not: null } },
+    include: { entries: { where: { publishedAt: null } } },
+  })) {
+    const ids = r.entries.filter((e) => e.createdAt <= r.shortlistSharedAt!).map((e) => e.id)
+    if (!ids.length) continue
+    if (!dry)
+      await db.selectCandidate.updateMany({
+        where: { id: { in: ids } },
+        data: { publishedAt: r.shortlistSharedAt },
+      })
+    report.updated.push(`published date on ${ids.length} cards of ${r.id}`)
   }
 
   // 4. Two closed chapters: a paused role whose Select order was refunded, and a contract hire that ended.
@@ -462,6 +478,7 @@ export async function applyFixtures(
           })),
           availability: S1_EVIDENCE[k].availability,
           availabilityCheckedAt: ago(25 * D),
+          publishedAt: ago(24 * D),
           candidateConfirmedAt: ago(25 * D),
           decision: 'PASS',
           passReason: 'Role put on hold',

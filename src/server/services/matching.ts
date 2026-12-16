@@ -126,7 +126,7 @@ export async function expireDueRecords() {
     await refundUnlock(m, 'CANDIDATE_NO_RESPONSE')
     await notifyMany(await memberUserIds(m.companyId), 'MATCH_EXPIRED', {
       title: 'Request expired',
-      body: `${m.candidate.firstName} ${m.candidate.lastName.slice(0, 1)}. didn't answer your request for ${m.role.title} in 48 hours. We returned the unlock.`,
+      body: `${m.candidate.firstName} ${m.candidate.lastName.slice(0, 1)}. didn't answer your request for ${m.role.title} in 48 hours. ${m.source === 'SELECT' ? 'The desk can suggest someone else.' : 'We returned the unlock.'}`,
       href: `/r/roles/${m.roleId}`,
     })
     await track('match_expired', { reason: 'CANDIDATE_NO_RESPONSE' }, { companyId: m.companyId })
@@ -214,10 +214,11 @@ export async function deckCardFor(
   at: Date,
   rate: number,
   interested: boolean,
+  sharesNow = false,
 ): Promise<DeckCard> {
   const view = toCandidateView(c, { revealed: false, at })
   const f = fitScore(fitCandidate(c, at), fitRole(role), rate)
-  return { ...view, fit: { total: f.total, why: f.why, band: f.band }, interested }
+  return { ...view, fit: { total: f.total, why: f.why, band: f.band }, interested, sharesNow }
 }
 
 export async function buildDeck(ctx: RecruiterCtx, roleId: string, filters: DeckFilters) {
@@ -234,7 +235,7 @@ export async function buildDeck(ctx: RecruiterCtx, roleId: string, filters: Deck
     db.swipe.findMany({ where: { side: 'COMPANY', roleId } }),
     db.swipe.findMany({
       where: { side: 'CANDIDATE', roleId, action: 'INTERESTED' },
-      select: { candidateId: true },
+      select: { candidateId: true, shareConsentAt: true },
     }),
     inrPerAed(),
   ])
@@ -244,11 +245,14 @@ export async function buildDeck(ctx: RecruiterCtx, roleId: string, filters: Deck
     if (s.action === 'SHORTLIST' && !filters.showShortlisted) exclude.add(s.candidateId)
   }
   const interested = new Set(interestedRows.map((r) => r.candidateId))
+  const shares = new Set(interestedRows.filter((r) => r.shareConsentAt).map((r) => r.candidateId))
   const pool = (
     await db.candidateProfile.findMany({ where: { visibility: 'PUBLISHED' }, include: CANDIDATE_INCLUDE })
   ).filter((c) => !exclude.has(c.id) && countryCompatible(c, role))
   const scored = await Promise.all(
-    pool.map((c) => deckCardFor(c, role, t, rate, interested.has(c.id)).then((card) => ({ c, card }))),
+    pool.map((c) =>
+      deckCardFor(c, role, t, rate, interested.has(c.id), shares.has(c.id)).then((card) => ({ c, card })),
+    ),
   )
   const kept = scored.filter(({ card, c }) => {
     if (card.fit.total < filters.minFit) return false
@@ -391,7 +395,7 @@ export async function requestMatch(
   const blocked = c
     ? await db.blockedCompany.findFirst({ where: { candidateId, companyId: company.id } })
     : null
-  if (!c || !['PUBLISHED', 'PAUSED'].includes(c.visibility) || blocked || c.user.deletedAt)
+  if (!c || c.visibility !== 'PUBLISHED' || blocked || c.user.deletedAt || c.user.status !== 'ACTIVE')
     return fail('CANDIDATE_UNAVAILABLE', 'This candidate is no longer visible.')
   if (await db.match.findUnique({ where: { roleId_candidateId: { roleId, candidateId } } }))
     fail('ALREADY_REQUESTED', 'You already requested this candidate for this role.')
@@ -400,7 +404,8 @@ export async function requestMatch(
   const interested = await db.swipe.findFirst({
     where: { side: 'CANDIDATE', roleId, candidateId, action: 'INTERESTED' },
   })
-  const instant = !!interested && c.autoReveal
+  // Interest alone never releases anything. The candidate must have agreed for this company and this role.
+  const instant = !!interested?.shareConsentAt
   let result: { matchId: string; bucket: string; replyBy: Date | null }
   try {
     result = await db.$transaction(async (tx) => {
@@ -634,6 +639,7 @@ export async function candidateSwipe(
   candidateId: string,
   roleId: string,
   action: 'INTERESTED' | 'NOT_FOR_ME',
+  shareDetails = false,
 ) {
   const role = await db.role.findFirst({ where: { id: roleId, status: 'OPEN' }, include: ROLE_INCLUDE })
   if (!role) return fail('ROLE_NOT_OPEN', 'This role is no longer open.')
@@ -643,11 +649,32 @@ export async function candidateSwipe(
   })
   const t = await now()
   const f = fitScore(fitCandidate(c, t), fitRole(role), await inrPerAed())
+  // Agreement to share covers this company and this role only, and goes away with the interest.
+  const share = action === 'INTERESTED' && shareDetails ? t : null
   await db.swipe.upsert({
     where: { side_roleId_candidateId: { side: 'CANDIDATE', roleId, candidateId } },
-    create: { side: 'CANDIDATE', roleId, candidateId, actorUserId: userId, action, fitScore: f.total },
-    update: { action, fitScore: f.total },
+    create: {
+      side: 'CANDIDATE',
+      roleId,
+      candidateId,
+      actorUserId: userId,
+      action,
+      fitScore: f.total,
+      shareConsentAt: share,
+    },
+    update: { action, fitScore: f.total, shareConsentAt: share },
   })
-  await track('role_deck_swipe', { action, fitScore: f.total }, { userId, role: 'CANDIDATE' })
+  await track(
+    'role_deck_swipe',
+    { action, fitScore: f.total, shares: !!share },
+    { userId, role: 'CANDIDATE' },
+  )
   return { action }
+}
+
+/** Puts the last role back, or takes an interest back later. Nothing was sent, so this is always allowed. */
+export async function undoCandidateSwipe(userId: string, candidateId: string, roleId: string) {
+  const n = await db.swipe.deleteMany({ where: { side: 'CANDIDATE', roleId, candidateId } })
+  if (n.count) await track('role_deck_undo', { roleId }, { userId, role: 'CANDIDATE' })
+  return { undone: n.count > 0 }
 }

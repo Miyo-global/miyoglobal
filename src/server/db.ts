@@ -84,10 +84,11 @@ export function ci(q: string) {
 }
 
 /**
- * Locks one row until the surrounding transaction ends (Postgres). SQLite already runs one write
- * transaction at a time, so there it is a no-op.
+ * Makes everyone else who wants this company's lock wait until the surrounding transaction ends. Postgres
+ * locks the row; SQLite has one writer at a time, so a write that changes nothing takes that single slot.
  */
 export async function lockRow(tx: Tx, table: 'Company', id: string) {
-  if (!SHARED_DB) return
-  if (table === 'Company') await tx.$queryRaw`SELECT id FROM "Company" WHERE id = ${id} FOR UPDATE`
+  if (table !== 'Company') return
+  if (SHARED_DB) await tx.$queryRaw`SELECT id FROM "Company" WHERE id = ${id} FOR UPDATE`
+  else await tx.$executeRaw`UPDATE "Company" SET id = id WHERE id = ${id}`
 }

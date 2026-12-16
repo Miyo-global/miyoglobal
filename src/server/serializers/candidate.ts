@@ -173,3 +173,8 @@ export function assertBlind(
   if (s.includes(`"lastName"`) || leaks.length) throw new Error('Blind view leaked private fields')
   return v
 }
+
+/** Name, contact and résumé are open while an accepted match is live. A candidate who withdraws closes them again. */
+export function identityShared(m: { acceptedAt: Date | null; closedReason: string | null }) {
+  return !!m.acceptedAt && m.closedReason !== 'CANDIDATE_WITHDREW'
+}

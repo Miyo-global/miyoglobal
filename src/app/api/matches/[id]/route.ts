@@ -4,12 +4,12 @@ import { now } from '@/server/clock'
 import { matchForUser } from '@/server/services/chat'
 import { requireRecruiter } from '@/server/services/company'
 import { withdrawRequest } from '@/server/services/matching'
-import { loadCandidate, toCandidateView, assertBlind } from '@/server/serializers/candidate'
+import { loadCandidate, toCandidateView, assertBlind, identityShared } from '@/server/serializers/candidate'
 
 export const GET = route<{ id: string }>(async (_req, { id }) => {
   const u = await apiUser()
   const { m, side } = await matchForUser(u, id, { allowRequested: true })
-  const revealed = !!m.acceptedAt
+  const revealed = identityShared(m)
   const c = (await loadCandidate(m.candidateId))!
   const view = toCandidateView(c, {
     revealed: side === 'CANDIDATE' || revealed,

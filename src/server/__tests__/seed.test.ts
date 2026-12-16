@@ -30,7 +30,14 @@ const models = Prisma.dmmf.datamodel.models.map((m) => m.name)
 const counts = async () =>
   Object.fromEntries(await Promise.all(models.map(async (m) => [m, await table(m).count()] as const)))
 
-beforeAll(() => seed(db, { now: T, quiet: true }), 60_000)
+beforeAll(async () => {
+  // The seed never touches real accounts, so clear what other test files left there.
+  await db.authUser.deleteMany()
+  await db.authVerification.deleteMany()
+  await db.authRateLimit.deleteMany()
+  await db.authAudit.deleteMany()
+  await seed(db, { now: T, quiet: true })
+}, 60_000)
 
 describe('sample world', () => {
   it('fills every table or says why not, and a second run matches the first', async () => {

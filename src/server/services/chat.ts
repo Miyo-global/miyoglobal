@@ -304,6 +304,7 @@ export async function pickSlot(user: SessionUser, interviewId: string, slot: str
   if (!iv) return fail('NOT_FOUND', 'Interview not found.')
   const { m, side } = await matchForUser(user, iv.matchId)
   if (side !== 'CANDIDATE') fail('FORBIDDEN', 'Only the candidate picks a time.')
+  if (m.status !== 'ACTIVE') fail('MATCH_CLOSED', 'This conversation is closed.')
   if (iv.status !== 'PROPOSED') fail('CONFLICT', 'This interview is no longer open for picking.')
   const t = await now()
   if (!slot) {
@@ -323,10 +324,12 @@ export async function pickSlot(user: SessionUser, interviewId: string, slot: str
   const chosen = slots.find((s) => new Date(s).getTime() === new Date(slot).getTime())
   if (!chosen) fail('SLOT_INVALID', 'Pick one of the offered times.')
   if (new Date(chosen!) <= t) fail('SLOT_INVALID', 'This time has passed.')
-  await db.interview.update({
-    where: { id: iv.id },
+  // Two taps, or two tabs: only the first one books.
+  const booked = await db.interview.updateMany({
+    where: { id: iv.id, status: 'PROPOSED' },
     data: { chosenSlot: new Date(chosen!), status: 'CONFIRMED' },
   })
+  if (!booked.count) fail('CONFLICT', 'This interview already has a time.')
   const fresh = await db.interview.findUniqueOrThrow({ where: { id: iv.id } })
   const cz = zoneFor(m.company.country)
   const other = cz.tz === IST.tz ? GST : IST

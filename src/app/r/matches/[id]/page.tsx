@@ -4,7 +4,7 @@ import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { recruiterContext } from '@/server/services/company'
 import { threadPageData } from '@/server/services/thread-page'
-import { loadCandidate, toCandidateView } from '@/server/serializers/candidate'
+import { loadCandidate, toCandidateView, identityShared } from '@/server/serializers/candidate'
 import { ChatThread } from '@/components/domain/ChatThread'
 import { StageMenu } from '@/components/match/StageMenu'
 import { ThreadMenu } from '@/components/match/ThreadMenu'
@@ -24,8 +24,8 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
   const { m } = d
   if (!m.acceptedAt) redirect(`/r/roles/${m.roleId}?tab=matches`)
   const c = (await loadCandidate(m.candidateId))!
-  const v = toCandidateView(c, { revealed: true, at: d.t })
-  const name = `${c.firstName} ${c.lastName}`
+  const v = toCandidateView(c, { revealed: identityShared(m), at: d.t })
+  const name = v.displayName
   const hook = await db.outboundWebhook.findUnique({ where: { matchId: id } })
   const notes = await db.matchNote.findMany({ where: { matchId: id }, orderBy: { createdAt: 'asc' } })
   const authors = Object.fromEntries(

@@ -61,6 +61,7 @@ const card: DeckCard = {
   revealed: false,
   fit: { total: 94, why: ['React verified', 'In budget', 'Hyderabad'], band: 'IN_BAND' },
   interested: true,
+  sharesNow: false,
 }
 
 const role: RoleCardView = {

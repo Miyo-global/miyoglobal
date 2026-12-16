@@ -1,16 +1,22 @@
-import { db } from '@/server/db'
 import { ok, route } from '@/server/http'
 import { apiUser } from '@/server/auth/session'
 import { requireRecruiter } from '@/server/services/company'
-import { fail } from '@/lib/errors'
+import { shortlistFor } from '@/server/services/select'
 
 export const GET = route<{ id: string }>(async (_req, { id }) => {
   const u = await apiUser('RECRUITER')
   const ctx = await requireRecruiter(u.id)
-  const r = await db.selectRequest.findFirst({
-    where: { id, companyId: ctx.company.id },
-    include: { role: true, entries: { orderBy: { rank: 'asc' } } },
+  const { request: r, items } = await shortlistFor(ctx.company.id, id)
+  return ok({
+    id: r.id,
+    status: r.status,
+    outcome: r.outcome,
+    brief: r.brief,
+    briefVersion: r.briefVersion,
+    kickoffAt: r.kickoffAt,
+    dueAt: r.dueAt,
+    shortlistSharedAt: r.shortlistSharedAt,
+    role: { id: r.role.id, ref: r.role.ref, title: r.role.title },
+    entries: items,
   })
-  if (!r) return fail('NOT_FOUND', 'Request not found.')
-  return ok(r.status === 'SHORTLIST_READY' || r.status === 'CLOSED' ? r : { ...r, entries: [] })
 })

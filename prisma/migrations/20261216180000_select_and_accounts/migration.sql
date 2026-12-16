@@ -178,6 +178,7 @@ CREATE TABLE "new_SelectCandidate" (
     "mustHaveEvidence" JSONB NOT NULL DEFAULT '[]',
     "availability" TEXT NOT NULL DEFAULT '',
     "availabilityCheckedAt" DATETIME,
+    "publishedAt" DATETIME,
     "candidateConfirmedAt" DATETIME,
     "decision" TEXT NOT NULL DEFAULT 'PENDING',
     "passReason" TEXT,
