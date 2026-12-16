@@ -248,7 +248,7 @@ export async function applyFixtures(
     report.undo.push(`Role ${row.id}: delete`)
     return { row, made: true }
   }
-  const paused = await makeRole(
+  await makeRole(
     'MG-S101',
     {
       companyId: company.AN.id,

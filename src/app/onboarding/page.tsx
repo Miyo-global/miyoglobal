@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { homeFor } from '@/server/auth/token'
+import { safeNext } from '@/server/services/auth'
 import { onboardingState } from '@/server/services/onboarding'
 import { db } from '@/server/db'
 import { DemoBanner } from '@/components/ui/DemoBanner'
@@ -12,10 +13,11 @@ import { CompanyOnboarding } from './CompanyOnboarding'
 export const metadata = { title: 'Set up' }
 export const dynamic = 'force-dynamic'
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const u = await pageUser(undefined, { allowOnboarding: true })
   if (u.role === 'ADMIN') redirect('/admin')
-  if (u.onboardingStep === 'DONE') redirect(homeFor(u.role))
+  const next = safeNext((await searchParams).next, u.role)
+  if (u.onboardingStep === 'DONE') redirect(next ?? homeFor(u.role))
   if (u.role === 'RECRUITER' && (await db.companyMember.findFirst({ where: { userId: u.id } })))
     redirect('/r/home')
   const state = await onboardingState(u)
@@ -69,6 +71,7 @@ export default async function OnboardingPage() {
         ) : (
           <CompanyOnboarding
             email={u.email}
+            next={next}
             domain={'domain' in state ? (state.domain ?? '') : ''}
             freeMail={'freeMail' in state ? !!state.freeMail : false}
             taken={'taken' in state ? (state.taken ?? null) : null}
