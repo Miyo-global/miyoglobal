@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { ApplySection } from "@/components/apply/ApplySection";
+import { PRIVACY_SECTIONS } from "@/components/legal/privacy-sections";
 import { Breadcrumb } from "@/components/marketing/Breadcrumb";
 import { BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2 } from "@/components/marketing/styles";
 import { toRole } from "@/components/referrals/types";
@@ -83,7 +84,16 @@ export default async function ApplyPage() {
       </section>
 
       <section id="apply-form" className="bg-surface py-section" aria-label="Open roles and application form">
-        <ApplySection roles={roles} live={board.live} />
+        <ApplySection
+          roles={roles}
+          live={board.live}
+          privacy={PRIVACY_SECTIONS.map((s) => (
+            <section key={s.id} className="flex flex-col gap-1.5">
+              <h3 className="font-headline text-title-md text-on-surface">{s.heading}</h3>
+              {s.body}
+            </section>
+          ))}
+        />
       </section>
     </>
   );

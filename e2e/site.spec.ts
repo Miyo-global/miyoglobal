@@ -85,7 +85,7 @@ test.describe("apply", () => {
     await page.getByLabel("Email", { exact: true }).fill("avery@example.com");
     await page.getByLabel(/^CV/).setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
     await page.getByRole("button", { name: "Submit application" }).click();
-    await expect(page.getByText(/Please agree/)).toBeVisible();
+    await expect(page.getByText(/Tick the box to agree/)).toBeVisible();
     await page.getByRole("checkbox", { name: /I agree/ }).check();
     await page.getByRole("button", { name: "Submit application" }).click();
     await expect(page.getByText(/has reached our recruitment team/)).toBeVisible();
@@ -103,6 +103,34 @@ test.describe("apply", () => {
     expect(mockCalls()).toContain("CV for future roles from Fran Future");
   });
 
+  test("roles can be searched, fields show their own errors, and the policy opens in place", async ({ page }) => {
+    await page.goto("/apply");
+    const role = page.getByRole("combobox", { name: "Role" });
+    await role.click();
+    await role.fill("DM102");
+    await expect(page.getByRole("listbox", { name: "Open roles" }).getByRole("option")).toHaveCount(2); // "No specific role" + the match
+    await page.keyboard.press("Enter");
+    await expect(role).toHaveValue(/ID DM102/);
+    await expect(page.getByRole("button", { name: "Submit application" })).toBeVisible();
+
+    await page.getByLabel("Full name").fill("A1");
+    await page.getByLabel("Email", { exact: true }).fill("a@b");
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await expect(page.getByText("Use letters, spaces, dots, hyphens or apostrophes only.")).toBeVisible();
+    await expect(page.getByText(/Enter a valid email address/)).toBeVisible();
+    await expect(page.locator("#apply-cv-error")).toHaveText("Attach your CV.");
+    await expect(page.getByLabel("Full name")).toBeFocused();
+    await page.getByLabel("Full name").fill("Asha Rao");
+    await expect(page.getByText("Use letters, spaces, dots, hyphens or apostrophes only.")).toBeHidden();
+
+    await page.getByRole("button", { name: "Privacy Policy" }).click();
+    await expect(page.getByRole("dialog", { name: "Privacy & Cookie Policy" })).toBeVisible();
+    await expect(page).toHaveURL(/\/apply$/);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Privacy & Cookie Policy" })).toBeHidden();
+    await expect(page.getByRole("checkbox", { name: /I agree/ })).not.toBeChecked();
+  });
+
   test("the API rejects closed roles, fake CVs and cross-site posts", async ({ request, baseURL }) => {
     const base = { kind: "apply", name: "Test", email: "t@example.com", consent: "yes" };
     const cv = { name: "cv.pdf", mimeType: "application/pdf", buffer: pdf };
@@ -110,6 +138,7 @@ test.describe("apply", () => {
     expect((await post({ ...base, job: "DM090", cv })).status()).toBe(410);
     expect((await post({ ...base, job: "DM101", cv: { ...cv, buffer: Buffer.from("not a pdf") } })).status()).toBe(422);
     expect((await post({ ...base, job: "DM101", cv }, "https://evil.example")).status()).toBe(403);
+    expect((await post({ ...base, job: "DM101", cv, phone: "123" })).status()).toBe(422);
   });
 });
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emailError, nameError, phoneError } from "@/lib/apply-validation";
 import { MAX_RESUME_BYTES, RESUME_ERROR, resumeBytesOk } from "@/lib/resume";
 import { formsLive } from "@/server/forms";
 import { getBoard } from "@/server/job-board";
@@ -55,6 +56,9 @@ export async function POST(req: Request) {
     );
   const d = parsed.data;
   if (d.website) return json({ ok: true });
+  // Same rules the form shows under each field.
+  const bad = nameError(d.name) || emailError(d.email) || phoneError(d.phone);
+  if (bad) return json({ ok: false, error: bad }, 422);
 
   const cv = form.get("cv");
   const file = cv instanceof File && cv.size > 0 ? cv : null;
