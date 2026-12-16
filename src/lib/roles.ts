@@ -7,7 +7,6 @@ export const capabilities = {
   deletePosts: ["admin"],
   customJsonLd: ["admin"],
   customHtml: ["admin"],
-  manageUsers: ["admin"],
   editContent: ["admin", "editor"],
   publishContent: ["admin", "editor"],
   promoteContent: ["admin"],

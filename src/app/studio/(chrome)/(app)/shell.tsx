@@ -7,18 +7,18 @@ import { useState } from "react";
 import { signOut } from "../actions";
 import { Icon, type IconName } from "../icons";
 
-const NAV: { href: string; label: string; icon: IconName; admin?: boolean; cms?: boolean }[] = [
-  { href: "/", label: "Dashboard", icon: "dashboard" },
+// cms: only on the CMS host; blog: only on the Studio host. Neither: both.
+const NAV: { href: string; label: string; icon: IconName; cms?: boolean; blog?: boolean }[] = [
+  { href: "/", label: "Dashboard", icon: "dashboard", blog: true },
   { href: "/content", label: "Site content", icon: "pages", cms: true },
-  { href: "/posts", label: "Posts", icon: "posts" },
+  { href: "/posts", label: "Posts", icon: "posts", blog: true },
   { href: "/media", label: "Media", icon: "media" },
-  { href: "/taxonomy", label: "Categories & Tags", icon: "tags" },
-  { href: "/authors", label: "Authors", icon: "authors" },
-  { href: "/users", label: "Users", icon: "users", admin: true },
+  { href: "/taxonomy", label: "Categories & Tags", icon: "tags", blog: true },
+  { href: "/authors", label: "Authors", icon: "authors", blog: true },
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
-export function Shell({ user, cms, canManageUsers, children }: { user: { name: string; email: string; role: string }; cms: boolean; canManageUsers: boolean; children: React.ReactNode }) {
+export function Shell({ user, cms, children }: { user: { name: string; email: string; role: string }; cms: boolean; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
@@ -33,7 +33,7 @@ export function Shell({ user, cms, canManageUsers, children }: { user: { name: s
           <span>{cms ? "CMS" : "Studio"}</span>
         </Link>
         <nav aria-label="Studio">
-          {NAV.filter((n) => (!n.admin || canManageUsers) && (!n.cms || cms)).map((n) => (
+          {NAV.filter((n) => (cms ? !n.blog : !n.cms)).map((n) => (
             <Link key={n.href} href={n.href} className={active(n.href) ? "active" : undefined} aria-current={active(n.href) ? "page" : undefined} onClick={() => setOpen(false)}>
               <Icon name={n.icon} />
               {n.label}

@@ -19,7 +19,7 @@ const COLUMNS: { key: Sort; label: string }[] = [
 ];
 
 export default async function PostsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; sort?: string; dir?: string }> }) {
-  await requireStaff();
+  await requireStaff("writePosts");
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const sort: Sort = sp.sort && sp.sort in SORTS ? (sp.sort as Sort) : "updated";

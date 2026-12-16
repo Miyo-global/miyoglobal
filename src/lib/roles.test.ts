@@ -3,13 +3,11 @@ import { can } from "./roles";
 
 describe("can", () => {
   it("lets admins do everything", () => {
-    expect(can("admin", "manageUsers")).toBe(true);
     expect(can("admin", "customJsonLd")).toBe(true);
   });
 
   it("limits editors", () => {
     expect(can("editor", "writePosts")).toBe(true);
-    expect(can("editor", "manageUsers")).toBe(false);
     expect(can("editor", "customJsonLd")).toBe(false);
     expect(can("editor", "deletePosts")).toBe(false);
   });

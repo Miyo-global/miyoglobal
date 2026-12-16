@@ -29,13 +29,13 @@ export default async function ContentPage() {
             Edit the copy on {new URL(SITE_URL).host}. Changes stay as a draft until you publish; every publish is kept in history.
           </p>
         </div>
-        {can(me.role, "promoteContent") && (
+        {/* Only a staging CMS promotes; the CMS on production publishes straight to the live site. */}
+        {promo.enabled && can(me.role, "promoteContent") && (
           <Link href="/content/promote" className="btn secondary">
             Promote to production
           </Link>
         )}
       </div>
-      {can(me.role, "promoteContent") && !promo.enabled && <p className="hint">Production promotion is off. {promo.reason}</p>}
       {GROUPS.map((g) => (
         <section className="card flush" key={g.id} aria-labelledby={`grp-${g.id}`}>
           <div className="card-head">

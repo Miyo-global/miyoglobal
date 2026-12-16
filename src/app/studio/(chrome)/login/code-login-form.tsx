@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-export function CmsLoginForm() {
+export function CodeLoginForm({ app }: { app: string }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
@@ -40,7 +40,7 @@ export function CmsLoginForm() {
   if (sent)
     return (
       <form onSubmit={verify}>
-        <p role="status">If {email} has CMS access, an email with a sign-in link and a 6-digit code is on its way. Open the link, or type the code here.</p>
+        <p role="status">If {email} has {app} access, an email with a sign-in link and a 6-digit code is on its way. Open the link, or type the code here.</p>
         <div className="field">
           <label htmlFor="login-otp">Code</label>
           <input id="login-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus aria-describedby={describedBy} />
