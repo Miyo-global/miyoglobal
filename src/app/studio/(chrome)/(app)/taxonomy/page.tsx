@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Categories & Tags" };
 type Item = { id: number; name: string; slug: string };
 
 export default async function TaxonomyPage() {
-  const me = await requireStaff();
+  const me = await requireStaff("manageTaxonomy");
   const canDelete = can(me.role, "deletePosts");
   const [cats, tgs] = await Promise.all([
     db.select().from(categories).orderBy(asc(categories.name)),

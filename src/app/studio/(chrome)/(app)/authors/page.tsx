@@ -10,7 +10,7 @@ import { deleteAuthorAction, saveAuthorAction } from "../actions";
 export const metadata: Metadata = { title: "Authors" };
 
 export default async function AuthorsPage() {
-  const me = await requireStaff();
+  const me = await requireStaff("manageTaxonomy");
   const rows = await db.select().from(authors).orderBy(asc(authors.name));
   const form = (a?: (typeof rows)[number]) => {
     const p = `author-${a?.id ?? "new"}`;

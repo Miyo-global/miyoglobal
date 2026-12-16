@@ -1,10 +1,11 @@
+import { redirect } from "next/navigation";
 import { formatIst } from "@/lib/ist";
 import { count } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/server/db";
 import { media, posts } from "@/server/db/schema";
-import { requireStaff } from "@/server/guards";
+import { onCmsHost, requireStaff } from "@/server/guards";
 import { listPosts } from "@/server/services/posts";
 import { Icon, type IconName } from "../icons";
 import { createPostAction } from "./actions";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const user = await requireStaff();
+  if (await onCmsHost()) redirect("/content");
   const [byStatus, [{ n: mediaCount }], recent] = await Promise.all([
     db.select({ status: posts.status, n: count() }).from(posts).groupBy(posts.status),
     db.select({ n: count() }).from(media),

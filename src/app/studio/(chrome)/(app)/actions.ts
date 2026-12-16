@@ -1,6 +1,5 @@
 "use server";
 
-import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -11,7 +10,7 @@ import { slugify } from "@/lib/slug";
 import type { Doc } from "@/lib/content";
 import { audit } from "@/server/audit";
 import { db } from "@/server/db";
-import { account, authors, categories, tags, user } from "@/server/db/schema";
+import { authors, categories, tags } from "@/server/db/schema";
 import { requireStaff } from "@/server/guards";
 import { findBrokenLinks } from "@/server/links";
 import { afterPublish } from "@/server/publish";
@@ -56,6 +55,7 @@ export async function savePostAction(id: number, rawJson: string, intent: Intent
 }
 
 export async function deletePostAction(id: number) {
+  await requireStaff("writePosts"); // blog host only
   const me = await requireStaff("deletePosts");
   const deleted = await deletePost(id);
   await audit(me.id, "post.delete", String(id));
@@ -122,6 +122,7 @@ export async function addTagAction(form: FormData) {
 }
 
 export async function deleteTaxonomyAction(form: FormData) {
+  await requireStaff("writePosts"); // blog host only
   const me = await requireStaff("deletePosts");
   const id = z.coerce.number().int().positive().parse(form.get("id"));
   if (form.get("kind") === "tag") await db.delete(tags).where(eq(tags.id, id));
@@ -165,39 +166,9 @@ export async function saveAuthorAction(form: FormData) {
   revalidatePath("/blog", "layout");
 }
 
-const newUser = z.object({
-  name,
-  email: z.email().max(254).transform((e) => e.toLowerCase()),
-  password: z.string().min(12).max(128),
-  role: z.enum(["admin", "editor"]),
-});
-
-export async function createUserAction(form: FormData): Promise<Result> {
-  const me = await requireStaff("manageUsers");
-  const parsed = newUser.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { ok: false, error: "Name, a valid email, a 12+ character password and a role are required" };
-  const d = parsed.data;
-  const exists = await db.select({ id: user.id }).from(user).where(eq(user.email, d.email));
-  if (exists.length) return { ok: false, error: "That email already has an account" };
-  const id = crypto.randomUUID();
-  await db.insert(user).values({ id, name: d.name, email: d.email, emailVerified: true, role: d.role });
-  await db.insert(account).values({ id: crypto.randomUUID(), accountId: id, providerId: "credential", userId: id, password: await hashPassword(d.password) });
-  await db.insert(authors).values({ userId: id, name: d.name, slug: slugify(d.name) || id.slice(0, 8) }).onConflictDoNothing();
-  await audit(me.id, "user.create", `${d.email}:${d.role}`);
-  revalidatePath("/studio/users");
-  return { ok: true };
-}
-
-export async function setRoleAction(form: FormData) {
-  const me = await requireStaff("manageUsers");
-  const d = z.object({ id: z.string().min(1), role: z.enum(["admin", "editor"]) }).parse(Object.fromEntries(form));
-  if (d.id === me.id) return;
-  await db.update(user).set({ role: d.role }).where(eq(user.id, d.id));
-  await audit(me.id, "user.role", `${d.id}:${d.role}`);
-  revalidatePath("/studio/users");
-}
 
 export async function deleteAuthorAction(form: FormData) {
+  await requireStaff("writePosts"); // blog host only
   const me = await requireStaff("deletePosts");
   const id = z.coerce.number().int().positive().parse(form.get("id"));
   // Posts keep their content; author_id/reviewer_id fall back to null via the FK.
@@ -207,12 +178,3 @@ export async function deleteAuthorAction(form: FormData) {
   revalidatePath("/blog", "layout");
 }
 
-export async function deleteUserAction(form: FormData) {
-  const me = await requireStaff("manageUsers");
-  const id = z.string().min(1).parse(form.get("id"));
-  if (id === me.id) return;
-  // Sessions and the password row cascade; their author byline stays, unlinked.
-  const [row] = await db.delete(user).where(eq(user.id, id)).returning({ email: user.email });
-  await audit(me.id, "user.delete", row?.email ?? id);
-  revalidatePath("/studio/users");
-}

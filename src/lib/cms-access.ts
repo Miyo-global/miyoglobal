@@ -1,27 +1,17 @@
-// The CMS host is the only place Site content can be edited, and only these people can sign in there.
+// Each host has its own short list of people who can sign in. Both sign in only by an emailed 6-digit code.
+// The CMS host (cms.) edits Site content; the Studio host (adm.) runs the blog.
 export const CMS_EMAILS = ["tarun@miyoglobal.com", "kalyan@miyoglobal.com"];
+export const STUDIO_EMAILS = ["socialmedia@miyoglobal.com"];
 
-export function isCmsEmail(email: unknown): boolean {
-  return CMS_EMAILS.includes(String(email ?? "").trim().toLowerCase());
+const clean = (email: unknown) => String(email ?? "").trim().toLowerCase();
+
+export function canSignIn(onCms: boolean, email: unknown): boolean {
+  return (onCms ? CMS_EMAILS : STUDIO_EMAILS).includes(clean(email));
 }
 
-// Sign-in by emailed code or link. These run only on the CMS host; the CMS host runs nothing else.
-const CODE_PATHS = new Set(["/email-otp/send-verification-otp", "/sign-in/email-otp", "/sign-in/magic-link", "/magic-link/verify"]);
-const SESSION_PATHS = new Set(["/get-session", "/sign-out"]);
+// Sign-in by emailed code, plus reading and ending the session. No passwords, no links, no Google, no sign-up form.
+const AUTH_PATHS = new Set(["/email-otp/send-verification-otp", "/sign-in/email-otp", "/get-session", "/sign-out"]);
 
-export function authPathAllowed(onCms: boolean, path: string): boolean {
-  return onCms ? CODE_PATHS.has(path) || SESSION_PATHS.has(path) : !CODE_PATHS.has(path);
-}
-
-// better-auth builds the link on its base URL (the Studio host). The session cookie must land on the CMS host,
-// and relative callbacks would resolve against the Studio host, so point everything at the CMS.
-export function cmsLink(url: string, cmsUrl: string): string {
-  const link = new URL(url);
-  const cms = new URL(cmsUrl);
-  link.protocol = cms.protocol;
-  link.host = cms.host;
-  link.searchParams.set("callbackURL", `${cms.origin}/`);
-  link.searchParams.set("newUserCallbackURL", `${cms.origin}/`);
-  link.searchParams.set("errorCallbackURL", `${cms.origin}/login?error=link`);
-  return link.toString();
+export function authPathAllowed(path: string): boolean {
+  return AUTH_PATHS.has(path);
 }

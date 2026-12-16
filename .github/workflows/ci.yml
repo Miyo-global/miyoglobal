@@ -23,8 +23,6 @@ jobs:
       BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-0123456789
       NEXT_PUBLIC_ADMIN_URL: http://adm.localhost:3111
       NEXT_PUBLIC_SITE_URL: http://localhost:3111
-      SEED_ADMIN_EMAIL: admin@miyoglobal.test
-      SEED_ADMIN_PASSWORD: Ci-Test-Passw0rd-123
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
