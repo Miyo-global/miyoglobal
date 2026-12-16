@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
@@ -98,7 +98,8 @@ function build() {
         '/get-session': false,
       },
     },
-    advanced: { cookiePrefix: 'miyo_account', database: { generateId: 'uuid' } },
+    // Ids are made here. The library's 'uuid' mode leaves them to Postgres, which has no default for these tables.
+    advanced: { cookiePrefix: 'miyo_account', database: { generateId: () => randomUUID() } },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,

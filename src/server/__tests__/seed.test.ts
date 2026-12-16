@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { existsSync } from 'node:fs'
 import { SAMPLE_DECK, SAMPLE_PEOPLE } from '@/lib/sample-people'
 import { rawDb as db } from '../db'
+import { SHARED_DB } from '../runtime'
 import { seed } from '../seed'
 import { applyFixtures } from '../seed/fixtures'
 import { CANDIDATES } from '../seed/people'
@@ -14,7 +15,7 @@ const EMPTY = new Set([
   'SelectBriefDraft', // drafts are private work in progress
   'ExternalPayment', // real money, verified pilot only
   'CheckoutSession', // short-lived, created when someone pays
-  'MediaObject', // only used when storage runs in the database
+  ...(SHARED_DB ? [] : ['MediaObject']), // local runs keep media on disk
   'AuthUser', // real people only, never seeded
   'AuthSession',
   'AuthIdentity',
