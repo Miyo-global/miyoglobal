@@ -15,7 +15,7 @@ export function CodeLoginForm({ app }: { app: string }) {
     e.preventDefault();
     setBusy(true);
     setError("");
-    const { error: err } = await authClient.signIn.magicLink({ email, callbackURL: "/", errorCallbackURL: "/login?error=link" });
+    const { error: err } = await authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
     setBusy(false);
     if (err) return fail(err.status);
     setSent(true);
@@ -40,7 +40,7 @@ export function CodeLoginForm({ app }: { app: string }) {
   if (sent)
     return (
       <form onSubmit={verify}>
-        <p role="status">If {email} has {app} access, an email with a sign-in link and a 6-digit code is on its way. Open the link, or type the code here.</p>
+        <p role="status">If {email} has {app} access, a 6-digit code is on its way. Type it here. It expires in 10 minutes.</p>
         <div className="field">
           <label htmlFor="login-otp">Code</label>
           <input id="login-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus aria-describedby={describedBy} />
@@ -58,7 +58,7 @@ export function CodeLoginForm({ app }: { app: string }) {
         <input id="login-email" name="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value.trim())} aria-describedby={describedBy} />
       </div>
       {errorLine}
-      <button className="btn primary block" disabled={busy}>{busy ? "Sending…" : "Email me a sign-in link and code"}</button>
+      <button className="btn primary block" disabled={busy}>{busy ? "Sending…" : "Email me a sign-in code"}</button>
     </form>
   );
 }

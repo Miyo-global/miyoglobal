@@ -43,7 +43,7 @@ async function latestCode(email: string): Promise<string | null> {
 async function requestCode(page: Page, email: string) {
   await page.goto(`${ADMIN}/login`);
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link and code" }).click();
+  await page.getByRole("button", { name: "Email me a sign-in code" }).click();
   await expect(page.getByRole("status")).toContainText(email);
 }
 
@@ -624,7 +624,7 @@ test("Studio has no password sign-in and code requests are rate limited", async 
   expect(password.status()).toBe(404);
   const statuses: number[] = [];
   for (let i = 0; i < 4; i++)
-    statuses.push((await request.post(`${ADMIN}/api/auth/sign-in/magic-link`, { headers, data: { email: "nobody@miyoglobal.test" } })).status());
+    statuses.push((await request.post(`${ADMIN}/api/auth/email-otp/send-verification-otp`, { headers, data: { email: "nobody@miyoglobal.test", type: "sign-in" } })).status());
   expect(statuses.slice(0, 3)).toEqual([200, 200, 200]);
   expect(statuses[3]).toBe(429);
 });

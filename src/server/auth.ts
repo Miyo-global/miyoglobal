@@ -2,8 +2,9 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP, magicLink } from "better-auth/plugins";
-import { authPathAllowed, canSignIn, signInLink } from "@/lib/cms-access";
+import { emailOTP } from "better-auth/plugins";
+import { authPathAllowed, canSignIn } from "@/lib/cms-access";
+import { formatIst } from "@/lib/ist";
 import { ADMIN_URL, CMS_HOST, CMS_URL, normalizeHost } from "@/lib/hosts";
 import { SITE_URL } from "@/lib/seo";
 import { db } from "./db";
@@ -15,23 +16,29 @@ function onCmsHost(headers: Headers | undefined): boolean {
   return normalizeHost(headers?.get("host") ?? "") === CMS_HOST;
 }
 
-/** One email with both: the link signs in on any device, the code is for typing on the open page. */
-async function sendSignIn(email: string, url: string, cms: boolean) {
+/** The sign-in code email. Sent only to someone listed for the host the code was asked on. */
+async function sendCode(email: string, code: string, cms: boolean) {
   const app = cms ? "MIYO CMS" : "MIYO Studio";
-  const link = signInLink(url, cms ? CMS_URL : ADMIN_URL);
-  const code = await getAuth().api.createVerificationOTP({ body: { email, type: "sign-in" } });
+  const host = new URL(cms ? CMS_URL : ADMIN_URL).host;
+  const at = formatIst(new Date());
   await sendMail({
     to: email,
     subject: `${code} is your ${app} sign-in code`,
-    text: `Sign in to the ${app} with this link:\n\n${link}\n\nOr type this code on the sign-in page: ${code}\n\nThe link and code work once and expire in 10 minutes. If you did not try to sign in, ignore this email.`,
+    text: `Your ${app} sign-in code is ${code}\n\nType it on the sign-in page at ${host}. It works once and expires in 10 minutes.\n\nRequested ${at}. If this was not you, ignore this email: no one can sign in without the code. Never share this code; MIYO Global will never ask you for it.`,
     html: brandedEmailHtml({
       origin: SITE_URL,
-      preheader: `Your sign-in code is ${code}. It expires in 10 minutes.`,
-      heading: `Sign in to the ${app}`,
-      paragraphs: ["Use the button, or type the code on the sign-in page."],
+      preheader: `${code} is your ${app} sign-in code. It expires in 10 minutes.`,
+      heading: `Your ${app} sign-in code`,
+      paragraphs: [`Type this code on the sign-in page at ${host}.`],
       code,
-      button: { label: `Sign in to the ${cms ? "CMS" : "Studio"}`, url: link },
-      note: "The link and code work once and expire in 10 minutes. If you did not try to sign in, ignore this email.",
+      codeNote: "Works once · expires in 10 minutes",
+      facts: [
+        ["Signing in to", app],
+        ["Email", email],
+        ["Requested", at],
+      ],
+      alert: "Didn't ask for this? Ignore this email. No one can sign in without the code. Never share it: MIYO Global will never ask you for it.",
+      reason: `You received this because someone asked to sign in to the ${app} with this address.`,
     }),
   });
 }
@@ -67,7 +74,6 @@ function build() {
       max: 30,
       customRules: {
         "/email-otp/send-verification-otp": { window: 600, max: 3 },
-        "/sign-in/magic-link": { window: 600, max: 3 },
         "/sign-in/email-otp": { window: 60, max: 5 },
       },
     },
@@ -78,8 +84,7 @@ function build() {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        // Only browser requests are limited; server code (sendSignIn making the code) calls without one.
-        if (ctx.request && !authPathAllowed(ctx.path)) throw new APIError("NOT_FOUND");
+        if (!authPathAllowed(ctx.path)) throw new APIError("NOT_FOUND");
         // A code only signs in someone listed for the host it is typed on.
         if (ctx.path === "/sign-in/email-otp" && !canSignIn(onCmsHost(ctx.headers), ctx.body?.email)) throw new APIError("BAD_REQUEST", { message: "Invalid OTP" });
       }),
@@ -89,15 +94,10 @@ function build() {
         otpLength: 6,
         expiresIn: 600,
         allowedAttempts: 3,
-        // The code goes out inside the sign-in link email (sendSignIn), so this send path emails nothing.
-        sendVerificationOTP: async () => {},
-      }),
-      magicLink({
-        expiresIn: 600,
-        // Unknown emails get the same "sent" answer and no email, so the form does not reveal who has access.
-        sendMagicLink: async ({ email, url }, ctx) => {
+        // Unlisted emails get the same "sent" answer and no email, so the form does not reveal who has access.
+        sendVerificationOTP: async ({ email, otp, type }, ctx) => {
           const cms = onCmsHost(ctx?.headers);
-          if (canSignIn(cms, email)) await sendSignIn(email, url, cms);
+          if (type === "sign-in" && canSignIn(cms, email)) await sendCode(email, otp, cms);
         },
       }),
       nextCookies(),
