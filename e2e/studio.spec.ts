@@ -5,8 +5,7 @@ import pg from "pg";
 import sharp from "sharp";
 
 const ADMIN = "http://adm.localhost:3111";
-const EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@miyoglobal.test";
-const PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "";
+const EMAIL = "socialmedia@miyoglobal.com";
 const CRON = { Authorization: "Bearer e2e-cron-secret" };
 const mockCalls = () => readFileSync("/tmp/miyo-e2e-mock-calls.log", "utf8");
 const ALT = "A recruiter reviewing candidate resumes at a bright modern office desk";
@@ -33,12 +32,21 @@ const editLink = async (value: string) => {
   return shown;
 };
 
-async function login(page: Page) {
-  await page.goto(`${ADMIN}/login`);
-  await page.getByLabel("Email").fill(EMAIL);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+/** The latest sign-in code for an email, straight from the database (the email itself is mocked). */
+async function latestCode(email: string): Promise<string | null> {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  const { rows } = await pool.query("select value from verification where identifier = $1 order by created_at desc limit 1", [`sign-in-otp-${email}`]);
+  await pool.end();
+  return rows[0] ? String(rows[0].value).split(":")[0] : null;
 }
+
+async function requestCode(page: Page, email: string) {
+  await page.goto(`${ADMIN}/login`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link and code" }).click();
+  await expect(page.getByRole("status")).toContainText(email);
+}
+
 
 test.describe.serial("studio to public flow", () => {
   test.beforeAll(async ({ browser }) => {
@@ -59,14 +67,18 @@ test.describe.serial("studio to public flow", () => {
     expect(res?.headers()["cache-control"]).toContain("no-store");
   });
 
-  test("login with email and password, no 2FA", async () => {
+  test("login by emailed code; unlisted emails get no code", async () => {
     await page.goto(`${ADMIN}/posts`);
     await expect(page).toHaveURL(/\/login$/);
-    await page.getByLabel("Email").fill(EMAIL);
-    await page.getByLabel("Password").fill("wrong-password-123");
+    await expect(page.getByLabel("Password")).toHaveCount(0);
+    await requestCode(page, "someone@miyoglobal.test");
+    expect(await latestCode("someone@miyoglobal.test")).toBeNull();
+    await requestCode(page, EMAIL);
+    await page.getByLabel("Code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.locator('p.error[role="alert"]')).toContainText("Invalid email or password");
-    await login(page);
+    await expect(page.locator('p.error[role="alert"]')).toContainText("That code is wrong or has expired.");
+    await page.getByLabel("Code").fill((await latestCode(EMAIL))!);
+    await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
   });
 
@@ -528,22 +540,11 @@ test.describe.serial("studio to public flow", () => {
     await page.setViewportSize({ width: 1280, height: 720 });
   });
 
-  test("editor cannot reach admin-only pages", async () => {
-    await page.goto(`${ADMIN}/users`);
-    await page.getByLabel("Name").fill("Edie Editor");
-    await page.getByLabel("Email").fill("editor@miyoglobal.test");
-    await page.getByLabel(/^Temporary password/).fill("Editor-Passw0rd-123");
-    await page.getByRole("button", { name: "Create user" }).click();
-    await expect(page.getByText("User created")).toBeVisible();
-    await page.getByRole("button", { name: "Log out" }).click();
-    await expect(page).toHaveURL(/\/login$/);
-
-    await page.getByLabel("Email").fill("editor@miyoglobal.test");
-    await page.getByLabel("Password").fill("Editor-Passw0rd-123");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
-    await page.goto(`${ADMIN}/users`);
-    await expect(page.getByRole("heading", { name: "Users" })).toHaveCount(0);
+  test("no user admin or password pages", async () => {
+    expect((await page.goto(`${ADMIN}/users`))?.status()).toBe(404);
+    await page.goto(`${ADMIN}/settings`);
+    await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+    await expect(page.getByLabel(/password/i)).toHaveCount(0);
   });
 });
 
@@ -617,22 +618,15 @@ test("unknown blog URLs serve the branded 404 with a title and 404 status", asyn
   expect((await request.get("/blog/category/staffing")).status()).toBe(200);
 });
 
-test("sign-in is rate limited and accounts lock after repeated failures", async ({ request }) => {
-  const attempt = (email: string, ip: string) =>
-    request.post(`${ADMIN}/api/auth/sign-in/email`, {
-      headers: { Origin: ADMIN, "x-forwarded-for": ip },
-      data: { email, password: "wrong-password-123" },
-    });
+test("Studio has no password sign-in and code requests are rate limited", async ({ request }) => {
+  const headers = { Origin: ADMIN, "x-forwarded-for": "203.0.113.7" };
+  const password = await request.post(`${ADMIN}/api/auth/sign-in/email`, { headers, data: { email: EMAIL, password: "wrong-password-123" } });
+  expect(password.status()).toBe(404);
   const statuses: number[] = [];
-  for (let i = 0; i < 6; i++) statuses.push((await attempt("nobody@miyoglobal.test", "203.0.113.7")).status());
-  expect(statuses.slice(0, 5)).not.toContain(429);
-  expect(statuses[5]).toBe(429);
-  for (let i = 0; i < 10; i++) expect((await attempt("locked@miyoglobal.test", `198.51.100.${i + 1}`)).status()).toBe(401);
-  expect((await attempt("locked@miyoglobal.test", "198.51.100.200")).status()).toBe(429);
-  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-  const { rowCount } = await pool.query("select 1 from audit_log where action = 'auth.locked' and target = 'locked@miyoglobal.test'");
-  await pool.end();
-  expect(rowCount).toBe(1);
+  for (let i = 0; i < 4; i++)
+    statuses.push((await request.post(`${ADMIN}/api/auth/sign-in/magic-link`, { headers, data: { email: "nobody@miyoglobal.test" } })).status());
+  expect(statuses.slice(0, 3)).toEqual([200, 200, 200]);
+  expect(statuses[3]).toBe(429);
 });
 
 test("static pages use clean canonicals without redirects", async ({ request }) => {
