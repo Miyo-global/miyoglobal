@@ -1,120 +1,120 @@
 import Link from 'next/link'
 import { db } from '@/server/db'
-import { now } from '@/server/clock'
-import { sweepSelect } from '@/server/services/select'
+import { deskQueue } from '@/server/services/select'
+import { selectReport } from '@/server/services/select-report'
 import { PageHeader } from '@/components/ui/Misc'
 import { Table, Th, Td, Tr, TableEmpty } from '@/components/ui/Table'
 import { StatusChip } from '@/components/ui/Chips'
 import { SELECT_STATUS } from '@/lib/select-status'
-import { formatDate, formatRemaining } from '@/lib/dates'
-import { formatMoney } from '@/lib/money'
-import type { Currency } from '@/lib/types'
+import { formatDate, formatDateTime, formatRemaining, zoneFor } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 import { AssignButton } from './AssignButton'
+import { SelectNumbers } from './SelectNumbers'
 
 export const metadata = { title: 'Select' }
 
+const TONE = { danger: 'text-danger font-semibold', warning: 'text-warning font-semibold', neutral: '' }
+
 export default async function AdminSelect() {
-  await sweepSelect()
-  const t = await now()
-  const rows = await db.selectRequest.findMany({
-    where: { status: { notIn: ['AWAITING_PAYMENT'] } },
-    include: { role: true, company: true, entries: true },
-    orderBy: [{ status: 'asc' }, { dueAt: 'asc' }],
-  })
+  const { rows, t } = await deskQueue()
   const admins = Object.fromEntries(
     (await db.user.findMany({ where: { role: 'ADMIN' } })).map((a) => [a.id, a.fullName]),
   )
+  const open = rows.filter((q) => !['CLOSED', 'CANCELLED'].includes(q.r.status))
+  const done = rows.filter((q) => ['CLOSED', 'CANCELLED'].includes(q.r.status))
+  const soon = open.filter(
+    (q) => ['SUBMITTED', 'IN_PROGRESS'].includes(q.r.status) && q.r.dueAt && +q.r.dueAt - +t < 24 * 36e5,
+  )
+  const table = (items: typeof rows, label: string) => (
+    <Table label={label}>
+      <thead>
+        <tr>
+          <Th>Company and role</Th>
+          <Th>Due</Th>
+          <Th>Next</Th>
+          <Th>People</Th>
+          <Th>Owner</Th>
+          <Th>Last contact</Th>
+          <Th num>Open</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((q) => {
+          const { r } = q
+          const zone = zoneFor(r.company.country)
+          const [name, tone] = SELECT_STATUS[r.status] ?? SELECT_STATUS.SUBMITTED
+          const working = ['SUBMITTED', 'IN_PROGRESS'].includes(r.status)
+          return (
+            <Tr key={r.id}>
+              <Td>
+                <span className="block font-semibold text-on-surface">{r.role.title}</span>
+                <span className="block text-body-sm text-text-secondary">{r.company.displayName}</span>
+                <span className="mt-xs inline-block">
+                  <StatusChip tone={tone}>{name}</StatusChip>
+                </span>
+              </Td>
+              <Td>
+                {r.dueAt ? formatDate(r.dueAt, zone) : 'Not started'}
+                {working && r.dueAt && (
+                  <span className={cn('block text-body-sm', q.overdue ? TONE.danger : 'text-text-secondary')}>
+                    {q.overdue ? 'Overdue' : `${formatRemaining(+r.dueAt - +t)} left`}
+                  </span>
+                )}
+              </Td>
+              <Td>
+                <span className={TONE[q.next.tone]}>{q.next.text}</span>
+              </Td>
+              <Td>
+                {q.cards}
+                {q.waiting > 0 && (
+                  <span className="block text-body-sm text-text-secondary">{q.waiting} not agreed yet</span>
+                )}
+              </Td>
+              <Td>
+                {r.assignedAdminId ? (
+                  admins[r.assignedAdminId]
+                ) : working ? (
+                  <AssignButton id={r.id} />
+                ) : (
+                  'Nobody'
+                )}
+              </Td>
+              <Td>{r.lastContactAt ? formatDateTime(r.lastContactAt) : 'None logged'}</Td>
+              <Td num>
+                <Link
+                  href={`/admin/select/${r.id}`}
+                  aria-label={`Open brief for ${r.role.title}`}
+                  className="inline-flex min-h-[40px] items-center rounded border border-field bg-surface-card px-md text-label-md text-primary hover:bg-surface"
+                >
+                  Open
+                </Link>
+              </Td>
+            </Tr>
+          )
+        })}
+        {!items.length && <TableEmpty cols={7}>Nothing here.</TableEmpty>}
+      </tbody>
+    </Table>
+  )
   return (
-    <div className="flex flex-col gap-xl">
-      <PageHeader title="MIYO Select operations queue">
-        Curate ranked 3 to 5 candidate shortlists with confirmed mutual interest before publishing to paying
-        employers.
+    <div className="flex flex-col gap-2xl">
+      <PageHeader title="MIYO Select">
+        {open.filter((q) => q.overdue).length} overdue, {soon.filter((q) => !q.overdue).length} due in the
+        next 24 hours, {open.reduce((n, q) => n + q.waiting, 0)} people still to agree.
       </PageHeader>
-      <Table label="Select requests">
-        <thead>
-          <tr>
-            <Th>Request ID</Th>
-            <Th>Employer &amp; role</Th>
-            <Th>Fee paid</Th>
-            <Th>Shortlist progress</Th>
-            <Th>SLA remaining</Th>
-            <Th>Assigned</Th>
-            <Th num>Workspace</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const [label, tone] = SELECT_STATUS[r.status] ?? SELECT_STATUS.SUBMITTED
-            const active = ['SUBMITTED', 'IN_PROGRESS'].includes(r.status)
-            const left = r.dueAt ? r.dueAt.getTime() - t.getTime() : null
-            const soon = active && left !== null && left < 48 * 3600_000
-            return (
-              <Tr key={r.id}>
-                <Td>
-                  <span className="font-mono text-mono-sm text-text-secondary">
-                    SEL-{r.id.slice(-6).toUpperCase()}
-                  </span>
-                </Td>
-                <Td>
-                  <span className="block font-semibold text-on-surface">
-                    {r.company.displayName} · {r.role.title}
-                  </span>
-                  <span className="text-body-sm text-text-secondary">
-                    {r.dueAt ? `Due ${formatDate(r.dueAt)}` : 'No due date'}
-                  </span>
-                </Td>
-                <Td>
-                  <span className="font-mono text-mono-md">
-                    {formatMoney(r.feeMinor, r.feeCurrency as Currency)}
-                  </span>
-                </Td>
-                <Td>
-                  <span className="flex flex-col items-start gap-xs">
-                    <StatusChip tone={tone}>{label}</StatusChip>
-                    <span className="text-label-sm text-text-secondary">
-                      {r.entries.length} {r.entries.length === 1 ? 'candidate' : 'candidates'} added
-                    </span>
-                  </span>
-                </Td>
-                <Td>
-                  <span
-                    className={cn(
-                      'font-mono text-mono-md',
-                      soon ? 'text-warning' : active ? 'text-on-surface' : 'text-text-secondary',
-                    )}
-                  >
-                    {active && left !== null ? formatRemaining(left) : '-'}
-                  </span>
-                </Td>
-                <Td>
-                  {r.assignedAdminId ? (
-                    admins[r.assignedAdminId]
-                  ) : active ? (
-                    <AssignButton id={r.id} />
-                  ) : (
-                    'Unassigned'
-                  )}
-                </Td>
-                <Td num>
-                  <Link
-                    href={`/admin/select/${r.id}`}
-                    aria-label={`Open brief for ${r.role.title}`}
-                    className={
-                      active
-                        ? 'inline-flex min-h-[32px] items-center rounded bg-primary px-md text-label-md font-semibold text-on-primary hover:bg-secondary-navy'
-                        : 'inline-flex min-h-[32px] items-center rounded border border-outline bg-surface-card px-md text-label-md font-semibold text-primary hover:bg-surface'
-                    }
-                  >
-                    Open brief
-                  </Link>
-                </Td>
-              </Tr>
-            )
-          })}
-          {!rows.length && <TableEmpty cols={7}>No Select requests yet.</TableEmpty>}
-        </tbody>
-      </Table>
+      {table(open, 'Open Select orders')}
+      <section aria-labelledby="numbers">
+        <h2 id="numbers" className="mb-md font-title text-title-lg text-primary">
+          How Select is doing
+        </h2>
+        <SelectNumbers report={await selectReport()} />
+      </section>
+      <section aria-labelledby="done">
+        <h2 id="done" className="mb-md font-title text-title-lg text-primary">
+          Finished orders
+        </h2>
+        {table(done, 'Finished Select orders')}
+      </section>
     </div>
   )
 }

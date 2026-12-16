@@ -308,12 +308,15 @@ export async function companySwipe(
   })
   if (!role) return fail('NOT_FOUND', 'Role not found.')
   const c = await db.candidateProfile.findUnique({ where: { id: candidateId }, include: CANDIDATE_INCLUDE })
-  if (!c) return fail('CANDIDATE_UNAVAILABLE', 'This candidate is no longer visible.')
+  const blocked = await db.blockedCompany.count({ where: { candidateId, companyId: ctx.company.id } })
+  if (!c || blocked || c.visibility !== 'PUBLISHED' || c.user.status !== 'ACTIVE')
+    return fail('CANDIDATE_UNAVAILABLE', 'This candidate is no longer visible.')
   const t = await now()
   const f = fitScore(fitCandidate(c, t), fitRole(role), await inrPerAed())
   const prev = await db.swipe.findUnique({
     where: { side_roleId_candidateId: { side: 'COMPANY', roleId, candidateId } },
   })
+  if (prev?.action === 'REQUEST') return fail('ALREADY_REQUESTED', 'You already requested this candidate.')
   await db.swipe.upsert({
     where: { side_roleId_candidateId: { side: 'COMPANY', roleId, candidateId } },
     create: { side: 'COMPANY', roleId, candidateId, actorUserId: userId, action, fitScore: f.total },
@@ -327,19 +330,25 @@ export async function companySwipe(
   return { action }
 }
 
+/** Takes back this person's most recent free decision on the role. Requests cost an unlock and are not undone. */
 export async function undoSwipe(ctx: RecruiterCtx, userId: string, roleId: string) {
   const last = await db.swipe.findFirst({
-    where: { side: 'COMPANY', roleId, actorUserId: userId, action: { in: ['PASS', 'SHORTLIST'] } },
+    where: {
+      side: 'COMPANY',
+      roleId,
+      actorUserId: userId,
+      action: { in: ['PASS', 'SHORTLIST'] },
+      role: { companyId: ctx.company.id },
+    },
     orderBy: { updatedAt: 'desc' },
   })
-  if (!last || Date.now() - last.updatedAt.getTime() > 15_000)
-    return fail('CONFLICT', 'Undo is available for 10 seconds after a swipe.')
+  if (!last) return fail('CONFLICT', 'There is nothing to undo.')
   if (last.previousAction)
     await db.swipe.update({
       where: { id: last.id },
       data: { action: last.previousAction, previousAction: null },
     })
-  else await db.swipe.delete({ where: { id: last.id } })
+  else await db.swipe.deleteMany({ where: { id: last.id } })
   await track('deck_undo', {}, { userId, companyId: ctx.company.id })
   return { candidateId: last.candidateId }
 }

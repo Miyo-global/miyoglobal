@@ -22,5 +22,5 @@ export default async function RolesForYou() {
       </div>
     )
   }
-  return <RoleDeckClient initial={await buildRoleDeck(p.id)} />
+  return <RoleDeckClient initial={await buildRoleDeck(p.id)} shareByDefault={p.autoReveal} />
 }

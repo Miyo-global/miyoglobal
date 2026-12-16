@@ -95,6 +95,10 @@ export function DeckClient({
   const [filterOpen, setFilterOpen] = useState(false)
   const [keysOpen, setKeysOpen] = useState(false)
   const [today, setToday] = useState(initialToday)
+  const [busy, setBusy] = useState(false)
+  const [history, setHistory] = useState<{ card: DeckCard; action: 'PASS' | 'SHORTLIST' }[]>([])
+  const [announce, setAnnounce] = useState('')
+  const [textFirst, setTextFirst] = useState(false)
   const player = useRef<PlayerHandle | null>(null)
   const lastViewed = useRef<string | null>(null)
   const top = cards[0]
@@ -164,32 +168,59 @@ export function DeckClient({
     void load(f)
   }
 
+  const next = (list: DeckCard[], said: string) =>
+    setAnnounce(
+      list[0]
+        ? `${said} Next: ${list[0].displayName}, ${list[0].title}. ${list.length} left.`
+        : `${said} That was the last one.`,
+    )
+
   const swipe = async (action: 'PASS' | 'SHORTLIST') => {
     const card = cards[0]
-    if (!card) return
-    setCards((cs) => cs.slice(1))
-    if (action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: t.shortlisted + 1 }))
+    if (!card || busy) return
+    setBusy(true)
+    const rest = cards.slice(1)
+    setCards(rest)
     const r = await api(`/api/deck/${role.id}/swipe`, { json: { candidateId: card.candidateId, action } })
+    setBusy(false)
     if (r.error) {
-      setCards((cs) => [card, ...cs])
-      return toast.show(r.error.message, { tone: 'error' })
+      // Someone who has gone stays gone; anything else puts the card back with a way to try again.
+      const gone = r.error.code === 'CANDIDATE_UNAVAILABLE' || r.error.code === 'ALREADY_REQUESTED'
+      if (!gone) setCards([card, ...rest])
+      setAnnounce(r.error.message)
+      toast.show(r.error.message, {
+        tone: 'error',
+        ms: 10_000,
+        action: gone ? undefined : { label: 'Retry', onClick: () => void swipeRef.current?.(action) },
+      })
+      return
     }
-    toast.show(action === 'PASS' ? `Passed on ${card.displayName}.` : `${card.displayName} shortlisted.`, {
-      ms: 10_000,
-      action: {
-        label: 'Undo',
-        onClick: async () => {
-          const u = await api(`/api/deck/${role.id}/undo`, { method: 'POST' })
-          if (u.error) return toast.show(u.error.message, { tone: 'error' })
-          setCards((cs) => [card, ...cs.filter((c) => c.candidateId !== card.candidateId)])
-          if (action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: Math.max(0, t.shortlisted - 1) }))
-        },
-      },
-    })
+    setHistory((h) => [...h, { card, action }])
+    if (action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: t.shortlisted + 1 }))
+    const said = action === 'PASS' ? `Passed on ${card.displayName}.` : `${card.displayName} shortlisted.`
+    next(rest, said)
+    toast.show(said)
+  }
+  const swipeRef = useRef<typeof swipe | null>(null)
+  useEffect(() => {
+    swipeRef.current = swipe
+  })
+
+  const undo = async () => {
+    const last = history.at(-1)
+    if (!last || busy) return
+    setBusy(true)
+    const u = await api<{ candidateId: string }>(`/api/deck/${role.id}/undo`, { method: 'POST' })
+    setBusy(false)
+    if (u.error) return toast.show(u.error.message, { tone: 'error' })
+    setHistory((h) => h.slice(0, -1))
+    setCards((cs) => [last.card, ...cs.filter((c) => c.candidateId !== last.card.candidateId)])
+    if (last.action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: Math.max(0, t.shortlisted - 1) }))
+    setAnnounce(`${last.card.displayName} is back.`)
   }
 
   const openRequest = () => {
-    if (!top || requestDisabled) return
+    if (!top || requestDisabled || busy) return
     if (unlocks.total <= 0) {
       setPayOpen(true)
       void api(`/api/deck/${role.id}/viewed`, {
@@ -222,7 +253,10 @@ export function DeckClient({
         setPayOpen(true)
         return
       }
+      const c = confirm
       setConfirm(null)
+      if (['CANDIDATE_UNAVAILABLE', 'ALREADY_REQUESTED'].includes(r.error.code))
+        setCards((cs) => cs.filter((x) => x.candidateId !== c.candidateId))
       return toast.show(r.error.message, { tone: 'error' })
     }
     const d = r.data!
@@ -231,7 +265,9 @@ export function DeckClient({
     const c = confirm
     setConfirm(null)
     if (d.instant) {
-      flashNext(`${c.displayName.replace(/ \w\.$/, '')} said yes to this role already. The chat is open.`)
+      flashNext(
+        `${c.displayName.replace(/ \w\.$/, '')} had already agreed to share their details for this role. The chat is open.`,
+      )
       window.location.href = `/r/matches/${d.matchId}`
       return
     }
@@ -252,20 +288,28 @@ export function DeckClient({
     else toast.show(r.error?.message ?? 'Try again.', { tone: 'error' })
   }
 
+  // Only the next poster is fetched early, never its video.
+  const nextPoster = cards[1]?.pitch?.posterUrl
+  useEffect(() => {
+    if (nextPoster) new window.Image().src = nextPoster
+  }, [nextPoster])
+  useEffect(() => setTextFirst(localStorage.getItem('miyo_text_first') === '1'), [])
+
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || confirm || payOpen || filterOpen) return
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO'].includes(tag) || confirm || payOpen || filterOpen) return
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
         void swipe('PASS')
       } else if (e.key === 'ArrowRight') {
         e.preventDefault()
         void swipe('SHORTLIST')
-      } else if (e.key === 'Enter' && (e.target as HTMLElement)?.tagName !== 'BUTTON') {
+      } else if (e.key === 'Enter' && !['BUTTON', 'A'].includes(tag)) {
         e.preventDefault()
         openRequest()
-      } else if (e.key === ' ' && (e.target as HTMLElement)?.tagName !== 'BUTTON') {
+      } else if (e.key === ' ' && !['BUTTON', 'A'].includes(tag)) {
         e.preventDefault()
         player.current?.toggle()
       } else if (e.key === 'i' && top) {
@@ -291,7 +335,6 @@ export function DeckClient({
   }, [filters])
 
   const firstName = confirm?.firstName ?? ''
-  const left = `${unlocks.total} left this month`
 
   return (
     <div className="grid grid-cols-1 items-start gap-xl lg:grid-cols-12">
@@ -319,6 +362,17 @@ export function DeckClient({
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => setFilterOpen(true)}>
               <SlidersHorizontal size={16} strokeWidth={1.5} /> Filters
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-pressed={textFirst}
+              onClick={() => {
+                localStorage.setItem('miyo_text_first', textFirst ? '0' : '1')
+                setTextFirst(!textFirst)
+              }}
+            >
+              {textFirst ? 'Show video' : 'Read instead'}
             </Button>
             <Button
               variant="ghost"
@@ -363,7 +417,7 @@ export function DeckClient({
             <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-on-surface">
               <li>← Pass</li>
               <li>→ Shortlist</li>
-              <li>Enter Request match</li>
+              <li>Enter Request introduction</li>
               <li>Space Play or pause</li>
               <li>i Full profile</li>
               <li>? This list</li>
@@ -395,34 +449,44 @@ export function DeckClient({
                 onShortlist={() => swipe('SHORTLIST')}
                 onOpen={() => (window.location.href = `/r/candidates/${top.candidateId}?role=${role.id}`)}
                 onPlayer={(h) => (player.current = h)}
+                textFirst={textFirst}
+                onMediaRetry={() => void load(filters)}
                 footer={
-                  <div className="grid grid-cols-3 gap-md border-t border-outline pt-md">
-                    <button
-                      type="button"
-                      onClick={() => swipe('PASS')}
-                      aria-keyshortcuts="ArrowLeft"
-                      className="flex min-h-[48px] items-center justify-center gap-xs rounded border border-outline text-label-lg text-text-secondary hover:bg-surface-container"
-                    >
-                      <X size={16} strokeWidth={1.75} aria-hidden /> Pass (Free)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => swipe('SHORTLIST')}
-                      aria-keyshortcuts="ArrowRight"
-                      className="flex min-h-[48px] items-center justify-center gap-xs rounded border border-primary text-label-lg text-primary hover:bg-surface-container"
-                    >
-                      <Bookmark size={16} strokeWidth={1.75} aria-hidden /> Shortlist (Free)
-                    </button>
-                    <Button
-                      size="lg"
-                      className="h-auto flex-col gap-0 py-xs font-semibold leading-tight"
-                      disabledReason={requestDisabled}
-                      onClick={openRequest}
-                      aria-keyshortcuts="Enter"
-                    >
-                      Request match
-                      <span className="text-label-sm font-normal">1 unlock · {left}</span>
-                    </Button>
+                  <div className="flex flex-col gap-sm">
+                    <div className="grid grid-cols-[1fr_auto_1fr] gap-sm">
+                      <Button
+                        variant="secondary"
+                        size="lg"
+                        disabled={busy}
+                        onClick={() => swipe('PASS')}
+                        aria-keyshortcuts="ArrowLeft"
+                      >
+                        <X size={18} strokeWidth={1.75} aria-hidden /> Pass
+                      </Button>
+                      <Button variant="ghost" size="lg" disabled={busy || !history.length} onClick={undo}>
+                        Undo
+                      </Button>
+                      <Button
+                        size="lg"
+                        disabled={busy}
+                        onClick={() => swipe('SHORTLIST')}
+                        aria-keyshortcuts="ArrowRight"
+                      >
+                        <Bookmark size={18} strokeWidth={1.75} aria-hidden /> Shortlist
+                      </Button>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-sm">
+                      <p className="text-body-sm text-text-secondary">Pass, shortlist and undo are free.</p>
+                      <Button
+                        variant="ghost"
+                        className="underline underline-offset-4"
+                        disabledReason={requestDisabled}
+                        onClick={openRequest}
+                        aria-keyshortcuts="Enter"
+                      >
+                        Request introduction · 1 unlock
+                      </Button>
+                    </div>
                   </div>
                 }
               />
@@ -445,6 +509,11 @@ export function DeckClient({
                     <Button variant="ghost" onClick={() => applyFilters(DEFAULTS)}>
                       Clear filters
                     </Button>
+                    {history.length > 0 && (
+                      <Button variant="ghost" disabled={busy} onClick={undo}>
+                        Undo
+                      </Button>
+                    )}
                   </div>
                 }
               >
@@ -493,7 +562,7 @@ export function DeckClient({
           <p className="text-label-sm text-text-secondary">Shortcuts</p>
           <ul className="mt-2 space-y-1 font-mono text-body-sm text-on-surface">
             <li>← Pass · → Shortlist</li>
-            <li>Enter Request match</li>
+            <li>Enter Request introduction</li>
             <li>Space Play · i Profile</li>
           </ul>
         </Card>
@@ -516,26 +585,43 @@ export function DeckClient({
 
       <Sheet
         open={!!confirm}
-        onOpenChange={(o) => !o && setConfirm(null)}
-        title="Request a match"
+        onOpenChange={(o) => !o && !sending && setConfirm(null)}
+        title="Request an introduction"
         description={
-          confirm?.interested
-            ? `${confirm.displayName} already marked this role Interested. Requesting opens the chat right away. This uses 1 of your ${unlocks.total} remaining unlocks.`
-            : confirm
-              ? `Request a match with ${confirm.displayName}? This uses 1 of your ${unlocks.total} remaining unlocks. ${firstName} has 48 hours to accept.`
-              : ''
+          confirm
+            ? confirm.sharesNow
+              ? `${confirm.displayName} agreed to share contact details with ${companyName} for this role. The chat opens right away.`
+              : `${firstName} has 48 hours to say yes. Until then you see first name and initial only.`
+            : ''
         }
         footer={
           <>
-            <Button variant="secondary" onClick={() => setConfirm(null)}>
+            <Button variant="secondary" disabled={sending} onClick={() => setConfirm(null)}>
               Cancel
             </Button>
-            <Button variant="accent" loading={sending} onClick={send} autoFocus>
+            <Button loading={sending} onClick={send}>
               Send request
             </Button>
           </>
         }
       >
+        <dl className="mb-lg divide-y divide-outline border-y border-outline text-body-sm">
+          {(
+            [
+              ['Candidate', confirm ? `${confirm.displayName}, ${confirm.title}` : ''],
+              ['Role', `${role.title} (${role.ref})`],
+              ['They will see', `${companyName}, this role, its pay range and your note`],
+              ['Cost', `1 unlock. You have ${unlocks.total}, so ${unlocks.total - 1} will be left.`],
+              ['If they do not answer', 'The unlock comes back after 48 hours.'],
+              ['If they say no', 'The unlock is spent.'],
+            ] as const
+          ).map(([k, val]) => (
+            <div key={k} className="grid grid-cols-[132px_1fr] gap-md py-sm">
+              <dt className="text-text-secondary">{k}</dt>
+              <dd className="text-on-surface">{val}</dd>
+            </div>
+          ))}
+        </dl>
         <Field
           label={`Why this role might interest ${firstName} (optional)`}
           counter={{ value: note.length, max: 280 }}
@@ -690,7 +776,9 @@ export function DeckClient({
           />
         </div>
       </Sheet>
-      <span className="sr-only">{companyName}</span>
+      <p className="sr-only" aria-live="polite" data-testid="deck-announce">
+        {announce}
+      </p>
     </div>
   )
 }

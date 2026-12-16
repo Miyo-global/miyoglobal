@@ -33,7 +33,7 @@ export function SettingsClient({
       <Card className="p-lg sm:p-lg">
         <h2 className="font-title text-title-md font-semibold text-primary">Matching</h2>
         <Checkbox
-          label="Reveal me automatically when a company I marked Interested requests a match"
+          label="When I mark a role Interested, start with “share my details straight away” ticked"
           checked={reveal}
           onChange={async (e) => {
             const v = e.target.checked
@@ -43,6 +43,10 @@ export function SettingsClient({
             else toast.show('Saved.')
           }}
         />
+        <p className="text-body-sm text-text-secondary">
+          This only sets the starting position. You still choose for each company and role, and nothing you
+          already answered changes.
+        </p>
       </Card>
       <Card className="p-lg sm:p-lg">
         <h2 className="font-title text-title-md font-semibold text-primary">Blocked companies</h2>
@@ -99,7 +103,9 @@ export function SettingsClient({
       <section className="rounded-md border border-danger bg-danger-container/50 p-lg">
         <h2 className="font-title text-title-md font-semibold text-danger">Delete account</h2>
         <p className="mt-xs text-body-sm text-on-danger-container">
-          Removes your pitch, assessment scores and active matches. This cannot be undone.
+          Closes your account and takes your profile, pitch and scores out of every deck now. You cannot sign
+          in again. Your records are kept, hidden, until the team removes them: write to beta@miyoglobal.com
+          to ask for that.
         </p>
         <button
           type="button"
