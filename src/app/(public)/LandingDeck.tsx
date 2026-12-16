@@ -112,7 +112,7 @@ export function LandingDeck() {
             onPass={() => decide(false)}
             onSave={() => decide(true)}
           />
-          <div className="mt-xl grid grid-cols-[1fr_auto_1fr] gap-sm">
+          <div className="mt-xl grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-xs sm:gap-sm [&>button]:px-md sm:[&>button]:px-xl">
             <Button variant="secondary" size="lg" onClick={() => decide(false)}>
               Pass
             </Button>

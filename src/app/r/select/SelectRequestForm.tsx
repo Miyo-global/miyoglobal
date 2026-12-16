@@ -158,7 +158,10 @@ export function SelectRequestForm({
               ],
               ['Who counts', 'People who meet your must-haves and agreed to be shown to you for this role.'],
               ['If we fall short', terms.remedy],
-              ['If you change the brief', 'We confirm a new price and date with you before work continues.'],
+              [
+                'If you need to change it later',
+                'Write to the desk. They agree a new price and date with you first.',
+              ],
               ['If you cancel', 'Full refund until the desk adds the first person.'],
               ['Not promised', 'That someone attends, accepts or is hired.'],
             ] as const

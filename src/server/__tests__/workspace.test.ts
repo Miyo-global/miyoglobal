@@ -60,6 +60,15 @@ describe('demo workspace fence', () => {
     expect((await rawDb.user.findUniqueOrThrow({ where: { id: legacyUser } })).status).toBe('ACTIVE')
   })
 
+  it('hides a legacy person who joined a sample company', async () => {
+    const kavya = await rawDb.companyMember.findFirstOrThrow({ where: { user: { seedKey: 'rec-kavya' } } })
+    const m = await rawDb.companyMember.create({
+      data: { companyId: kavya.companyId, userId: legacyUser, memberRole: 'HIRING_MANAGER' },
+    })
+    expect(await db.companyMember.findMany({ where: { companyId: kavya.companyId } })).toHaveLength(2)
+    await expect(db.companyMember.update({ where: { id: m.id }, data: { hasSeat: true } })).rejects.toThrow()
+  })
+
   it('keeps a caller’s own AND filter', async () => {
     const rows = await db.user.findMany({ where: { AND: [{ role: 'ADMIN' }, { country: 'AE' }] } })
     expect(rows.map((r) => r.seedKey)).toEqual(['admin-yusuf'])

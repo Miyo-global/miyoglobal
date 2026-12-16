@@ -5,7 +5,7 @@ import { db, json } from '@/server/db'
 import { now, addDays } from '@/server/clock'
 import { ownerOf, recruiterContext } from '@/server/services/company'
 import { payRangeFor } from '@/server/services/matching'
-import { currentTerms, draftsFor, sweepSelect, type Brief } from '@/server/services/select'
+import { currentTerms, draftsFor, shortlistFor, sweepSelect, type Brief } from '@/server/services/select'
 import { PageHeader } from '@/components/ui/Misc'
 import { StatusChip } from '@/components/ui/Chips'
 import { formatDate, zoneFor } from '@/lib/dates'
@@ -26,7 +26,7 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
   const [rows, roles, drafts, terms, owner, t] = await Promise.all([
     db.selectRequest.findMany({
       where: { companyId: ctx.company.id },
-      include: { role: true, entries: { where: { publishedAt: { not: null } } } },
+      include: { role: true },
       orderBy: { createdAt: 'desc' },
     }),
     db.role.findMany({
@@ -39,6 +39,17 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
     now(),
   ])
   const zone = zoneFor(ctx.company.country)
+  // Count only people the company can still open, the same way the order page does.
+  const cards = new Map(
+    await Promise.all(
+      rows
+        .filter((r) => r.status === 'SHORTLIST_READY')
+        .map(
+          async (r) =>
+            [r.id, (await shortlistFor(ctx.company.id, r.id)).items.filter((i) => i.available)] as const,
+        ),
+    ),
+  )
   const verified = ctx.company.verificationStatus === 'VERIFIED'
   const live = rows.filter((r) => !['CLOSED', 'CANCELLED'].includes(r.status))
   const past = rows.filter((r) => ['CLOSED', 'CANCELLED'].includes(r.status))
@@ -47,7 +58,8 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
       {items.map((r) => {
         const [label, tone] = SELECT_STATUS[r.status] ?? SELECT_STATUS.SUBMITTED
         const late = ['SUBMITTED', 'IN_PROGRESS'].includes(r.status) && r.dueAt && r.dueAt < t
-        const pending = r.entries.filter((e) => e.decision === 'PENDING').length
+        const shown = cards.get(r.id) ?? []
+        const pending = shown.filter((e) => e.decision === 'PENDING').length
         return (
           <li key={r.id}>
             <Link
@@ -61,7 +73,7 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
                     ? 'Brief approved. Nothing starts until the test payment.'
                     : r.status === 'SHORTLIST_READY'
                       ? pending
-                        ? `${pending} of ${r.entries.length} waiting for your answer`
+                        ? `${pending} of ${shown.length} waiting for your answer`
                         : 'You answered on everyone'
                       : late
                         ? `Was due ${formatDate(r.dueAt!, zone)}. The desk owes you a delivery or a refund.`

@@ -1,3 +1,4 @@
+import { matchName } from '@/server/serializers/candidate'
 import { db } from '@/server/db'
 import { ok, route } from '@/server/http'
 import { apiUser } from '@/server/auth/session'
@@ -19,7 +20,7 @@ export const GET = route(async (req) => {
   return ok(
     rows.map((m) => ({
       id: m.id,
-      name: `${m.candidate.firstName} ${m.candidate.lastName}`,
+      name: matchName(m),
       role: m.role.title,
       stage: m.stage,
       fit: m.fitScore,

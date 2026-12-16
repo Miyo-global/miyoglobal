@@ -393,8 +393,16 @@ async function moveStageInternal(
 ) {
   if (m.stage === 'HIRED') fail('STAGE_LOCKED', 'A hired match cannot move.')
   const t = await now()
+  // If the candidate withdrew a moment ago, their answer stands.
+  const moved = await db.match.updateMany({
+    where: { id: m.id, status: 'ACTIVE' },
+    data: {
+      stage: to,
+      ...(to === 'CLOSED' ? { status: 'CLOSED', closedAt: t, closedReason: opts.reason ?? 'OTHER' } : {}),
+    },
+  })
+  if (!moved.count) fail('MATCH_CLOSED', 'This conversation is closed.')
   await db.pipelineEvent.create({ data: { matchId: m.id, fromStage: m.stage, toStage: to, byUserId, note } })
-  await db.match.update({ where: { id: m.id }, data: { stage: to } })
   const hm = await db.user.findUnique({ where: { id: m.role.hiringManagerId } })
   const post = (body: string) =>
     db.message.create({ data: { matchId: m.id, kind: 'SYSTEM', body, createdAt: t } })
@@ -406,10 +414,6 @@ async function moveStageInternal(
     await post(`${m.company.displayName} moved you to Interview scheduled for ${m.role.title}.`)
   if (to === 'CLOSED') {
     const reason = opts.reason ?? 'OTHER'
-    await db.match.update({
-      where: { id: m.id },
-      data: { status: 'CLOSED', closedAt: t, closedReason: reason },
-    })
     await post(
       `${m.company.displayName} closed this conversation: ${CLOSE_LABEL[reason] ?? 'Other'} for ${m.role.title}. Your profile stays live for other companies.`,
     )
@@ -483,11 +487,19 @@ async function markHired(m: MatchFull, byUserId: string | null, startDate?: stri
       where: { id: role.id },
       data: { status: 'FILLED', closedAt: t, closeReason: 'Filled through MIYO' },
     })
-  if (m.source === 'SELECT')
-    await db.selectRequest.updateMany({
-      where: { roleId: m.roleId, entries: { some: { matchId: m.id } } },
+  for (const r of await db.selectRequest.findMany({
+    where: { status: { notIn: ['CLOSED', 'CANCELLED'] }, entries: { some: { matchId: m.id } } },
+  })) {
+    await db.selectRequest.update({
+      where: { id: r.id },
       data: { outcome: 'HIRED', status: 'CLOSED', closedAt: t },
     })
+    await track(
+      'select_closed',
+      { requestId: r.id, outcome: 'HIRED' },
+      { companyId: r.companyId, once: r.id },
+    )
+  }
   const pitch = await db.pitch.findFirst({ where: { candidateId: m.candidateId, status: 'PUBLISHED' } })
   const skills = await db.candidateSkill.findMany({
     where: { candidateId: m.candidateId },

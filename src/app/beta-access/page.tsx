@@ -8,7 +8,7 @@ export default async function BetaAccess({
   searchParams: Promise<{ next?: string; e?: string }>
 }) {
   const sp = await searchParams
-  const next = sp.next && sp.next.startsWith('/') && !sp.next.startsWith('//') ? sp.next : '/'
+  const next = sp.next && /^\/(?![/\\])/.test(sp.next) && !/[\\\s]/.test(sp.next) ? sp.next : '/'
   return (
     <main className="mx-auto flex min-h-screen max-w-[520px] flex-col justify-center gap-xl px-lg py-2xl sm:px-xl">
       <Wordmark />

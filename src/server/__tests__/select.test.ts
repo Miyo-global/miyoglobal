@@ -5,12 +5,17 @@ import { requireRecruiter, type RecruiterCtx } from '../services/company'
 import { confirmCheckout, createCheckout, fulfil } from '../services/billing'
 import { setSetting } from '../settings'
 import {
+  companySwipe,
+  undoSwipe,
   buildDeck,
   candidateSwipe,
   requestMatch,
   respondToMatch,
   DEFAULT_FILTERS,
 } from '../services/matching'
+import { identityShared, matchName } from '../serializers/candidate'
+import { closeRole } from '../services/roles'
+import { deleteAccount } from '../services/profile'
 import { unlockBalance } from '../services/ledger'
 import {
   addEntry,
@@ -208,8 +213,31 @@ describe('brief and order', () => {
     const r = await rawDb.selectRequest.findUniqueOrThrow({ where: { id: o.id } })
     expect(r.status).toBe('CANCELLED')
     expect((await rawDb.payment.findUniqueOrThrow({ where: { id: r.paymentId! } })).status).toBe('REFUNDED')
+    // Claimed by the desk but still empty: the promised full refund holds. One person added: it does not.
     const b = await paidOrder()
-    await expect(cancelSelect(b.ctx, kavya, b.id)).rejects.toMatchObject({ code: 'CONFLICT' })
+    expect((await cancelSelect(b.ctx, kavya, b.id)).status).toBe('CANCELLED')
+    const c = await paidOrder()
+    await addEntry(await uid('admin-divya'), c.id, await pid('cand-ananya'))
+    await expect(cancelSelect(c.ctx, kavya, c.id)).rejects.toMatchObject({ code: 'CONFLICT' })
+  })
+
+  it('closing the role refunds an order nobody was added to, and waits for the desk otherwise', async () => {
+    const kavya = await uid('rec-kavya')
+    const roleId = await rid('MG-0103')
+    const a = await paidOrder()
+    await expect(
+      closeRole(await ctxOf('rec-arjun'), await uid('rec-arjun'), roleId, 'On hold'),
+    ).rejects.toMatchObject({
+      code: 'NOT_BILLING_ADMIN',
+    })
+    const e = await addEntry(await uid('admin-divya'), a.id, await pid('cand-ananya'))
+    await expect(closeRole(a.ctx, kavya, roleId, 'On hold')).rejects.toMatchObject({ code: 'CONFLICT' })
+    expect((await rawDb.role.findUniqueOrThrow({ where: { id: roleId } })).status).toBe('OPEN')
+    await removeEntry(a.id, e.id)
+    await closeRole(a.ctx, kavya, roleId, 'On hold')
+    const r = await rawDb.selectRequest.findUniqueOrThrow({ where: { id: a.id } })
+    expect(r.status).toBe('CANCELLED')
+    expect((await rawDb.payment.findUniqueOrThrow({ where: { id: r.paymentId! } })).status).toBe('REFUNDED')
   })
 
   it('keeps real receipts out of the sample workspace', async () => {
@@ -424,6 +452,95 @@ describe('shortlist, decisions and withdrawal', () => {
     await expect(closeSelect(divya, id, 'NO_HIRE', true)).rejects.toMatchObject({ code: 'CONFLICT' })
   })
 
+  it('a withdrawal after the company closed the conversation still closes the contact details', async () => {
+    const { ctx, id } = await ready()
+    const ananya = await pid('cand-ananya')
+    const { matchId } = await decideEntry(
+      ctx,
+      await uid('rec-kavya'),
+      (await entryOf(id, ananya)).id,
+      'INTERVIEW',
+    )
+    await rawDb.match.update({
+      where: { id: matchId! },
+      data: { status: 'CLOSED', closedReason: 'ROLE_CLOSED' },
+    })
+    const read = () =>
+      rawDb.match.findUniqueOrThrow({ where: { id: matchId! }, include: { candidate: true } })
+    expect(matchName(await read())).toBe('Ananya Rao')
+    const p = await rawDb.selectPermission.findFirstOrThrow({
+      where: { requestId: id, candidateId: ananya, kind: 'INTRODUCTION' },
+    })
+    await answerPermission(await uid('cand-ananya'), ananya, p.id, 'WITHDRAW')
+    expect(identityShared(await read())).toBe(false)
+    expect(matchName(await read())).toBe('Ananya R.')
+  })
+
+  it('closing an account closes contact details and leaves every shortlist', async () => {
+    const { ctx, id } = await ready()
+    const ananya = await pid('cand-ananya')
+    const { matchId } = await decideEntry(
+      ctx,
+      await uid('rec-kavya'),
+      (await entryOf(id, ananya)).id,
+      'INTERVIEW',
+    )
+    await deleteAccount(await uid('cand-ananya'))
+    expect(identityShared(await rawDb.match.findUniqueOrThrow({ where: { id: matchId! } }))).toBe(false)
+    expect((await shortlistFor(ctx.company.id, id)).items[0].available).toBe(false)
+  })
+
+  it('permission that runs out after publication can be asked for again', async () => {
+    const { ctx, id, divya } = await ready()
+    const ananya = await pid('cand-ananya')
+    await rawDb.selectPermission.updateMany({
+      where: { requestId: id, candidateId: ananya },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    })
+    expect((await shortlistFor(ctx.company.id, id)).items[0].available).toBe(false)
+    expect((await askPermission(divya, id, (await entryOf(id, ananya)).id)).asked).toBe(2)
+    const p = await rawDb.selectPermission.findFirstOrThrow({
+      where: { requestId: id, candidateId: ananya, kind: 'SHORTLIST' },
+    })
+    await answerPermission(await uid('cand-ananya'), ananya, p.id, 'GRANT')
+    expect((await shortlistFor(ctx.company.id, id)).items[0].available).toBe(true)
+  })
+
+  it('someone who says no to the interview is owed a replacement, once', async () => {
+    const { ctx, id, divya } = await ready(undefined, [])
+    const ananya = await pid('cand-ananya')
+    const { matchId } = await decideEntry(
+      ctx,
+      await uid('rec-kavya'),
+      (await entryOf(id, ananya)).id,
+      'INTERVIEW',
+    )
+    await respondToMatch(await uid('cand-ananya'), ananya, matchId!, 'DECLINE')
+    expect((await shortlistFor(ctx.company.id, id)).owed).toBe(1)
+    const n = await addEntry(divya, id, await pid('cand-harini'))
+    await complete(id, n.id)
+    await recordPermission(divya, id, n.id, { kind: 'SHORTLIST', granted: true, evidenceRef: 'Call note 3' })
+    await publishShortlist(divya, id)
+    expect((await shortlistFor(ctx.company.id, id)).owed).toBe(0)
+    await expect(addEntry(divya, id, await pid('cand-zoya'))).rejects.toMatchObject({ code: 'CONFLICT' })
+  })
+
+  it('does not publish someone the company already asked from the deck', async () => {
+    const { ctx, id } = await paidOrder()
+    const divya = await uid('admin-divya')
+    for (const k of ['cand-ananya', 'cand-vikram', 'cand-karthik']) {
+      const e = await addEntry(divya, id, await pid(k))
+      await complete(id, e.id)
+      await recordPermission(divya, id, e.id, {
+        kind: 'SHORTLIST',
+        granted: true,
+        evidenceRef: 'Call note 1',
+      })
+    }
+    await requestMatch(ctx, await uid('rec-kavya'), await rid('MG-0103'), await pid('cand-karthik'))
+    await expect(publishShortlist(divya, id)).rejects.toMatchObject({ code: 'ALREADY_IN_MATCH' })
+  })
+
   it('a pause or a suspension hides the card at once', async () => {
     const { ctx, id } = await ready()
     await rawDb.candidateProfile.update({
@@ -453,9 +570,32 @@ describe('shortlist, decisions and withdrawal', () => {
     await expect(closeSelect(await uid('admin-divya'), id, 'NO_HIRE', false)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
+    // Last activity was today, so thirty days after delivery is not yet thirty quiet days.
+    await sweepSelect()
+    expect((await rawDb.selectRequest.findUniqueOrThrow({ where: { id } })).status).toBe('SHORTLIST_READY')
+    const old = new Date(Date.now() - 31 * 864e5)
+    await rawDb.selectCandidate.updateMany({ where: { requestId: id }, data: { publishedAt: old } })
+    await rawDb.selectCandidate.updateMany({ where: { id: e.id }, data: { decidedAt: old } })
     await sweepSelect()
     const r = await rawDb.selectRequest.findUniqueOrThrow({ where: { id } })
     expect([r.status, r.outcome]).toEqual(['CLOSED', 'HIRED'])
+  })
+})
+
+describe('undo', () => {
+  it('reverses the person on screen, not whoever was decided on last', async () => {
+    const ctx = await ctxOf('rec-kavya')
+    const kavya = await uid('rec-kavya')
+    const roleId = await rid('MG-0103')
+    const [a, b] = [await pid('cand-ananya'), await pid('cand-vikram')]
+    await companySwipe(ctx, kavya, roleId, a, 'PASS')
+    await companySwipe(ctx, kavya, roleId, b, 'SHORTLIST')
+    await undoSwipe(ctx, kavya, roleId, a)
+    const left = await rawDb.swipe.findMany({
+      where: { side: 'COMPANY', roleId, candidateId: { in: [a, b] } },
+    })
+    expect(left.map((x) => [x.candidateId, x.action])).toEqual([[b, 'SHORTLIST']])
+    await expect(undoSwipe(ctx, kavya, roleId, a)).rejects.toMatchObject({ code: 'CONFLICT' })
   })
 })
 

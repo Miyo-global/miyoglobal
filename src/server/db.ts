@@ -11,11 +11,13 @@ if (process.env.NODE_ENV !== 'production') g.prisma = rawDb
 /**
  * Demo workspace fence. Every fixture person carries a `seedKey`; accounts that testers typed in before
  * this release do not, so they count as legacy. The whole demo app (desk included) reads and writes
- * through `db`, which adds these filters, so a forgotten `where` can never expose a legacy record.
+ * through `db`, which adds these filters. They apply to the model being queried: an `include` that lists
+ * people needs `where: { user: demoUser }` of its own.
  */
-const demoUser = { seedKey: { not: null } }
+export const demoUser = { seedKey: { not: null } }
 const demoCompany = { members: { some: { user: demoUser } } }
 const demoCandidate = { user: demoUser }
+const demoMatch = { company: demoCompany, candidate: demoCandidate }
 export const DEMO_FENCE: Record<string, object> = {
   User: demoUser,
   CandidateProfile: demoCandidate,
@@ -27,7 +29,15 @@ export const DEMO_FENCE: Record<string, object> = {
   VerificationCase: { company: demoCompany },
   Payment: { company: demoCompany },
   SelectRequest: { company: demoCompany },
-  Match: { company: demoCompany, candidate: demoCandidate },
+  Match: demoMatch,
+  Message: { match: demoMatch },
+  Interview: { match: demoMatch },
+  OutboundWebhook: { match: demoMatch },
+  CompanyMember: { user: demoUser },
+  Swipe: { candidate: demoCandidate },
+  ShareLink: { candidate: demoCandidate },
+  SelectCandidate: { candidate: demoCandidate },
+  SelectPermission: { candidate: demoCandidate },
   AuditLog: { actor: demoUser },
 }
 const FENCED_OPS = new Set([

@@ -84,7 +84,7 @@ afterEach(() => {
 async function register(c: Client, email: string) {
   const res = await c.call('/sign-up/email', { email, password: PASSWORD, name: 'Test Person' })
   expect(res.status).toBe(200)
-  const v = await c.call('/email-otp/verify-email', { email, otp: lastCode(email) })
+  const v = await c.call('/email-otp/verify-email', { email, otp: lastCode(email), password: PASSWORD })
   expect(v.status).toBe(200)
   const s = await c.call('/sign-in/email', { email, password: PASSWORD })
   expect(s.status).toBe(200)
@@ -110,10 +110,16 @@ describe('email and password', () => {
     expect((await a.call('/sign-up/email', { email, password: PASSWORD, name: 'P' })).status).toBe(200)
     const early = await a.call('/sign-in/email', { email, password: PASSWORD })
     expect(early.status).toBe(403)
-    expect((await a.call('/email-otp/verify-email', { email, otp: '00000000' })).status).toBe(400)
+    expect(
+      (await a.call('/email-otp/verify-email', { email, otp: '00000000', password: PASSWORD })).status,
+    ).toBe(400)
     const code = lastCode(email)
-    expect((await a.call('/email-otp/verify-email', { email, otp: code })).status).toBe(200)
-    expect((await a.call('/email-otp/verify-email', { email, otp: code })).status).toBe(400)
+    expect((await a.call('/email-otp/verify-email', { email, otp: code, password: PASSWORD })).status).toBe(
+      200,
+    )
+    expect((await a.call('/email-otp/verify-email', { email, otp: code, password: PASSWORD })).status).toBe(
+      400,
+    )
     expect((await a.call('/sign-in/email', { email, password: PASSWORD })).status).toBe(200)
     expect((await a.session())?.user.email).toBe(email)
     const stolen = a.cookie()
@@ -159,7 +165,9 @@ describe('email and password', () => {
     const email = 'late@mailbox.example'
     await c.call('/sign-up/email', { email, password: PASSWORD, name: 'Late' })
     vi.useFakeTimers({ now: Date.now() + 11 * 60_000, toFake: ['Date'] })
-    expect((await c.call('/email-otp/verify-email', { email, otp: lastCode(email) })).status).toBe(400)
+    expect(
+      (await c.call('/email-otp/verify-email', { email, otp: lastCode(email), password: PASSWORD })).status,
+    ).toBe(400)
   })
 
   it('limits tries per address even when the source keeps changing', async () => {
@@ -182,9 +190,36 @@ describe('email and password', () => {
     const u = await rawDb.authUser.findUniqueOrThrow({ where: { email } })
     expect(u.intent).toBeNull()
     expect(await chooseIntent(u.id, 'CANDIDATE')).toBe(false)
-    await c.call('/email-otp/verify-email', { email, otp: lastCode(email) })
+    await c.call('/email-otp/verify-email', { email, otp: lastCode(email), password: PASSWORD })
     expect(await chooseIntent(u.id, 'CANDIDATE')).toBe(true)
     expect(await chooseIntent(u.id, 'COMPANY')).toBe(false)
+  })
+
+  it('someone who signs up with another person’s address cannot keep a password on it', async () => {
+    const email = 'victim@mailbox.example'
+    const attacker = new Client()
+    await attacker.call('/sign-up/email', { email, password: 'attacker chose this', name: 'A' })
+    const victim = new Client()
+    await victim.call('/sign-up/email', { email, password: PASSWORD, name: 'V' })
+    const r = await victim.call('/email-otp/verify-email', {
+      email,
+      otp: lastCode(email),
+      password: PASSWORD,
+    })
+    expect([r.status, ((await r.json()) as { code: string }).code]).toEqual([400, 'PASSWORD_NEEDED'])
+    await victim.call('/email-otp/request-password-reset', { email })
+    await victim.call('/email-otp/reset-password', { email, otp: lastCode(email), password: PASSWORD })
+    const bad = await attacker.call('/sign-in/email', { email, password: 'attacker chose this' })
+    expect(bad.status).toBe(401)
+    expect((await victim.call('/sign-in/email', { email, password: PASSWORD })).status).toBe(200)
+  }, 30_000)
+
+  it('an old session cannot move the account to another mailbox', async () => {
+    const c = new Client()
+    await register(c, 'steady@mailbox.example')
+    await rawDb.authSession.updateMany({ data: { createdAt: new Date(Date.now() - 11 * 60_000) } })
+    const r = await c.call('/email-otp/request-email-change', { newEmail: 'thief@mailbox.example' })
+    expect([r.status, ((await r.json()) as { code: string }).code]).toEqual([403, 'SESSION_NOT_FRESH'])
   })
 
   it('creates no sample user and gives no sample session', async () => {

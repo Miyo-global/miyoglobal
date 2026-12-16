@@ -116,7 +116,7 @@ export default async function Introductions() {
                       <PermissionActions
                         id={x.id}
                         can={
-                          x.status === 'GRANTED' && !lapsed
+                          x.status === 'GRANTED'
                             ? 'withdraw'
                             : x.status === 'PENDING' && !lapsed && !ended
                               ? 'answer'

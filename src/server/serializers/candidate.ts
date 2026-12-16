@@ -174,7 +174,16 @@ export function assertBlind(
   return v
 }
 
-/** Name, contact and résumé are open while an accepted match is live. A candidate who withdraws closes them again. */
-export function identityShared(m: { acceptedAt: Date | null; closedReason: string | null }) {
-  return !!m.acceptedAt && m.closedReason !== 'CANDIDATE_WITHDREW'
+type Shared = { acceptedAt: Date | null; closedReason: string | null; status: string }
+/**
+ * Name, contact and résumé open when the candidate accepts. They close again if the candidate withdraws, or if
+ * the company never wrote back.
+ */
+export function identityShared(m: Shared) {
+  return !!m.acceptedAt && m.status !== 'EXPIRED' && m.closedReason !== 'CANDIDATE_WITHDREW'
+}
+
+export function matchName(m: Shared & { candidate: { firstName: string; lastName: string } }) {
+  const { firstName, lastName } = m.candidate
+  return `${firstName} ${identityShared(m) ? lastName : `${lastName.slice(0, 1)}.`}`
 }

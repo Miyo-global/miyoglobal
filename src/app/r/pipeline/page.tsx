@@ -1,3 +1,4 @@
+import { matchName } from '@/server/serializers/candidate'
 import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
@@ -40,7 +41,7 @@ export default async function Pipeline({
   })
   const cards = rows.map((m) => ({
     id: m.id,
-    name: `${m.candidate.firstName} ${m.candidate.lastName}`,
+    name: matchName(m),
     role: m.role.title,
     stage: m.stage,
     fit: m.fitScore,

@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
@@ -32,6 +33,7 @@ type Entry = {
   passReason: string | null
   published: boolean
   block: string | null
+  lost: boolean
   missing: string[]
   shortlist: Answer
   introduction: Answer
@@ -95,10 +97,12 @@ export function SelectEditor({
   const [outcome, setOutcome] = useState('NO_HIRE')
   const [refund, setRefund] = useState('no')
   const toast = useToast()
-  const reload = () => window.location.reload()
+  const router = useRouter()
+  // Fetches fresh data without throwing away text still being typed in other cards.
+  const reload = () => router.refresh()
   const open = !['CLOSED', 'CANCELLED', 'AWAITING_PAYMENT'].includes(status)
   const fresh = entries.filter((e) => !e.published)
-  const showable = entries.filter((e) => !(e.published && e.block))
+  const showable = entries.filter((e) => !e.lost)
 
   const run = async (key: string, url: string, init: Parameters<typeof api>[1]) => {
     setBusy(key)
@@ -150,7 +154,10 @@ export function SelectEditor({
                 className="mt-lg border-t border-outline pt-lg"
                 onSubmit={async (e) => {
                   e.preventDefault()
-                  if (await run('contact', `/api/admin/select/${id}/contact`, { json: { note } })) reload()
+                  if (await run('contact', `/api/admin/select/${id}/contact`, { json: { note } })) {
+                    setNote('')
+                    reload()
+                  }
                 }}
               >
                 <Field
@@ -240,8 +247,10 @@ export function SelectEditor({
                               await run(h.candidateId, `/api/admin/select/${id}/entries`, {
                                 json: { candidateId: h.candidateId },
                               })
-                            )
+                            ) {
+                              setHits(hits.map((x) => (x === h ? { ...x, taken: true } : x)))
                               reload()
+                            }
                           }}
                         >
                           Add to shortlist
@@ -273,6 +282,7 @@ export function SelectEditor({
               e={e}
               mustHaves={mustHaves}
               editable={editable && !e.published}
+              canAsk={open && (e.published || editable)}
               total={entries.length}
             />
           ))}
@@ -316,8 +326,8 @@ export function SelectEditor({
                 const ok = await run('close', `/api/admin/select/${id}/close`, {
                   json: { outcome, refund: refund === 'yes' },
                 })
+                setClosing(false)
                 if (ok) reload()
-                else setClosing(false)
               }}
             >
               Close order
@@ -356,12 +366,15 @@ function EntryEditor({
   e,
   mustHaves,
   editable,
+  canAsk,
   total,
 }: {
   reqId: string
   e: Entry
   mustHaves: string[]
   editable: boolean
+  /** Permission can run out after publication, so asking again stays possible. */
+  canAsk: boolean
   total: number
 }) {
   const [v, setV] = useState({
@@ -370,8 +383,10 @@ function EntryEditor({
     worthAsking: pad(e.worthAsking),
     evidence: mustHaves.map((m) => e.evidence.find((x) => x.criterion === m)?.evidence ?? ''),
     availability: e.availability,
-    rank: String(e.rank),
   })
+  // Only set when the desk moves this card, so saving text never undoes a move made from another card.
+  const [rank, setRank] = useState<number | null>(null)
+  const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [record, setRecord] = useState<null | 'SHORTLIST' | 'INTRODUCTION'>(null)
@@ -452,7 +467,7 @@ function EntryEditor({
                   ` · ${a.source === 'CANDIDATE' ? 'answered in the app' : a.source === 'DESK' ? `recorded by the desk (${a.evidenceRef})` : 'sample evidence'}`}
               </dd>
             </div>
-            {editable && a.block && !['DECLINED', 'WITHDRAWN'].includes(a.block) && (
+            {canAsk && a.block && !['DECLINED', 'WITHDRAWN'].includes(a.block) && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -468,23 +483,24 @@ function EntryEditor({
           </div>
         ))}
       </dl>
+      {canAsk &&
+        [e.shortlist, e.introduction].some(
+          (a) => a.block && ['NOT_ASKED', 'EXPIRED', 'OLD_BRIEF'].includes(a.block),
+        ) && (
+          <Button
+            className="mt-md"
+            size="sm"
+            variant="secondary"
+            loading={busy === 'ask'}
+            onClick={async () => {
+              if (await call('ask', `${base}/permission`, { method: 'POST' })) router.refresh()
+            }}
+          >
+            Ask them in the app
+          </Button>
+        )}
       {editable && (
         <>
-          {[e.shortlist, e.introduction].some(
-            (a) => a.block && ['NOT_ASKED', 'EXPIRED', 'OLD_BRIEF'].includes(a.block),
-          ) && (
-            <Button
-              className="mt-md"
-              size="sm"
-              variant="secondary"
-              loading={busy === 'ask'}
-              onClick={async () => {
-                if (await call('ask', `${base}/permission`, { method: 'POST' })) window.location.reload()
-              }}
-            >
-              Ask them in the app
-            </Button>
-          )}
           <div className="mt-lg flex flex-col gap-lg">
             <Field label="Why we picked them" counter={{ value: v.whyPicked.length, max: 300 }}>
               {(p) => (
@@ -537,7 +553,7 @@ function EntryEditor({
               </Field>
               <Field label="Position">
                 {(p) => (
-                  <Select {...p} value={v.rank} onChange={(ev) => setV({ ...v, rank: ev.target.value })}>
+                  <Select {...p} value={rank ?? e.rank} onChange={(ev) => setRank(Number(ev.target.value))}>
                     {Array.from({ length: Math.max(total, e.rank) }, (_, i) => (
                       <option key={i}>{i + 1}</option>
                     ))}
@@ -555,7 +571,7 @@ function EntryEditor({
                   const ok = await call('save', base, {
                     method: 'PATCH',
                     json: {
-                      rank: Number(v.rank),
+                      rank: rank ?? undefined,
                       whyPicked: v.whyPicked,
                       strengths: v.strengths.filter((x) => x.trim()),
                       worthAsking: v.worthAsking.filter((x) => x.trim()),
@@ -563,7 +579,11 @@ function EntryEditor({
                       availability: v.availability,
                     },
                   })
-                  if (ok) toast.show(`${e.name} saved.`)
+                  if (ok) {
+                    setRank(null)
+                    router.refresh()
+                    toast.show(`${e.name} saved.`)
+                  }
                 }}
               >
                 Save
@@ -572,7 +592,7 @@ function EntryEditor({
                 variant="ghost"
                 loading={busy === 'remove'}
                 onClick={async () => {
-                  if (await call('remove', base, { method: 'DELETE' })) window.location.reload()
+                  if (await call('remove', base, { method: 'DELETE' })) router.refresh()
                 }}
               >
                 Remove
@@ -607,7 +627,10 @@ function EntryEditor({
                   method: 'PUT',
                   json: { kind: record, granted: granted === 'yes', evidenceRef: ref },
                 })
-                if (ok) window.location.reload()
+                if (ok) {
+                  setRecord(null)
+                  router.refresh()
+                }
               }}
             >
               Record answer

@@ -86,10 +86,12 @@ export function AccountSignIn({
         to('verify', sent)
       }
     } else if (mode === 'verify') {
-      const r = await authCall('/email-otp/verify-email', { email, otp: code })
-      if (r.error) setError(r.error)
-      else if (password) await signIn()
-      else to('signin', 'Your email is confirmed. Sign in to continue.')
+      const r = await authCall('/email-otp/verify-email', { email, otp: code, password })
+      if (r.code === 'PASSWORD_NEEDED') {
+        to('forgot')
+        setError(r.error!)
+      } else if (r.error) setError(r.error)
+      else await signIn()
     } else if (mode === 'forgot') {
       const r = await authCall('/email-otp/request-password-reset', { email })
       if (r.error) setError(r.error)

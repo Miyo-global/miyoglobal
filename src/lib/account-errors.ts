@@ -12,6 +12,8 @@ const TEXT: Record<string, string> = {
   please_restart_the_process: 'That sign-in took too long or was opened in another tab. Start again.',
   INVALID_EMAIL_OR_PASSWORD: 'That email and password do not match. Check both, or set a new password.',
   INVALID_OTP: 'That code is not right. Check the latest message we sent.',
+  PASSWORD_NEEDED:
+    'We could not match that password to this address. Use “Forgot password?” to set your own; that confirms the address too.',
   OTP_EXPIRED: 'That code has expired. Ask for a new one.',
   TOO_MANY_ATTEMPTS: 'Too many tries. Wait a few minutes, then ask for a new code.',
   PASSWORD_TOO_SHORT: 'Use at least 12 characters. A few unrelated words work well.',

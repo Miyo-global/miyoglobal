@@ -5,7 +5,15 @@ import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
 import { api } from '@/lib/api'
 
-export function CancelOrder({ id, paid }: { id: string; paid: boolean }) {
+export function CancelOrder({
+  id,
+  paid,
+  transferPending,
+}: {
+  id: string
+  paid: boolean
+  transferPending: boolean
+}) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -19,7 +27,11 @@ export function CancelOrder({ id, paid }: { id: string; paid: boolean }) {
         onOpenChange={setOpen}
         title="Cancel this order?"
         description={
-          paid ? 'Work has not started, so the full test payment is refunded.' : 'Nothing has been paid yet.'
+          paid
+            ? 'Nobody has been added yet, so the full test payment is refunded.'
+            : transferPending
+              ? 'Your bank transfer is still being checked. If it arrives, it is returned in full.'
+              : 'Nothing has been paid yet.'
         }
         footer={
           <>

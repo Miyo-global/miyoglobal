@@ -4,7 +4,7 @@ import { pageUser } from '@/server/auth/session'
 import { db, json } from '@/server/db'
 import { now } from '@/server/clock'
 import { recruiterContext } from '@/server/services/company'
-import { EMPTY_BRIEF, shortlistFor, sweepSelect, type Brief } from '@/server/services/select'
+import { CANCELLABLE, EMPTY_BRIEF, shortlistFor, sweepSelect, type Brief } from '@/server/services/select'
 import { Card, Banner } from '@/components/ui/Misc'
 import { StatusChip } from '@/components/ui/Chips'
 import { LinkButton } from '@/components/ui/Button'
@@ -38,13 +38,21 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
     if (e instanceof AppError && e.code === 'NOT_FOUND') notFound()
     throw e
   })
-  const { request: r, items } = data
+  const { request: r, items, owed } = data
   const t = await now()
   const zone = zoneFor(ctx.company.country)
   const [desk, payment] = await Promise.all([
     r.assignedAdminId ? db.user.findUnique({ where: { id: r.assignedAdminId } }) : null,
     r.paymentId ? db.payment.findUnique({ where: { id: r.paymentId } }) : null,
   ])
+  const transferPending =
+    r.status === 'AWAITING_PAYMENT' &&
+    (
+      await db.payment.findMany({
+        where: { companyId: ctx.company.id, purpose: 'SELECT_FEE', status: 'PENDING' },
+        include: { checkoutSession: true },
+      })
+    ).some((p) => json<{ selectRequestId?: string }>(p.checkoutSession?.payload, {}).selectRequestId === r.id)
   const stats = json<{ scored: number; contacted: number; interested: number; screened: number }>(r.stats, {
     scored: 0,
     contacted: 0,
@@ -57,7 +65,6 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
   const booked = items.some((i) => i.available && i.match?.state === 'BOOKED')
   const step = r.status === 'AWAITING_PAYMENT' ? 0 : working ? 1 : booked ? 3 : r.shortlistSharedAt ? 2 : -1
   const [label, tone] = SELECT_STATUS[r.status] ?? SELECT_STATUS.SUBMITTED
-  const gone = items.filter((i) => !i.available).length
   const left = items.filter((i) => i.available && i.decision === 'PENDING').length
   return (
     <div className="flex flex-col gap-xl">
@@ -80,16 +87,19 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
       {r.status === 'AWAITING_PAYMENT' && (
         <Banner
           tone="warning"
-          title="Nothing has started yet"
+          title={transferPending ? 'We are checking your bank transfer' : 'Nothing has started yet'}
           action={
-            ctx.canAdminBilling && (
+            ctx.canAdminBilling &&
+            !transferPending && (
               <LinkButton href={`/r/select?role=${r.roleId}`} size="sm">
                 Check and pay
               </LinkButton>
             )
           }
         >
-          The seven days begin when the test payment goes through.
+          {transferPending
+            ? 'There is nothing more to pay. The seven days begin when the desk confirms it.'
+            : 'The seven days begin when the test payment goes through.'}
         </Banner>
       )}
       {working && r.dueAt && (
@@ -155,12 +165,12 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
                 <p className="text-body-md font-semibold text-on-surface">No longer available</p>
                 <p className="text-body-sm text-text-secondary">
                   This person is not available any more, so we removed their details.
-                  {r.status === 'SHORTLIST_READY' && ' The desk is looking for someone else.'}
+                  {owed > 0 && ' The desk is looking for someone else.'}
                 </p>
               </Card>
             ),
           )}
-          {gone > 0 && items.length - gone < 3 && r.status === 'SHORTLIST_READY' && (
+          {owed > 0 && items.filter((i) => i.available).length < 3 && (
             <p className="text-body-sm text-text-secondary">{SELECT_REMEDY}</p>
           )}
         </section>
@@ -207,8 +217,8 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
             </div>
           )}
         </dl>
-        {['AWAITING_PAYMENT', 'SUBMITTED'].includes(r.status) && ctx.canAdminBilling && (
-          <CancelOrder id={r.id} paid={!!r.paymentId} />
+        {CANCELLABLE.includes(r.status) && !r.entries.length && ctx.canAdminBilling && (
+          <CancelOrder id={r.id} paid={!!r.paymentId} transferPending={transferPending} />
         )}
       </Card>
     </div>

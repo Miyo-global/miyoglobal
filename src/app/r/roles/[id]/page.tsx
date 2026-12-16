@@ -1,3 +1,4 @@
+import { identityShared } from '@/server/serializers/candidate'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
@@ -187,7 +188,7 @@ async function MatchesTab({ roleId }: { roleId: string }) {
       </thead>
       <tbody>
         {rows.map((m) => {
-          const revealed = !!m.acceptedAt
+          const revealed = identityShared(m)
           return (
             <Tr key={m.id}>
               <Td>

@@ -65,7 +65,13 @@ export default async function CandidateHome() {
     }),
     profile.visibility === 'PUBLISHED' ? buildRoleDeck(profile.id) : Promise.resolve([]),
     db.selectPermission.findMany({
-      where: { candidateId: profile.id, status: 'PENDING', kind: 'SHORTLIST', expiresAt: { gt: t } },
+      where: {
+        candidateId: profile.id,
+        status: 'PENDING',
+        kind: 'SHORTLIST',
+        expiresAt: { gt: t },
+        request: { status: { notIn: ['CLOSED', 'CANCELLED'] } },
+      },
       include: { request: { include: { company: true, role: true } } },
     }),
   ])

@@ -16,6 +16,7 @@ export async function selectReport() {
       company: true,
       entries: { where: { publishedAt: { not: null } } },
       permissions: true,
+      _count: { select: { entries: true } },
       externalPayments: { where: { reversedAt: null } },
     },
     orderBy: { createdAt: 'asc' },
@@ -53,7 +54,10 @@ export async function selectReport() {
       refunded: p?.status === 'REFUNDED',
       feeMinor: p?.status === 'SUCCEEDED' ? p.amountMinor : 0,
       refundMinor: p?.status === 'REFUNDED' ? p.amountMinor : 0,
-      due: !!o.dueAt && (o.dueAt <= t || !!o.shortlistSharedAt),
+      due:
+        !!o.dueAt &&
+        !(o.outcome === 'CANCELLED' && !o._count.entries) &&
+        (o.dueAt <= t || !!o.shortlistSharedAt),
       onTime: !!o.shortlistSharedAt && !!o.dueAt && o.shortlistSharedAt <= o.dueAt && o.entries.length >= 3,
       agreed: new Set(
         o.permissions

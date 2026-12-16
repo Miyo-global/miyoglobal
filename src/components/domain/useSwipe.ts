@@ -22,11 +22,18 @@ const MAX_TILT = 4
 const CONTROLS = 'a,button,input,select,textarea,summary,label,[role="slider"],[data-no-swipe]'
 
 /** A quarter of the card, or a definite sideways flick. Anything less snaps back. */
-export function swipeDirection(m: { dx: number; dy: number; width: number; velocity: number }): -1 | 0 | 1 {
+export function swipeDirection(m: {
+  dx: number
+  dy: number
+  width: number
+  velocity: number
+  /** Which way the finger was moving when it let go. */
+  heading: number
+}): -1 | 0 | 1 {
   const sideways = Math.abs(m.dx) > Math.abs(m.dy) * 1.5
   if (!sideways) return 0
   const far = Math.abs(m.dx) >= m.width * 0.25
-  const flick = m.velocity > 0.6 && Math.abs(m.dx) > 48
+  const flick = m.velocity > 0.6 && Math.abs(m.dx) > 48 && Math.sign(m.heading) === Math.sign(m.dx)
   return far || flick ? (m.dx < 0 ? -1 : 1) : 0
 }
 
@@ -36,6 +43,10 @@ export function useSwipe(onLeft: () => void, onRight: () => void, enabled = true
   const [dragging, setDragging] = useState(false)
   const [exit, setExit] = useState<0 | -1 | 1>(0)
   const busy = useRef(false)
+  const latest = useRef({ onLeft, onRight })
+  useEffect(() => {
+    latest.current = { onLeft, onRight }
+  })
 
   const commit = (dir: -1 | 1) => {
     if (busy.current || !enabled) return
@@ -43,8 +54,8 @@ export function useSwipe(onLeft: () => void, onRight: () => void, enabled = true
     setExit(dir)
     setTimeout(
       () => {
-        if (dir < 0) onLeft()
-        else onRight()
+        if (dir < 0) latest.current.onLeft()
+        else latest.current.onRight()
         setExit(0)
         setDx(0)
         busy.current = false
@@ -54,7 +65,18 @@ export function useSwipe(onLeft: () => void, onRight: () => void, enabled = true
   }
 
   const bind = useDrag(
-    ({ first, active, movement: [mx, my], velocity: [vx], tap, canceled, event, currentTarget, cancel }) => {
+    ({
+      first,
+      active,
+      movement: [mx, my],
+      velocity: [vx],
+      direction: [heading],
+      tap,
+      canceled,
+      event,
+      currentTarget,
+      cancel,
+    }) => {
       if (first && (event.target as Element | null)?.closest?.(CONTROLS)) return cancel()
       if (!enabled || busy.current || tap || canceled) {
         setDragging(false)
@@ -68,7 +90,7 @@ export function useSwipe(onLeft: () => void, onRight: () => void, enabled = true
       }
       setDragging(false)
       const width = (currentTarget as HTMLElement | null)?.clientWidth || 320
-      const dir = swipeDirection({ dx: mx, dy: my, width, velocity: vx })
+      const dir = swipeDirection({ dx: mx, dy: my, width, velocity: vx, heading })
       if (dir) commit(dir)
       else setDx(0)
     },

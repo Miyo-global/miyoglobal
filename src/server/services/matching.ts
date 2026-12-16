@@ -11,7 +11,7 @@ import {
   type CandidateFull,
 } from '../serializers/candidate'
 import { refundUnlock, requestsThisMonth, spendUnlock, unlockBalance } from './ledger'
-import { memberUserIds, tierTooltip, type RecruiterCtx } from './company'
+import { adminUserIds, memberUserIds, tierTooltip, type RecruiterCtx } from './company'
 import { fitScore, type FitCandidate, type FitRole } from '@/lib/fit'
 import { fail } from '@/lib/errors'
 import { formatDateTime, zoneFor } from '@/lib/dates'
@@ -330,19 +330,19 @@ export async function companySwipe(
   return { action }
 }
 
-/** Takes back this person's most recent free decision on the role. Requests cost an unlock and are not undone. */
-export async function undoSwipe(ctx: RecruiterCtx, userId: string, roleId: string) {
+/** Takes back this person's own free decision on one candidate. Requests cost an unlock and are not undone. */
+export async function undoSwipe(ctx: RecruiterCtx, userId: string, roleId: string, candidateId: string) {
   const last = await db.swipe.findFirst({
     where: {
       side: 'COMPANY',
       roleId,
+      candidateId,
       actorUserId: userId,
       action: { in: ['PASS', 'SHORTLIST'] },
       role: { companyId: ctx.company.id },
     },
-    orderBy: { updatedAt: 'desc' },
   })
-  if (!last) return fail('CONFLICT', 'There is nothing to undo.')
+  if (!last) return fail('CONFLICT', 'That decision cannot be undone any more.')
   if (last.previousAction)
     await db.swipe.update({
       where: { id: last.id },
@@ -350,7 +350,7 @@ export async function undoSwipe(ctx: RecruiterCtx, userId: string, roleId: strin
     })
   else await db.swipe.deleteMany({ where: { id: last.id } })
   await track('deck_undo', {}, { userId, companyId: ctx.company.id })
-  return { candidateId: last.candidateId }
+  return { candidateId }
 }
 
 export async function removeShortlist(ctx: RecruiterCtx, roleId: string, candidateId: string) {
@@ -552,6 +552,13 @@ export async function respondToMatch(
       href: `/r/roles/${m.roleId}`,
     })
   }
+  if (decision === 'DECLINE' && m.source === 'SELECT')
+    await notifyMany(await adminUserIds(), 'SELECT_PERMISSION', {
+      title: 'An introduction was declined',
+      body: `${m.candidate.firstName} said no to ${m.company.displayName} for ${m.role.title}. The company is owed a replacement.`,
+      href: '/admin/select',
+      dedupeKey: `select-declined:${m.id}`,
+    })
   await track(
     'match_responded',
     {

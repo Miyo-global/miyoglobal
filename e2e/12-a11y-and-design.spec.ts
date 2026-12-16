@@ -138,6 +138,35 @@ test('reduced motion: no rotation while dragging', async ({ page }) => {
   await page.mouse.up()
 })
 
+test('decision buttons stay inside their card on small phones', async ({ page }) => {
+  const { role } = await ids()
+  await page.setViewportSize({ width: 320, height: 700 })
+  const fits = async (card: string, labels: string[]) => {
+    for (const name of labels) {
+      const b = page.locator(card).getByRole('button', { name, exact: true })
+      await expect(b).toBeVisible()
+      const cut = await b.evaluate((e) => {
+        const r = e.getBoundingClientRect()
+        const c = e.closest('article, [data-testid="landing-deck"], main')!.getBoundingClientRect()
+        return Math.max(0, r.right - c.right, c.left - r.left, e.scrollWidth - e.clientWidth)
+      })
+      expect(cut, name).toBeLessThanOrEqual(1)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      0,
+    )
+  }
+  await page.goto('/')
+  await fits('[data-testid="landing-deck"]', ['Pass', 'Undo', 'Shortlist'])
+  await loginAs(page, 'rec-kavya')
+  await page.goto(`/r/deck/${await role('MG-0101')}`)
+  await fits('[data-testid="swipe-card"]', ['Pass', 'Undo', 'Shortlist'])
+  await page.context().clearCookies()
+  await loginAs(page, 'cand-vikram')
+  await page.goto('/c/roles')
+  await fits('main', ['Not for me', 'Undo', 'Interested'])
+})
+
 test('component gallery renders every component', async ({ page }, ti) => {
   await page.goto('/dev/components')
   await expect(page.getByRole('heading', { name: 'MIYO Global component library' })).toBeVisible()

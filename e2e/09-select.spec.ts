@@ -64,7 +64,7 @@ test('Faisal withdraws: card, contact details and résumé close, for a closed o
   await page.goto('/c/select')
   const box = page.getByTestId('permission-MG-0108')
   await expect(box).toContainText('pitch, screening summary, city, notice, pay fit')
-  await expect(box).toContainText('full name, email, phone, résumé')
+  await expect(box).toContainText('full name, email, phone, LinkedIn, employer names, expected pay, résumé')
   await shot(page, ti, 'candidate', '12-introductions')
   await box.getByRole('button', { name: 'Withdraw' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Withdraw' }).click()

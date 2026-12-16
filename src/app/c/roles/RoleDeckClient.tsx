@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Briefcase } from '@/components/icons'
 import { RoleCard } from '@/components/domain/RoleCard'
 import { Button } from '@/components/ui/Button'
@@ -25,22 +25,26 @@ export function RoleDeckClient({
   const [history, setHistory] = useState<RoleCardView[]>([])
   const [share, setShare] = useState(shareByDefault)
   const [busy, setBusy] = useState(false)
+  const lock = useRef(false)
   const [announce, setAnnounce] = useState('')
   const toast = useToast()
   const top = cards[0]
 
   const act = async (action: Action) => {
-    if (!top || busy) return
+    if (!top || lock.current) return
+    lock.current = true
     setBusy(true)
     const rest = cards.slice(1)
     setCards(rest)
     const r = await api('/api/candidate/role-deck/swipe', {
       json: { roleId: top.roleId, action, shareDetails: action === 'INTERESTED' && share },
     })
+    lock.current = false
     setBusy(false)
     if (r.error) {
       const gone = r.error.code === 'ROLE_NOT_OPEN'
       if (!gone) setCards([top, ...rest])
+      else setShare(shareByDefault)
       setAnnounce(r.error.message)
       return toast.show(r.error.message, { tone: 'error' })
     }
@@ -60,16 +64,19 @@ export function RoleDeckClient({
 
   const undo = async () => {
     const last = history.at(-1)
-    if (!last || busy) return
+    if (!last || lock.current) return
+    lock.current = true
     setBusy(true)
     const r = await api('/api/candidate/role-deck/swipe', {
       method: 'DELETE',
       json: { roleId: last.roleId },
     })
+    lock.current = false
     setBusy(false)
     if (r.error) return toast.show(r.error.message, { tone: 'error' })
     setHistory((h) => h.slice(0, -1))
     setCards((c) => [last, ...c])
+    setShare(shareByDefault)
     setAnnounce(`${last.title} is back.`)
   }
 
@@ -108,17 +115,17 @@ export function RoleDeckClient({
           />
           <div className="rounded-md border border-outline bg-surface-card px-lg py-sm">
             <Checkbox
-              label={`If ${top.company.name} asks to meet me about this role, share my full name, email, phone and résumé straight away.`}
+              label={`If ${top.company.name} asks to meet me about this role, share my full name, email, phone, LinkedIn, employer names, expected pay and résumé straight away.`}
               checked={share}
               onChange={(e) => setShare(e.target.checked)}
             />
             <p className="pb-sm text-body-sm text-text-secondary">
               {share
-                ? 'Only this company, only this role. You can take it back under Interested.'
+                ? 'Only this company, only this role. Take it back under Interested until they ask.'
                 : 'Leave this off and they have to ask first. You then have 48 hours to decide.'}
             </p>
           </div>
-          <div className="grid grid-cols-[1fr_auto_1fr] gap-sm">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-xs sm:gap-sm [&>button]:px-md sm:[&>button]:px-xl">
             <Button
               variant="secondary"
               size="lg"

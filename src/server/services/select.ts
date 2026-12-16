@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { db, json, lockRow, type Tx } from '../db'
+import { db, demoUser, json, lockRow, type Tx } from '../db'
 import { now, addDays, addHours } from '../clock'
 import { track } from '../events'
 import { audit } from '../audit'
@@ -41,6 +41,8 @@ export const EMPTY_BRIEF: Brief = {
 export type Evidence = { criterion: string; evidence: string }
 
 const OPEN_STATES = ['AWAITING_PAYMENT', 'SUBMITTED', 'IN_PROGRESS', 'SHORTLIST_READY']
+/** Until the desk adds the first person, the company can walk away with a full refund. */
+export const CANCELLABLE = ['AWAITING_PAYMENT', 'SUBMITTED', 'IN_PROGRESS']
 const WORKING = ['SUBMITTED', 'IN_PROGRESS']
 const PERMISSION_DAYS = 30
 /** Availability older than this has to be checked again before someone is shown. */
@@ -62,7 +64,11 @@ const REQUEST_INCLUDE = {
   role: true,
   company: true,
   permissions: true,
-  entries: { include: ENTRY_INCLUDE, orderBy: { rank: 'asc' } },
+  entries: {
+    where: { candidate: { user: demoUser } },
+    include: ENTRY_INCLUDE,
+    orderBy: { rank: 'asc' },
+  },
 } satisfies Prisma.SelectRequestInclude
 export type SelectFull = Prisma.SelectRequestGetPayload<{ include: typeof REQUEST_INCLUDE }>
 type Entry = SelectFull['entries'][number]
@@ -158,13 +164,20 @@ export async function sweepSelect() {
   const t = await now()
   const stale = await db.selectRequest.findMany({
     where: { status: 'SHORTLIST_READY', shortlistSharedAt: { lt: addDays(t, -30) } },
-    include: { entries: { select: { matchId: true } } },
+    include: { entries: { select: { matchId: true, publishedAt: true, decidedAt: true } } },
   })
   for (const r of stale) {
     const matches = await db.match.findMany({
       where: { id: { in: r.entries.map((e) => e.matchId).filter((x): x is string => !!x) } },
-      select: { status: true },
+      select: { status: true, closedAt: true },
     })
+    // Thirty quiet days, counted from the last thing that happened rather than from the first delivery.
+    const recent = addDays(t, -30)
+    const touched = [
+      ...r.entries.flatMap((e) => [e.publishedAt, e.decidedAt]),
+      ...matches.map((m) => m.closedAt),
+    ]
+    if (touched.some((d) => d && d > recent)) continue
     if (matches.some((m) => ['REQUESTED', 'ACTIVE'].includes(m.status))) continue
     const outcome = matches.some((m) => m.status === 'HIRED') ? 'HIRED' : 'NO_HIRE'
     const done = await db.selectRequest.updateMany({
@@ -301,31 +314,51 @@ export async function cancelSelect(ctx: RecruiterCtx, userId: string, id: string
     fail('NOT_BILLING_ADMIN', 'Only the company owner or an admin can cancel an order.')
   const r = await db.selectRequest.findFirst({
     where: { id, companyId: ctx.company.id },
-    include: { entries: true },
   })
   if (!r) return fail('NOT_FOUND', 'Request not found.')
   const t = await now()
-  const done = r.entries.length
-    ? { count: 0 }
-    : await db.selectRequest.updateMany({
-        where: { id, status: { in: ['AWAITING_PAYMENT', 'SUBMITTED'] } },
-        data: { status: 'CANCELLED', outcome: 'CANCELLED', closedAt: t },
-      })
+  const done = await db.$transaction(async (tx) => {
+    await lockRow(tx, 'Company', ctx.company.id)
+    return tx.selectRequest.updateMany({
+      where: { id, status: { in: CANCELLABLE }, entries: { none: {} } },
+      data: { status: 'CANCELLED', outcome: 'CANCELLED', closedAt: t },
+    })
+  })
   if (!done.count)
     fail(
       'CONFLICT',
-      'The desk has started work, so this request can no longer be cancelled here. Write to the MIYO desk.',
+      'The desk has already added someone, so this order can no longer be cancelled here. Write to the MIYO desk.',
     )
-  if (r.paymentId) {
+  // Read again: a payment may have landed while this was being cancelled.
+  const { paymentId } = await db.selectRequest.findUniqueOrThrow({ where: { id } })
+  if (paymentId) {
     const desk = await db.user.findFirst({ where: { role: 'ADMIN' } })
-    if (desk) await refundPayment(desk.id, r.paymentId, 'Cancelled by the company before work started')
+    if (desk) await refundPayment(desk.id, paymentId, 'Cancelled by the company before work started')
   }
   await track(
     'select_closed',
-    { requestId: id, outcome: 'CANCELLED', refunded: !!r.paymentId },
+    { requestId: id, outcome: 'CANCELLED', refunded: !!paymentId },
     { userId, companyId: ctx.company.id, once: id },
   )
   return { status: 'CANCELLED' }
+}
+
+/**
+ * A role is closing. An order with nobody added is cancelled and refunded; one where people were already asked
+ * has to be ended by the desk, so nobody is left waiting.
+ */
+export async function endOrdersForRole(ctx: RecruiterCtx | null, userId: string, roleId: string) {
+  const open = await db.selectRequest.findMany({
+    where: { roleId, status: { in: CANCELLABLE } },
+    include: { entries: { select: { id: true } } },
+  })
+  if (ctx) {
+    if (open.some((r) => r.entries.length))
+      fail('CONFLICT', 'MIYO Select is working on this role. Ask the desk to close that order first.')
+    if (open.some((r) => r.paymentId) && !ctx.canAdminBilling)
+      fail('NOT_BILLING_ADMIN', 'This role has a paid Select order. Ask the company owner to close it.')
+    for (const r of open) await cancelSelect(ctx, userId, r.id)
+  }
 }
 
 export type ShortlistItem =
@@ -360,9 +393,9 @@ export type ShortlistItem =
 export async function shortlistFor(companyId: string, id: string) {
   const r = await load(id, { companyId })
   const shared = !!r.shortlistSharedAt && ['SHORTLIST_READY', 'CLOSED'].includes(r.status)
-  if (!shared) return { request: r, items: [] as ShortlistItem[] }
-  const t = await now()
-  const blocked = await blockedIds(companyId)
+  const f = await factsFor(r)
+  if (!shared) return { request: r, items: [] as ShortlistItem[], owed: 0 }
+  const { blocked, at: t } = f
   const role = await db.role.findUniqueOrThrow({ where: { id: r.roleId }, include: ROLE_INCLUDE })
   const rate = await inrPerAed()
   const matches = await db.match.findMany({
@@ -412,7 +445,7 @@ export async function shortlistFor(companyId: string, id: string) {
         candidate: toCandidateView(e.candidate, { revealed: false, at: t }),
       }
     })
-  return { request: r, items }
+  return { request: r, items, owed: owed(r, f) }
 }
 
 export async function decideEntry(
@@ -624,12 +657,12 @@ async function withdrawPermission(
     if (!n.count) return null
     // The introduction this answer allowed ends too, which also closes contact details and the résumé.
     const ended = await tx.match.findMany({
-      where: {
-        source: 'SELECT',
-        roleId: p.roleId,
-        candidateId: by.candidateId,
-        status: { in: ['ACTIVE', 'REQUESTED'] },
-      },
+      where: { roleId: p.roleId, candidateId: by.candidateId, status: { in: ['ACTIVE', 'REQUESTED'] } },
+    })
+    // A conversation that had already ended keeps its history, but stops showing who they are.
+    await tx.match.updateMany({
+      where: { roleId: p.roleId, candidateId: by.candidateId, status: { in: ['CLOSED', 'EXPIRED'] } },
+      data: { closedReason: 'CANDIDATE_WITHDREW' },
     })
     for (const m of ended) {
       await tx.match.update({
@@ -667,8 +700,11 @@ async function withdrawPermission(
     { userId: by.userId, companyId: p.companyId, once: `${p.id}:${by.at.getTime()}` },
   )
   await notifyMany(await deskFor(p.request), 'SELECT_PERMISSION', {
-    title: 'Replacement needed',
-    body: `${p.candidate.firstName} withdrew from ${p.request.role.title}. They no longer show on the shortlist.`,
+    title: p.kind === 'SHORTLIST' ? 'A candidate withdrew' : 'An introduction was withdrawn',
+    body:
+      p.kind === 'SHORTLIST'
+        ? `${p.candidate.firstName} withdrew from ${p.request.role.title} and no longer shows on the shortlist.`
+        : `${p.candidate.firstName} no longer agrees to share contact details for ${p.request.role.title}.`,
     href: `/admin/select/${p.requestId}`,
   })
   if (result.ended)
@@ -752,15 +788,44 @@ export async function searchForSelect(id: string, f: { skill?: string; city?: st
     .slice(0, 30)
 }
 
-/** Before publication the desk edits freely. Afterwards only a replacement for a lost person can be added. */
-function editable(r: SelectFull, blocked: Set<string>, at: Date) {
-  if (WORKING.includes(r.status)) return true
-  return (
-    r.status === 'SHORTLIST_READY' && r.entries.some((e) => e.publishedAt && entryBlock(r, e, blocked, at))
-  )
+type Facts = { blocked: Set<string>; ended: Set<string>; at: Date }
+
+/** What decides whether a published person still counts: blocks, and interviews that ended before they began. */
+async function factsFor(r: SelectFull, tx: Tx = db): Promise<Facts> {
+  const ids = r.entries.map((e) => e.matchId).filter((x): x is string => !!x)
+  const ended = ids.length
+    ? await tx.match.findMany({
+        where: {
+          id: { in: ids },
+          OR: [{ status: { in: ['DECLINED', 'EXPIRED'] } }, { closedReason: 'CANDIDATE_WITHDREW' }],
+        },
+        select: { id: true },
+      })
+    : []
+  return {
+    blocked: await blockedIds(r.companyId, tx),
+    ended: new Set(ended.map((m) => m.id)),
+    at: await now(),
+  }
 }
-const showable = (r: SelectFull, blocked: Set<string>, at: Date) =>
-  r.entries.filter((e) => !(e.publishedAt && entryBlock(r, e, blocked, at)))
+
+/** Published, and gone before the company could meet them: withdrew, said no, or never answered. */
+const isLost = (r: SelectFull, e: Entry, f: Facts) =>
+  !!e.publishedAt &&
+  e.decision !== 'PASS' &&
+  (!!entryBlock(r, e, f.blocked, f.at) || (!!e.matchId && f.ended.has(e.matchId)))
+
+/** How many replacements the desk still owes, after those it already published. */
+function owed(r: SelectFull, f: Facts) {
+  if (r.status !== 'SHORTLIST_READY') return 0
+  const lost = r.entries.filter((e) => isLost(r, e, f)).length
+  const replaced = r.entries.filter((e) => e.publishedAt && e.publishedAt > r.shortlistSharedAt!).length
+  return Math.max(0, lost - replaced)
+}
+
+/** Before publication the desk edits freely. Afterwards it can only add a replacement it owes. */
+const editable = (r: SelectFull, f: Facts) => WORKING.includes(r.status) || owed(r, f) > 0
+const showable = (r: SelectFull, f: Facts) => r.entries.filter((e) => !isLost(r, e, f))
 
 export async function addEntry(adminId: string, id: string, candidateId: string) {
   const t = await now()
@@ -772,9 +837,10 @@ export async function addEntry(adminId: string, id: string, candidateId: string)
       where: { id },
       include: REQUEST_INCLUDE,
     })) as SelectFull
-    const blocked = await blockedIds(r.companyId, tx)
-    if (!editable(r, blocked, t)) return fail('CONFLICT', 'This request is not open for a shortlist.')
-    if (showable(r, blocked, t).length >= SELECT_MAX)
+    const f = await factsFor(r, tx)
+    const { blocked } = f
+    if (!editable(r, f)) return fail('CONFLICT', 'This request is not open for a shortlist.')
+    if (showable(r, f).length >= SELECT_MAX)
       return fail('VALIDATION', `A shortlist has at most ${SELECT_MAX} candidates.`)
     if (r.entries.some((e) => e.candidateId === candidateId))
       return fail('CONFLICT', 'Already on the shortlist.')
@@ -802,18 +868,31 @@ export async function addEntry(adminId: string, id: string, candidateId: string)
   })
 }
 
-async function openEntry(id: string, entryId: string) {
+async function entryOf(id: string, entryId: string) {
   const r = await load(id)
   const e = r.entries.find((x) => x.id === entryId)
-  if (!e) return fail('NOT_FOUND', 'Entry not found.')
-  if (e.publishedAt || !editable(r, await blockedIds(r.companyId), await now()))
+  return e ? { r, e } : fail('NOT_FOUND', 'Entry not found.')
+}
+
+/** An unpublished card. Once a company has seen a card its words do not change. */
+async function openEntry(id: string, entryId: string) {
+  const { r, e } = await entryOf(id, entryId)
+  if (e.publishedAt || !editable(r, await factsFor(r)))
     fail('CONFLICT', 'This card is published, so it can no longer be changed.')
+  return { r, e }
+}
+
+/** A card whose person can still be asked: permission runs out, so this includes published cards. */
+async function askableEntry(id: string, entryId: string) {
+  const { r, e } = await entryOf(id, entryId)
+  if (!WORKING.includes(r.status) && r.status !== 'SHORTLIST_READY')
+    fail('CONFLICT', 'This order is not open, so there is nothing to ask.')
   return { r, e }
 }
 
 /** Creates both questions for a candidate, or asks again where an answer has lapsed. */
 export async function askPermission(adminId: string, id: string, entryId: string) {
-  const { r, e } = await openEntry(id, entryId)
+  const { r, e } = await askableEntry(id, entryId)
   const t = await now()
   let asked = 0
   for (const kind of ['SHORTLIST', 'INTRODUCTION'] as const) {
@@ -862,7 +941,7 @@ export async function recordPermission(
 ) {
   if (v.evidenceRef.trim().length < 6)
     fail('NOTE_REQUIRED', 'Add a reference to the call note or message where they answered.')
-  const { r, e } = await openEntry(id, entryId)
+  const { r, e } = await askableEntry(id, entryId)
   const t = await now()
   const prev = r.permissions.find((p) => p.candidateId === e.candidateId && p.kind === v.kind)
   if (v.granted && prev && ['REVOKED', 'DECLINED'].includes(prev.status))
@@ -883,10 +962,21 @@ export async function recordPermission(
     decidedAt: t,
     expiresAt: addDays(t, PERMISSION_DAYS),
   }
-  const p = await db.selectPermission.upsert({
-    where: { requestId_candidateId_kind: { requestId: id, candidateId: e.candidateId, kind: v.kind } },
-    create: { ...data, requestId: id, candidateId: e.candidateId, kind: v.kind },
-    update: data,
+  const key = { requestId_candidateId_kind: { requestId: id, candidateId: e.candidateId, kind: v.kind } }
+  const p = await db.$transaction(async (tx) => {
+    const row = await tx.selectPermission.upsert({
+      where: key,
+      create: { ...data, requestId: id, candidateId: e.candidateId, kind: v.kind },
+      update: {},
+    })
+    if (row.evidenceRef === data.evidenceRef && row.decidedAt?.getTime() === t.getTime()) return row
+    // Conditional on purpose: a "no" they gave in the app while this was being typed must not turn into a yes.
+    const n = await tx.selectPermission.updateMany({
+      where: { id: row.id, ...(v.granted ? { status: { notIn: ['REVOKED', 'DECLINED'] } } : {}) },
+      data,
+    })
+    if (!n.count) return fail('CONFLICT', 'They said no in the app. Only they can change that.')
+    return row
   })
   await db.selectRequest.update({ where: { id }, data: { lastContactAt: t } })
   await audit(adminId, 'select.permission_recorded', 'SELECT_PERMISSION', p.id, undefined, {
@@ -979,10 +1069,11 @@ export async function publishShortlist(adminId: string, id: string) {
       where: { id },
       include: REQUEST_INCLUDE,
     })) as SelectFull
-    const blocked = await blockedIds(r.companyId, tx)
+    const f = await factsFor(r, tx)
+    const { blocked } = f
     const fresh = r.entries.filter((e) => !e.publishedAt)
     if (r.status === 'SHORTLIST_READY' && !fresh.length) return { r, n: 0, total: 0 }
-    if (!editable(r, blocked, t)) return fail('CONFLICT', 'Only a paid, open order can be published.')
+    if (!editable(r, f)) return fail('CONFLICT', 'Only a paid, open order can be published.')
     if (r.company.verificationStatus !== 'VERIFIED')
       return fail(
         'COMPANY_NOT_VERIFIED',
@@ -992,13 +1083,22 @@ export async function publishShortlist(adminId: string, id: string) {
     const external = await tx.externalPayment.count({ where: { requestId: id, reversedAt: null } })
     if (paid?.status !== 'SUCCEEDED' && !external)
       return fail('CONFLICT', 'The payment for this order is not confirmed.')
-    const visible = showable(r, blocked, t)
-    if (visible.length < SELECT_MIN || visible.length > SELECT_MAX)
+    const visible = showable(r, f)
+    const first = !r.shortlistSharedAt
+    if ((first && visible.length < SELECT_MIN) || visible.length > SELECT_MAX)
       return fail(
         'SHORTLIST_INCOMPLETE',
         `A shortlist needs ${SELECT_MIN} to ${SELECT_MAX} candidates. This one has ${visible.length}.`,
       )
     for (const e of fresh) {
+      const met = await tx.match.findUnique({
+        where: { roleId_candidateId: { roleId: r.roleId, candidateId: e.candidateId } },
+      })
+      if (met)
+        return fail(
+          'ALREADY_IN_MATCH',
+          `${e.candidate.firstName} is already talking, or has talked, to this company about this role.`,
+        )
       const why = entryBlock(r, e, blocked, t)
       if (why) return fail('PERMISSION_NEEDED', `${e.candidate.firstName}: ${BLOCK_TEXT[why]}`)
       const gaps = missingFrom(r, e, t)
@@ -1078,8 +1178,8 @@ export async function closeSelect(
 export async function deskView(id: string) {
   const r = await db.selectRequest.findUnique({ where: { id }, include: REQUEST_INCLUDE })
   if (!r) return null
-  const t = await now()
-  const blocked = await blockedIds(r.companyId)
+  const f = await factsFor(r)
+  const { blocked, at: t } = f
   const state = (candidateId: string, kind: PermissionKind) => {
     const p = r.permissions.find((x) => x.candidateId === candidateId && x.kind === kind)
     return {
@@ -1092,10 +1192,12 @@ export async function deskView(id: string) {
   return {
     r,
     t,
-    editable: editable(r, blocked, t),
+    editable: editable(r, f),
+    owed: owed(r, f),
     entries: r.entries.map((e) => ({
       e,
       block: entryBlock(r, e, blocked, t),
+      lost: isLost(r, e, f),
       missing: missingFrom(r, e, t),
       shortlist: state(e.candidateId, 'SHORTLIST'),
       introduction: state(e.candidateId, 'INTRODUCTION'),
@@ -1142,16 +1244,17 @@ export async function deskQueue() {
     next: ReturnType<typeof nextAction>
   }[] = []
   for (const r of rows) {
-    const blocked = await blockedIds(r.companyId)
+    const f = await factsFor(r)
     const x = {
       cards: r.entries.length,
-      waiting: r.entries.filter((e) => !e.publishedAt && entryBlock(r, e, blocked, t)).length,
-      lost:
-        r.status === 'SHORTLIST_READY'
-          ? r.entries.filter((e) => e.publishedAt && e.decision !== 'PASS' && entryBlock(r, e, blocked, t))
-              .length
-          : 0,
-      undecided: r.entries.filter((e) => e.publishedAt && e.decision === 'PENDING').length,
+      waiting: r.entries.filter(
+        (e) =>
+          !e.publishedAt &&
+          ['NOT_ASKED', 'WAITING', 'EXPIRED', 'OLD_BRIEF'].includes(entryBlock(r, e, f.blocked, t) ?? ''),
+      ).length,
+      lost: owed(r, f),
+      undecided: r.entries.filter((e) => e.publishedAt && e.decision === 'PENDING' && !isLost(r, e, f))
+        .length,
     }
     const overdue = WORKING.includes(r.status) && !!r.dueAt && r.dueAt < t
     out.push({ r, ...x, overdue, next: nextAction(r, x, t) })

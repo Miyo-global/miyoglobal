@@ -78,6 +78,10 @@ export async function applyFixtures(
   const report: FixtureReport = { created: [], updated: [], skipped: [], undo: [] }
   const ago = (ms: number) => new Date(T.getTime() - ms)
 
+  // One pass per version. Otherwise a later deploy would undo what a tester changed back on purpose.
+  const at = await db.setting.findUnique({ where: { key: 'fixture_version' } })
+  if (at?.value === FIXTURE_VERSION) return report
+
   const people = await db.user.findMany({ where: { seedKey: { not: null } }, include: { candidate: true } })
   const user = Object.fromEntries(people.map((u) => [u.seedKey!, u]))
   const profile = (k: string) => user[k]?.candidate ?? null

@@ -37,6 +37,11 @@ export default async function AdminSelectDetail({ params }: { params: Promise<{ 
             {desk?.fullName ?? 'nobody'} · last contact{' '}
             {r.lastContactAt ? formatDateTimeLong(r.lastContactAt) : 'not logged'}
           </p>
+          {view.owed > 0 && (
+            <p className="mt-sm text-body-md font-semibold text-warning">
+              {view.owed === 1 ? 'One replacement is' : `${view.owed} replacements are`} owed to this company.
+            </p>
+          )}
           {overdue && (
             <p className="mt-sm text-body-md font-semibold text-danger">Overdue. {SELECT_REMEDY}</p>
           )}
@@ -77,7 +82,7 @@ export default async function AdminSelectDetail({ params }: { params: Promise<{ 
             </dl>
           </Card>
         }
-        entries={view.entries.map(({ e, block, missing, shortlist, introduction }) => ({
+        entries={view.entries.map(({ e, block, lost, missing, shortlist, introduction }) => ({
           id: e.id,
           name: `${e.candidate.firstName} ${e.candidate.lastName}`,
           title: e.candidate.currentTitle,
@@ -93,6 +98,7 @@ export default async function AdminSelectDetail({ params }: { params: Promise<{ 
           passReason: e.passReason,
           published: !!e.publishedAt,
           block,
+          lost,
           missing,
           shortlist,
           introduction,

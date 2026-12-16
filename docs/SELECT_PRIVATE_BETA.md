@@ -89,6 +89,6 @@ The build runs both. Seed, reset, the demo clock and test setup refuse any datab
 
 ## Still done by hand
 
-Finding and calling candidates, checking a company's registration and signatory, invoicing and reconciling real
+Finding and calling candidates, agreeing changes to a brief that is already paid, checking a company's registration and signatory, invoicing and reconciling real
 money, refunds outside the app, and erasing records when someone asks. Closing an account hides records; it does
 not erase them.

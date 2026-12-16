@@ -22,7 +22,12 @@ const ACCOUNT_LIMITS: Record<string, { max: number; minutes: number }> = {
   '/email-otp/request-password-reset': { max: 5, minutes: 60 },
   '/email-otp/verify-email': { max: 10, minutes: 15 },
   '/email-otp/reset-password': { max: 10, minutes: 15 },
+  '/email-otp/request-email-change': { max: 5, minutes: 60 },
+  '/email-otp/change-email': { max: 10, minutes: 15 },
 }
+
+/** Changing how someone signs in, or which mailbox can reset them, needs a sign-in from the last ten minutes. */
+const RECENT_ONLY = ['/link-social', '/email-otp/request-email-change', '/email-otp/change-email']
 
 async function limitAccount(path: string, email: unknown) {
   const rule = ACCOUNT_LIMITS[path]
@@ -171,11 +176,28 @@ function build() {
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        await limitAccount(ctx.path, (ctx.body as { email?: string } | undefined)?.email)
-        if (ctx.path === '/link-social') {
+        const b = ctx.body as { email?: string; newEmail?: string; password?: string } | undefined
+        await limitAccount(ctx.path, b?.email ?? b?.newEmail)
+        if (ctx.path === '/email-otp/verify-email') {
+          // Whoever confirms the mailbox must also know the password on file. Otherwise someone could sign up
+          // with another person's address and keep their own password on it once the owner confirms.
+          const cred = await rawDb.authIdentity.findFirst({
+            where: { providerId: 'credential', user: { email: String(b?.email).trim().toLowerCase() } },
+          })
+          const known =
+            cred?.password && b?.password
+              ? await verifyPassword({ hash: cred.password, password: b.password })
+              : false
+          if (!known)
+            throw new APIError('BAD_REQUEST', {
+              code: 'PASSWORD_NEEDED',
+              message: 'Set a new password to continue.',
+            })
+        }
+        if (RECENT_ONLY.includes(ctx.path)) {
           const s = await getSessionFromCtx(ctx)
           if (!s) throw new APIError('UNAUTHORIZED', { message: 'Sign in to continue.' })
-          if (!s.user.emailVerified)
+          if (ctx.path === '/link-social' && !s.user.emailVerified)
             throw new APIError('FORBIDDEN', { message: 'Confirm your email address first.' })
           if (Date.now() - new Date(s.session.createdAt).getTime() > RECENT_MS)
             throw new APIError('FORBIDDEN', {

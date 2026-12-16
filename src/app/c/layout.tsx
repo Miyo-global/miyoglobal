@@ -14,7 +14,12 @@ export default async function CandidateLayout({ children }: { children: React.Re
     db.notification.count({ where: { userId: u.id, readAt: null } }),
     db.match.count({ where: { candidate: { userId: u.id }, status: 'REQUESTED' } }),
     db.selectPermission.count({
-      where: { candidate: { userId: u.id }, status: 'PENDING', expiresAt: { gt: await now() } },
+      where: {
+        candidate: { userId: u.id },
+        status: 'PENDING',
+        expiresAt: { gt: await now() },
+        request: { status: { notIn: ['CLOSED', 'CANCELLED'] } },
+      },
     }),
   ])
   const items = [

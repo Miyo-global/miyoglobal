@@ -36,5 +36,13 @@ export function selectTerms(feeMinor: number, currency: Currency, taxId: string 
 
 /** What each permission releases. The first is a summary; only the second carries identity and contact. */
 export const SHORTLIST_FIELDS = ['pitch', 'screening summary', 'city', 'notice', 'pay fit'] as const
-export const INTRODUCTION_FIELDS = ['full name', 'email', 'phone', 'résumé'] as const
+export const INTRODUCTION_FIELDS = [
+  'full name',
+  'email',
+  'phone',
+  'LinkedIn',
+  'employer names',
+  'expected pay',
+  'résumé',
+] as const
 export type PermissionKind = 'SHORTLIST' | 'INTRODUCTION'

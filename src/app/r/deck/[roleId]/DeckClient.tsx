@@ -97,6 +97,7 @@ export function DeckClient({
   const [keysOpen, setKeysOpen] = useState(false)
   const [today, setToday] = useState(initialToday)
   const [busy, setBusy] = useState(false)
+  const lock = useRef(false)
   const [history, setHistory] = useState<{ card: DeckCard; action: 'PASS' | 'SHORTLIST' }[]>([])
   const [announce, setAnnounce] = useState('')
   const [textFirst, setTextFirst] = useState(false)
@@ -176,13 +177,18 @@ export function DeckClient({
         : `${said} That was the last one.`,
     )
 
-  const swipe = async (action: 'PASS' | 'SHORTLIST') => {
+  const swipe = async (action: 'PASS' | 'SHORTLIST', only?: string) => {
     const card = cards[0]
-    if (!card || busy) return
+    // Retry belongs to the person it failed on, not to whoever is on top by now.
+    if (only && card?.candidateId !== only) return
+    // A ref, because a swipe and a key press can land before React has drawn the first one.
+    if (!card || lock.current) return
+    lock.current = true
     setBusy(true)
     const rest = cards.slice(1)
     setCards(rest)
     const r = await api(`/api/deck/${role.id}/swipe`, { json: { candidateId: card.candidateId, action } })
+    lock.current = false
     setBusy(false)
     if (r.error) {
       // Someone who has gone stays gone; anything else puts the card back with a way to try again.
@@ -192,7 +198,9 @@ export function DeckClient({
       toast.show(r.error.message, {
         tone: 'error',
         ms: 10_000,
-        action: gone ? undefined : { label: 'Retry', onClick: () => void swipeRef.current?.(action) },
+        action: gone
+          ? undefined
+          : { label: 'Retry', onClick: () => void swipeRef.current?.(action, card.candidateId) },
       })
       return
     }
@@ -210,12 +218,14 @@ export function DeckClient({
 
   const undo = async () => {
     const last = history.at(-1)
-    if (!last || busy) return
+    if (!last || lock.current) return
+    lock.current = true
     setBusy(true)
-    const u = await api<{ candidateId: string }>(`/api/deck/${role.id}/undo`, { method: 'POST' })
+    const u = await api(`/api/deck/${role.id}/undo`, { json: { candidateId: last.card.candidateId } })
+    lock.current = false
     setBusy(false)
+    if (u.error?.code !== 'NETWORK') setHistory((h) => h.slice(0, -1))
     if (u.error) return toast.show(u.error.message, { tone: 'error' })
-    setHistory((h) => h.slice(0, -1))
     setCards((cs) => [last.card, ...cs.filter((c) => c.candidateId !== last.card.candidateId)])
     if (last.action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: Math.max(0, t.shortlisted - 1) }))
     setAnnounce(`${last.card.displayName} is back.`)
@@ -266,6 +276,7 @@ export function DeckClient({
     setToday((t) => ({ ...t, requested: t.requested + 1 }))
     const c = confirm
     setConfirm(null)
+    setHistory((h) => h.filter((x) => x.card.candidateId !== c.candidateId))
     if (d.instant) {
       flashNext(
         `${c.displayName.replace(/ \w\.$/, '')} had already agreed to share their details for this role. The chat is open.`,
@@ -302,6 +313,7 @@ export function DeckClient({
       const tag = (e.target as HTMLElement)?.tagName
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
       if (['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO'].includes(tag) || confirm || payOpen || filterOpen) return
+      if (document.querySelector('[role="dialog"]')) return
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
         void swipe('PASS')
@@ -455,7 +467,7 @@ export function DeckClient({
                 onMediaRetry={() => void load(filters)}
                 footer={
                   <div className="flex flex-col gap-sm">
-                    <div className="grid grid-cols-[1fr_auto_1fr] gap-sm">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-xs sm:gap-sm [&>button]:px-md sm:[&>button]:px-xl">
                       <Button
                         variant="secondary"
                         size="lg"
@@ -575,6 +587,7 @@ export function DeckClient({
               A 7-day link for a hiring manager without a login. Blind details only.
             </p>
             <ShareLinkButton
+              key={top.candidateId}
               roleId={role.id}
               candidateId={top.candidateId}
               candidateName={top.displayName}
