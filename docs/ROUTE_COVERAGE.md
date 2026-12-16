@@ -1,6 +1,6 @@
 # Route coverage
 
-Date: 11 Dec 2026. 68 page routes and 136 API route handlers. Every page is opened by at least one Playwright spec (desktop and mobile projects).
+Updated 16 Dec 2026. `e2e/15` covers `/account` and account sign-in; `e2e/09` and `e2e/12` cover `/c/select`.
 
 Spec numbers refer to `e2e/NN-*.spec.ts`. 14 is the route sweep; 12 runs axe on the main screens; 13 covers security and system states.
 
