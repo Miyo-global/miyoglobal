@@ -3,8 +3,66 @@ import { SHARED_DB, serverlessDatabaseUrl } from './runtime'
 
 const g = globalThis as unknown as { prisma?: PrismaClient }
 const datasourceUrl = serverlessDatabaseUrl()
-export const db = g.prisma ?? new PrismaClient(datasourceUrl ? { datasourceUrl } : undefined)
-if (process.env.NODE_ENV !== 'production') g.prisma = db
+
+/** Unfenced client. Only for health checks, fixture maintenance and the verified-account store. */
+export const rawDb = g.prisma ?? new PrismaClient(datasourceUrl ? { datasourceUrl } : undefined)
+if (process.env.NODE_ENV !== 'production') g.prisma = rawDb
+
+/**
+ * Demo workspace fence. Every fixture person carries a `seedKey`; accounts that testers typed in before
+ * this release do not, so they count as legacy. The whole demo app (desk included) reads and writes
+ * through `db`, which adds these filters, so a forgotten `where` can never expose a legacy record.
+ */
+const demoUser = { seedKey: { not: null } }
+const demoCompany = { members: { some: { user: demoUser } } }
+const demoCandidate = { user: demoUser }
+export const DEMO_FENCE: Record<string, object> = {
+  User: demoUser,
+  CandidateProfile: demoCandidate,
+  Pitch: { candidate: demoCandidate },
+  Certificate: { candidate: demoCandidate },
+  Assessment: { candidate: demoCandidate },
+  Company: demoCompany,
+  Role: { company: demoCompany },
+  VerificationCase: { company: demoCompany },
+  Payment: { company: demoCompany },
+  SelectRequest: { company: demoCompany },
+  Match: { company: demoCompany, candidate: demoCandidate },
+  AuditLog: { actor: demoUser },
+}
+const FENCED_OPS = new Set([
+  'findUnique',
+  'findUniqueOrThrow',
+  'findFirst',
+  'findFirstOrThrow',
+  'findMany',
+  'count',
+  'aggregate',
+  'groupBy',
+  'update',
+  'updateMany',
+  'delete',
+  'deleteMany',
+])
+
+export function fence(client: PrismaClient) {
+  return client.$extends({
+    query: {
+      $allModels: {
+        $allOperations({ model, operation, args, query }) {
+          const rule = DEMO_FENCE[model]
+          if (!rule || !FENCED_OPS.has(operation)) return query(args)
+          const a = (args ?? {}) as { where?: { AND?: object | object[] } }
+          const and = a.where?.AND
+          const list = and === undefined ? [] : Array.isArray(and) ? and : [and]
+          return query({ ...a, where: { ...a.where, AND: [...list, rule] } } as typeof args)
+        },
+      },
+    },
+  }) as unknown as PrismaClient
+}
+
+export const db = fence(rawDb)
 
 export type Tx = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$extends'>
 

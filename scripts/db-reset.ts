@@ -1,5 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { rmSync } from 'node:fs'
+import { assertDisposable } from '../src/server/disposable'
+
+assertDisposable('reset the database')
 
 const url = process.env.DATABASE_URL ?? 'file:./dev.db'
 if (url.startsWith('file:')) {

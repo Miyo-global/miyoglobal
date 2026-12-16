@@ -15,8 +15,7 @@ if (!existsSync('node_modules/ffmpeg-static/ffmpeg')) run('node', ['node_modules
 run('node', ['--import', 'tsx', 'scripts/make-sample-videos.ts'])
 
 if (shared) {
-  // Shared Postgres: apply the schema without dropping data, and seed only an empty database
-  // (or when BETA_RESEED=1), so testers' changes survive redeploys.
+  // Shared Postgres: apply the schema without dropping data, and seed only an empty database, so testers' changes survive redeploys.
   run('node', ['--import', 'tsx', 'scripts/postgres-schema.ts'])
   run('npx', ['prisma', 'generate', '--schema', 'prisma/schema.postgres.prisma'])
   run('npx', ['prisma', 'db', 'push', '--schema', 'prisma/schema.postgres.prisma', '--skip-generate'])

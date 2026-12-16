@@ -1,4 +1,5 @@
-import { db } from '../db'
+import { randomUUID } from 'node:crypto'
+import { db, rawDb } from '../db'
 import { track } from '../events'
 import { audit } from '../audit'
 import { planFor } from './ledger'
@@ -19,10 +20,14 @@ export async function inviteMember(
     fail('VALIDATION', `Invites must use your company domain, like name@${ctx.company.domain}.`)
   let u = await db.user.findUnique({ where: { email: e } })
   if (u && u.role !== 'RECRUITER') fail('CONFLICT', 'That email belongs to a candidate or desk account.')
+  if (!u && (await rawDb.user.count({ where: { email: e } })))
+    fail('CONFLICT', 'That email is already in use outside the sample data.')
   if (!u)
     u = await db.user.create({
       data: {
         email: e,
+        // Fixture-owned, so it stays inside the demo fence. It is not in the picker and cannot sign in.
+        seedKey: `invited-${randomUUID()}`,
         fullName: fullName.trim() || e.split('@')[0],
         role: 'RECRUITER',
         onboardingStep: 'DONE',

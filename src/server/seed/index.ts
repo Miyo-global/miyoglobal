@@ -13,6 +13,7 @@ import { COMPANIES, PLANS, ROLES, SKILLS, slugify } from './catalog'
 import { EXAM_BANK, INTERVIEW_BANK } from './questions'
 import { SETTING_DEFAULTS } from '../settings'
 import { STORAGE_KIND, STORAGE_ROOT, contentTypeFor } from '../adapters/storage'
+import { assertDisposable } from '../disposable'
 import { DEV_ATS_KEY } from '../adapters/ats'
 
 export const RNG_SEED = 20261210
@@ -96,6 +97,8 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
   const log = (m: string) => !opts.quiet && console.log(m)
   const rnd = mulberry32(RNG_SEED)
 
+  // Filling an empty database is always fine; replacing existing rows is for throwaway databases only.
+  if (await db.user.count()) assertDisposable('replace existing data')
   for (const t of TABLES) {
     await (db[t] as unknown as { deleteMany: () => Promise<unknown> }).deleteMany()
   }

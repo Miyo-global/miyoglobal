@@ -25,7 +25,8 @@ export async function clearSessionCookie() {
 
 export const currentUser = cache(async () => {
   const claims = await verifySession((await cookies()).get(SESSION_COOKIE)?.value)
-  if (!claims) return null
+  // Turning the sample accounts off also ends every sample session.
+  if (!claims || process.env.DEMO_LOGIN_ENABLED !== 'true') return null
   const user = await db.user.findUnique({ where: { id: claims.sub } })
   if (!user || user.status !== 'ACTIVE' || user.deletedAt) return null
   return user
