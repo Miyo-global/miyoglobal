@@ -93,7 +93,7 @@ export default async function AdminHome() {
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead className="bg-surface-container">
-              <tr className="text-label-sm uppercase tracking-wider text-text-secondary">
+              <tr className="text-label-sm text-text-secondary">
                 <th className="px-xl py-md font-semibold">Queue</th>
                 <th className="px-md py-md font-semibold">Pending</th>
                 <th className="px-md py-md font-semibold">Oldest case age</th>
@@ -167,9 +167,7 @@ export default async function AdminHome() {
         <div className={card}>
           <div className="mb-lg flex items-center justify-between">
             <h2 className="font-headline text-title-lg text-primary">Market health snapshot</h2>
-            <span className="text-label-sm uppercase tracking-wider text-text-secondary">
-              India &amp; UAE
-            </span>
+            <span className="text-label-sm text-text-secondary">India &amp; UAE</span>
           </div>
           <dl className="grid grid-cols-2 gap-lg">
             {health.map(([label, value, sub]) => (

@@ -71,7 +71,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
           </div>
         </header>
         <section className="mt-6">
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Billed to</p>
+          <p className="text-label-sm text-text-secondary">Billed to</p>
           <p className="mt-1 text-body-md font-semibold text-on-surface">{billed.name}</p>
           <p className="text-body-sm text-on-surface">{billed.address}</p>
           {billed.taxId && (

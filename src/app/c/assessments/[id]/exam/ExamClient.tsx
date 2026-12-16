@@ -195,7 +195,7 @@ export function ExamClient({
         ))}
       </nav>
       <section aria-labelledby="q">
-        <p className="text-label-sm tracking-wider uppercase text-text-secondary">
+        <p className="text-label-sm text-text-secondary">
           {item.kind === 'SHORT_TASK' ? 'Short task' : 'Multiple choice'}
         </p>
         <h1 id="q" className="mt-1 text-body-lg text-on-surface">

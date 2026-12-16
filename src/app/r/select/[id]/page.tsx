@@ -146,9 +146,7 @@ export default async function SelectDetail({ params }: { params: Promise<{ id: s
       {ready && (
         <section className="space-y-4">
           <div className="rounded-md border border-brand-gold bg-gold-container p-4">
-            <p className="text-label-sm tracking-wider uppercase text-on-surface">
-              MIYO SELECT · Shortlist for {r.role.title}
-            </p>
+            <p className="text-label-sm text-on-surface">MIYO SELECT · Shortlist for {r.role.title}</p>
             <p className="text-body-sm text-on-surface">
               Delivered {r.shortlistSharedAt ? formatDate(r.shortlistSharedAt, zone) : ''} by{' '}
               {desk?.fullName ?? 'the MIYO desk'}. Every candidate below has confirmed interest.

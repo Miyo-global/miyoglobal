@@ -104,7 +104,7 @@ export function PricingClient({
       <section className="border-b border-outline py-3xl">
         <div className={cn(wrap, 'flex flex-col justify-between gap-xl md:flex-row md:items-end')}>
           <div className="flex max-w-2xl flex-col gap-md">
-            <span className="font-mono text-mono-sm uppercase tracking-wider text-on-gold-container">
+            <span className="font-mono text-mono-sm text-on-gold-container">
               Transparent pricing · India &amp; UAE
             </span>
             <h1 className="font-headline text-display-md text-primary sm:text-display-lg">

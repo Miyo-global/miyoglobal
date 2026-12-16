@@ -118,7 +118,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
 
   return (
     <div className="space-y-4">
-      <p className="text-label-sm tracking-wider uppercase text-text-secondary">
+      <p className="text-label-sm text-text-secondary">
         AI interview · {title} · question <span className="font-mono">{idx + 1}</span> of{' '}
         <span className="font-mono">{Math.max(total, 5)}</span>
       </p>
@@ -167,9 +167,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
         })}
       </ol>
       <div className="rounded-md border border-outline bg-surface-card p-5" data-testid="interview-question">
-        {item.kind === 'FOLLOW_UP' && (
-          <p className="mb-1 text-label-sm tracking-wider uppercase text-on-surface">Follow-up</p>
-        )}
+        {item.kind === 'FOLLOW_UP' && <p className="mb-1 text-label-sm text-on-surface">Follow-up</p>}
         <h1 className="text-body-lg text-on-surface">{item.prompt}</h1>
       </div>
       {err && (

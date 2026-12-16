@@ -75,7 +75,7 @@ export function PreviewClient({
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-label-sm tracking-wider uppercase text-text-secondary">Preview</p>
+        <p className="text-label-sm text-text-secondary">Preview</p>
         <h1 className="font-headline text-headline-lg-mobile text-primary">Check your pitch</h1>
       </div>
       <VideoPlayer

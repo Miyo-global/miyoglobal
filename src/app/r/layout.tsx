@@ -23,9 +23,14 @@ export default async function RecruiterLayout({ children }: { children: React.Re
     db.role.findFirst({ where: { companyId: ctx.company.id, status: 'OPEN' }, orderBy: { ref: 'asc' } }),
   ])
   const groups = [
-    { label: 'Overview', items: [{ href: '/r/home', label: 'Home', icon: 'dashboard' }] },
     {
-      label: 'Recruitment',
+      items: [
+        { href: '/r/home', label: 'Home', icon: 'dashboard' },
+        { href: '/r/select', label: 'MIYO Select', icon: 'select' },
+      ],
+    },
+    {
+      label: 'Find people yourself',
       items: [
         { href: '/r/roles', label: 'Roles', icon: 'roles' },
         {
@@ -37,23 +42,25 @@ export default async function RecruiterLayout({ children }: { children: React.Re
         { href: '/r/shortlist', label: 'Shortlist', icon: 'shortlist' },
         { href: '/r/matches', label: 'Matches', icon: 'matches', count: replyDue },
         { href: '/r/pipeline', label: 'Pipeline', icon: 'columns' },
-        { href: '/r/select', label: 'MIYO Select', icon: 'select' },
       ],
     },
     {
-      label: 'Organisation',
+      label: 'Your company',
       items: [
         { href: '/r/company', label: 'Company', icon: 'company' },
         { href: '/r/team', label: 'Team', icon: 'team' },
         { href: '/r/billing', label: 'Billing', icon: 'billing' },
         { href: '/r/analytics', label: 'Analytics', icon: 'analytics' },
+        { href: '/r/notifications', label: 'Notifications', icon: 'bell', count: unread },
       ],
     },
   ]
   const c = ctx.company
   const status =
     c.verificationStatus === 'VERIFIED'
-      ? `Verified · ${c.reliabilityScore}% Reliability`
+      ? c.reliabilityScore === null
+        ? 'Verified'
+        : `Verified · replies on time ${c.reliabilityScore}%`
       : c.verificationStatus === 'REVOKED'
         ? 'Verification revoked'
         : 'Verification pending'
@@ -77,7 +84,7 @@ export default async function RecruiterLayout({ children }: { children: React.Re
               </Link>
             }
           >
-            Demo · {c.displayName} ({status}) · {u.fullName}
+            Sample data · {c.displayName} ({status}) · {u.fullName}
           </TopBar>
           <main id="main" className="flex w-full max-w-[1160px] flex-1 flex-col p-lg sm:p-2xl">
             {children}

@@ -61,7 +61,7 @@ export async function NotificationList({
       ) : (
         groups.map(([g, items]) => (
           <section key={g} className="flex flex-col gap-sm">
-            <h2 className="text-label-sm font-semibold uppercase tracking-wider text-text-secondary">
+            <h2 className="text-label-sm font-semibold text-text-secondary">
               {g}
               {items.some((n) => !n.readAt) ? ' (unread)' : ''}
             </h2>

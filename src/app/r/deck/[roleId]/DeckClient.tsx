@@ -298,7 +298,7 @@ export function DeckClient({
       <div className="min-w-0 lg:col-span-8">
         <header className="mb-xl flex flex-wrap items-end justify-between gap-md">
           <div className="min-w-0">
-            <p className="text-label-sm tracking-wider uppercase text-text-secondary">
+            <p className="text-label-sm text-text-secondary">
               Your deck · <span className="font-mono">{role.ref}</span>
             </p>
             <h1 className="truncate font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
@@ -463,7 +463,7 @@ export function DeckClient({
 
       <aside className="hidden flex-col gap-lg lg:col-span-4 lg:flex">
         <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Role summary</p>
+          <p className="text-label-sm text-text-secondary">Role summary</p>
           <p className="mt-2 font-mono text-body-md text-on-surface">{role.payRange}</p>
           <p className="text-body-sm text-text-secondary">{role.city}</p>
           <p className="mt-2 text-body-sm text-on-surface">{role.summary}</p>
@@ -490,7 +490,7 @@ export function DeckClient({
           </dl>
         </Card>
         <Card>
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">Shortcuts</p>
+          <p className="text-label-sm text-text-secondary">Shortcuts</p>
           <ul className="mt-2 space-y-1 font-mono text-body-sm text-on-surface">
             <li>← Pass · → Shortlist</li>
             <li>Enter Request match</li>
@@ -499,9 +499,7 @@ export function DeckClient({
         </Card>
         {top && canShare && (
           <Card>
-            <p className="text-label-sm tracking-wider uppercase text-text-secondary">
-              Share {top.displayName}
-            </p>
+            <p className="text-label-sm text-text-secondary">Share {top.displayName}</p>
             <p className="mt-1 text-body-sm text-on-surface">
               A 7-day link for a hiring manager without a login. Blind details only.
             </p>

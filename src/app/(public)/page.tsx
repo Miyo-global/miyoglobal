@@ -39,7 +39,7 @@ export default function Landing() {
         <section className="py-4xl border-b border-outline">
           <div className="max-w-[1280px] mx-auto px-xl grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
             <div className="lg:col-span-6 flex flex-col gap-xl">
-              <span className="font-mono text-mono-sm text-on-gold-container uppercase tracking-wider">
+              <span className="font-mono text-mono-sm text-on-gold-container ">
                 VIDEO-FIRST HIRING · INDIA &amp; UAE
               </span>
               <h1 className="font-headline text-display-lg text-primary text-balance">
@@ -222,9 +222,7 @@ export default function Landing() {
               >
                 <div className="flex items-center justify-between border-b border-outline pb-lg">
                   <div>
-                    <span className="font-mono text-mono-sm text-on-gold-container uppercase tracking-wider">
-                      Always free
-                    </span>
+                    <span className="font-mono text-mono-sm text-on-gold-container ">Always free</span>
                     <h3 className="font-headline text-headline-md text-primary mt-xs">For candidates</h3>
                   </div>
                   <User className="size-6 text-primary" strokeWidth={1.75} aria-hidden />
@@ -297,7 +295,7 @@ export default function Landing() {
               >
                 <div className="flex items-center justify-between border-b border-outline pb-lg">
                   <div>
-                    <span className="font-mono text-mono-sm text-on-gold-container uppercase tracking-wider">
+                    <span className="font-mono text-mono-sm text-on-gold-container ">
                       5 free unlocks / month
                     </span>
                     <h3 className="font-headline text-headline-md text-primary mt-xs">For employers</h3>
@@ -662,7 +660,7 @@ export default function Landing() {
         <section id="miyo-select" className="py-section bg-primary text-on-primary">
           <div className="max-w-[1280px] mx-auto px-xl grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
             <div className="lg:col-span-6 flex flex-col gap-xl">
-              <span className="font-mono text-mono-sm text-brand-gold uppercase tracking-wider">
+              <span className="font-mono text-mono-sm text-brand-gold ">
                 MIYO SELECT · MANAGED RECRUITMENT
               </span>
               <h2 className="font-headline text-display-md text-on-primary">

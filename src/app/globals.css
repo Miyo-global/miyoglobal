@@ -41,13 +41,55 @@
   --info-text: 43 80 136;
   --info-bg: 232 238 247;
   --info-border: 185 201 226;
+
+  /* Semantic colours. tailwind.config.ts only refers to these; change a value here and nowhere else. */
+  --primary: 11 25 47;
+  --on-primary: 255 255 255;
+  --deep-navy: 6 15 29;
+  --on-deep-navy: 255 255 255;
+  --secondary-navy: 19 40 74;
+  --on-secondary-navy: 255 255 255;
+  --brand-gold: 224 180 88;
+  --on-brand-gold: 26 25 22;
+  --dark-gold: 156 118 40;
+  --gold-container: 255 239 213;
+  --on-gold-container: 92 66 0;
+  --surface: 248 247 244;
+  --on-surface: 26 25 22;
+  --surface-card: 255 255 255;
+  --on-surface-card: 26 25 22;
+  --surface-container: 242 241 238;
+  --on-surface-container: 26 25 22;
+  --text-secondary: 68 65 59;
+  --outline: 226 223 216;
+  --outline-strong: 199 198 196;
+  --on-success: 255 255 255;
+  --success-container: 230 244 236;
+  --on-success-container: 20 83 52;
+  --on-warning: 255 255 255;
+  --warning-container: 255 244 229;
+  --on-warning-container: 102 60 0;
+  --on-danger: 255 255 255;
+  --danger-container: 254 243 242;
+  --on-danger-container: 122 23 16;
+  --on-info: 255 255 255;
+  --info-container: 236 240 255;
+  --on-info-container: 11 25 47;
+  --field: 122 117 108;
+
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-slow: cubic-bezier(0.3, 0, 0, 1);
 }
 
 html {
-  background: #f8f7f4;
-  color: #1a1916;
+  background: rgb(var(--surface));
+  color: rgb(var(--on-surface));
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 body {
@@ -67,8 +109,14 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid rgb(var(--gold-500));
+  outline: 3px solid rgb(var(--navy-600));
   outline-offset: 2px;
+}
+
+/* Keep a focused control clear of sticky headers and action bars. */
+:target,
+:focus-visible {
+  scroll-margin-block: 96px;
 }
 
 .on-navy :focus-visible,
@@ -137,5 +185,5 @@ video::-webkit-media-controls-download-button {
 }
 
 video::-webkit-media-text-track-container {
-  transform: translateY(-52px);
+  transform: translateY(-56px);
 }
