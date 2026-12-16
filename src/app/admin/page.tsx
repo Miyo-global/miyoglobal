@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { db } from '@/server/db'
+import { now } from '@/server/clock'
 import { adminOverview, queueTiles } from '@/server/services/analytics'
 import { expireDueRecords } from '@/server/services/matching'
 import { Button } from '@/components/ui/Button'
 import { formatMoney } from '@/lib/money'
-import { formatTime, relativeAge } from '@/lib/dates'
+import { formatDateTime, formatTime, relativeAge } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 
 export const metadata = { title: 'Desk' }
@@ -17,6 +18,7 @@ const card = 'rounded-md border border-outline bg-surface-card p-xl'
 
 export default async function AdminHome() {
   await expireDueRecords()
+  const t = await now()
   const { kpis: k } = await adminOverview()
   const queues = await queueTiles()
   const events = await db.auditLog.findMany({
@@ -26,12 +28,17 @@ export default async function AdminHome() {
   })
   const kpis: [string, string | null, string, string, boolean?][] = [
     [
-      'India revenue (month)',
+      'India test payments (month)',
       'INR · 18% GST',
       formatMoney(k.revenueInr, 'INR'),
       `${k.hires30} hires in 30 days`,
     ],
-    ['UAE revenue (month)', 'AED · 5% VAT', formatMoney(k.revenueAed, 'AED'), `${k.openRoles} open roles`],
+    [
+      'UAE test payments (month)',
+      'AED · 5% VAT',
+      formatMoney(k.revenueAed, 'AED'),
+      `${k.openRoles} open roles`,
+    ],
     [
       'Match acceptance (7d)',
       null,
@@ -53,7 +60,7 @@ export default async function AdminHome() {
         <div>
           <h1 className="font-headline text-headline-lg text-primary">Operational command centre</h1>
           <p className="mt-xs text-body-md text-text-secondary">
-            Review queues, market revenue and SLA health across India and UAE.
+            What needs a decision today. Payments here are tests, not income.
           </p>
         </div>
         <div className="flex gap-md">
@@ -86,8 +93,11 @@ export default async function AdminHome() {
       <section className="overflow-hidden rounded-md border border-outline bg-surface-card">
         <div className="flex items-center justify-between border-b border-outline px-xl py-lg">
           <div>
-            <h2 className="font-headline text-headline-md text-primary">Urgent operational queues</h2>
-            <p className="text-body-sm text-text-secondary">Pending items and oldest case age</p>
+            <h2 className="font-headline text-headline-md text-primary">Waiting for a decision</h2>
+            <p className="text-body-sm text-text-secondary">
+              Each queue has a time it should be cleared by. Select orders belong to the person who claimed
+              them.
+            </p>
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -96,8 +106,9 @@ export default async function AdminHome() {
               <tr className="text-label-sm text-text-secondary">
                 <th className="px-xl py-md font-semibold">Queue</th>
                 <th className="px-md py-md font-semibold">Pending</th>
-                <th className="px-md py-md font-semibold">Oldest case age</th>
-                <th className="px-md py-md font-semibold">Status</th>
+                <th className="px-md py-md font-semibold">Oldest</th>
+                <th className="px-md py-md font-semibold">Owner</th>
+                <th className="px-md py-md font-semibold">Clear by</th>
                 <th className="px-xl py-md text-right font-semibold">Action</th>
               </tr>
             </thead>
@@ -111,18 +122,17 @@ export default async function AdminHome() {
                   <td className="px-md py-md font-mono text-mono-md text-text-secondary">
                     {q.n > 0 && q.age !== null ? relativeAge(q.age) : '-'}
                   </td>
+                  <td className="px-md py-md text-on-surface">{q.n ? q.owner : '-'}</td>
                   <td className="px-md py-md">
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-xs rounded-sm px-sm py-[2px] text-label-sm',
-                        q.n
-                          ? 'bg-warning-container text-on-warning-container'
-                          : 'bg-success-container text-on-success-container',
-                      )}
-                    >
-                      <span className="size-1.5 rounded-full bg-current" aria-hidden />
-                      {q.n ? 'Needs review' : 'Clear'}
-                    </span>
+                    {!q.n ? (
+                      <span className="text-success">Clear</span>
+                    ) : q.dueAt === null ? (
+                      '-'
+                    ) : q.dueAt < t ? (
+                      <span className="font-semibold text-danger">Late since {formatDateTime(q.dueAt)}</span>
+                    ) : (
+                      formatDateTime(q.dueAt)
+                    )}
                   </td>
                   <td className="px-xl py-md text-right">
                     <Link href={q.href} className="text-label-md font-semibold text-primary hover:underline">
