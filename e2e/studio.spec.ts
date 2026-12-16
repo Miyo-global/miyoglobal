@@ -67,12 +67,16 @@ test.describe.serial("studio to public flow", () => {
     expect(res?.headers()["cache-control"]).toContain("no-store");
   });
 
-  test("login by emailed code; unlisted emails get no code", async () => {
+  test("login by emailed code; unlisted emails cannot sign in", async () => {
     await page.goto(`${ADMIN}/posts`);
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByLabel("Password")).toHaveCount(0);
+    // better-auth stores a code for any address, but only listed ones are emailed, and the sign-in hook refuses the rest.
     await requestCode(page, "someone@miyoglobal.test");
-    expect(await latestCode("someone@miyoglobal.test")).toBeNull();
+    await page.getByLabel("Code").fill((await latestCode("someone@miyoglobal.test"))!);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.locator('p.error[role="alert"]')).toContainText("That code is wrong or has expired.");
+    expect(mockCalls()).not.toContain("someone@miyoglobal.test");
     await requestCode(page, EMAIL);
     await page.getByLabel("Code").fill("000000");
     await page.getByRole("button", { name: "Sign in" }).click();
