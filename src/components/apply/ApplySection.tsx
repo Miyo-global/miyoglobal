@@ -7,7 +7,7 @@ import type { Role } from "@/components/referrals/types";
 import { ApplyForm } from "./ApplyForm";
 
 /** Open roles (left) and the application form (right). Picking a role opens its description and fills the form's role. */
-export function ApplySection({ roles, live }: { roles: Role[]; live: boolean }) {
+export function ApplySection({ roles, live, privacy }: { roles: Role[]; live: boolean; privacy: React.ReactNode }) {
   const [selectedId, setSelectedId] = useState("");
   const [modalRole, setModalRole] = useState<Role | null>(null);
   const selected = roles.find((r) => r.id === selectedId) ?? null;
@@ -57,7 +57,7 @@ export function ApplySection({ roles, live }: { roles: Role[]; live: boolean }) 
         <span className="font-label text-label-sm uppercase text-on-surface-variant">Apply</span>
         <h2 className="font-headline text-headline-sm text-on-surface mt-1 mb-2">Your application</h2>
         <p className="font-body text-body-sm text-on-surface-variant mb-6">Pick a role from the list, or send your CV without one and we will match you to future roles.</p>
-        <ApplyForm selected={selected} hasRoles={realRoles} onClearSelection={() => setSelectedId("")} onChooseRole={chooseRole} roles={roles} onSelect={setSelectedId} />
+        <ApplyForm selected={selected} hasRoles={realRoles} onClearSelection={() => setSelectedId("")} onChooseRole={chooseRole} roles={roles} onSelect={setSelectedId} privacy={privacy} />
       </div>
 
       <JobModal role={modalRole} selected={Boolean(modalRole && modalRole.id === selectedId)} onClose={() => setModalRole(null)} onRefer={continueForm} mode="apply" />
