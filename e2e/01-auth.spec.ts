@@ -1,13 +1,17 @@
-import { test, expect, resetDb, loginAs, shot, db } from './fixtures'
+import { test, expect, resetDb, loginAs, shot } from './fixtures'
 
 test.beforeAll(async ({ request }) => resetDb(request))
 
 const CARDS: [string, RegExp, string][] = [
   ['cand-ananya', /\/c\/home$/, 'Ananya Rao'],
   ['cand-mohammed', /\/c\/home$/, 'Mohammed Aslam'],
+  ['cand-priya', /\/c\/home$/, 'Priya Sharma'],
+  ['cand-aisha', /\/c\/home$/, 'Aisha Siddiqui'],
+  ['cand-harini', /\/c\/home$/, 'Harini Krishnan'],
   ['cand-neha', /\/c\/home$/, 'Neha Gupta'],
   ['cand-sameer', /\/onboarding$/, 'Sameer Patel'],
   ['rec-kavya', /\/r\/home$/, 'Kavya Reddy'],
+  ['rec-arjun', /\/r\/home$/, 'Arjun Mehta'],
   ['rec-sneha', /\/r\/home$/, 'Sneha Iyer'],
   ['rec-omar', /\/r\/home$/, 'Omar Al Mansoori'],
   ['rec-rahul', /\/r\/home$/, 'Rahul Deshpande'],
@@ -36,26 +40,13 @@ test('role guards redirect', async ({ page }) => {
   await expect(page).toHaveURL(/\/c\/home$/)
 })
 
-test('unknown email creates a candidate account; free mail cannot create a company', async ({ page }, ti) => {
-  const email = `new.person.${ti.project.name}@mail.example`
-  await db.user.deleteMany({ where: { email } })
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByText('No demo account uses that email.')).toBeVisible()
-  await shot(page, ti, 'public', '02-unknown-email')
-  await page.getByRole('button', { name: 'Create a candidate account' }).click()
-  await page.getByLabel('Full name').fill('New Person')
-  await page.getByRole('button', { name: 'Create candidate account' }).click()
-  await expect(page).toHaveURL(/\/onboarding$/)
-  await page.context().clearCookies()
-  await page.goto('/login')
-  await page.getByLabel('Email').fill('x@gmail.com')
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByRole('button', { name: 'Create a company account' }).click()
-  await page.getByLabel('Full name').fill('X Person')
-  await page.getByRole('button', { name: 'Create company account' }).click()
-  await expect(page.getByText('Company accounts need a work email, like name@yourcompany.com.')).toBeVisible()
+test('only the 15 sample people can use the picker endpoint', async ({ request }) => {
+  for (const seedKey of ['cand-vikram', 'invited-1', 'nobody'])
+    expect((await request.post('/api/auth/quick-login', { data: { seedKey } })).status()).toBe(404)
+  expect(
+    (await request.post('/api/auth/email', { data: { email: 'ananya.rao@mail.example' } })).status(),
+  ).toBe(404)
+  expect((await request.post('/api/auth/signup', { data: {} })).status()).toBe(404)
 })
 
 test('logout clears the session', async ({ page }) => {

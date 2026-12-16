@@ -4,7 +4,7 @@ import { seed } from '../src/server/seed'
 const db = new PrismaClient()
 ;(async () => {
   const users = await db.user.count()
-  if (users > 0 && process.env.BETA_RESEED !== '1') {
+  if (users > 0) {
     console.log(`[seed] database already has ${users} users; keeping its data`)
     return
   }

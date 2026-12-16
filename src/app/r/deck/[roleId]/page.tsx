@@ -47,10 +47,10 @@ export default async function DeckPage({
     })
     const full = await db.role.findUniqueOrThrow({ where: { id: roleId }, include: ROLE_INCLUDE })
     if (c && !taken && !blocked && c.visibility === 'PUBLISHED') {
-      const interested = !!(await db.swipe.findFirst({
+      const said = await db.swipe.findFirst({
         where: { side: 'CANDIDATE', roleId, candidateId: c.id, action: 'INTERESTED' },
-      }))
-      deck.cards.unshift(await deckCardFor(c, full, t, await inrPerAed(), interested))
+      })
+      deck.cards.unshift(await deckCardFor(c, full, t, await inrPerAed(), !!said, !!said?.shareConsentAt))
     }
   }
   const unlocks = await unlockBalance(ctx.company.id)

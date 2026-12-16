@@ -1,5 +1,6 @@
 import { db } from '../db'
 import { now } from '../clock'
+import { disposableReason } from '../disposable'
 import { track } from '../events'
 import { audit } from '../audit'
 import { getSetting, setSetting } from '../settings'
@@ -272,6 +273,8 @@ export async function updateSettings(
 }
 
 export async function moveClock(actorId: string | null, input: { addHours?: number; reset?: boolean }) {
+  const reason = disposableReason()
+  if (reason) fail('DEMO_TOOLS_DISABLED', `The demo clock is locked: ${reason}.`)
   const cur = Number(await getSetting('demo_clock_offset_hours')) || 0
   const next = input.reset ? 0 : cur + (input.addHours ?? 0)
   await setSetting('demo_clock_offset_hours', String(next))

@@ -21,12 +21,15 @@ export function CompanyOnboarding({
   freeMail,
   taken: initialTaken,
   defaultCountry,
+  next,
 }: {
   email: string
   domain: string
   freeMail: boolean
   taken: Taken
   defaultCountry: 'IN' | 'AE'
+  /** The page they wanted before setup, already checked on the server. */
+  next: string | null
 }) {
   const [step, setStep] = useState(1)
   const [busy, setBusy] = useState<string | null>(null)
@@ -82,7 +85,7 @@ export function CompanyOnboarding({
     setBusy(null)
     if (r.data) {
       localStorage.removeItem(KEY)
-      window.location.href = r.data.redirectTo
+      window.location.href = then === 'later' && next ? next : r.data.redirectTo
       return
     }
     if (r.error?.code === 'DOMAIN_TAKEN') {

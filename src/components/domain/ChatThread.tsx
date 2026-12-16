@@ -457,7 +457,7 @@ function ProposalCard({
   return (
     <div className={cn('flex flex-col', m.mine ? 'items-end' : 'items-start')} data-testid="interview-card">
       <div className="w-full max-w-md rounded-md border-2 border-brand-gold bg-surface-card p-md">
-        <p className="text-label-sm tracking-wider uppercase text-text-secondary">
+        <p className="text-label-sm text-text-secondary">
           Interview · {MODE[iv.mode]} · {iv.durationMin} min
         </p>
         {iv.status === 'CONFIRMED' && iv.chosenSlot ? (

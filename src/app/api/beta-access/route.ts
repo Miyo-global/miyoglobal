@@ -4,8 +4,7 @@ import { BETA_COOKIE, BETA_PASS_DAYS, betaGateOn, codeMatches, signBetaPass } fr
 import { clientIp, rateLimit } from '@/server/http'
 import { AppError } from '@/lib/errors'
 
-const safeNext = (n: string | null) =>
-  n && n.startsWith('/') && !n.startsWith('//') && !n.includes('\\') ? n : '/'
+const safeNext = (n: string | null) => (n && /^\/(?![/\\])/.test(n) && !/[\\\s]/.test(n) ? n : '/')
 
 export async function POST(req: Request) {
   const form = await req.formData().catch(() => null)

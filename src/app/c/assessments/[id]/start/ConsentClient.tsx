@@ -54,7 +54,7 @@ export function ConsentClient({
   }
   return (
     <div className="space-y-4">
-      <p className="text-label-sm tracking-wider uppercase text-text-secondary">Before you start</p>
+      <p className="text-label-sm text-text-secondary">Before you start</p>
       <h1 className="font-headline text-headline-lg-mobile text-primary">{title}</h1>
       {type === 'INTERVIEW' && (
         <p className="text-body-md text-on-surface">

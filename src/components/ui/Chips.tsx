@@ -140,7 +140,5 @@ export function CountPill({ n }: { n: number }) {
 }
 
 export function Overline({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <p className={cn('text-label-sm uppercase tracking-wider text-text-secondary', className)}>{children}</p>
-  )
+  return <p className={cn('text-label-sm text-text-secondary', className)}>{children}</p>
 }

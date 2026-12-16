@@ -63,21 +63,24 @@ model CandidateProfile {
   profileStrength     Int       @default(0)
   publishedAt         DateTime?
   lastActiveAt        DateTime  @default(now())
-  autoReveal          Boolean   @default(true)
+  /// Starting value of the per-role "share my details if they ask" choice. Never releases anything by itself.
+  autoReveal          Boolean   @default(false)
+  availabilityAt      DateTime?
   nextPitchAllowedAt  DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
-  skills           CandidateSkill[]
-  experiences      Experience[]
-  certificates     Certificate[]
-  pitches          Pitch[]
-  assessments      Assessment[]
-  swipes           Swipe[]
-  matches          Match[]
-  selectEntries    SelectCandidate[]
-  blockedCompanies BlockedCompany[]
-  shareLinks       ShareLink[]
+  skills            CandidateSkill[]
+  experiences       Experience[]
+  certificates      Certificate[]
+  pitches           Pitch[]
+  assessments       Assessment[]
+  swipes            Swipe[]
+  matches           Match[]
+  selectEntries     SelectCandidate[]
+  selectPermissions SelectPermission[]
+  blockedCompanies  BlockedCompany[]
+  shareLinks        ShareLink[]
 
   @@index([visibility, country, roleFamily])
 }
@@ -409,6 +412,8 @@ model Swipe {
   action         String
   previousAction String?
   fitScore       Int              @default(0)
+  /// Candidate side only: agreed to share name, contact and résumé with this employer for this role.
+  shareConsentAt DateTime?
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -549,30 +554,101 @@ model SelectRequest {
   closedAt          DateTime?
   outcome           String?
   stats             Json      @default("{\"scored\":0,\"contacted\":0,\"interested\":0,\"screened\":0}")
+  briefVersion      Int       @default(1)
+  approvedAt        DateTime?
+  approvedById      String?
+  /// Commercial terms as quoted when the brief was approved (fee, tax, minimum, remedy).
+  terms             Json?
+  kickoffAt         DateTime?
+  lastContactAt     DateTime?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  entries SelectCandidate[]
+  entries          SelectCandidate[]
+  permissions      SelectPermission[]
+  externalPayments ExternalPayment[]
+}
+
+/// A brief someone is still writing. It never starts the clock and is not a paid request.
+model SelectBriefDraft {
+  id          String   @id @default(cuid())
+  companyId   String
+  roleId      String   @unique
+  brief       Json     @default("{}")
+  updatedById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// One candidate's answer for one Select request: SHORTLIST shows a limited summary to the company,
+/// INTRODUCTION releases contact details and résumé if the company asks to interview.
+model SelectPermission {
+  id           String           @id @default(cuid())
+  requestId    String
+  request      SelectRequest    @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  companyId    String
+  roleId       String
+  candidateId  String
+  candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  briefVersion Int
+  kind         String
+  fields       Json             @default("[]")
+  status       String           @default("PENDING")
+  source       String           @default("CANDIDATE")
+  evidenceRef  String?
+  actorId      String?
+  decidedAt    DateTime?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([requestId, candidateId, kind])
+  @@index([candidateId, status])
+}
+
+/// Money received outside the app, recorded by the desk after reconciliation. Verified pilot only.
+model ExternalPayment {
+  id             String        @id @default(cuid())
+  requestId      String
+  request        SelectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  reference      String        @unique
+  currency       String
+  amountMinor    Int
+  receivedOn     DateTime
+  recordedById   String
+  reversedAt     DateTime?
+  reversalRef    String?
+  reversalReason String?
+  reversedById   String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 }
 
 model SelectCandidate {
-  id                   String           @id @default(cuid())
-  requestId            String
-  request              SelectRequest    @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  candidateId          String
-  candidate            CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  rank                 Int
-  score                Int
-  whyPicked            String           @default("")
-  strengths            Json             @default("[]")
-  worthAsking          Json             @default("[]")
-  candidateConfirmedAt DateTime?
-  decision             String           @default("PENDING")
-  passReason           String?
-  decidedAt            DateTime?
-  matchId              String?
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
+  id                    String           @id @default(cuid())
+  requestId             String
+  request               SelectRequest    @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  candidateId           String
+  candidate             CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  rank                  Int
+  score                 Int
+  whyPicked             String           @default("")
+  strengths             Json             @default("[]")
+  worthAsking           Json             @default("[]")
+  /// [{ criterion, evidence }] for each must-have in the brief.
+  mustHaveEvidence      Json             @default("[]")
+  availability          String           @default("")
+  availabilityCheckedAt DateTime?
+  /// Set when the company can see this person. Replacements are published one at a time.
+  publishedAt           DateTime?
+  candidateConfirmedAt  DateTime?
+  decision              String           @default("PENDING")
+  passReason            String?
+  decidedAt             DateTime?
+  matchId               String?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   @@unique([requestId, candidateId])
 }
@@ -765,4 +841,82 @@ model MediaObject {
   contentType String
   data        Bytes
   createdAt   DateTime @default(now())
+}
+
+/// Verified accounts (better-auth). Deliberately separate from `User`, which only holds sample people:
+/// no relation joins the two, so a sample session can never reach a real identity.
+model AuthUser {
+  id            String         @id
+  name          String
+  email         String         @unique
+  emailVerified Boolean        @default(false)
+  image         String?
+  /// CANDIDATE or COMPANY, chosen once.
+  intent        String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  sessions      AuthSession[]
+  identities    AuthIdentity[]
+}
+
+model AuthSession {
+  id        String   @id
+  userId    String
+  user      AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model AuthIdentity {
+  id                    String    @id
+  userId                String
+  user                  AuthUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model AuthVerification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model AuthRateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+model AuthAudit {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

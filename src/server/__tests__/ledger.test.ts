@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { db } from '../db'
+import { db, rawDb } from '../db'
 import { seed } from '../seed'
 import { refundUnlock, spendUnlock, unlockBalance } from '../services/ledger'
 import { recomputeReliability } from '../services/matching'
@@ -9,7 +9,7 @@ let kesari: string
 let northbridge: string
 
 beforeAll(async () => {
-  await seed(db, { quiet: true })
+  await seed(rawDb, { quiet: true })
   kesari = (await db.company.findFirstOrThrow({ where: { logoMonogram: 'KF' } })).id
   northbridge = (await db.company.findFirstOrThrow({ where: { logoMonogram: 'NS' } })).id
 }, 60_000)

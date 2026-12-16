@@ -1,3 +1,4 @@
+import { matchName } from '@/server/serializers/candidate'
 import { matchStatusLabel } from '@/lib/match-status'
 import Link from 'next/link'
 import { db } from '@/server/db'
@@ -37,7 +38,7 @@ export async function matchListData(companyId: string, f: { role?: string; stage
   return {
     rows: rows.map((m) => ({
       id: m.id,
-      name: `${m.candidate.firstName} ${m.candidate.lastName}`,
+      name: matchName(m),
       role: m.role.title,
       stage: m.stage,
       status: m.status,

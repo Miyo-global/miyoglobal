@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, rm } from 'node:fs/promises'
+import { mkdir, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -12,8 +12,9 @@ import { CANDIDATES, ADMINS, RECRUITERS } from './people'
 import { COMPANIES, PLANS, ROLES, SKILLS, slugify } from './catalog'
 import { EXAM_BANK, INTERVIEW_BANK } from './questions'
 import { SETTING_DEFAULTS } from '../settings'
-import { STORAGE_KIND, STORAGE_ROOT, contentTypeFor } from '../adapters/storage'
-import { DEV_ATS_KEY } from '../adapters/ats'
+import { STORAGE_ROOT } from '../adapters/storage'
+import { assertDisposable } from '../disposable'
+import { applyFixtures } from './fixtures'
 
 export const RNG_SEED = 20261210
 export function mulberry32(a: number) {
@@ -39,6 +40,9 @@ function atLocal(T: Date, days: number, hh: number, mm: number, offsetMs: number
 
 const TABLES = [
   'mediaObject',
+  'externalPayment',
+  'selectPermission',
+  'selectBriefDraft',
   'outboundWebhook',
   'auditLog',
   'event',
@@ -79,23 +83,13 @@ const TABLES = [
   'setting',
 ] as const
 
-/** Copies a bundled sample file into storage: the local folder, or the MediaObject table on hosted beta. */
-async function putSeedMedia(db: PrismaClient, file: string, key: string) {
-  const src = path.join(process.cwd(), 'public', 'seed-media', file)
-  if (STORAGE_KIND === 'database') {
-    const data = new Uint8Array(await readFile(src))
-    await db.mediaObject.create({ data: { key, contentType: contentTypeFor(key), data } })
-    return
-  }
-  await mkdir(path.dirname(path.join(STORAGE_ROOT, key)), { recursive: true })
-  await copyFile(src, path.join(STORAGE_ROOT, key))
-}
-
 export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean } = {}) {
   const T = opts.now ?? new Date()
   const log = (m: string) => !opts.quiet && console.log(m)
   const rnd = mulberry32(RNG_SEED)
 
+  // Filling an empty database is always fine; replacing existing rows is for throwaway databases only.
+  if (await db.user.count()) assertDisposable('replace existing data')
   for (const t of TABLES) {
     await (db[t] as unknown as { deleteMany: () => Promise<unknown> }).deleteMany()
   }
@@ -387,6 +381,7 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
         phone: c.phone,
         linkedinUrl: c.linkedin,
         resumeKey: `resumes/${c.seedKey}.pdf`,
+        autoReveal: c.seedKey === 'cand-harini',
         visibility: c.visibility,
         publishedAt: published ? new Date(T.getTime() - (40 - i) * D) : null,
         lastActiveAt: new Date(T.getTime() - (i % 9) * D),
@@ -421,22 +416,13 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
       { key: 'stack', label: '2 · Your stack', startSec: 20, endSec: 40 },
       { key: 'availability', label: '3 · When you can start', startSec: 40, endSec: dur },
     ]
-    let videoKey: string | null = null
-    let posterKey: string | null = null
-    if (hasMedia) {
-      videoKey = `pitches/${p.id}/v1.mp4`
-      posterKey = `posters/${p.id}/v1.jpg`
-      await putSeedMedia(db, `${c.seedKey}.mp4`, videoKey)
-      await putSeedMedia(db, `${c.seedKey}.jpg`, posterKey)
-    }
     const transcript = c.transcript.join(' ')
     await db.pitch.create({
       data: {
         candidateId: p.id,
         version: 1,
         status: published ? 'PUBLISHED' : 'SUBMITTED',
-        videoKey,
-        posterKey,
+        hasAudio: false,
         durationSec: dur,
         prompts,
         transcript,
@@ -1554,7 +1540,7 @@ export async function seed(db: PrismaClient, opts: { now?: Date; quiet?: boolean
   }
   for (let i = 0; i < rows.length; i += 2000) await db.event.createMany({ data: rows.slice(i, i + 2000) })
 
-  void DEV_ATS_KEY
+  await applyFixtures(db, { now: T })
   log(
     `Seeded at ${T.toISOString()}: ${CANDIDATES.length + 1} candidates, ${COMPANIES.length} companies, ${ROLES.length} roles, ${MATCHES.length} matches, ${rows.length} synthetic events. Media: ${hasMedia ? 'yes' : 'placeholders'}.`,
   )

@@ -15,12 +15,14 @@ if (!existsSync('node_modules/ffmpeg-static/ffmpeg')) run('node', ['node_modules
 run('node', ['--import', 'tsx', 'scripts/make-sample-videos.ts'])
 
 if (shared) {
-  // Shared Postgres: apply the schema without dropping data, and seed only an empty database
-  // (or when BETA_RESEED=1), so testers' changes survive redeploys.
+  // Shared Postgres: apply the schema without dropping data, and seed only an empty database, so testers' changes survive redeploys.
   run('node', ['--import', 'tsx', 'scripts/postgres-schema.ts'])
   run('npx', ['prisma', 'generate', '--schema', 'prisma/schema.postgres.prisma'])
   run('npx', ['prisma', 'db', 'push', '--schema', 'prisma/schema.postgres.prisma', '--skip-generate'])
   run('node', ['--import', 'tsx', 'scripts/seed-if-empty.ts'])
+  // Additive sample data for a database that already has testers' changes. A second run is a no-op.
+  run('node', ['--import', 'tsx', 'scripts/fixture-update.ts'])
+  run('node', ['--import', 'tsx', 'scripts/fixture-update.ts', '--apply'])
 } else {
   for (const f of ['prisma/beta.db', 'prisma/beta.db-journal']) rmSync(f, { force: true })
   run('npx', ['prisma', 'generate'])

@@ -1,5 +1,6 @@
 import { db } from '@/server/db'
 import { getSetting } from '@/server/settings'
+import { selectFee } from '@/server/services/select'
 import { PublicHeader } from '@/components/shell/PublicShell'
 import { PricingClient } from './PricingClient'
 
@@ -26,8 +27,11 @@ export default async function Pricing() {
             seats: p.seats,
             features: p.features as Record<string, boolean>,
           }))}
-          extraInr={Number(await getSetting('extra_unlock_inr'))}
-          extraAed={Number(await getSetting('extra_unlock_aed'))}
+          extra={{
+            INR: Number(await getSetting('extra_unlock_inr')),
+            AED: Number(await getSetting('extra_unlock_aed')),
+          }}
+          select={{ INR: await selectFee('INR'), AED: await selectFee('AED') }}
         />
       </main>
     </>

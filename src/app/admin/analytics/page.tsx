@@ -28,7 +28,7 @@ export default async function AdminAnalytics({
   return (
     <div className="flex flex-col gap-xl">
       <PageHeader title="Marketplace analytics">
-        Funnel conversion, mutual-consent acceptance and market-separated revenue.
+        Funnel conversion, acceptance and test payments by market. Nothing here is real income.
       </PageHeader>
       <section className="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map(([label, value, sub]) => (
@@ -94,13 +94,13 @@ export default async function AdminAnalytics({
           }
         />
         <ChartCard
-          title="Revenue by month, INR (₹, incl. tax)"
+          title="Test payments by month, INR (₹, incl. tax)"
           rows={d.revenue.map((x) => ({ month: x.month, INR: x.INR }))}
           spec={{ kind: 'bar', x: 'month', series: [{ key: 'INR', label: 'INR' }] }}
           csvHref={csv('revenue')}
         />
         <ChartCard
-          title="Revenue by month, AED (incl. tax)"
+          title="Test payments by month, AED (incl. tax)"
           rows={d.revenue.map((x) => ({ month: x.month, AED: x.AED }))}
           spec={{ kind: 'bar', x: 'month', series: [{ key: 'AED', label: 'AED' }] }}
           csvHref={csv('revenue')}

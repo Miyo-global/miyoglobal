@@ -23,11 +23,7 @@ function Items({ groups, pathname, onNav }: { groups: NavGroup[]; pathname: stri
     <nav aria-label="Main" className="flex flex-col gap-lg text-body-sm">
       {groups.map((g, gi) => (
         <div key={gi} className="flex flex-col gap-xs">
-          {g.label && (
-            <span className="px-sm text-label-sm uppercase tracking-wider text-outline-strong">
-              {g.label}
-            </span>
-          )}
+          {g.label && <span className="px-sm text-label-sm text-outline-strong">{g.label}</span>}
           {g.items.map((it) => {
             const Icon = NAV_ICONS[it.icon]
             const active = isActive(pathname, it)

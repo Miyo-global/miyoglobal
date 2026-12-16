@@ -42,7 +42,7 @@ export default async function CandidateHome() {
   await expireDueRecords()
   const t = await now()
   const zone = zoneFor(profile.country)
-  const [requests, unreadThreads, pitches, lock, sInput, exams, deck] = await Promise.all([
+  const [requests, unreadThreads, pitches, lock, sInput, exams, deck, asks] = await Promise.all([
     db.match.findMany({
       where: { candidateId: profile.id, status: 'REQUESTED' },
       include: { company: true, role: true },
@@ -64,6 +64,16 @@ export default async function CandidateHome() {
       include: { skill: true },
     }),
     profile.visibility === 'PUBLISHED' ? buildRoleDeck(profile.id) : Promise.resolve([]),
+    db.selectPermission.findMany({
+      where: {
+        candidateId: profile.id,
+        status: 'PENDING',
+        kind: 'SHORTLIST',
+        expiresAt: { gt: t },
+        request: { status: { notIn: ['CLOSED', 'CANCELLED'] } },
+      },
+      include: { request: { include: { company: true, role: true } } },
+    }),
   ])
   const latest = pitches.find((p) => p.status !== 'DRAFT' || p.videoKey) ?? null
   const live = pitches.find((p) => p.status === 'PUBLISHED')
@@ -117,6 +127,20 @@ export default async function CandidateHome() {
           <div className="mt-md">
             <LinkButton href={`/c/matches/${m.id}`} variant="primary" full>
               Review &amp; accept
+            </LinkButton>
+          </div>
+        </section>
+      ))}
+
+      {asks.map((a) => (
+        <section key={a.id} className="rounded-md border border-outline bg-surface-card p-lg">
+          <h2 className="font-title text-title-lg text-primary">
+            Can we show you to {a.request.company.displayName}?
+          </h2>
+          <p className="mt-xs text-body-sm text-text-secondary">{a.request.role.title}</p>
+          <div className="mt-md">
+            <LinkButton href="/c/select" full>
+              See what would be shared
             </LinkButton>
           </div>
         </section>

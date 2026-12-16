@@ -29,6 +29,7 @@ export function pitchView(
     posterKey: string | null
     captionsVtt: string
     durationSec: number
+    hasAudio: boolean
     transcript: string
     prompts: unknown
   },
@@ -40,6 +41,8 @@ export function pitchView(
     posterUrl: p.posterKey ? storage.getSignedUrl(p.posterKey, 600, opts) : null,
     captionsVtt: p.captionsVtt,
     durationSec: p.durationSec,
+    hasAudio: p.hasAudio,
+    sample: !!p.videoKey?.startsWith('fixtures/'),
     transcript: p.transcript,
     prompts: json(p.prompts, []),
   }
@@ -169,4 +172,18 @@ export function assertBlind(
   ].filter((x): x is string => !!x && s.includes(x))
   if (s.includes(`"lastName"`) || leaks.length) throw new Error('Blind view leaked private fields')
   return v
+}
+
+type Shared = { acceptedAt: Date | null; closedReason: string | null; status: string }
+/**
+ * Name, contact and résumé open when the candidate accepts. They close again if the candidate withdraws, or if
+ * the company never wrote back.
+ */
+export function identityShared(m: Shared) {
+  return !!m.acceptedAt && m.status !== 'EXPIRED' && m.closedReason !== 'CANDIDATE_WITHDREW'
+}
+
+export function matchName(m: Shared & { candidate: { firstName: string; lastName: string } }) {
+  const { firstName, lastName } = m.candidate
+  return `${firstName} ${identityShared(m) ? lastName : `${lastName.slice(0, 1)}.`}`
 }

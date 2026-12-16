@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { endOrdersForRole } from './select'
 import { db, json } from '../db'
 import { now, addHours } from '../clock'
 import { track } from '../events'
@@ -271,6 +272,7 @@ export async function closeRole(
         include: { skills: { include: { skill: true } } },
       })
   const co = companyName ?? ctx?.company.displayName ?? ''
+  await endOrdersForRole(ctx, userId, roleId)
   const t = await now()
   await db.role.update({
     where: { id: roleId },
@@ -294,10 +296,6 @@ export async function closeRole(
   }
   for (const m of await db.match.findMany({ where: { roleId, status: 'ACTIVE' } }))
     await postSystem(m.id, `${co} closed this role: ${reason}.`)
-  await db.selectRequest.updateMany({
-    where: { roleId, status: { in: ['AWAITING_PAYMENT', 'SUBMITTED', 'IN_PROGRESS'] } },
-    data: { status: 'CANCELLED', outcome: 'CANCELLED', closedAt: t },
-  })
   await audit(userId, 'role.close', 'ROLE', roleId, undefined, { reason })
   await track(
     'role_closed',

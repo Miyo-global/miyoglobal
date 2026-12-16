@@ -27,6 +27,7 @@ function headFor(path: string): Head | null {
     '/c/profile/preview': { title: 'Profile preview', back: '/c/profile' },
     '/c/roles': { title: 'Roles for you', back: '/c/home', tabs: true, action: 'roles' },
     '/c/roles/interested': { title: 'Interested roles', back: '/c/roles' },
+    '/c/select': { title: 'Introductions', back: '/c/home' },
     '/c/notifications': { title: 'Notifications', back: '/c/home' },
     '/c/settings': { title: 'Settings & privacy', back: '/c/home' },
     '/c/assessments': { title: 'Skill assessments', back: '/c/home' },

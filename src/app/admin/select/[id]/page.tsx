@@ -1,80 +1,88 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { db, json } from '@/server/db'
-import Link from 'next/link'
+import { deskView, EMPTY_BRIEF, type Brief, type Evidence } from '@/server/services/select'
 import { Card } from '@/components/ui/Misc'
 import { ArrowLeft } from '@/components/icons'
 import { StatusChip } from '@/components/ui/Chips'
 import { SELECT_STATUS } from '@/lib/select-status'
-import { formatDate } from '@/lib/dates'
-import type { Brief } from '@/server/services/select'
+import { SELECT_REMEDY } from '@/lib/select-terms'
+import { formatDate, formatDateTimeLong, zoneFor } from '@/lib/dates'
 import { SelectEditor } from './SelectEditor'
 
 export const metadata = { title: 'Select request' }
 
 export default async function AdminSelectDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const r = await db.selectRequest.findUnique({
-    where: { id },
-    include: {
-      role: true,
-      company: true,
-      entries: { include: { candidate: true }, orderBy: { rank: 'asc' } },
-    },
-  })
-  if (!r) notFound()
-  const brief = json<Brief>(r.brief, {
-    mustHaves: [],
-    dealBreakers: '',
-    idealBackground: '',
-    interviewAvailability: [],
-    hiringManagerNotes: '',
-  })
+  const view = await deskView(id)
+  if (!view) notFound()
+  const { r, t } = view
+  const brief = json<Brief>(r.brief, EMPTY_BRIEF)
+  const zone = zoneFor(r.company.country)
   const [label, tone] = SELECT_STATUS[r.status] ?? SELECT_STATUS.SUBMITTED
   const desk = r.assignedAdminId ? await db.user.findUnique({ where: { id: r.assignedAdminId } }) : null
+  const overdue = ['SUBMITTED', 'IN_PROGRESS'].includes(r.status) && !!r.dueAt && r.dueAt < t
   return (
     <div className="flex flex-col gap-xl">
-      <Link
-        href="/admin/select"
-        className="inline-flex items-center gap-xs text-label-md text-text-secondary hover:text-primary"
-      >
-        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Back to MIYO Select queue
+      <Link href="/admin/select" className="inline-flex items-center gap-xs text-label-md text-primary">
+        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> MIYO Select
       </Link>
-      <header className="flex flex-col justify-between gap-md md:flex-row md:items-start">
+      <header className="flex flex-wrap items-start justify-between gap-md">
         <div>
-          <h1 className="font-headline text-headline-lg text-primary">
+          <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
             {r.role.title}: {r.company.displayName}
           </h1>
           <p className="mt-xs text-body-sm text-text-secondary">
-            <span className="font-mono">{r.role.ref}</span> · Due {r.dueAt ? formatDate(r.dueAt) : '-'} ·
-            Assigned {desk?.fullName ?? 'nobody'} · Target: 3 to 5 consented candidates
+            {r.role.ref} · {r.dueAt ? `due ${formatDateTimeLong(r.dueAt, zone)}` : 'not started'} · owner{' '}
+            {desk?.fullName ?? 'nobody'} · last contact{' '}
+            {r.lastContactAt ? formatDateTimeLong(r.lastContactAt) : 'not logged'}
           </p>
+          {view.owed > 0 && (
+            <p className="mt-sm text-body-md font-semibold text-warning">
+              {view.owed === 1 ? 'One replacement is' : `${view.owed} replacements are`} owed to this company.
+            </p>
+          )}
+          {overdue && (
+            <p className="mt-sm text-body-md font-semibold text-danger">Overdue. {SELECT_REMEDY}</p>
+          )}
         </div>
         <StatusChip tone={tone}>{label}</StatusChip>
       </header>
       <SelectEditor
+        id={r.id}
+        status={r.status}
+        editable={view.editable}
+        mustHaves={brief.mustHaves}
+        stats={json(r.stats, { scored: 0, contacted: 0, interested: 0, screened: 0 })}
         brief={
           <Card>
-            <h2 className="font-headline text-title-lg text-primary">Role brief</h2>
-            <ul className="mt-md list-disc pl-xl text-body-sm text-on-surface">
+            <h2 className="font-title text-title-lg text-primary">
+              Brief{r.briefVersion > 1 ? `, version ${r.briefVersion}` : ''}
+            </h2>
+            <ul className="mt-md list-disc pl-lg text-body-md text-on-surface">
               {brief.mustHaves.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
-            <div className="mt-md flex flex-col gap-xs text-body-sm text-text-secondary">
-              <p>Deal-breakers: {brief.dealBreakers || 'None'}</p>
-              <p>Ideal: {brief.idealBackground || 'Not given'}</p>
-              <p>
-                Availability:{' '}
-                <span className="font-mono">{brief.interviewAvailability.join(', ') || 'Not given'}</span>
-              </p>
-              <p>Notes: {brief.hiringManagerNotes || 'None'}</p>
-            </div>
+            <dl className="mt-md flex flex-col gap-sm text-body-sm">
+              {(
+                [
+                  ['Deal-breakers', brief.dealBreakers || 'None'],
+                  ['Ideal background', brief.idealBackground || 'Not given'],
+                  ['Interview times', brief.interviewAvailability.join(', ') || 'Not given'],
+                  ['Notes', brief.hiringManagerNotes || 'None'],
+                  ['Approved', r.approvedAt ? formatDateTimeLong(r.approvedAt, zone) : 'Not yet'],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-text-secondary">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
           </Card>
         }
-        id={r.id}
-        status={r.status}
-        stats={json(r.stats, { scored: 0, contacted: 0, interested: 0, screened: 0 })}
-        entries={r.entries.map((e) => ({
+        entries={view.entries.map(({ e, block, lost, missing, shortlist, introduction }) => ({
           id: e.id,
           name: `${e.candidate.firstName} ${e.candidate.lastName}`,
           title: e.candidate.currentTitle,
@@ -83,8 +91,17 @@ export default async function AdminSelectDetail({ params }: { params: Promise<{ 
           whyPicked: e.whyPicked,
           strengths: json<string[]>(e.strengths, []),
           worthAsking: json<string[]>(e.worthAsking, []),
-          confirmed: !!e.candidateConfirmedAt,
+          evidence: json<Evidence[]>(e.mustHaveEvidence, []),
+          availability: e.availability,
+          checked: e.availabilityCheckedAt ? formatDate(e.availabilityCheckedAt) : null,
           decision: e.decision,
+          passReason: e.passReason,
+          published: !!e.publishedAt,
+          block,
+          lost,
+          missing,
+          shortlist,
+          introduction,
         }))}
       />
     </div>

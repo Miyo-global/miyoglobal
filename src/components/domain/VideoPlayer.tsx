@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Captions, Maximize, Pause, Play, RefreshCw, Volume2, VolumeX } from '@/components/icons'
 import { Spinner } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
-import { VideoScrim } from './VideoScrim'
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -22,6 +21,10 @@ export function VideoPlayer({
   onReady,
   transcriptFallback,
   forceState,
+  hasAudio = true,
+  sample = false,
+  onRetry,
+  compact = false,
 }: {
   src: string | null
   poster?: string | null
@@ -34,10 +37,16 @@ export function VideoPlayer({
   onReady?: (h: PlayerHandle) => void
   transcriptFallback?: string
   forceState?: 'error' | 'loading'
+  hasAudio?: boolean
+  sample?: boolean
+  /** Called by Try again, so the page can fetch a fresh link when the old one has run out. */
+  onRetry?: () => void
+  /** For narrow cards: leaves out playback speed so the seek bar stays usable. */
+  compact?: boolean
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
-  const [loading, setLoading] = useState(!!src || forceState === 'loading')
+  const [loading, setLoading] = useState(forceState === 'loading')
   const [error, setError] = useState(forceState === 'error')
   const [t, setT] = useState(0)
   const [dur, setDur] = useState(durationSec ?? 0)
@@ -59,6 +68,11 @@ export function VideoPlayer({
     if (!v) return
     for (const tr of Array.from(v.textTracks)) tr.mode = captions ? 'showing' : 'hidden'
   }, [captions, vttUrl])
+
+  // A fresh link replaces one that expired.
+  useEffect(() => {
+    if (!forceState) setError(false)
+  }, [src, forceState])
 
   useEffect(() => {
     if (ref.current) ref.current.playbackRate = rate
@@ -90,9 +104,22 @@ export function VideoPlayer({
           className,
         )}
       >
-        <p className="text-body-sm text-outline-strong">Sample video not generated on this machine.</p>
+        {poster && (
+          // eslint-disable-next-line @next/next/no-img-element -- short-lived signed link
+          <img
+            src={poster}
+            alt=""
+            draggable={false}
+            className="absolute inset-0 size-full object-cover opacity-25"
+          />
+        )}
+        <p className="relative text-body-sm text-outline-strong">
+          The video is not available. Read the pitch instead.
+        </p>
         {transcriptFallback && (
-          <p className="line-clamp-6 text-body-sm text-on-primary">{transcriptFallback}</p>
+          <p className="relative max-h-[60%] overflow-y-auto text-body-md text-on-primary">
+            {transcriptFallback}
+          </p>
         )}
       </div>
     )
@@ -110,7 +137,7 @@ export function VideoPlayer({
         poster={poster ?? undefined}
         className="h-full w-full object-contain"
         playsInline
-        preload="metadata"
+        preload={poster ? 'none' : 'metadata'}
         muted={muted}
         autoPlay={autoPlayMuted}
         controlsList="nodownload noplaybackrate"
@@ -138,10 +165,14 @@ export function VideoPlayer({
       >
         {vttUrl && <track kind="captions" srcLang="en" label="English" src={vttUrl} default />}
       </video>
-      <VideoScrim />
       {watermark && (
-        <span className="pointer-events-none absolute left-3 top-12 font-mono text-wm text-white/60">
+        <span className="pointer-events-none absolute left-3 top-[15%] font-mono text-wm text-white/70">
           {watermark}
+        </span>
+      )}
+      {sample && !hasAudio && (
+        <span className="pointer-events-none absolute right-3 top-3 rounded-sm bg-deep-navy/80 px-sm py-xs text-label-sm text-on-primary">
+          Sample pitch · no audio
         </span>
       )}
       {loading && !error && (
@@ -151,20 +182,27 @@ export function VideoPlayer({
       )}
       {error && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-deep-navy p-6 text-center">
-          <p className="text-body-sm text-on-primary">This pitch could not load. Try again</p>
+          <p className="text-body-sm text-on-primary">This pitch could not load.</p>
+          {transcriptFallback && (
+            <p className="max-h-[50%] overflow-y-auto text-body-sm text-on-primary">{transcriptFallback}</p>
+          )}
           <button
             className="inline-flex h-10 items-center gap-2 rounded bg-surface-card px-4 text-body-sm font-medium text-primary"
             onClick={() => {
               setError(false)
               setLoading(true)
               setAttempt((a) => a + 1)
+              onRetry?.()
             }}
           >
             <RefreshCw size={16} strokeWidth={1.5} /> Try again
           </button>
         </div>
       )}
-      <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 px-2 pb-2 text-on-primary">
+      <div
+        data-no-swipe
+        className="on-navy absolute inset-x-0 bottom-0 flex items-center gap-1 bg-deep-navy/70 px-2 text-on-primary"
+      >
         <button
           aria-label={playing ? 'Pause' : 'Play'}
           className="flex h-11 w-11 items-center justify-center rounded hover:bg-white/10"
@@ -190,16 +228,18 @@ export function VideoPlayer({
           className="h-1 min-w-0 flex-1 cursor-pointer accent-gold-500"
           style={{ accentColor: 'rgb(var(--gold-500))' }}
         />
-        <span className="whitespace-nowrap px-1 text-center font-mono text-[12px] tabular">
+        <span className="whitespace-nowrap px-1 text-center font-mono text-mono-sm tabular">
           {fmt(t)} / {fmt(dur)}
         </span>
-        <button
-          aria-label={muted ? 'Unmute' : 'Mute'}
-          className="flex h-11 w-9 items-center justify-center rounded hover:bg-white/10"
-          onClick={() => setMuted((m) => !m)}
-        >
-          {muted ? <VolumeX size={18} strokeWidth={1.5} /> : <Volume2 size={18} strokeWidth={1.5} />}
-        </button>
+        {hasAudio && (
+          <button
+            aria-label={muted ? 'Unmute' : 'Mute'}
+            className="flex h-11 w-9 items-center justify-center rounded hover:bg-white/10"
+            onClick={() => setMuted((m) => !m)}
+          >
+            {muted ? <VolumeX size={18} strokeWidth={1.5} /> : <Volume2 size={18} strokeWidth={1.5} />}
+          </button>
+        )}
         <button
           aria-label={captions ? 'Turn captions off' : 'Turn captions on'}
           aria-pressed={captions}
@@ -211,13 +251,15 @@ export function VideoPlayer({
         >
           <Captions size={18} strokeWidth={1.5} />
         </button>
-        <button
-          aria-label={`Playback speed ${rate}×`}
-          className="h-11 w-11 rounded font-mono text-[12px] hover:bg-white/10"
-          onClick={() => setRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
-        >
-          {rate}×
-        </button>
+        {!compact && (
+          <button
+            aria-label={`Playback speed ${rate}×`}
+            className="h-11 w-11 rounded font-mono text-mono-sm hover:bg-white/10"
+            onClick={() => setRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
+          >
+            {rate}×
+          </button>
+        )}
         <button
           aria-label="Full screen"
           className="hidden h-11 w-9 items-center justify-center rounded hover:bg-white/10 sm:flex"

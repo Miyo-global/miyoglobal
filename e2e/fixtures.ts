@@ -1,6 +1,7 @@
 import {
   test as base,
   expect,
+  request as pwRequest,
   type APIRequestContext,
   type Browser,
   type Page,
@@ -10,6 +11,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { PrismaClient } from '@prisma/client'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
+import { readFileSync } from 'node:fs'
+import { SignJWT } from 'jose'
 
 // Hosted-beta mode (BETA_DATABASE_URL) runs the suite against Postgres; otherwise the local SQLite file.
 export const db = process.env.BETA_DATABASE_URL
@@ -74,24 +77,51 @@ export async function advanceClock(request: APIRequestContext, hours: number) {
   expect(r.ok()).toBeTruthy()
 }
 
+const PICKER = new Set(
+  'cand-ananya cand-mohammed cand-priya cand-aisha cand-harini cand-neha cand-sameer rec-kavya rec-arjun rec-sneha rec-omar rec-rahul rec-fatima admin-divya admin-yusuf'.split(
+    ' ',
+  ),
+)
+const TAB: Record<string, string> = { cand: 'Candidates', rec: 'Companies', admin: 'MIYO desk' }
+
+/** A session for a seeded person who is not in the picker. Only the test machine knows this secret. */
+async function sessionCookie(u: { id: string; role: string }) {
+  const secret =
+    process.env.SESSION_SECRET || readFileSync('.env.local', 'utf8').match(/^SESSION_SECRET="?([^"\n]+)/m)![1]
+  const value = await new SignJWT({ role: u.role })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(u.id)
+    .setIssuedAt()
+    .setExpirationTime('1h')
+    .sign(new TextEncoder().encode(secret))
+  return `miyo_session=${value}`
+}
+
+export async function setSession(page: Page, u: { id: string; role: string }) {
+  const [name, value] = (await sessionCookie(u)).split(/=(.*)/s)
+  await page.context().addCookies([{ name, value, url: 'http://localhost:3000' }])
+}
+
 export async function loginAs(page: Page, seedKey: string) {
   const u = await db.user.findUniqueOrThrow({ where: { seedKey } })
-  await page.goto('/login')
-  const card = page.getByTestId(`quick-login-${seedKey}`)
-  if (await card.count()) await card.click()
-  else {
-    await page.getByLabel('Email').fill(u.email)
-    await page.getByRole('button', { name: 'Continue' }).click()
+  if (!PICKER.has(seedKey)) {
+    await setSession(page, u)
+    await page.goto(u.role === 'CANDIDATE' ? '/c/home' : '/r/home')
+    return u
   }
+  await page.goto('/login')
+  await page.getByRole('tab', { name: TAB[seedKey.split('-')[0]] }).click()
+  await page.getByTestId(`quick-login-${seedKey}`).click()
   await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 30_000 })
   return u
 }
 
-export async function loginApi(request: APIRequestContext, seedKey: string) {
+export async function asSeeded(seedKey: string): Promise<APIRequestContext> {
   const u = await db.user.findUniqueOrThrow({ where: { seedKey } })
-  const r = await request.post('/api/auth/quick-login', { data: { userId: u.id } })
-  expect(r.ok()).toBeTruthy()
-  return u
+  return pwRequest.newContext({
+    baseURL: 'http://localhost:3000',
+    extraHTTPHeaders: { cookie: await sessionCookie(u) },
+  })
 }
 
 export async function shot(page: Page, testInfo: TestInfo, role: string, name: string) {

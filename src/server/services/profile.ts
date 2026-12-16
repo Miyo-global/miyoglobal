@@ -159,6 +159,15 @@ export async function deleteAccount(userId: string) {
   if (p) {
     await db.candidateProfile.update({ where: { id: p.id }, data: { visibility: 'DRAFT' } })
     await db.match.updateMany({ where: { candidateId: p.id, status: 'REQUESTED' }, data: { respondBy: t } })
+    // Their contact details and résumé close with the account, for companies they already spoke to as well.
+    await db.match.updateMany({
+      where: { candidateId: p.id, status: { in: ['ACTIVE', 'CLOSED', 'EXPIRED'] } },
+      data: { status: 'CLOSED', closedAt: t, closedReason: 'CANDIDATE_WITHDREW' },
+    })
+    await db.selectPermission.updateMany({
+      where: { candidateId: p.id, status: { in: ['GRANTED', 'PENDING'] } },
+      data: { status: 'REVOKED', revokedAt: t, actorId: userId },
+    })
   }
   await db.user.update({ where: { id: userId }, data: { deletedAt: t, status: 'SUSPENDED' } })
 }

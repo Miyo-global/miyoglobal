@@ -5,6 +5,7 @@ import { CompanyMark } from '@/components/ui/Misc'
 import { cn } from '@/lib/cn'
 import { EMPLOYMENT_LABEL } from '@/lib/types'
 import type { RoleCardView } from '@/lib/views'
+import { SwipeStamp } from './SwipeCard'
 import { useSwipe } from './useSwipe'
 
 const MODE: Record<string, string> = { ONSITE: 'onsite', HYBRID: 'hybrid', REMOTE: 'remote' }
@@ -31,28 +32,13 @@ export function RoleCard({
       aria-label={`${role.title} at ${role.company.name}`}
       className={cn(
         'relative w-full max-w-[420px] rounded-xl border border-outline bg-surface-card p-5',
-        top ? 'shadow-3' : 'shadow-1',
+        draggable && 'cursor-grab shadow-deck active:cursor-grabbing',
         className,
       )}
       style={draggable && top ? style : undefined}
       {...(draggable && top ? bind() : {})}
     >
-      {draggable && dx < -20 && (
-        <span
-          className="pointer-events-none absolute right-5 top-5 rounded border-2 border-stone-700 px-3 py-1 font-mono text-label-md text-on-surface"
-          aria-hidden
-        >
-          NOT FOR ME
-        </span>
-      )}
-      {draggable && dx > 20 && (
-        <span
-          className="pointer-events-none absolute right-5 top-5 rounded border-2 border-primary px-3 py-1 font-mono text-label-md text-primary"
-          aria-hidden
-        >
-          INTERESTED
-        </span>
-      )}
+      <SwipeStamp dx={draggable ? dx : 0} left="Not for me" right="Interested" />
       <div className="flex items-center gap-3">
         <CompanyMark text={role.company.monogram} />
         <div className="min-w-0">

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
@@ -6,6 +7,7 @@ import { Card, EmptyState } from '@/components/ui/Misc'
 import { TrustBadge } from '@/components/ui/Chips'
 import { Bookmark } from '@/components/icons'
 import { formatDate } from '@/lib/dates'
+import { TakeBack } from './TakeBack'
 
 export const metadata = { title: 'Interested' }
 
@@ -18,6 +20,11 @@ export default async function Interested() {
     include: { role: { include: { company: true } } },
     orderBy: { updatedAt: 'desc' },
   })
+  const matches = new Map(
+    (await db.match.findMany({ where: { candidateId: p.id }, select: { id: true, roleId: true } })).map(
+      (m) => [m.roleId, m.id],
+    ),
+  )
   return (
     <div className="flex flex-col gap-lg">
       <h1 className="sr-only">Roles you are interested in</h1>
@@ -35,6 +42,21 @@ export default async function Interested() {
                   {s.role.city} · <span className="font-mono">{payRangeFor(s.role)}</span> · marked{' '}
                   {formatDate(s.updatedAt)}
                 </p>
+                <p className="mt-sm text-body-sm text-on-surface">
+                  {s.shareConsentAt
+                    ? `You agreed to share your contact details with ${s.role.company.displayName} if they ask about this role.`
+                    : 'They have to ask before they get your contact details.'}
+                </p>
+                {matches.has(s.roleId) ? (
+                  <p className="mt-md text-body-sm">
+                    <Link href={`/c/matches/${matches.get(s.roleId)}`} className="text-primary underline">
+                      Open the conversation
+                    </Link>{' '}
+                    to withdraw from this role.
+                  </p>
+                ) : (
+                  <TakeBack roleId={s.roleId} />
+                )}
                 {s.role.status !== 'OPEN' && (
                   <p className="mt-1 text-body-sm text-text-secondary">This role is no longer open.</p>
                 )}

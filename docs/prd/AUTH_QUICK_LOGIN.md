@@ -1,5 +1,7 @@
 # AUTH_QUICK_LOGIN.md: Sign-in for the beta (short by design)
 
+> Historical. Replaced on 16 Dec 2026 by `docs/SELECT_PRIVATE_BETA.md`: email-only sign-in and sign-up are gone.
+
 Version 1.0 · 10 Dec 2026 · Decision by Manasa: no OTP, no passwords, no OAuth in this build.
 
 ## What we build

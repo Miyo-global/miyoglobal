@@ -46,6 +46,7 @@ export function CheckoutClient({
   const [done, setDone] = useState<
     null | { kind: 'paid'; invoice: string | null } | { kind: 'pending'; ref: string }
   >(null)
+  const toSelect = !!returnTo?.startsWith('/r/select')
   const [expired, setExpired] = useState(status === 'EXPIRED')
   const m = (x: number) => formatMoney(x, currency)
   const taxWord = currency === 'INR' ? 'GST' : 'VAT'
@@ -100,10 +101,12 @@ export function CheckoutClient({
         <Card>
           <h1 className="font-headline text-headline-md text-primary">Checkout expired</h1>
           <p className="mt-2 text-body-md text-on-surface">
-            This checkout expired. Go back to Billing to start again.
+            {toSelect
+              ? 'This checkout expired or the order changed. Open MIYO Select to start again.'
+              : 'This checkout expired. Go back to Billing to start again.'}
           </p>
-          <LinkButton href="/r/billing" className="mt-4">
-            Back to Billing
+          <LinkButton href={toSelect ? '/r/select' : '/r/billing'} className="mt-4">
+            {toSelect ? 'Open MIYO Select' : 'Back to Billing'}
           </LinkButton>
         </Card>
       ) : done ? (
@@ -129,7 +132,11 @@ export function CheckoutClient({
               window.location.href = done.kind === 'paid' && returnTo ? returnTo : '/r/billing'
             }}
           >
-            {done.kind === 'paid' && returnTo ? 'Back to your deck' : 'Back to Billing'}
+            {done.kind === 'paid' && returnTo
+              ? toSelect
+                ? 'Open your order'
+                : 'Back to your deck'
+              : 'Back to Billing'}
           </Button>
           {done.kind === 'paid' && done.invoice && (
             <Link

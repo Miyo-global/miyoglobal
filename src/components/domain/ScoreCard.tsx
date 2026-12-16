@@ -34,7 +34,7 @@ export function ScoreCard({
       className={cn('rounded-md border border-outline bg-surface-card p-5', className)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-label-sm tracking-wider uppercase text-text-secondary">
+        <p className="text-label-sm text-text-secondary">
           {s.type === 'INTERVIEW'
             ? 'AI INTERVIEW'
             : `SKILL EXAM · ${s.label.replace(' exam', '').toUpperCase()}`}

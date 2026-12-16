@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { db, json } from '@/server/db'
+import { db, demoUser, json } from '@/server/db'
 import { storage } from '@/server/adapters/storage'
 import Link from 'next/link'
 import { Card } from '@/components/ui/Misc'
@@ -30,7 +30,10 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
   const { caseId } = await params
   const vc = await db.verificationCase.findUnique({
     where: { id: caseId },
-    include: { company: { include: { members: { include: { user: true } } } }, checks: true },
+    include: {
+      company: { include: { members: { where: { user: demoUser }, include: { user: true } } } },
+      checks: true,
+    },
   })
   if (!vc) notFound()
   const inputs = json<Record<string, string>>(vc.inputs, {})

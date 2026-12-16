@@ -24,7 +24,7 @@ export function DemoBanner({
       data-testid="demo-banner"
     >
       <span className="truncate">
-        Demo · {name} ({ROLE_LABEL[role] ?? role}
+        Sample data · {name} ({ROLE_LABEL[role] ?? role}
         {org ? `, ${org}` : ''})
       </span>
       <span className="flex shrink-0 items-center gap-md">

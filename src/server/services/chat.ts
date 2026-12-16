@@ -304,6 +304,7 @@ export async function pickSlot(user: SessionUser, interviewId: string, slot: str
   if (!iv) return fail('NOT_FOUND', 'Interview not found.')
   const { m, side } = await matchForUser(user, iv.matchId)
   if (side !== 'CANDIDATE') fail('FORBIDDEN', 'Only the candidate picks a time.')
+  if (m.status !== 'ACTIVE') fail('MATCH_CLOSED', 'This conversation is closed.')
   if (iv.status !== 'PROPOSED') fail('CONFLICT', 'This interview is no longer open for picking.')
   const t = await now()
   if (!slot) {
@@ -323,10 +324,12 @@ export async function pickSlot(user: SessionUser, interviewId: string, slot: str
   const chosen = slots.find((s) => new Date(s).getTime() === new Date(slot).getTime())
   if (!chosen) fail('SLOT_INVALID', 'Pick one of the offered times.')
   if (new Date(chosen!) <= t) fail('SLOT_INVALID', 'This time has passed.')
-  await db.interview.update({
-    where: { id: iv.id },
+  // Two taps, or two tabs: only the first one books.
+  const booked = await db.interview.updateMany({
+    where: { id: iv.id, status: 'PROPOSED' },
     data: { chosenSlot: new Date(chosen!), status: 'CONFIRMED' },
   })
+  if (!booked.count) fail('CONFLICT', 'This interview already has a time.')
   const fresh = await db.interview.findUniqueOrThrow({ where: { id: iv.id } })
   const cz = zoneFor(m.company.country)
   const other = cz.tz === IST.tz ? GST : IST
@@ -390,8 +393,16 @@ async function moveStageInternal(
 ) {
   if (m.stage === 'HIRED') fail('STAGE_LOCKED', 'A hired match cannot move.')
   const t = await now()
+  // If the candidate withdrew a moment ago, their answer stands.
+  const moved = await db.match.updateMany({
+    where: { id: m.id, status: 'ACTIVE' },
+    data: {
+      stage: to,
+      ...(to === 'CLOSED' ? { status: 'CLOSED', closedAt: t, closedReason: opts.reason ?? 'OTHER' } : {}),
+    },
+  })
+  if (!moved.count) fail('MATCH_CLOSED', 'This conversation is closed.')
   await db.pipelineEvent.create({ data: { matchId: m.id, fromStage: m.stage, toStage: to, byUserId, note } })
-  await db.match.update({ where: { id: m.id }, data: { stage: to } })
   const hm = await db.user.findUnique({ where: { id: m.role.hiringManagerId } })
   const post = (body: string) =>
     db.message.create({ data: { matchId: m.id, kind: 'SYSTEM', body, createdAt: t } })
@@ -403,10 +414,6 @@ async function moveStageInternal(
     await post(`${m.company.displayName} moved you to Interview scheduled for ${m.role.title}.`)
   if (to === 'CLOSED') {
     const reason = opts.reason ?? 'OTHER'
-    await db.match.update({
-      where: { id: m.id },
-      data: { status: 'CLOSED', closedAt: t, closedReason: reason },
-    })
     await post(
       `${m.company.displayName} closed this conversation: ${CLOSE_LABEL[reason] ?? 'Other'} for ${m.role.title}. Your profile stays live for other companies.`,
     )
@@ -480,11 +487,19 @@ async function markHired(m: MatchFull, byUserId: string | null, startDate?: stri
       where: { id: role.id },
       data: { status: 'FILLED', closedAt: t, closeReason: 'Filled through MIYO' },
     })
-  if (m.source === 'SELECT')
-    await db.selectRequest.updateMany({
-      where: { roleId: m.roleId, entries: { some: { matchId: m.id } } },
+  for (const r of await db.selectRequest.findMany({
+    where: { status: { notIn: ['CLOSED', 'CANCELLED'] }, entries: { some: { matchId: m.id } } },
+  })) {
+    await db.selectRequest.update({
+      where: { id: r.id },
       data: { outcome: 'HIRED', status: 'CLOSED', closedAt: t },
     })
+    await track(
+      'select_closed',
+      { requestId: r.id, outcome: 'HIRED' },
+      { companyId: r.companyId, once: r.id },
+    )
+  }
   const pitch = await db.pitch.findFirst({ where: { candidateId: m.candidateId, status: 'PUBLISHED' } })
   const skills = await db.candidateSkill.findMany({
     where: { candidateId: m.candidateId },

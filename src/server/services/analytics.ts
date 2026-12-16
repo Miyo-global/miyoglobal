@@ -98,6 +98,16 @@ export async function adminOverview() {
   }
 }
 
+/** How long the desk gives itself, per queue. */
+const CLEAR_WITHIN_HOURS: Record<string, number> = {
+  pitches: 24,
+  verification: 24,
+  assessments: 48,
+  reports: 24,
+  payments: 48,
+  certificates: 72,
+}
+
 export async function queueTiles() {
   const t = await now()
   const oldest = async <T extends { createdAt?: Date; submittedAt?: Date | null }>(rows: T[]) => {
@@ -118,7 +128,11 @@ export async function queueTiles() {
     db.payment.findMany({ where: { status: 'PENDING' } }),
     db.certificate.findMany({ where: { status: 'PENDING' } }),
   ])
-  return [
+  const claimed = await db.user.findMany({
+    where: { id: { in: select.map((r) => r.assignedAdminId).filter((x): x is string => !!x) } },
+    select: { fullName: true },
+  })
+  const tiles = [
     {
       key: 'pitches',
       label: 'Pitches to review',
@@ -169,6 +183,23 @@ export async function queueTiles() {
       age: await oldest(certs),
     },
   ]
+  const selectDue = select.map((r) => r.dueAt?.getTime()).filter((x): x is number => !!x)
+  return tiles.map((q) => ({
+    ...q,
+    owner:
+      q.key === 'select' && claimed.length
+        ? claimed.map((u) => u.fullName).join(', ')
+        : 'Whoever is on the desk',
+    // Select orders carry their own date. The rest are measured from the oldest item waiting.
+    dueAt:
+      q.key === 'select'
+        ? selectDue.length
+          ? new Date(Math.min(...selectDue))
+          : null
+        : q.age === null
+          ? null
+          : new Date(t.getTime() - q.age + CLEAR_WITHIN_HOURS[q.key] * 36e5),
+  }))
 }
 
 export async function adminCharts(rangeDays: number) {

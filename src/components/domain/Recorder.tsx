@@ -226,7 +226,7 @@ export function Recorder({
 
       {phase !== 'permission-denied' && phase !== 'unsupported' && (
         <div className="rounded-md border border-outline bg-surface-card p-4">
-          <p className="text-label-sm tracking-wider uppercase text-text-secondary">{p.label}</p>
+          <p className="text-label-sm text-text-secondary">{p.label}</p>
           <p className="mt-1 text-body-lg text-on-surface">{p.ask}</p>
         </div>
       )}

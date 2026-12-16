@@ -45,17 +45,16 @@ test('every admin page loads with data', async ({ page }, ti) => {
 })
 
 test('suspend a candidate, they cannot sign in, then reactivate', async ({ page, browser }) => {
-  const zoya = await db.user.findUniqueOrThrow({ where: { seedKey: 'cand-zoya' } })
+  const harini = await db.user.findUniqueOrThrow({ where: { seedKey: 'cand-harini' } })
   await loginAs(page, 'admin-divya')
-  await page.goto(`/admin/users/${zoya.id}`)
+  await page.goto(`/admin/users/${harini.id}`)
   await page.getByRole('button', { name: 'Suspend' }).click()
   await page.getByRole('dialog').getByLabel('Reason').fill('Test of the suspend flow.')
   await page.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click()
-  await expect(page.getByText('Zoya Merchant is suspended.')).toBeVisible()
+  await expect(page.getByText('Harini Krishnan is suspended.')).toBeVisible()
   const other = await browser.newPage()
   await other.goto('/login')
-  await other.getByLabel('Email').fill(zoya.email)
-  await other.getByRole('button', { name: 'Continue' }).click()
+  await other.getByTestId('quick-login-cand-harini').click()
   await expect(
     other.getByText('This account is paused by the MIYO desk. Write to beta@miyoglobal.com.'),
   ).toBeVisible()
@@ -63,7 +62,7 @@ test('suspend a candidate, they cannot sign in, then reactivate', async ({ page,
   await page.getByRole('button', { name: 'Reactivate' }).click()
   await page.getByRole('dialog').getByLabel('Reason').fill('Back to normal.')
   await page.getByRole('dialog').getByRole('button', { name: 'Reactivate' }).click()
-  await expect(page.getByText('Zoya Merchant is active again.')).toBeVisible()
+  await expect(page.getByText('Harini Krishnan is active again.')).toBeVisible()
 })
 
 test('a ledger adjustment needs a note and lands in the audit log', async ({ page }) => {

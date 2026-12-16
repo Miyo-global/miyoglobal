@@ -58,7 +58,7 @@ export function Field({ label, helper, error, id, className, counter, children }
           {error}
         </p>
       ) : helper ? (
-        <p id={hid} className="mt-xs text-label-sm text-text-secondary">
+        <p id={hid} className="mt-xs text-body-sm text-text-secondary">
           {helper}
         </p>
       ) : null}
@@ -67,7 +67,7 @@ export function Field({ label, helper, error, id, className, counter, children }
 }
 
 const base =
-  'w-full rounded border bg-surface-card px-md text-body-sm text-on-surface placeholder:text-text-secondary transition-shadow duration-state-change focus:shadow-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-gold disabled:bg-surface-container disabled:text-text-secondary'
+  'w-full rounded border bg-surface-card px-md text-body-md text-on-surface placeholder:text-text-secondary disabled:bg-surface-container disabled:text-text-secondary'
 
 export const Input = forwardRef<
   HTMLInputElement,
@@ -78,9 +78,9 @@ export const Input = forwardRef<
       ref={ref}
       className={cn(
         base,
-        'min-h-[40px] py-sm',
+        'min-h-[44px] py-sm',
         mono && 'font-mono uppercase tracking-wide',
-        rest['aria-invalid'] ? 'border-danger' : 'border-outline',
+        rest['aria-invalid'] ? 'border-danger' : 'border-field',
         className,
       )}
       {...rest}
@@ -96,7 +96,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
         className={cn(
           base,
           'min-h-[96px] py-sm',
-          rest['aria-invalid'] ? 'border-danger' : 'border-outline',
+          rest['aria-invalid'] ? 'border-danger' : 'border-field',
           className,
         )}
         {...rest}
@@ -112,8 +112,8 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
         ref={ref}
         className={cn(
           base,
-          'min-h-[40px] py-sm pr-8',
-          rest['aria-invalid'] ? 'border-danger' : 'border-outline',
+          'min-h-[44px] py-sm pr-8',
+          rest['aria-invalid'] ? 'border-danger' : 'border-field',
           className,
         )}
         {...rest}
@@ -131,8 +131,8 @@ export const CurrencyInput = forwardRef<
   return (
     <div
       className={cn(
-        'flex min-h-[40px] items-center overflow-hidden rounded border bg-surface-card focus-within:shadow-1',
-        rest['aria-invalid'] ? 'border-danger' : 'border-outline',
+        'flex min-h-[44px] items-center overflow-hidden rounded border bg-surface-card focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-navy-600',
+        rest['aria-invalid'] ? 'border-danger' : 'border-field',
         className,
       )}
     >
@@ -162,7 +162,7 @@ export function Checkbox({
         className,
       )}
     >
-      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-primary" {...rest} />
+      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" {...rest} />
       <span>{label}</span>
     </label>
   )

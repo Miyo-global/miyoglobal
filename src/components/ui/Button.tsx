@@ -7,15 +7,16 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-secondary-navy border border-primary',
-  accent: 'bg-brand-gold text-on-brand-gold hover:bg-gold-600 border border-brand-gold',
-  secondary: 'bg-surface-card text-on-surface border border-outline hover:bg-surface-container',
+  /** Kept for existing call sites. There is one main action style: navy. */
+  accent: 'bg-primary text-on-primary hover:bg-secondary-navy border border-primary',
+  secondary: 'bg-surface-card text-on-surface border border-field hover:bg-surface-container',
   ghost: 'bg-transparent text-primary border border-transparent hover:bg-surface-container',
   danger: 'bg-surface-card text-danger border border-danger-container hover:bg-danger-container',
   'danger-solid': 'bg-danger text-on-danger border border-danger hover:opacity-90',
 }
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-[36px] px-md py-xs text-label-md',
-  md: 'min-h-[40px] px-lg py-sm text-label-lg',
+  sm: 'min-h-[40px] px-md py-xs text-label-md',
+  md: 'min-h-[44px] px-lg py-sm text-label-lg',
   lg: 'min-h-[48px] px-xl py-md text-label-lg',
 }
 

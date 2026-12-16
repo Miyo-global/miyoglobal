@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { test, expect, resetDb, loginAs, shot, expectNoA11yViolations, ids, isMobile } from './fixtures'
+import { test, expect, resetDb, loginAs, shot, expectNoA11yViolations, ids, isMobile, db } from './fixtures'
 
 test.describe.configure({ timeout: 300_000 })
 test.beforeAll(async ({ request }) => resetDb(request))
@@ -77,6 +77,7 @@ test('key pages have no serious axe violations and follow the design rules', asy
     '/c/assessments',
     `/c/matches/${await match('MG-0101', 'Ananya')}`,
   ])
+  await visit('cand-imran', ['/c/select', '/c/roles'])
   await visit('cand-sameer', ['/onboarding'])
   await visit('rec-kavya', [
     '/r/roles',
@@ -84,13 +85,16 @@ test('key pages have no serious axe violations and follow the design rules', asy
     `/r/deck/${await role('MG-0101')}`,
     `/r/matches/${await match('MG-0101', 'Ananya')}`,
     '/r/billing',
+    '/r/select',
   ])
+  const s1 = await db.selectRequest.findFirstOrThrow({ where: { role: { ref: 'MG-0108' } } })
+  await visit('rec-omar', [`/r/select/${s1.id}`])
   const r = await page.request.post('/api/billing/checkout', {
     data: { purpose: 'EXTRA_UNLOCKS', quantity: 1 },
   })
   await page.goto((await r.json()).data.url)
   await expectNoA11yViolations(page)
-  await visit('admin-divya', ['/admin', '/admin/verification'])
+  await visit('admin-divya', ['/admin', '/admin/verification', '/admin/select', `/admin/select/${s1.id}`])
 })
 
 test('the recorder passes axe once the camera is on', async ({ page }) => {
@@ -110,9 +114,11 @@ test('keyboard-only deck and confirm sheet', async ({ page }, ti) => {
   await page.keyboard.press('ArrowRight')
   await expect(card).not.toHaveAttribute('data-candidate', first!)
   await page.keyboard.press('Enter')
-  const dlg = page.getByRole('dialog', { name: 'Request a match' })
+  const dlg = page.getByRole('dialog', { name: 'Request an introduction' })
   await expect(dlg).toBeVisible()
-  await expect(dlg.getByRole('button', { name: 'Send request' })).toBeFocused()
+  // A second Enter must never spend an unlock.
+  await expect(dlg.getByRole('button', { name: 'Send request' })).not.toBeFocused()
+  await expect(dlg).toContainText('1 unlock. You have')
   await page.keyboard.press('Escape')
   await expect(dlg).toHaveCount(0)
 })
@@ -124,12 +130,41 @@ test('reduced motion: no rotation while dragging', async ({ page }) => {
   await page.goto(`/r/deck/${await role('MG-0101')}`)
   const card = page.getByTestId('swipe-card')
   const box = (await card.boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 40)
+  await page.mouse.move(box.x + box.width / 2, box.y + 60)
   await page.mouse.down()
-  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height - 40, { steps: 4 })
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + 60, { steps: 4 })
   const transform = await card.evaluate((e) => getComputedStyle(e).transform)
   expect(transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)').toBe(true)
   await page.mouse.up()
+})
+
+test('decision buttons stay inside their card on small phones', async ({ page }) => {
+  const { role } = await ids()
+  await page.setViewportSize({ width: 320, height: 700 })
+  const fits = async (card: string, labels: string[]) => {
+    for (const name of labels) {
+      const b = page.locator(card).getByRole('button', { name, exact: true })
+      await expect(b).toBeVisible()
+      const cut = await b.evaluate((e) => {
+        const r = e.getBoundingClientRect()
+        const c = e.closest('article, [data-testid="landing-deck"], main')!.getBoundingClientRect()
+        return Math.max(0, r.right - c.right, c.left - r.left, e.scrollWidth - e.clientWidth)
+      })
+      expect(cut, name).toBeLessThanOrEqual(1)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      0,
+    )
+  }
+  await page.goto('/')
+  await fits('[data-testid="landing-deck"]', ['Pass', 'Undo', 'Shortlist'])
+  await loginAs(page, 'rec-kavya')
+  await page.goto(`/r/deck/${await role('MG-0101')}`)
+  await fits('[data-testid="swipe-card"]', ['Pass', 'Undo', 'Shortlist'])
+  await page.context().clearCookies()
+  await loginAs(page, 'cand-vikram')
+  await page.goto('/c/roles')
+  await fits('main', ['Not for me', 'Undo', 'Interested'])
 })
 
 test('component gallery renders every component', async ({ page }, ti) => {
