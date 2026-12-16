@@ -108,7 +108,7 @@ test.describe("apply", () => {
     const role = page.getByRole("combobox", { name: "Role" });
     await role.click();
     await role.fill("DM102");
-    await expect(page.getByRole("option")).toHaveCount(2); // "No specific role" + the match
+    await expect(page.getByRole("listbox", { name: "Open roles" }).getByRole("option")).toHaveCount(2); // "No specific role" + the match
     await page.keyboard.press("Enter");
     await expect(role).toHaveValue(/ID DM102/);
     await expect(page.getByRole("button", { name: "Submit application" })).toBeVisible();
