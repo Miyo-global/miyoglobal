@@ -1,24 +1,20 @@
 import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import ffmpegStatic from 'ffmpeg-static'
 import { CANDIDATES } from '../src/server/seed/people'
+import { portraitFor } from '../src/lib/sample-people'
 import { buildVtt, PITCH_PROMPTS, type PromptRange } from '../src/lib/transcript'
 
 const run = promisify(execFile)
 const OUT = path.join(process.cwd(), 'public', 'seed-media')
 const TMP = path.join(OUT, '.tmp')
-const SERIF = path.join(
-  process.cwd(),
-  'node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff',
-)
 const SANS = path.join(
   process.cwd(),
   'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff',
 )
 const BG = '0x060f1d'
-const GOLD300 = '0xeed39a'
 const GOLD500 = '0xe0b458'
 
 export function durationFor(i: number) {
@@ -38,6 +34,7 @@ const esc = (p: string) => p.replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'
 
 async function render(ffmpeg: string, i: number, withText: boolean) {
   const c = CANDIDATES[i]
+  const portrait = path.join(process.cwd(), 'public', portraitFor(c.seedKey)!)
   const dur = durationFor(i)
   const prompts = promptsFor(dur)
   const base = path.join(OUT, c.seedKey)
@@ -50,16 +47,12 @@ async function render(ffmpeg: string, i: number, withText: boolean) {
     return esc(f)
   }
   if (withText)
-    filters.push(
-      `drawtext=fontfile='${esc(SERIF)}':textfile='${tf('initial', c.first[0])}':fontsize=280:fontcolor=${GOLD300}:x=(w-text_w)/2:y=h/3-text_h/2`,
-    )
-  if (withText)
     prompts.forEach((p, pi) => {
       filters.push(
-        `drawtext=fontfile='${esc(SANS)}':textfile='${tf(`p${pi}`, p.label)}':fontsize=30:fontcolor=white:x=40:y=60:enable='between(t,${p.startSec},${p.endSec})'`,
+        `drawtext=fontfile='${esc(SANS)}':textfile='${tf(`p${pi}`, p.label)}':fontsize=22:fontcolor=white:box=1:boxcolor=${BG}@0.82:boxborderw=10:x=24:y=26:enable='between(t,${p.startSec},${p.endSec})'`,
       )
     })
-  filters.push(`drawbox=x=0:y=ih-4:w=iw*t/${dur}:h=4:color=${GOLD500}:t=fill`)
+  filters.push(`drawbox=x=0:y=ih-6:w=iw*t/${dur}:h=6:color=${GOLD500}:t=fill`, 'format=yuv420p')
 
   await run(
     ffmpeg,
@@ -67,20 +60,17 @@ async function render(ffmpeg: string, i: number, withText: boolean) {
       '-y',
       '-loglevel',
       'error',
-      '-f',
-      'lavfi',
+      '-loop',
+      '1',
+      '-framerate',
+      '12',
       '-i',
-      `color=c=${BG}:s=540x960:r=24:d=${dur}`,
-      '-f',
-      'lavfi',
-      '-i',
-      'anullsrc=r=44100:cl=stereo',
+      portrait,
       '-filter_complex',
-      `[0:v]${filters.join(',')}[v]`,
+      `[0:v]scale=540:540,${filters.join(',')}[v]`,
       '-map',
       '[v]',
-      '-map',
-      '1:a',
+      '-an',
       '-t',
       String(dur),
       '-c:v',
@@ -89,53 +79,25 @@ async function render(ffmpeg: string, i: number, withText: boolean) {
       'veryfast',
       '-pix_fmt',
       'yuv420p',
-      '-c:a',
-      'aac',
-      '-b:a',
-      '32k',
+      '-crf',
+      '26',
+      '-tune',
+      'stillimage',
       '-movflags',
       '+faststart',
       `${base}.mp4`,
     ],
     { maxBuffer: 1 << 24 },
   )
-  await run(ffmpeg, [
-    '-y',
-    '-loglevel',
-    'error',
-    '-ss',
-    '1',
-    '-i',
-    `${base}.mp4`,
-    '-frames:v',
-    '1',
-    '-q:v',
-    '3',
-    `${base}.jpg`,
-  ])
+  copyFileSync(portrait, `${base}.jpg`)
 }
 
-async function placeholder(ffmpeg: string | null, i: number) {
+function placeholder(i: number) {
   const c = CANDIDATES[i]
   const base = path.join(OUT, c.seedKey)
   writeFileSync(`${base}.vtt`, buildVtt(c.transcript, promptsFor(durationFor(i))))
   writeFileSync(`${base}.placeholder`, 'Sample video not generated on this machine.')
-  if (ffmpeg) {
-    try {
-      await run(ffmpeg, [
-        '-y',
-        '-loglevel',
-        'error',
-        '-f',
-        'lavfi',
-        '-i',
-        `color=c=${BG}:s=540x960`,
-        '-frames:v',
-        '1',
-        `${base}.jpg`,
-      ])
-    } catch {}
-  }
+  copyFileSync(path.join(process.cwd(), 'public', portraitFor(c.seedKey)!), `${base}.jpg`)
 }
 
 async function main() {
@@ -162,7 +124,7 @@ async function main() {
         console.warn(
           `\n${CANDIDATES[i].seedKey}: ${stderr || (e instanceof Error ? e.message.split('\n')[0] : e)}`,
         )
-        await placeholder(usable, i)
+        placeholder(i)
       }
     }
   }

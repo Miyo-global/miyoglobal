@@ -6,6 +6,10 @@ export type PitchView = {
   posterUrl: string | null
   captionsVtt: string
   durationSec: number
+  /** false when the reel is silent, so the player says so instead of offering a mute button. */
+  hasAudio: boolean
+  /** Fictional reel from the sample data. */
+  sample: boolean
   transcript: string
   prompts: { key: string; label: string; startSec: number; endSec: number }[]
 }

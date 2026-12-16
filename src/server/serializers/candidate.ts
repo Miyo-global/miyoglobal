@@ -29,6 +29,7 @@ export function pitchView(
     posterKey: string | null
     captionsVtt: string
     durationSec: number
+    hasAudio: boolean
     transcript: string
     prompts: unknown
   },
@@ -40,6 +41,8 @@ export function pitchView(
     posterUrl: p.posterKey ? storage.getSignedUrl(p.posterKey, 600, opts) : null,
     captionsVtt: p.captionsVtt,
     durationSec: p.durationSec,
+    hasAudio: p.hasAudio,
+    sample: !!p.videoKey?.startsWith('fixtures/'),
     transcript: p.transcript,
     prompts: json(p.prompts, []),
   }
