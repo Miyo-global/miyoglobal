@@ -118,7 +118,7 @@ test.describe("apply", () => {
     await page.getByRole("button", { name: "Submit application" }).click();
     await expect(page.getByText("Use letters, spaces, dots, hyphens or apostrophes only.")).toBeVisible();
     await expect(page.getByText(/Enter a valid email address/)).toBeVisible();
-    await expect(page.getByText("Attach your CV.")).toBeVisible();
+    await expect(page.locator("#apply-cv-error")).toHaveText("Attach your CV.");
     await expect(page.getByLabel("Full name")).toBeFocused();
     await page.getByLabel("Full name").fill("Asha Rao");
     await expect(page.getByText("Use letters, spaces, dots, hyphens or apostrophes only.")).toBeHidden();
