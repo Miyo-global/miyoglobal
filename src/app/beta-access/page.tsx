@@ -10,19 +10,27 @@ export default async function BetaAccess({
   const sp = await searchParams
   const next = sp.next && sp.next.startsWith('/') && !sp.next.startsWith('//') ? sp.next : '/'
   return (
-    <main className="mx-auto flex min-h-screen max-w-[440px] flex-col justify-center gap-xl px-xl">
+    <main className="mx-auto flex min-h-screen max-w-[520px] flex-col justify-center gap-xl px-lg py-2xl sm:px-xl">
       <Wordmark />
+      <div>
+        <h1 className="font-headline text-display-lg-mobile text-primary">Meet people ready to interview.</h1>
+        <p className="mt-md text-body-lg text-on-surface">
+          MIYO Select: give us one role, and within seven days our recruiters introduce 3 to 5 people they
+          have screened and who want to meet you.
+        </p>
+      </div>
       <form
         method="post"
         action="/api/beta-access"
         className="flex flex-col gap-md rounded-md border border-outline bg-surface-card p-xl"
       >
-        <h1 className="font-headline text-headline-md text-primary">Private beta</h1>
+        <h2 className="font-title text-title-lg text-primary">This is a private beta</h2>
         <p className="text-body-sm text-text-secondary">
-          MIYO Global is in private testing. Enter the access code the MIYO team gave you.
+          Enter the access code the MIYO team gave you. No code? Write to beta@miyoglobal.com.
         </p>
         {sp.e && (
           <p
+            id="code-error"
             role="alert"
             className="rounded border border-danger-container bg-danger-container p-sm text-body-sm text-danger"
           >
@@ -39,7 +47,9 @@ export default async function BetaAccess({
             type="password"
             autoComplete="off"
             required
-            className="min-h-[44px] rounded border border-outline-strong bg-surface-card px-md font-mono text-body-md"
+            aria-invalid={sp.e ? true : undefined}
+            aria-describedby={sp.e ? 'code-error' : undefined}
+            className="min-h-[44px] rounded border border-field bg-surface-card px-md font-mono text-body-md"
           />
         </label>
         <button

@@ -247,3 +247,6 @@ export const fixtureMediaKey = (seedKey: string, ext: 'mp4' | 'jpg') => {
 }
 
 export const noticeLabel = (days: number) => (days === 0 ? 'Available now' : `${days} days\u2019 notice`)
+
+/** Ends a sentence once, even when it closes with an initial such as "Ananya R." */
+export const stop = (s: string) => (s.endsWith('.') ? s : `${s}.`)
