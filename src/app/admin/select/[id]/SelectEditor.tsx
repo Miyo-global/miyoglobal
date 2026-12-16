@@ -451,21 +451,21 @@ function EntryEditor({
           {e.decision === 'PASS' ? `Company passed: ${e.passReason}` : 'Company asked to interview them.'}
         </p>
       )}
-      <dl className="mt-md divide-y divide-outline border-y border-outline">
+      <ul className="mt-md divide-y divide-outline border-y border-outline">
         {(
           [
             ['SHORTLIST', 'Show them to the company', e.shortlist],
             ['INTRODUCTION', 'Introduce them for an interview', e.introduction],
           ] as const
         ).map(([kind, label, a]) => (
-          <div key={kind} className="flex flex-wrap items-center justify-between gap-sm py-sm text-body-sm">
+          <li key={kind} className="flex flex-wrap items-center justify-between gap-sm py-sm text-body-sm">
             <div className="min-w-0">
-              <dt className="text-on-surface">{label}</dt>
-              <dd className="text-text-secondary">
+              <p className="text-on-surface">{label}</p>
+              <p className="text-text-secondary">
                 {a.block ? (ANSWER[a.block] ?? a.block) : 'Said yes'}
                 {a.decidedAt &&
                   ` · ${a.source === 'CANDIDATE' ? 'answered in the app' : a.source === 'DESK' ? `recorded by the desk (${a.evidenceRef})` : 'sample evidence'}`}
-              </dd>
+              </p>
             </div>
             {canAsk && a.block && !['DECLINED', 'WITHDRAWN'].includes(a.block) && (
               <Button
@@ -480,9 +480,9 @@ function EntryEditor({
                 Record an answer
               </Button>
             )}
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
       {canAsk &&
         [e.shortlist, e.introduction].some(
           (a) => a.block && ['NOT_ASKED', 'EXPIRED', 'OLD_BRIEF'].includes(a.block),
