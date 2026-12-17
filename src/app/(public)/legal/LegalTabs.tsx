@@ -13,17 +13,20 @@ const TABS: [string, string][] = [
 export function LegalTabs() {
   const path = usePathname()
   return (
-    <nav aria-label="Legal documents" className="flex flex-wrap gap-sm border-b border-outline pb-lg">
+    <nav
+      aria-label="Legal documents"
+      className="flex w-fit max-w-full flex-wrap gap-xs rounded-md bg-surface-container p-xs"
+    >
       {TABS.map(([href, label]) => (
         <Link
           key={href}
           href={href}
           aria-current={path === href ? 'page' : undefined}
           className={cn(
-            'inline-flex min-h-[40px] items-center rounded px-md text-label-md',
+            'inline-flex min-h-[44px] items-center rounded-[10px] px-md text-label-md transition-colors duration-fast',
             path === href
-              ? 'bg-primary text-on-primary'
-              : 'border border-outline bg-surface-card text-on-surface hover:bg-surface-container',
+              ? 'bg-surface-card text-primary shadow-1'
+              : 'text-text-secondary hover:text-primary',
           )}
         >
           {label}

@@ -96,16 +96,13 @@ export function CandidateOnboarding({
   return (
     <div>
       {step > 1 && (
-        <button
-          className="mb-4 inline-flex h-11 items-center gap-1 text-body-sm text-primary"
-          onClick={() => setStep(step - 1)}
-        >
-          <ArrowLeft size={16} strokeWidth={1.5} /> Back
-        </button>
+        <Button variant="ghost" size="sm" className="-ml-[14px] mb-md" onClick={() => setStep(step - 1)}>
+          <ArrowLeft aria-hidden /> Back
+        </Button>
       )}
-      <Progress step={step} total={3} label={LABELS[step - 1]} />
+      <Progress step={step} labels={LABELS} />
       {serverError && (
-        <Banner tone="danger" className="mb-4">
+        <Banner tone="danger" className="mb-lg">
           {SERVER_ERROR}
         </Banner>
       )}
@@ -113,15 +110,20 @@ export function CandidateOnboarding({
       {step === 1 && (
         <form
           noValidate
-          className="space-y-4"
+          className="flex flex-col gap-lg"
           onSubmit={async (e) => {
             e.preventDefault()
             const r = await submit(1, { ...s1 })
             if (r?.nextStep) setStep(2)
           }}
         >
-          <h1 className="font-headline text-headline-lg-mobile text-primary">About you</h1>
-          <div className="grid grid-cols-2 gap-3">
+          <div>
+            <h1 className="font-heading text-h1 text-primary">About you</h1>
+            <p className="mt-xs text-body-md text-text-secondary">
+              The basics companies filter on. You can change any of this later.
+            </p>
+          </div>
+          <div className="grid gap-md sm:grid-cols-2">
             <Field label="First name" error={errors.firstName}>
               {(p) => (
                 <Input
@@ -145,7 +147,7 @@ export function CandidateOnboarding({
               )}
             </Field>
           </div>
-          <p className="text-body-sm text-text-secondary">
+          <p className="-mt-sm rounded-md bg-surface p-md text-body-sm text-text-secondary">
             Companies see &quot;{s1.firstName || 'Sameer'} {(s1.lastName || 'P')[0]}.&quot; until you accept a
             match.
           </p>
@@ -172,47 +174,51 @@ export function CandidateOnboarding({
               </Select>
             )}
           </Field>
-          <Field label="Years of experience" error={errors.yearsExperience}>
-            {(p) => (
-              <Input
-                {...p}
-                name="yearsExperience"
-                inputMode="numeric"
-                value={s1.yearsExperience}
-                onChange={set1('yearsExperience')}
-              />
-            )}
-          </Field>
-          <Field label="City" error={errors.city}>
-            {(p) => (
-              <Input
-                {...p}
-                name="city"
-                value={s1.city}
-                onChange={set1('city')}
-                autoComplete="address-level2"
-              />
-            )}
-          </Field>
-          <Field label="Country" error={errors.country}>
-            {(p) => (
-              <Select {...p} name="country" value={s1.country} onChange={set1('country')}>
-                <option value="">Pick one</option>
-                <option value="IN">India</option>
-                <option value="AE">UAE</option>
-              </Select>
-            )}
-          </Field>
-          <Field label="Open to work in" error={errors.openTo}>
-            {(p) => (
-              <Select {...p} name="openTo" value={s1.openTo} onChange={set1('openTo')}>
-                <option value="">Pick one</option>
-                <option value="IN">India</option>
-                <option value="AE">UAE</option>
-                <option value="BOTH">India and the UAE</option>
-              </Select>
-            )}
-          </Field>
+          <div className="grid gap-md sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <Field label="Years of experience" error={errors.yearsExperience}>
+              {(p) => (
+                <Input
+                  {...p}
+                  name="yearsExperience"
+                  inputMode="numeric"
+                  value={s1.yearsExperience}
+                  onChange={set1('yearsExperience')}
+                />
+              )}
+            </Field>
+            <Field label="City" error={errors.city}>
+              {(p) => (
+                <Input
+                  {...p}
+                  name="city"
+                  value={s1.city}
+                  onChange={set1('city')}
+                  autoComplete="address-level2"
+                />
+              )}
+            </Field>
+          </div>
+          <div className="grid gap-md sm:grid-cols-2">
+            <Field label="Country" error={errors.country}>
+              {(p) => (
+                <Select {...p} name="country" value={s1.country} onChange={set1('country')}>
+                  <option value="">Pick one</option>
+                  <option value="IN">India</option>
+                  <option value="AE">UAE</option>
+                </Select>
+              )}
+            </Field>
+            <Field label="Open to work in" error={errors.openTo}>
+              {(p) => (
+                <Select {...p} name="openTo" value={s1.openTo} onChange={set1('openTo')}>
+                  <option value="">Pick one</option>
+                  <option value="IN">India</option>
+                  <option value="AE">UAE</option>
+                  <option value="BOTH">India and the UAE</option>
+                </Select>
+              )}
+            </Field>
+          </div>
           <Button type="submit" variant="primary" size="lg" full loading={busy}>
             Continue
           </Button>
@@ -222,7 +228,7 @@ export function CandidateOnboarding({
       {step === 2 && (
         <form
           noValidate
-          className="space-y-4"
+          className="flex flex-col gap-lg"
           onSubmit={async (e) => {
             e.preventDefault()
             if (!skills.length) {
@@ -235,7 +241,7 @@ export function CandidateOnboarding({
             if (r?.nextStep) setStep(3)
           }}
         >
-          <h1 className="font-headline text-headline-lg-mobile text-primary">Your skills</h1>
+          <h1 className="font-heading text-h1 text-primary">Your skills</h1>
           <p className="text-body-md text-on-surface">Pick 1 to 8 skills and how strong you are in each.</p>
           <Field label="Find a skill" error={errors.skills}>
             {(p) => (
@@ -258,7 +264,7 @@ export function CandidateOnboarding({
           </Field>
           {skills.length < 8 && (
             <ul
-              className="divide-y divide-outline rounded-md border border-outline bg-surface-card"
+              className="divide-y divide-outline overflow-hidden rounded-lg border border-outline bg-surface-card"
               aria-label="Skill results"
             >
               {results.length === 0 ? (
@@ -288,9 +294,9 @@ export function CandidateOnboarding({
               )}
             </ul>
           )}
-          <ul className="space-y-3">
+          <ul className="flex flex-col gap-sm">
             {skills.map((s, i) => (
-              <li key={s.skillId} className="rounded-md border border-outline bg-surface-card p-3">
+              <li key={s.skillId} className="rounded-lg border border-outline bg-surface-card p-md">
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-on-surface">
                     {s.name}{' '}
@@ -307,7 +313,7 @@ export function CandidateOnboarding({
                     <X size={18} strokeWidth={1.5} />
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-md">
                   <Field label="Level">
                     {(p) => (
                       <Select
@@ -360,7 +366,7 @@ export function CandidateOnboarding({
       {step === 3 && (
         <form
           noValidate
-          className="space-y-4"
+          className="flex flex-col gap-lg"
           onSubmit={async (e) => {
             e.preventDefault()
             const r = await submit(3, {
@@ -374,7 +380,7 @@ export function CandidateOnboarding({
             }
           }}
         >
-          <h1 className="font-headline text-headline-lg-mobile text-primary">Pay and availability</h1>
+          <h1 className="font-heading text-h1 text-primary">Pay and availability</h1>
           <Field label="Currency">
             {(p) => (
               <Select
@@ -429,7 +435,7 @@ export function CandidateOnboarding({
             )}
           </Field>
           <fieldset>
-            <legend className="mb-1 text-label-md text-on-surface">Work modes</legend>
+            <legend className="mb-sm text-label-md text-on-surface">Work modes</legend>
             {[
               ['ONSITE', 'Onsite'],
               ['HYBRID', 'Hybrid'],
