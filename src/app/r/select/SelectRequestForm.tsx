@@ -392,7 +392,7 @@ export function SelectRequestForm({
               <label
                 key={s}
                 className={cn(
-                  'tabular inline-flex min-h-[44px] cursor-pointer items-center gap-xs rounded-full border px-md text-label-md has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus',
+                  'tabular relative inline-flex min-h-[44px] cursor-pointer items-center gap-xs rounded-full border px-md text-label-md has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus',
                   on
                     ? 'border-primary bg-primary text-on-primary'
                     : 'border-field bg-surface-card text-on-surface hover:border-navy-500',
@@ -401,7 +401,7 @@ export function SelectRequestForm({
               >
                 <input
                   type="checkbox"
-                  className="sr-only"
+                  className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed"
                   checked={on}
                   disabled={off}
                   onChange={(e) =>

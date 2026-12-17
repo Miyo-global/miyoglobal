@@ -114,8 +114,16 @@ export function LinkButton({
   size?: ButtonSize
   full?: boolean
 }) {
+  const cls = buttonClass(variant, size, cn(full && 'w-full', className))
+  // API routes and downloads are files, not pages: a client-side Link would prefetch them as RSC.
+  if (href.startsWith('/api/') || rest.download !== undefined)
+    return (
+      <a href={href} className={cls} {...rest}>
+        {children}
+      </a>
+    )
   return (
-    <Link href={href} className={buttonClass(variant, size, cn(full && 'w-full', className))} {...rest}>
+    <Link href={href} className={cls} {...rest}>
       {children}
     </Link>
   )
