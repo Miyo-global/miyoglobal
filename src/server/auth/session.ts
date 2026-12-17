@@ -82,7 +82,10 @@ export type SessionUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>
 async function deskBlocked(u: SessionUser) {
   if (u.role !== 'ADMIN' || u.workspace !== 'LIVE') return false
   const h = await headers()
-  const area = deskArea(h.get('x-miyo-path') ?? '')
+  const path = h.get('x-miyo-path')
+  // The proxy sets this on every request it sees. Without it, only the ops admin gets through.
+  if (path === null) return u.staffRole !== 'OPS_ADMIN'
+  const area = deskArea(path)
   if (area === null) return false
   const write = !['GET', 'HEAD'].includes(h.get('x-miyo-method') ?? 'GET')
   return !deskAllows(u.staffRole, area, write)

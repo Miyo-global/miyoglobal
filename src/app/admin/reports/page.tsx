@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { PageHeader, Card, EmptyState } from '@/components/ui/Misc'
 import { StatusChip } from '@/components/ui/Chips'
@@ -11,6 +12,8 @@ import { cn } from '@/lib/cn'
 export const metadata = { title: 'Reports' }
 
 export default async function Reports({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const sp = await searchParams
   const t = await now()
   const rows = await db.report.findMany({ orderBy: [{ status: 'desc' }, { createdAt: 'desc' }] })

@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { currentWorkspace } from '@/server/workspace'
 import { pilotFigures } from '@/server/services/pilot-payments'
 import Link from 'next/link'
@@ -19,6 +20,8 @@ function delta(n: number) {
 const card = 'rounded-md border border-outline bg-surface-card p-xl'
 
 export default async function AdminHome() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   await expireDueRecords()
   const t = await now()
   const { kpis: k } = await adminOverview()

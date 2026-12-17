@@ -26,6 +26,12 @@ export async function inviteMember(
     fail('CONFLICT', 'That email is already in use outside the sample data.')
   if (u && live && (await db.companyMember.count({ where: { userId: u.id, status: 'ACTIVE' } })))
     fail('CONFLICT', 'That person already works in another company on MIYO.')
+  // Nobody joins a company without agreeing: someone who already signs in asks to join from their own account.
+  if (u && live && u.authUserId)
+    fail(
+      'CONFLICT',
+      'This person already has a MIYO account. Ask them to request to join your company from their account; you then approve it in Team.',
+    )
   if (!u)
     u = await db.user.create({
       data: {
@@ -48,7 +54,7 @@ export async function inviteMember(
       memberRole: 'HIRING_MANAGER',
       hasSeat: false,
       title: title.trim(),
-      status: live && !u.authUserId ? 'INVITED' : 'ACTIVE',
+      status: live ? 'INVITED' : 'ACTIVE',
     },
     update: {},
   })

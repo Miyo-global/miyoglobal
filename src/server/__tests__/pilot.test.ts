@@ -118,8 +118,29 @@ describe('pilot payments', () => {
     await expect(
       live(() => recordRefund(admin.id, id, { amountMinor: 1000, reference: `RF2${ref}`, reason: 'again' })),
     ).rejects.toThrow(/already recorded/)
-    await live(() => reverseExternalPayment(admin.id, id, { reason: 'Test of reversal' }))
+    // A refunded receipt cannot also be reversed, and the reverse.
+    await expect(live(() => reverseExternalPayment(admin.id, id, { reason: 'mistake' }))).rejects.toThrow(
+      /refund/,
+    )
+  })
+
+  it('reverses a mistaken receipt once, and then refuses a refund on it', async () => {
+    const { admin, order, terms } = await liveCompany()
+    await live(() => issueInvoice(admin.id, order.id))
+    const ref = `REV${Date.now()}`
+    const { id } = await live(() =>
+      recordExternalPayment(admin.id, order.id, {
+        reference: ref,
+        currency: 'INR',
+        amountMinor: terms.totalMinor,
+        receivedOn: new Date(),
+      }),
+    )
+    await live(() => reverseExternalPayment(admin.id, id, { reason: 'Recorded against the wrong order' }))
     await expect(live(() => reverseExternalPayment(admin.id, id, { reason: 'twice' }))).rejects.toThrow()
+    await expect(
+      live(() => recordRefund(admin.id, id, { amountMinor: 1, reference: `RF${ref}`, reason: 'x' })),
+    ).rejects.toThrow(/reversed/)
   })
 
   it('records nothing in the sample workspace or with the switch off', async () => {
@@ -183,6 +204,12 @@ describe('private media and erasure', () => {
     expect(await live(() => mayRead(as(other.owner), photo, false))).toBe(false)
     await live(() => db.selectPermission.update({ where: { id: perm.id }, data: { status: 'REVOKED' } }))
     expect(await live(() => mayRead(as(owner), photo, false))).toBe(false)
+    // Staff: only roles that cover the file, and never across workspaces.
+    const staff = (staffRole: string, workspace = 'LIVE') =>
+      ({ id: 'x', role: 'ADMIN', staffRole, workspace }) as unknown as SessionUser
+    expect(await live(() => mayRead(staff('FINANCE'), key, false))).toBe(true)
+    expect(await live(() => mayRead(staff('VERIFIER'), key, false))).toBe(false)
+    expect(await mayRead(staff('', 'DEMO'), key, false)).toBe(false)
     // The sample workspace never finds the file's owner.
     expect(await mayRead(as(owner), photo, false)).toBe(false)
 

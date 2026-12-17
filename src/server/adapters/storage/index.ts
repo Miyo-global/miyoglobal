@@ -4,6 +4,7 @@ import path from 'node:path'
 import { pick } from '../select'
 import { BUNDLE_ROOT, DATA_ROOT, SHARED_DB } from '../../runtime'
 import { db } from '../../db'
+import { sessionSecret } from '../../auth/token'
 
 export interface Storage {
   putObject(key: string, data: Buffer, contentType: string): Promise<void>
@@ -16,9 +17,7 @@ export interface Storage {
 export const STORAGE_ROOT = path.join(DATA_ROOT, 'storage')
 const BUNDLED_ROOT = path.join(BUNDLE_ROOT, 'storage')
 
-function secret() {
-  return process.env.SESSION_SECRET || 'dev-only-session-secret-change-me-please-32'
-}
+const secret = sessionSecret
 
 export function signMedia(key: string, exp: number, pub: boolean) {
   return createHmac('sha256', secret()).update(`${key}|${exp}|${pub ? 1 : 0}`).digest('hex').slice(0, 32)

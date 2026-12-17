@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db, json } from '@/server/db'
 import { PageHeader } from '@/components/ui/Misc'
 import { Table, Th, Td, Tr, TableEmpty } from '@/components/ui/Table'
@@ -8,6 +9,8 @@ import { formatDateTime } from '@/lib/dates'
 export const metadata = { title: 'Webhooks' }
 
 export default async function Webhooks({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const sp = await searchParams
   const rows = await db.outboundWebhook.findMany({
     include: { match: { include: { role: true, candidate: true } } },

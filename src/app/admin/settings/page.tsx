@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { getSetting } from '@/server/settings'
 import { now } from '@/server/clock'
 import { PageHeader } from '@/components/ui/Misc'
@@ -10,6 +11,8 @@ import { SELLER_KEYS } from '@/server/services/admin'
 export const metadata = { title: 'Settings' }
 
 export default async function AdminSettings() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const live = (await currentWorkspace()) === 'LIVE'
   const seller = Object.fromEntries(
     await Promise.all(Object.entries(SELLER_KEYS).map(async ([k, key]) => [k, await getSetting(key)])),

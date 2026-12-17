@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { PageHeader } from '@/components/ui/Misc'
 import { Table, Th, Td, Tr, TableEmpty } from '@/components/ui/Table'
@@ -9,6 +10,8 @@ export const metadata = { title: 'Privacy requests' }
 
 /** Export and erasure requests from verified people. Sample people are fictional and never appear here. */
 export default async function Privacy() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const rows = await db.dataRequest.findMany({
     orderBy: { createdAt: 'desc' },
     take: 200,

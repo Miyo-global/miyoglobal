@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { db } from '@/server/db'
 import { deskQueue } from '@/server/services/select'
@@ -16,6 +17,8 @@ export const metadata = { title: 'Select' }
 const TONE = { danger: 'text-danger font-semibold', warning: 'text-warning font-semibold', neutral: '' }
 
 export default async function AdminSelect() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const { rows, t } = await deskQueue()
   const admins = Object.fromEntries(
     (await db.user.findMany({ where: { role: 'ADMIN' } })).map((a) => [a.id, a.fullName]),

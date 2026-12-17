@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose'
+import { sessionSecret } from './token'
 
 /**
  * Optional private-testing boundary for the hosted beta. When BETA_ACCESS_CODE is set, every page and
@@ -8,10 +9,7 @@ import { SignJWT, jwtVerify } from 'jose'
 export const BETA_COOKIE = 'miyo_beta_pass'
 export const BETA_PASS_DAYS = 14
 
-const key = () =>
-  new TextEncoder().encode(
-    `${process.env.SESSION_SECRET || 'dev-only-session-secret-change-me-please-32'}:beta-pass`,
-  )
+const key = () => new TextEncoder().encode(`${sessionSecret()}:beta-pass`)
 
 export function betaGateOn() {
   return !!process.env.BETA_ACCESS_CODE

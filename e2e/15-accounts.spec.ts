@@ -51,19 +51,23 @@ test('sign up, confirm, choose, reset in another browser, old session ends', asy
   await page.getByLabel('8-digit code').fill(await code(email, 1))
   await page.getByRole('button', { name: 'Confirm email' }).click()
   await expect(page).toHaveURL(/\/account$/)
-  await page.getByRole('button', { name: 'I want to hire' }).click()
-  await expect(page.getByText('You are here to hire.')).toBeVisible()
   await expectNoA11yViolations(page)
   await shot(page, ti, 'account', '01-account')
+  await page.getByRole('button', { name: 'I am hiring' }).click()
+  await expect(page).toHaveURL(/\/onboarding/)
 
-  // A real account opens nothing in the sample workspaces.
+  // A verified person is real and separate: never a sample row, never inside the sample or desk areas.
+  expect(await db.user.findFirstOrThrow({ where: { email } })).toMatchObject({
+    workspace: 'LIVE',
+    seedKey: null,
+    role: 'RECRUITER',
+  })
   for (const path of ['/r/home', '/c/home', '/admin']) {
     await page.goto(path)
-    await expect(page).toHaveURL(/\/login|\/account/)
+    await expect(page).not.toHaveURL(new RegExp(`${path}$`))
   }
-  for (const path of ['/api/admin/users', '/api/matches', '/api/candidate/me'])
-    expect((await page.request.get(path)).status()).toBe(401)
-  expect(await db.user.count({ where: { email } })).toBe(0)
+  for (const path of ['/api/admin/users', '/api/candidate/me'])
+    expect((await page.request.get(path)).status()).toBe(403)
 
   const other = await (await browser.newContext()).newPage()
   await other.goto('/login')
@@ -79,7 +83,8 @@ test('sign up, confirm, choose, reset in another browser, old session ends', asy
   await signIn(other, email, PASSWORD)
   await expect(other.getByText('That email and password do not match.')).toBeVisible()
   await signIn(other, email, 'a different long phrase')
-  await expect(other).toHaveURL(/\/account$/)
+  await expect(other).toHaveURL(/\/onboarding/)
+  await other.goto('/account')
   await other.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(other).toHaveURL(/\/login$/)
   await other.close()

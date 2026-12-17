@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { db } from '@/server/db'
 import { unlockBalance } from '@/server/services/ledger'
@@ -9,6 +10,8 @@ import { formatDate } from '@/lib/dates'
 export const metadata = { title: 'Companies' }
 
 export default async function Companies() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const rows = await db.company.findMany({
     include: { subscription: { include: { plan: true } } },
     orderBy: { createdAt: 'asc' },

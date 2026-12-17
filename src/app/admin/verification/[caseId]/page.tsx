@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { notFound } from 'next/navigation'
 import { db, people, json } from '@/server/db'
 import { storage } from '@/server/adapters/storage'
@@ -28,6 +29,8 @@ function Diff({ a, b }: { a: string; b: string }) {
 }
 
 export default async function CasePage({ params }: { params: Promise<{ caseId: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const { caseId } = await params
   const vc = await db.verificationCase.findUnique({
     where: { id: caseId },

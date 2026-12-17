@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { adminCharts, adminOverview } from '@/server/services/analytics'
 import { PageHeader } from '@/components/ui/Misc'
 import { FilterChip, Toolbar } from '@/components/ui/Table'
@@ -14,6 +15,8 @@ export default async function AdminAnalytics({
 }: {
   searchParams: Promise<{ range?: string }>
 }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const r = Number((await searchParams).range ?? 30)
   const range = [7, 30, 90].includes(r) ? r : 30
   const d = await adminCharts(range)

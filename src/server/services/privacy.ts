@@ -25,13 +25,16 @@ export async function completeErasure(requestId: string, adminId: string) {
   if (u.workspace !== 'LIVE') return fail('FORBIDDEN', 'Sample people are fictional and are not erased.')
   const p = await db.candidateProfile.findUnique({
     where: { userId: u.id },
-    include: { pitches: true, certificates: true },
+    include: { pitches: true, certificates: true, assessments: { include: { items: true } } },
   })
+  const sent = await db.message.findMany({ where: { senderUserId: u.id } })
   const keys = [
     p?.resumeKey,
     p?.photoKey,
     ...(p?.pitches.flatMap((x) => [x.videoKey, x.posterKey]) ?? []),
     ...(p?.certificates.map((c) => c.fileKey) ?? []),
+    ...(p?.assessments.flatMap((a) => a.items.map((i) => i.responseVideoKey)) ?? []),
+    ...sent.map((m) => m.videoKey),
   ].filter((k): k is string => !!k && !k.startsWith('fixtures/'))
   const gone = `erased-${u.id}@erased.invalid`
   await db.$transaction(async (tx) => {
@@ -57,9 +60,17 @@ export async function completeErasure(requestId: string, adminId: string) {
         where: { candidateId: p.id },
         data: { videoKey: null, posterKey: null, transcript: '', captionsVtt: '', pullQuote: '' },
       })
+      await tx.assessmentItem.updateMany({
+        where: { assessment: { candidateId: p.id } },
+        data: { responseVideoKey: null, transcript: null, response: null },
+      })
       await tx.experience.deleteMany({ where: { candidateId: p.id } })
       await tx.certificate.deleteMany({ where: { candidateId: p.id } })
     }
+    await tx.message.updateMany({
+      where: { senderUserId: u.id },
+      data: { body: "Removed at the sender's request.", videoKey: null },
+    })
     await tx.user.update({
       where: { id: u.id },
       data: {

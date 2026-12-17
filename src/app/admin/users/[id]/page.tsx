@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { ArrowLeft } from '@/components/icons'
 import { notFound } from 'next/navigation'
@@ -10,6 +11,8 @@ import { formatDate, formatDateTime } from '@/lib/dates'
 export const metadata = { title: 'User' }
 
 export default async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const { id } = await params
   const u = await db.user.findUnique({
     where: { id },

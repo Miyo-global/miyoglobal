@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { db, json } from '@/server/db'
@@ -16,6 +17,8 @@ import type { Currency } from '@/lib/types'
 export const metadata = { title: 'Select request' }
 
 export default async function AdminSelectDetail({ params }: { params: Promise<{ id: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const { id } = await params
   const view = await deskView(id)
   if (!view) notFound()

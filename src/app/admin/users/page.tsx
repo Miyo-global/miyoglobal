@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { db } from '@/server/db'
 import { PageHeader } from '@/components/ui/Misc'
@@ -13,6 +14,8 @@ export default async function Users({
 }: {
   searchParams: Promise<{ q?: string; role?: string; page?: string }>
 }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const sp = await searchParams
   const page = Math.max(1, Number(sp.page ?? 1))
   const where = {

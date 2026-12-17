@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { PageHeader } from '@/components/ui/Misc'
 import { Table, Th, Td, Tr, TableEmpty, Toolbar, FilterChip } from '@/components/ui/Table'
@@ -10,6 +11,8 @@ export default async function Audit({
 }: {
   searchParams: Promise<{ actor?: string; action?: string; target?: string }>
 }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const sp = await searchParams
   const rows = await db.auditLog.findMany({
     where: {

@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { PageHeader } from '@/components/ui/Misc'
 import { Table, Th, Td, Tr, TableEmpty } from '@/components/ui/Table'
@@ -16,6 +17,8 @@ const TONE: Record<string, 'success' | 'warning' | 'danger' | 'neutral'> = {
 
 /** Delivery status of every transactional email. Sample people never get email, so the sample desk sees none. */
 export default async function Emails() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const rows = await db.emailDelivery.findMany({ orderBy: { createdAt: 'desc' }, take: 200 })
   const failed = rows.filter((r) => r.status === 'FAILED').length
   return (

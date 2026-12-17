@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { ArrowLeft } from '@/components/icons'
 import { notFound } from 'next/navigation'
@@ -14,6 +15,8 @@ import type { Currency } from '@/lib/types'
 export const metadata = { title: 'Company' }
 
 export default async function CompanyDetail({ params }: { params: Promise<{ id: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const { id } = await params
   const c = await db.company.findUnique({
     where: { id },

@@ -1,4 +1,4 @@
-import { db, json } from '../db'
+import { db, json, lockRow } from '../db'
 import { currentWorkspace } from '../workspace'
 import { addDays } from '../clock'
 import { audit } from '../audit'
@@ -59,6 +59,10 @@ export async function issueInvoice(adminId: string, requestId: string, v: { dueI
     )
   const issuedOn = new Date()
   const row = await db.$transaction(async (tx) => {
+    // One open invoice per order, even for two clicks at once: the company row lock serialises them.
+    await lockRow(tx, 'Company', r.companyId)
+    if (await tx.paymentRequest.count({ where: { requestId, status: 'ISSUED' } }))
+      fail('CONFLICT', 'This order already has an open invoice. Cancel it first to issue a new one.')
     const n = await nextSeq(r.feeCurrency === 'AED' ? 'pilot_invoice_seq_ae' : 'pilot_invoice_seq_in', tx)
     return tx.paymentRequest.create({
       data: {
@@ -164,8 +168,10 @@ export async function reverseExternalPayment(adminId: string, paymentId: string,
   if (!v.reason.trim()) fail('NOTE_REQUIRED', 'Give a reason.')
   const p = await db.externalPayment.findUnique({ where: { id: paymentId } })
   if (!p || p.reversedAt) return fail('CONFLICT', 'That receipt is already reversed.')
+  if (p.refundedAt)
+    return fail('CONFLICT', 'A refund is recorded for this receipt; it cannot also be reversed.')
   const n = await db.externalPayment.updateMany({
-    where: { id: paymentId, reversedAt: null },
+    where: { id: paymentId, reversedAt: null, refundedAt: null },
     data: { reversedAt: new Date(), reversalReason: v.reason.trim(), reversedById: adminId },
   })
   if (!n.count) return fail('CONFLICT', 'That receipt is already reversed.')
@@ -189,13 +195,14 @@ export async function recordRefund(
   })
   if (!p) return fail('NOT_FOUND', 'Receipt not found.')
   if (p.refundedAt) return fail('CONFLICT', 'A refund is already recorded for this receipt.')
+  if (p.reversedAt) return fail('CONFLICT', 'This receipt was reversed; there is nothing to refund.')
   if (v.amountMinor <= 0 || v.amountMinor > p.amountMinor)
     return fail('VALIDATION', 'A refund is more than zero and at most the amount received.')
   const reference = v.reference.trim()
   if (await db.externalPayment.count({ where: { refundRef: reference } }))
     return fail('CONFLICT', 'That refund reference is already recorded.')
   const n = await db.externalPayment.updateMany({
-    where: { id: paymentId, refundedAt: null },
+    where: { id: paymentId, refundedAt: null, reversedAt: null },
     data: {
       refundedAt: new Date(),
       refundMinor: v.amountMinor,

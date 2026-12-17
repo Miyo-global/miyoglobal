@@ -3,8 +3,15 @@ import { SignJWT, jwtVerify } from 'jose'
 export const SESSION_COOKIE = 'miyo_session'
 export const SESSION_DAYS = 7
 
-const key = () =>
-  new TextEncoder().encode(process.env.SESSION_SECRET || 'dev-only-session-secret-change-me-please-32')
+const key = () => new TextEncoder().encode(sessionSecret())
+
+/** Hosted builds refuse to run on the public development secret. */
+export function sessionSecret() {
+  const s = process.env.SESSION_SECRET
+  if (process.env.VERCEL && (!s || s.length < 32))
+    throw new Error('SESSION_SECRET must be set (32+ characters).')
+  return s || 'dev-only-session-secret-change-me-please-32'
+}
 
 /** ws LIVE marks a verified person's session; sid is the verified-account session it is bound to. */
 export type SessionClaims = {

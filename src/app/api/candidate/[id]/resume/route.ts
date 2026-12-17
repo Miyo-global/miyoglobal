@@ -6,6 +6,7 @@ import { requireRecruiter } from '@/server/services/company'
 import { textPdf } from '@/lib/pdf'
 import { storage } from '@/server/adapters/storage'
 import { fail } from '@/lib/errors'
+import { deskAllows } from '@/lib/desk-roles'
 
 export const GET = route<{ id: string }>(async (_req, { id }) => {
   const u = await apiUser()
@@ -24,6 +25,8 @@ export const GET = route<{ id: string }>(async (_req, { id }) => {
     })
     if (!m) fail('FORBIDDEN', 'The resume is shared after the candidate accepts a match.')
   } else if (u.role === 'CANDIDATE' && c.userId !== u.id) fail('FORBIDDEN', 'This account cannot do that.')
+  else if (u.role === 'ADMIN' && u.workspace === 'LIVE' && !deskAllows(u.staffRole, 'select', false))
+    fail('FORBIDDEN', 'Your desk role does not cover résumés.')
   const headers = {
     'content-type': 'application/pdf',
     'cache-control': 'private, no-store',
