@@ -18,7 +18,7 @@ export async function inviteMember(
   const e = email.trim().toLowerCase()
   if (emailDomain(e) !== ctx.company.domain)
     fail('VALIDATION', `Invites must use your company domain, like name@${ctx.company.domain}.`)
-  let u = await db.user.findUnique({ where: { email: e } })
+  let u = await db.user.findFirst({ where: { email: e } })
   if (u && u.role !== 'RECRUITER') fail('CONFLICT', 'That email belongs to a candidate or desk account.')
   if (!u && (await rawDb.user.count({ where: { email: e } })))
     fail('CONFLICT', 'That email is already in use outside the sample data.')

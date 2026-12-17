@@ -6,10 +6,16 @@ export const SESSION_DAYS = 7
 const key = () =>
   new TextEncoder().encode(process.env.SESSION_SECRET || 'dev-only-session-secret-change-me-please-32')
 
-export type SessionClaims = { sub: string; role: 'CANDIDATE' | 'RECRUITER' | 'ADMIN' }
+/** ws LIVE marks a verified person's session; sid is the verified-account session it is bound to. */
+export type SessionClaims = {
+  sub: string
+  role: 'CANDIDATE' | 'RECRUITER' | 'ADMIN'
+  ws?: 'LIVE'
+  sid?: string
+}
 
 export async function signSession(c: SessionClaims) {
-  return new SignJWT({ role: c.role })
+  return new SignJWT({ role: c.role, ...(c.ws ? { ws: c.ws, sid: c.sid } : {}) })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(c.sub)
     .setIssuedAt()
@@ -22,7 +28,12 @@ export async function verifySession(token: string | undefined): Promise<SessionC
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ['HS256'] })
     if (!payload.sub || typeof payload.role !== 'string') return null
-    return { sub: payload.sub, role: payload.role as SessionClaims['role'] }
+    const live = payload.ws === 'LIVE' && typeof payload.sid === 'string'
+    return {
+      sub: payload.sub,
+      role: payload.role as SessionClaims['role'],
+      ...(live ? { ws: 'LIVE' as const, sid: payload.sid as string } : {}),
+    }
   } catch {
     return null
   }
