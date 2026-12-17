@@ -62,7 +62,7 @@ export function StageMenu({
         id={`move-${matchId}`}
         disabled={!!disabled}
         title={disabled ?? undefined}
-        className={compact ? 'h-9 w-40 text-body-sm' : 'h-10 w-48'}
+        className={compact ? 'h-11 w-full text-body-sm' : 'h-11 w-48'}
         value=""
         onChange={(e) => setTo(e.target.value as Stage)}
       >

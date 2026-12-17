@@ -12,7 +12,7 @@ export function SearchBox({ placeholder, param = 'q' }: { placeholder: string; p
   return (
     <form
       role="search"
-      className="relative"
+      className="relative w-full sm:w-auto"
       onSubmit={(e) => {
         e.preventDefault()
         const next = new URLSearchParams(sp.toString())
@@ -23,9 +23,9 @@ export function SearchBox({ placeholder, param = 'q' }: { placeholder: string; p
       }}
     >
       <Search
-        size={16}
-        strokeWidth={1.5}
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+        size={18}
+        strokeWidth={1.8}
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary"
         aria-hidden
       />
       <input
@@ -33,7 +33,7 @@ export function SearchBox({ placeholder, param = 'q' }: { placeholder: string; p
         value={v}
         onChange={(e) => setV(e.target.value)}
         placeholder={placeholder}
-        className="h-8 w-56 rounded-sm border border-outline bg-surface-card pl-9 pr-3 text-body-sm placeholder:text-text-secondary"
+        className="h-12 w-full rounded-[10px] border border-field bg-surface-card pl-10 pr-3 text-base text-on-surface placeholder:text-stone-500 hover:border-navy-500 focus:border-primary sm:w-64"
       />
     </form>
   )

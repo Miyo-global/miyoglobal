@@ -20,7 +20,7 @@ export function ShortlistActions({
   const toast = useToast()
   const ref = useRef<HTMLSpanElement>(null)
   const [busy, setBusy] = useState(false)
-  const row = () => ref.current?.closest('tr') as HTMLElement | null
+  const row = () => ref.current?.closest('[data-row]') as HTMLElement | null
   return (
     <>
       <span ref={ref} className="hidden" />
@@ -28,13 +28,14 @@ export function ShortlistActions({
         size="sm"
         variant="ghost"
         loading={busy}
+        aria-label={`Remove ${candidateName} from the shortlist`}
         onClick={async () => {
           setBusy(true)
           const r = await api(`/api/deck/${roleId}/swipe`, { json: { candidateId, action: 'REMOVE' } })
           setBusy(false)
           if (r.error) return toast.show(r.error.message, { tone: 'error' })
           const tr = row()
-          if (tr) tr.hidden = true
+          if (tr) tr.style.display = 'none'
           toast.show(`${candidateName} removed from the shortlist.`, {
             ms: 10_000,
             action: {
@@ -44,7 +45,7 @@ export function ShortlistActions({
                   json: { candidateId, action: 'SHORTLIST' },
                 })
                 if (u.error) return toast.show(u.error.message, { tone: 'error' })
-                if (tr) tr.hidden = false
+                if (tr) tr.style.display = ''
                 toast.show(`${candidateName} is back on the shortlist.`)
               },
             },

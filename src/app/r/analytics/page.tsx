@@ -4,13 +4,16 @@ import { db } from '@/server/db'
 import { recruiterContext } from '@/server/services/company'
 import { companyAnalytics } from '@/server/services/analytics'
 import { track } from '@/server/events'
-import { PageHeader, Card, EmptyState } from '@/components/ui/Misc'
-import { FilterChip, Toolbar } from '@/components/ui/Table'
+import { PageHeader, Card, EmptyState, Banner, Stats, Section } from '@/components/ui/Misc'
+import { FilterChip } from '@/components/ui/Table'
 import { LinkButton } from '@/components/ui/Button'
 import { ChartCard } from '@/components/charts/Charts'
 import { ChartColumn, Lock } from '@/components/icons'
 
 export const metadata = { title: 'Analytics' }
+
+/** Fewer deck requests than this in 30 days and rates move a lot with each answer. */
+const SPARSE = 5
 
 export default async function RecruiterAnalytics({
   searchParams,
@@ -25,21 +28,22 @@ export default async function RecruiterAnalytics({
     return (
       <div className="flex flex-col gap-xl">
         <PageHeader title="Analytics" />
-        <Card className="relative overflow-hidden">
-          <div aria-hidden className="pointer-events-none select-none opacity-30">
-            <div className="grid grid-cols-3 gap-3">
-              {[60, 35, 80, 20, 45, 70].map((h, i) => (
-                <div key={i} className="flex h-32 items-end rounded bg-surface-container p-2">
-                  <div className="w-full rounded-sm bg-info" style={{ height: `${h}%` }} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface-card/80 p-6 text-center">
-            <Lock size={32} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
-            <p className="text-body-md text-on-surface">Analytics are on Growth and Team.</p>
-            <LinkButton href="/r/billing?change=1">See plans</LinkButton>
-          </div>
+        <Card className="max-w-2xl">
+          <span className="grid size-11 place-items-center rounded-[14px] border border-outline bg-surface text-text-secondary">
+            <Lock size={22} strokeWidth={1.8} aria-hidden />
+          </span>
+          <h2 className="mt-md font-heading text-h3 text-primary">Analytics are on Growth and Team.</h2>
+          <p className="mt-xs text-body-md text-text-secondary">
+            On those plans you see, for each role and the last 30 days:
+          </p>
+          <ul className="mt-sm list-disc space-y-xs pl-5 text-body-md text-on-surface">
+            <li>The funnel from cards viewed to hires</li>
+            <li>How quickly candidates answer and how quickly your team replies</li>
+            <li>Weekly reply reliability and unlocks used</li>
+          </ul>
+          <LinkButton href="/r/billing?change=1" className="mt-xl">
+            See plans
+          </LinkButton>
         </Card>
       </div>
     )
@@ -50,13 +54,20 @@ export default async function RecruiterAnalytics({
   })
   const a = await companyAnalytics(ctx.company.id, sp.role ?? null)
   await track('company_analytics_viewed', {}, { userId: u.id, companyId: ctx.company.id })
-  const fmtH = (h: number | null) => (h === null ? '-' : `${Math.round(h * 10) / 10} h`)
+  const fmtH = (h: number | null) => (h === null ? 'No data' : `${Math.round(h * 10) / 10} h`)
+  const step = (name: string) => a.funnel.find((f) => f.step === name)?.n ?? 0
+  const requested = step('Requested')
+  const sparse = !a.empty && requested < SPARSE
+  const pct = (n: number, of: number) => (of ? `${Math.round((100 * n) / of)}%` : '–')
+  const max = Math.max(1, ...a.funnel.map((x) => x.n))
+  const roleName = roles.find((r) => r.id === sp.role)?.title
+
   return (
     <div className="flex flex-col gap-xl">
       <PageHeader title="Hiring analytics" kicker="Last 30 days">
-        Funnel conversion, SLA response speed and reliability across your roles.
+        {roleName ? `${roleName}. ` : 'All roles. '}Funnel conversion, reply speed and outcomes.
       </PageHeader>
-      <Toolbar>
+      <nav aria-label="Filter by role" className="flex flex-wrap gap-sm">
         <FilterChip href="/r/analytics" active={!sp.role}>
           All roles
         </FilterChip>
@@ -65,62 +76,119 @@ export default async function RecruiterAnalytics({
             {r.title}
           </FilterChip>
         ))}
-      </Toolbar>
+      </nav>
       {a.empty ? (
-        <Card>
-          <EmptyState icon={ChartColumn}>No activity in the last 30 days.</EmptyState>
-        </Card>
+        <EmptyState
+          icon={ChartColumn}
+          action={
+            <LinkButton href="/r/roles" variant="secondary">
+              Go to roles
+            </LinkButton>
+          }
+        >
+          No activity in the last 30 days. Figures appear once you review cards in a deck or send match
+          requests.
+        </EmptyState>
       ) : (
         <>
-          <dl className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              [
-                'Acceptance rate',
-                a.acceptanceRate === null ? '-' : `${a.acceptanceRate}%`,
-                'Of match requests',
-              ],
-              ['Median candidate reply', fmtH(a.medianResponseHours), '48h accept window'],
-              ['Median first reply', fmtH(a.medianFirstReplyHours), 'Protects reliability'],
-              [
-                'Reliability',
-                ctx.company.reliabilityScore === null ? 'New' : `${ctx.company.reliabilityScore}%`,
-                `${ctx.company.trustTier === 'TRUSTED' ? 'Trusted' : ctx.company.trustTier === 'VERIFIED' ? 'Verified' : 'Basic'} tier`,
-              ],
-            ].map(([k, v, note]) => (
-              <div
-                key={k}
-                className="flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg"
-              >
-                <dt className="text-label-sm text-text-secondary">{k}</dt>
-                <dd className="font-mono text-headline-md tabular-nums text-primary">{v}</dd>
-                <dd className="text-label-sm text-success">{note}</dd>
+          {sparse && (
+            <Banner tone="info" title="Not much data yet">
+              {requested} {requested === 1 ? 'request' : 'requests'} in the last 30 days. Rates can swing a
+              lot with each answer until there are more.
+            </Banner>
+          )}
+          <Card as="section">
+            <h2 className="sr-only">Response times</h2>
+            <Stats
+              items={[
+                { label: 'Median time to first response', value: fmtH(a.medianFirstReplyHours) },
+                { label: 'Median candidate reply', value: fmtH(a.medianResponseHours) },
+                {
+                  label: 'Acceptance rate',
+                  value: a.acceptanceRate === null ? 'No data' : `${a.acceptanceRate}%`,
+                },
+                {
+                  label: 'Replies on time (90 days)',
+                  value: ctx.company.reliabilityScore === null ? 'New' : `${ctx.company.reliabilityScore}%`,
+                },
+              ]}
+            />
+          </Card>
+
+          <div className="grid gap-xl lg:grid-cols-[minmax(0,1.65fr)_minmax(265px,1fr)]">
+            <Section title="Hiring funnel" description="Each step as a share of the cards you viewed.">
+              <div className="overflow-x-auto rounded-xl border border-outline bg-surface-card">
+                <table className="w-full text-left text-body-sm">
+                  <caption className="sr-only">Hiring funnel, last 30 days</caption>
+                  <thead>
+                    <tr className="border-b border-outline text-label-sm text-text-secondary">
+                      <th scope="col" className="px-lg py-md font-semibold">
+                        Step
+                      </th>
+                      <th scope="col" className="hidden w-[40%] px-lg py-md font-semibold sm:table-cell">
+                        <span className="sr-only">Bar</span>
+                      </th>
+                      <th scope="col" className="px-lg py-md text-right font-semibold">
+                        Count
+                      </th>
+                      <th scope="col" className="px-lg py-md text-right font-semibold">
+                        Of cards viewed
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {a.funnel.map((f, i) => (
+                      <tr key={f.step} className="border-b border-outline last:border-0">
+                        <th
+                          scope="row"
+                          className="whitespace-nowrap px-lg py-md font-semibold text-on-surface"
+                        >
+                          {f.step}
+                        </th>
+                        <td className="hidden px-lg py-md sm:table-cell" aria-hidden>
+                          <div className="h-2.5 min-w-[60px] rounded-full bg-surface-container">
+                            <div
+                              className="h-2.5 rounded-full bg-primary"
+                              style={{ width: `${(f.n / max) * 100}%` }}
+                            />
+                          </div>
+                        </td>
+                        <td className="tabular px-lg py-md text-right text-on-surface">{f.n}</td>
+                        <td className="tabular px-lg py-md text-right text-text-secondary">
+                          {i === 0 ? '' : pct(f.n, a.funnel[0].n)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            ))}
-          </dl>
-          <section className="flex flex-col gap-md rounded-md border border-outline bg-surface-card p-xl">
-            <h2 className="text-title-md text-primary">Hiring funnel</h2>
-            <dl className="flex flex-col gap-sm">
-              {a.funnel.map((f, i) => {
-                const max = Math.max(1, ...a.funnel.map((x) => x.n))
-                const tone = ['bg-primary', 'bg-info', 'bg-success', 'bg-brand-gold'][i % 4]
-                return (
-                  <div
-                    key={f.step}
-                    className="grid grid-cols-[120px_1fr_40px] items-center gap-md text-body-sm"
-                  >
-                    <dt>{f.step}</dt>
-                    <dd className="h-2.5 rounded-full bg-surface-container">
-                      <div
-                        className={`h-2.5 rounded-full ${tone}`}
-                        style={{ width: `${(f.n / max) * 100}%` }}
-                      />
-                    </dd>
-                    <dd className="text-right font-mono tabular-nums">{f.n}</dd>
-                  </div>
-                )
-              })}
-            </dl>
-          </section>
+            </Section>
+            <Section title="Outcomes" description="Of the candidates you requested.">
+              <Card>
+                <dl className="divide-y divide-outline">
+                  {(
+                    [
+                      ['Accepted your request', step('Accepted')],
+                      ['Reached an interview', step('Interview')],
+                      ['Hired', step('Hired')],
+                    ] as const
+                  ).map(([k, n]) => (
+                    <div
+                      key={k}
+                      className="flex items-baseline justify-between gap-md py-md first:pt-0 last:pb-0"
+                    >
+                      <dt className="text-body-sm text-on-surface">{k}</dt>
+                      <dd className="tabular text-right">
+                        <span className="text-title-md text-primary">{n}</span>
+                        <span className="ml-sm text-label-sm text-text-secondary">{pct(n, requested)}</span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </Card>
+            </Section>
+          </div>
+
           <div className="grid gap-xl xl:grid-cols-2">
             <ChartCard
               title="Reliability by week (%)"

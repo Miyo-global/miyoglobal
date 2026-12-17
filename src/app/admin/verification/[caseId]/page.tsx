@@ -3,15 +3,25 @@ import { notFound } from 'next/navigation'
 import { db, people, json } from '@/server/db'
 import { storage } from '@/server/adapters/storage'
 import Link from 'next/link'
-import { Card } from '@/components/ui/Misc'
-import { ArrowLeft, TriangleAlert } from '@/components/icons'
-import { StatusChip, TrustBadge } from '@/components/ui/Chips'
+import { Banner } from '@/components/ui/Misc'
+import { buttonClass } from '@/components/ui/Button'
+import { ArrowLeft, FileText } from '@/components/icons'
+import { StatusChip, TrustBadge, type Tone } from '@/components/ui/Chips'
 import { CHECK_LABEL, ENTITY_LABEL, FLAG_LABEL, normaliseName } from '@/lib/verification-rules'
 import { formatDateTime } from '@/lib/dates'
 import { DecidePanel } from './DecidePanel'
 import { currentWorkspace } from '@/server/workspace'
 
 export const metadata = { title: 'Verification case' }
+
+const STATE: Record<string, [string, Tone]> = {
+  PENDING: ['Not started', 'neutral'],
+  MANUAL_REVIEW: ['Needs review', 'warning'],
+  INFO_REQUESTED: ['Waiting for the company', 'info'],
+  AUTO_PASSED: ['Approved', 'success'],
+  APPROVED: ['Approved', 'success'],
+  REJECTED: ['Rejected', 'danger'],
+}
 
 function Diff({ a, b }: { a: string; b: string }) {
   const tb = new Set(normaliseName(b).split(' '))
@@ -20,7 +30,10 @@ function Diff({ a, b }: { a: string; b: string }) {
       {normaliseName(a)
         .split(' ')
         .map((w, i) => (
-          <span key={i} className={tb.has(w) ? '' : 'bg-warning-container px-0.5 text-warning'}>
+          <span
+            key={i}
+            className={tb.has(w) ? '' : 'rounded-sm bg-warning-container px-0.5 text-on-warning-container'}
+          >
             {w}{' '}
           </span>
         ))}
@@ -56,55 +69,96 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
   })
   const flags = json<string[]>(vc.redFlags, [])
   const docs = json<{ key: string; name: string; at: string }[]>(vc.documents, [])
+  const live = (await currentWorkspace()) === 'LIVE'
+  const [stateLabel, stateTone] = STATE[vc.status] ?? [vc.status.toLowerCase(), 'neutral']
+  const panel = 'min-w-0 rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]'
   return (
-    <div className="flex flex-col gap-xl">
+    <div className="flex min-w-0 flex-col gap-xl">
       <Link
         href="/admin/verification"
-        className="inline-flex items-center gap-xs text-label-md text-text-secondary hover:text-primary"
+        className="inline-flex min-h-[44px] items-center gap-xs self-start text-label-md text-text-secondary hover:text-primary"
       >
         <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Back to verification queue
       </Link>
-      <header className="flex flex-col justify-between gap-lg md:flex-row md:items-start">
-        <div>
-          <h1 className="font-headline text-headline-lg text-primary">{vc.company.displayName}</h1>
-          <p className="mt-xs text-body-sm text-text-secondary">
-            {vc.company.country === 'AE' ? 'UAE' : 'India'} corporate verification ·{' '}
-            {ENTITY_LABEL[vc.company.entityType]} · Submitted {formatDateTime(vc.submittedAt)}
+      <header className="-mt-md flex flex-wrap items-start justify-between gap-md">
+        <div className="min-w-0">
+          <h1 className="break-words font-heading text-h1 text-primary">{vc.company.displayName}</h1>
+          <p className="mt-xs text-body-md text-text-secondary">
+            {vc.company.country === 'AE' ? 'UAE' : 'India'} ·{' '}
+            {ENTITY_LABEL[vc.company.entityType] ?? vc.company.entityType} · Submitted{' '}
+            {formatDateTime(vc.submittedAt)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-sm">
-          <StatusChip
-            tone={vc.status === 'MANUAL_REVIEW' ? 'warning' : vc.status === 'REJECTED' ? 'danger' : 'success'}
-          >
-            {vc.status.replace('_', ' ').toLowerCase()}
-          </StatusChip>
-          <TrustBadge tier={vc.tierComputed} />
-          <span className="rounded-sm border border-brand-gold bg-gold-container px-md py-xs font-mono text-mono-md font-semibold text-on-gold-container">
-            Trust score: {vc.score} / 100
-          </span>
+          <StatusChip tone={stateTone}>{stateLabel}</StatusChip>
+          {vc.tierFinal && <TrustBadge tier={vc.tierFinal} />}
+          {!live && (
+            <span className="tabular rounded-full bg-surface-container px-[10px] py-[4px] text-label-sm font-semibold text-on-surface">
+              Sample score {vc.score} / 100
+            </span>
+          )}
         </div>
       </header>
-      <div className="grid gap-xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="flex flex-col gap-xl">
-          {flags.length > 0 && (
-            <div className="flex gap-md rounded-md border border-warning bg-warning-container p-lg text-on-warning-container">
-              <TriangleAlert size={20} strokeWidth={1.75} className="shrink-0" aria-hidden />
-              <div>
-                <p className="text-label-lg font-semibold">
-                  Discrepancy flagged: {flags.map((f) => FLAG_LABEL[f] ?? f).join(', ')}
-                </p>
-                <p className="mt-xs text-body-sm">
-                  Compare the entered details with the registry before approving, or request a document.
-                </p>
-              </div>
-            </div>
-          )}
-          <Card>
-            <h2 className="font-headline text-title-lg text-primary">Entered vs registry</h2>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-body-sm text-text-secondary">Legal name entered</dt>
-                <dd className="font-mono text-body-sm text-on-surface">
+      {flags.length > 0 && (
+        <Banner
+          tone="warning"
+          title={`Discrepancy flagged: ${flags.map((f) => FLAG_LABEL[f] ?? f).join(', ')}`}
+        >
+          Compare the entered details with the registry before approving, or request a document.
+        </Banner>
+      )}
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(300px,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section className={panel} aria-labelledby="docs">
+            <h2 id="docs" className="font-heading text-title-lg text-primary">
+              Registration documents
+            </h2>
+            {docs.length ? (
+              <ul className="mt-md divide-y divide-outline">
+                {docs.map((d) => (
+                  <li key={d.key} className="flex flex-wrap items-center justify-between gap-md py-sm">
+                    <span className="flex min-w-0 items-center gap-sm">
+                      <FileText
+                        size={18}
+                        strokeWidth={1.75}
+                        aria-hidden
+                        className="shrink-0 text-text-secondary"
+                      />
+                      <span className="min-w-0 break-all text-label-md text-on-surface">{d.name}</span>
+                    </span>
+                    <a
+                      href={storage.getSignedUrl(d.key)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonClass('secondary', 'sm')}
+                    >
+                      Inspect
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-sm text-body-md text-text-secondary">No documents uploaded.</p>
+            )}
+            {vc.ownerResponse && (
+              <blockquote className="mt-md rounded-lg bg-surface px-md py-sm text-body-md text-on-surface">
+                Owner wrote: &ldquo;{vc.ownerResponse}&rdquo;
+              </blockquote>
+            )}
+            {vc.infoRequest && (
+              <p className="mt-sm text-body-sm text-text-secondary">
+                Desk asked: &ldquo;{vc.infoRequest}&rdquo;
+              </p>
+            )}
+          </section>
+          <section className={panel} aria-labelledby="entered">
+            <h2 id="entered" className="font-heading text-title-lg text-primary">
+              Entered vs registry
+            </h2>
+            <dl className="mt-md grid grid-cols-1 gap-x-xl gap-y-md sm:grid-cols-2">
+              <div className="min-w-0">
+                <dt className="text-label-sm text-text-secondary">Legal name entered</dt>
+                <dd className="break-words text-body-md text-on-surface">
                   {registryName ? (
                     <Diff a={vc.company.legalName} b={registryName} />
                   ) : (
@@ -112,123 +166,117 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
                   )}
                 </dd>
               </div>
-              <div>
-                <dt className="text-body-sm text-text-secondary">Legal name on registry</dt>
-                <dd className="font-mono text-body-sm text-on-surface">
+              <div className="min-w-0">
+                <dt className="text-label-sm text-text-secondary">Legal name on registry</dt>
+                <dd className="break-words text-body-md text-on-surface">
                   {registryName ? <Diff a={registryName} b={vc.company.legalName} /> : 'Not found'}
                 </dd>
               </div>
               {Object.entries(inputs).map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-body-sm text-text-secondary">{k}</dt>
-                  <dd className="font-mono text-body-sm text-on-surface">{v}</dd>
+                <div key={k} className="min-w-0">
+                  <dt className="text-label-sm text-text-secondary">{k}</dt>
+                  <dd className="break-words text-body-md text-on-surface">{v}</dd>
                 </div>
               ))}
             </dl>
-          </Card>
-          <Card>
-            <h2 className="font-headline text-title-lg text-primary">Checks</h2>
-            <ul className="mt-md divide-y divide-outline">
-              {vc.checks.map((c) => (
-                <li key={c.id} className="flex items-start justify-between gap-md py-md">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-sm text-label-lg font-semibold text-on-surface">
-                      {CHECK_LABEL[c.kind] ?? c.kind}
-                      <StatusChip
-                        tone={c.result === 'PASS' ? 'success' : c.result === 'FAIL' ? 'danger' : 'neutral'}
-                      >
-                        {c.result.toLowerCase().replace('_', ' ')}
-                      </StatusChip>
-                    </p>
-                    <p className="mt-xs truncate font-mono text-mono-sm text-text-secondary">
-                      {JSON.stringify(c.detail)}
-                    </p>
-                  </div>
-                  <span
-                    className={
-                      c.points > 0
-                        ? 'shrink-0 rounded-sm bg-success-container px-sm py-[2px] font-mono text-mono-sm text-on-success-container'
-                        : 'shrink-0 rounded-sm bg-surface-container px-sm py-[2px] font-mono text-mono-sm text-text-secondary'
-                    }
-                  >
-                    +{c.points} pts
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card>
-            <h2 className="font-headline text-title-lg text-primary">Documents</h2>
-            {docs.length ? (
-              <ul className="mt-md grid gap-md sm:grid-cols-2">
-                {docs.map((d) => (
-                  <li
-                    key={d.key}
-                    className="flex items-center justify-between gap-md rounded border border-outline p-md"
-                  >
-                    <span className="min-w-0 truncate text-label-md font-semibold text-on-surface">
-                      {d.name}
-                    </span>
-                    <a href={storage.getSignedUrl(d.key)} className="text-label-md text-primary underline">
-                      Inspect
-                    </a>
+          </section>
+          <section className={panel} aria-labelledby="checks">
+            <h2 id="checks" className="font-heading text-title-lg text-primary">
+              {live ? 'Registry lookups recorded' : 'Sample registry checks'}
+            </h2>
+            <p className="mt-xs text-body-sm text-text-secondary">
+              {live
+                ? 'Verified companies are reviewed by a person. Nothing here was approved automatically; check each source yourself.'
+                : 'Simulated lookups on sample data. They show how the score is built, not a real registry result.'}
+            </p>
+            {vc.checks.length ? (
+              <ul className="mt-md divide-y divide-outline">
+                {vc.checks.map((c) => (
+                  <li key={c.id} className="flex min-w-0 items-start justify-between gap-md py-md">
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-sm text-label-lg font-semibold text-on-surface">
+                        {CHECK_LABEL[c.kind] ?? c.kind}
+                        <StatusChip
+                          tone={c.result === 'PASS' ? 'success' : c.result === 'FAIL' ? 'danger' : 'neutral'}
+                        >
+                          {c.result.toLowerCase().replace('_', ' ')}
+                        </StatusChip>
+                      </p>
+                      <p className="mt-xs break-words text-body-sm text-text-secondary">
+                        {Object.entries(json<Record<string, unknown>>(c.detail, {}))
+                          .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
+                          .join(' · ') || 'No detail'}
+                      </p>
+                    </div>
+                    {!live && (
+                      <span className="tabular shrink-0 rounded-full bg-surface-container px-[10px] py-[3px] text-label-sm text-text-secondary">
+                        +{c.points}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-body-sm text-on-surface">No documents uploaded.</p>
+              <p className="mt-sm text-body-md text-text-secondary">No lookups recorded yet.</p>
             )}
-            {vc.ownerResponse && (
-              <p className="mt-2 text-body-sm text-on-surface">
-                Owner wrote: &ldquo;{vc.ownerResponse}&rdquo;
-              </p>
-            )}
-          </Card>
-          <Card>
-            <h2 className="font-headline text-title-lg text-primary">History</h2>
-            <ul className="mt-2 space-y-1 text-body-sm">
+          </section>
+          <section className={panel} aria-labelledby="history">
+            <h2 id="history" className="font-heading text-title-lg text-primary">
+              History
+            </h2>
+            <ul className="mt-sm divide-y divide-outline text-body-sm">
               {history.map((h) => (
-                <li key={h.id}>
-                  <span className="font-mono text-text-secondary">{formatDateTime(h.createdAt)}</span> ·{' '}
-                  {h.actor.fullName} · {h.action}
+                <li key={h.id} className="flex flex-wrap justify-between gap-x-md py-sm">
+                  <span className="min-w-0 break-words text-on-surface">
+                    {h.action} · {h.actor.fullName}
+                  </span>
+                  <span className="tabular text-text-secondary">{formatDateTime(h.createdAt)}</span>
                 </li>
               ))}
-              {!history.length && <li className="text-on-surface">No actions yet.</li>}
+              {!history.length && <li className="py-sm text-text-secondary">No actions yet.</li>}
             </ul>
-          </Card>
+          </section>
         </div>
-        <div className="flex flex-col gap-xl">
+        <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-md">
           <DecidePanel
             caseId={vc.id}
             companyId={vc.companyId}
             computed={vc.tierComputed}
             status={vc.status}
-            live={(await currentWorkspace()) === 'LIVE'}
+            live={live}
           />
-          <Card>
-            <h2 className="font-headline text-title-lg text-primary">Members</h2>
-            <ul className="mt-2 space-y-1 text-body-sm">
+          <section className={panel} aria-labelledby="members">
+            <h2 id="members" className="font-heading text-title-lg text-primary">
+              Members
+            </h2>
+            <ul className="mt-sm divide-y divide-outline text-body-sm">
               {vc.company.members.map((m) => (
-                <li key={m.id}>
-                  {m.user.fullName} · {m.title} · <span className="font-mono">{m.user.email}</span>
+                <li key={m.id} className="min-w-0 py-sm">
+                  <span className="block font-semibold text-on-surface">
+                    {m.user.fullName} · {m.title}
+                  </span>
+                  <span className="block break-all text-text-secondary">{m.user.email}</span>
                 </li>
               ))}
             </ul>
-          </Card>
-          <Card>
-            <h2 className="font-headline text-title-lg text-primary">Reports</h2>
+          </section>
+          <section className={panel} aria-labelledby="reports">
+            <h2 id="reports" className="font-heading text-title-lg text-primary">
+              Reports
+            </h2>
             {reports.length ? (
-              <ul className="mt-2 space-y-2 text-body-sm">
+              <ul className="mt-sm divide-y divide-outline text-body-sm">
                 {reports.map((r) => (
-                  <li key={r.id}>
-                    {r.reason.toLowerCase()} · {r.status.toLowerCase()} · &ldquo;{r.details}&rdquo;
+                  <li key={r.id} className="break-words py-sm">
+                    {r.reason.toLowerCase()} · {r.status.toLowerCase()}
+                    {r.details ? <> · &ldquo;{r.details}&rdquo;</> : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-body-sm text-on-surface">No reports against this company.</p>
+              <p className="mt-sm text-body-md text-text-secondary">No reports against this company.</p>
             )}
-          </Card>
+          </section>
         </div>
       </div>
     </div>

@@ -1,15 +1,23 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Bookmark, Keyboard, SlidersHorizontal, Users, X } from '@/components/icons'
+import {
+  AlignLeft,
+  ArrowUpRight,
+  Bookmark,
+  Info,
+  SlidersHorizontal,
+  Users,
+  Video,
+  X,
+} from '@/components/icons'
 import { ShareLinkButton } from '@/components/recruiter/ShareLinkButton'
 import { SwipeCard } from '@/components/domain/SwipeCard'
 import type { PlayerHandle } from '@/components/domain/VideoPlayer'
 import { Button, LinkButton } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chips'
 import { Checkbox, Field, Select, Textarea } from '@/components/ui/Field'
-import { Banner, Card, EmptyState } from '@/components/ui/Misc'
+import { Banner, EmptyState, Stats } from '@/components/ui/Misc'
 import { Sheet } from '@/components/ui/Sheet'
 import { flashNext, useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
@@ -54,6 +62,7 @@ export function DeckClient({
   paywall,
   today: initialToday,
   canShare,
+  shortlisted: initialShortlisted,
 }: {
   role: {
     id: string
@@ -75,6 +84,8 @@ export function DeckClient({
   paywall: { text: string; one: string; five: string; canBuy: boolean }
   today: { viewed: number; shortlisted: number; requested: number }
   canShare: boolean
+  /** Everyone currently shortlisted for this role. */
+  shortlisted: number
 }) {
   const toast = useToast()
   const key = `miyo_deck_filters:${role.id}`
@@ -94,7 +105,8 @@ export function DeckClient({
   const [payOpen, setPayOpen] = useState(false)
   const [buying, setBuying] = useState<number | null>(null)
   const [filterOpen, setFilterOpen] = useState(false)
-  const [keysOpen, setKeysOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [shortlisted, setShortlisted] = useState(initialShortlisted)
   const [today, setToday] = useState(initialToday)
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
@@ -205,7 +217,10 @@ export function DeckClient({
       return
     }
     setHistory((h) => [...h, { card, action }])
-    if (action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: t.shortlisted + 1 }))
+    if (action === 'SHORTLIST') {
+      setToday((t) => ({ ...t, shortlisted: t.shortlisted + 1 }))
+      setShortlisted((n) => n + 1)
+    }
     const said =
       action === 'PASS' ? stop(`Passed on ${card.displayName}`) : `${card.displayName} shortlisted.`
     next(rest, said)
@@ -227,7 +242,10 @@ export function DeckClient({
     if (u.error?.code !== 'NETWORK') setHistory((h) => h.slice(0, -1))
     if (u.error) return toast.show(u.error.message, { tone: 'error' })
     setCards((cs) => [last.card, ...cs.filter((c) => c.candidateId !== last.card.candidateId)])
-    if (last.action === 'SHORTLIST') setToday((t) => ({ ...t, shortlisted: Math.max(0, t.shortlisted - 1) }))
+    if (last.action === 'SHORTLIST') {
+      setToday((t) => ({ ...t, shortlisted: Math.max(0, t.shortlisted - 1) }))
+      setShortlisted((n) => Math.max(0, n - 1))
+    }
     setAnnounce(`${last.card.displayName} is back.`)
   }
 
@@ -312,7 +330,14 @@ export function DeckClient({
     const h = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
-      if (['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO'].includes(tag) || confirm || payOpen || filterOpen) return
+      if (
+        ['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO'].includes(tag) ||
+        confirm ||
+        payOpen ||
+        filterOpen ||
+        detailsOpen
+      )
+        return
       if (document.querySelector('[role="dialog"]')) return
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
@@ -328,7 +353,7 @@ export function DeckClient({
         player.current?.toggle()
       } else if (e.key === 'i' && top) {
         window.location.href = `/r/candidates/${top.candidateId}?role=${role.id}`
-      } else if (e.key === '?') setKeysOpen((o) => !o)
+      } else if (e.key === '?') setDetailsOpen(true)
     }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
@@ -350,253 +375,265 @@ export function DeckClient({
 
   const firstName = confirm?.firstName ?? ''
 
+  const seen = history.length
+  const hasCard = !error && !loading && !!top
+
   return (
-    <div className="grid grid-cols-1 items-start gap-xl lg:grid-cols-12">
-      <div className="min-w-0 lg:col-span-8">
-        <header className="mb-xl flex flex-wrap items-end justify-between gap-md">
-          <div className="min-w-0">
-            <p className="text-label-sm text-text-secondary">
-              Your deck · <span className="font-mono">{role.ref}</span>
-            </p>
-            <h1 className="truncate font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
-              {role.title}
-            </h1>
-            <p className="text-body-sm text-text-secondary">
-              <span className="font-mono">{cards.length}</span>{' '}
-              {cards.length === 1 ? 'candidate' : 'candidates'} ·{' '}
-              <Link href="/r/billing" className="text-primary underline">
-                Unlocks:{' '}
-                <span data-testid="unlocks-remaining" className="font-mono">
-                  {unlocks.total}
-                </span>{' '}
-                left this month
-              </Link>
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setFilterOpen(true)}>
-              <SlidersHorizontal size={16} strokeWidth={1.5} /> Filters
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-pressed={textFirst}
-              onClick={() => {
-                localStorage.setItem('miyo_text_first', textFirst ? '0' : '1')
-                setTextFirst(!textFirst)
-              }}
-            >
-              {textFirst ? 'Show video' : 'Read instead'}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="hidden lg:inline-flex"
-              aria-label="Keyboard shortcuts"
-              onClick={() => setKeysOpen((o) => !o)}
-            >
-              <Keyboard size={16} strokeWidth={1.5} /> ?
-            </Button>
-          </div>
-        </header>
-
-        {role.status !== 'OPEN' ? (
-          <Banner tone="info" className="mb-4">
-            Preview: publish this role and verify your company to request matches.
-          </Banner>
-        ) : !verified ? (
-          <Banner tone="warning" className="mb-4">
-            Verify your company to request matches.
-          </Banner>
-        ) : block ? (
-          <Banner tone="info" className="mb-4">
-            {block}
-          </Banner>
-        ) : null}
-
-        {chips.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            {chips.map((c) => (
-              <Chip key={c}>{c}</Chip>
-            ))}
-            <Button variant="ghost" size="sm" onClick={() => applyFilters(DEFAULTS)}>
-              Clear
-            </Button>
-          </div>
-        )}
-
-        {keysOpen && (
-          <Card className="mb-4 text-body-sm">
-            <p className="font-semibold text-on-surface">Keyboard shortcuts</p>
-            <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-on-surface">
-              <li>← Pass</li>
-              <li>→ Shortlist</li>
-              <li>Enter Request introduction</li>
-              <li>Space Play or pause</li>
-              <li>i Full profile</li>
-              <li>? This list</li>
-            </ul>
-          </Card>
-        )}
-
-        <div className="w-full">
-          {error ? (
-            <Banner
-              tone="danger"
-              action={
-                <Button size="sm" variant="secondary" onClick={() => load(filters)}>
-                  Try again
-                </Button>
-              }
-            >
-              We couldn&apos;t load candidates. Try again.
-            </Banner>
-          ) : loading ? (
-            <div className="skeleton h-[560px] rounded-lg" aria-label="Loading" role="status" />
-          ) : top ? (
-            <div className="relative">
-              <SwipeCard
-                key={top.candidateId}
-                card={top}
-                watermark={watermark}
-                onPass={() => swipe('PASS')}
-                onShortlist={() => swipe('SHORTLIST')}
-                onOpen={() => (window.location.href = `/r/candidates/${top.candidateId}?role=${role.id}`)}
-                onPlayer={(h) => (player.current = h)}
-                textFirst={textFirst}
-                onMediaRetry={() => void load(filters)}
-                footer={
-                  <div className="flex flex-col gap-sm">
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-xs sm:gap-sm [&>button]:px-md sm:[&>button]:px-xl">
-                      <Button
-                        variant="secondary"
-                        size="lg"
-                        disabled={busy}
-                        onClick={() => swipe('PASS')}
-                        aria-keyshortcuts="ArrowLeft"
-                      >
-                        <X size={18} strokeWidth={1.75} aria-hidden /> Pass
-                      </Button>
-                      <Button variant="ghost" size="lg" disabled={busy || !history.length} onClick={undo}>
-                        Undo
-                      </Button>
-                      <Button
-                        size="lg"
-                        disabled={busy}
-                        onClick={() => swipe('SHORTLIST')}
-                        aria-keyshortcuts="ArrowRight"
-                      >
-                        <Bookmark size={18} strokeWidth={1.75} aria-hidden /> Shortlist
-                      </Button>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-sm">
-                      <p className="text-body-sm text-text-secondary">Pass, shortlist and undo are free.</p>
-                      <Button
-                        variant="ghost"
-                        className="underline underline-offset-4"
-                        disabledReason={requestDisabled}
-                        onClick={openRequest}
-                        aria-keyshortcuts="Enter"
-                      >
-                        Request introduction · 1 unlock
-                      </Button>
-                    </div>
-                  </div>
-                }
-              />
-            </div>
-          ) : cards.length === 0 && hidden === 0 && isDefault && initial.cards.length === 0 ? (
-            <Card>
-              <EmptyState icon={Users}>
-                No published candidates match this role yet. New pitches are reviewed every day.
-              </EmptyState>
-            </Card>
-          ) : (
-            <Card>
-              <EmptyState
-                icon={Users}
-                action={
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <LinkButton href={`/r/roles/${role.id}/edit`} variant="secondary">
-                      Edit role
-                    </LinkButton>
-                    <Button variant="ghost" onClick={() => applyFilters(DEFAULTS)}>
-                      Clear filters
-                    </Button>
-                    {history.length > 0 && (
-                      <Button variant="ghost" disabled={busy} onClick={undo}>
-                        Undo
-                      </Button>
-                    )}
-                  </div>
-                }
-              >
-                You&apos;ve seen every published candidate who fits {role.title}. Widen the pay band or add a
-                city to see more.
-                {hidden > 0 && (
-                  <span className="mt-2 block text-body-sm text-text-secondary">
-                    <span className="font-mono">{hidden}</span> hidden by your filters.
-                  </span>
-                )}
-              </EmptyState>
-            </Card>
-          )}
+    <div className="mx-auto w-full max-w-[960px]">
+      <header className="mb-lg flex flex-wrap items-end justify-between gap-x-xl gap-y-md">
+        <div className="min-w-0">
+          <h1 className="font-heading text-h1 text-primary">{role.title}</h1>
+          <p className="mt-xs text-body-md text-text-secondary">
+            {companyName} · {role.city} · <span className="tabular">{shortlisted}</span> shortlisted ·{' '}
+            <span className="tabular" data-testid="unlocks-remaining">
+              {unlocks.total}
+            </span>{' '}
+            {unlocks.total === 1 ? 'unlock' : 'unlocks'} left
+          </p>
         </div>
-      </div>
-
-      <aside className="hidden flex-col gap-lg lg:col-span-4 lg:flex">
-        <Card>
-          <p className="text-label-sm text-text-secondary">Role summary</p>
-          <p className="mt-2 font-mono text-body-md text-on-surface">{role.payRange}</p>
-          <p className="text-body-sm text-text-secondary">{role.city}</p>
-          <p className="mt-2 text-body-sm text-on-surface">{role.summary}</p>
-          <Link
-            href={`/r/roles/${role.id}`}
-            className="mt-2 inline-block text-body-sm text-primary underline"
+        <div className="flex flex-wrap gap-sm">
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-pressed={textFirst}
+            onClick={() => {
+              localStorage.setItem('miyo_text_first', textFirst ? '0' : '1')
+              setTextFirst(!textFirst)
+            }}
           >
-            Role details
-          </Link>
-        </Card>
-        <Card>
-          <h3 className="mb-xs text-label-md font-semibold text-primary">Today&apos;s deck activity</h3>
-          <dl className="flex flex-col gap-xs text-body-sm">
-            {[
-              ['Reviewed', today.viewed],
-              ['Shortlisted (Free)', today.shortlisted],
-              ['Match requests', today.requested],
-            ].map(([k, n]) => (
-              <div key={k as string} className="flex justify-between">
-                <dt>{k}</dt>
-                <dd className="font-mono tabular-nums">{n}</dd>
+            {textFirst ? (
+              <>
+                <Video aria-hidden /> Show pitches
+              </>
+            ) : (
+              <>
+                <AlignLeft aria-hidden /> Text only
+              </>
+            )}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setFilterOpen(true)}>
+            <SlidersHorizontal aria-hidden /> Filters
+            {chips.length > 0 && <span className="tabular">({chips.length})</span>}
+          </Button>
+          <Button variant="ghost" size="sm" aria-keyshortcuts="?" onClick={() => setDetailsOpen(true)}>
+            <Info aria-hidden /> <span className="sm:hidden">Details</span>
+            <span className="hidden sm:inline">Role details</span>
+          </Button>
+        </div>
+      </header>
+
+      {role.status !== 'OPEN' ? (
+        <Banner tone="info" className="mb-lg">
+          Preview: publish this role and verify your company to request matches.
+        </Banner>
+      ) : !verified ? (
+        <Banner tone="warning" className="mb-lg">
+          Verify your company to request matches.
+        </Banner>
+      ) : block ? (
+        <Banner tone="info" className="mb-lg">
+          {block}
+        </Banner>
+      ) : null}
+
+      {chips.length > 0 && (
+        <div className="mb-lg flex flex-wrap items-center gap-sm">
+          <span className="text-label-sm text-text-secondary">Filtered by</span>
+          {chips.map((c) => (
+            <Chip key={c}>{c}</Chip>
+          ))}
+          <Button variant="ghost" size="sm" onClick={() => applyFilters(DEFAULTS)}>
+            Clear
+          </Button>
+        </div>
+      )}
+
+      {error ? (
+        <Banner
+          tone="danger"
+          action={
+            <Button size="sm" variant="secondary" onClick={() => load(filters)}>
+              Try again
+            </Button>
+          }
+        >
+          We couldn&apos;t load candidates. Try again.
+        </Banner>
+      ) : loading ? (
+        <div className="skeleton h-[520px] rounded-xl" aria-label="Loading" role="status" />
+      ) : top ? (
+        <div className={cn(textFirst && 'mx-auto max-w-[640px]')}>
+          <SwipeCard
+            key={top.candidateId}
+            card={top}
+            watermark={watermark}
+            position={`${seen + 1} of ${seen + cards.length}`}
+            onPass={() => swipe('PASS')}
+            onShortlist={() => swipe('SHORTLIST')}
+            onOpen={() => (window.location.href = `/r/candidates/${top.candidateId}?role=${role.id}`)}
+            onPlayer={(h) => (player.current = h)}
+            textFirst={textFirst}
+            onMediaRetry={() => void load(filters)}
+            footer={
+              <div className="flex flex-col gap-md">
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] gap-sm [&>button]:px-md sm:[&>button]:px-lg">
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => swipe('PASS')}
+                    aria-keyshortcuts="ArrowLeft"
+                  >
+                    <X strokeWidth={1.9} aria-hidden /> Pass
+                  </Button>
+                  <Button disabled={busy} onClick={() => swipe('SHORTLIST')} aria-keyshortcuts="ArrowRight">
+                    <Bookmark strokeWidth={1.9} aria-hidden /> Shortlist
+                  </Button>
+                  <Button variant="ghost" disabled={busy || !history.length} onClick={undo}>
+                    Undo
+                  </Button>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-md gap-y-sm">
+                  <Button
+                    variant="secondary"
+                    className="max-sm:w-full max-sm:px-md"
+                    disabledReason={requestDisabled}
+                    onClick={openRequest}
+                    aria-keyshortcuts="Enter"
+                  >
+                    Request introduction · 1 unlock <ArrowUpRight aria-hidden />
+                  </Button>
+                  <p className="min-w-[16ch] flex-1 text-label-sm text-text-secondary">
+                    Shortlisting is free. Unlocks are spent only after you review and send.
+                  </p>
+                </div>
               </div>
-            ))}
-          </dl>
-        </Card>
-        <Card>
-          <p className="text-label-sm text-text-secondary">Shortcuts</p>
-          <ul className="mt-2 space-y-1 font-mono text-body-sm text-on-surface">
-            <li>← Pass · → Shortlist</li>
-            <li>Enter Request introduction</li>
-            <li>Space Play · i Profile</li>
-          </ul>
-        </Card>
-        {top && canShare && (
-          <Card>
-            <p className="text-label-sm text-text-secondary">Share {top.displayName}</p>
-            <p className="mt-1 text-body-sm text-on-surface">
-              A 7-day link for a hiring manager without a login. Blind details only.
-            </p>
+            }
+          />
+        </div>
+      ) : cards.length === 0 && hidden === 0 && isDefault && initial.cards.length === 0 ? (
+        <EmptyState icon={Users}>
+          No published candidates match this role yet. New pitches are reviewed every day.
+        </EmptyState>
+      ) : (
+        <EmptyState
+          icon={Users}
+          action={
+            <div className="flex flex-wrap justify-center gap-sm">
+              <LinkButton href={`/r/roles/${role.id}/edit`} variant="secondary">
+                Edit role
+              </LinkButton>
+              <Button variant="ghost" onClick={() => applyFilters(DEFAULTS)}>
+                Clear filters
+              </Button>
+              {history.length > 0 && (
+                <Button variant="ghost" disabled={busy} onClick={undo}>
+                  Undo
+                </Button>
+              )}
+            </div>
+          }
+        >
+          You&apos;ve seen every published candidate who fits {role.title}. Widen the pay band or add a city
+          to see more.
+          {hidden > 0 && (
+            <span className="mt-sm block text-body-sm text-text-secondary">
+              <span>{hidden}</span> hidden by your filters.
+            </span>
+          )}
+        </EmptyState>
+      )}
+
+      {hasCard && (
+        <div className="mt-xl flex flex-col items-center gap-sm sm:flex-row sm:justify-between">
+          <p className="text-label-sm text-text-secondary">
+            Swipe or use ← and → to review for free.
+            <span className="hidden lg:inline"> Press ? for role details and shortcuts.</span>
+          </p>
+          {canShare && top && (
             <ShareLinkButton
               key={top.candidateId}
               roleId={role.id}
               candidateId={top.candidateId}
               candidateName={top.displayName}
-              label="Create share link"
-              className="mt-2"
+              label={`Share ${top.displayName} without a login`}
+              variant="ghost"
             />
-          </Card>
-        )}
-      </aside>
+          )}
+        </div>
+      )}
+
+      <Sheet open={detailsOpen} onOpenChange={setDetailsOpen} title={role.title} wide>
+        <div className="space-y-xl">
+          <section>
+            <h3 className="text-label-md text-text-secondary">Role · {role.ref}</h3>
+            <p className="mt-sm text-body-md font-semibold text-on-surface">
+              {role.payRange} · {role.city}
+            </p>
+            <p className="mt-xs text-body-md text-on-surface">{role.summary}</p>
+            <LinkButton href={`/r/roles/${role.id}`} variant="secondary" size="sm" className="mt-md">
+              Open role
+            </LinkButton>
+          </section>
+          <section>
+            <h3 className="text-label-md text-text-secondary">Today on this role</h3>
+            <Stats
+              className="mt-sm"
+              items={[
+                { label: 'Reviewed', value: today.viewed },
+                { label: 'Shortlisted (Free)', value: today.shortlisted },
+                { label: 'Match requests', value: today.requested },
+              ]}
+            />
+          </section>
+          <section>
+            <h3 className="text-label-md text-text-secondary">What costs what</h3>
+            <dl className="mt-sm divide-y divide-outline border-y border-outline text-body-sm">
+              {(
+                [
+                  ['Free', 'Pass, shortlist, undo, filters and share links.'],
+                  [
+                    '1 unlock',
+                    'An introduction you review and send. It comes back if they do not answer within 48 hours.',
+                  ],
+                  [
+                    'MIYO Select',
+                    'Interviews on a Select shortlist are included in the Select fee, not unlocks.',
+                  ],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k} className="grid gap-xs py-sm sm:grid-cols-[120px_1fr] sm:gap-md">
+                  <dt className="font-semibold text-on-surface">{k}</dt>
+                  <dd className="text-text-secondary">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <section className="hidden sm:block">
+            <h3 className="text-label-md text-text-secondary">Keyboard shortcuts</h3>
+            <dl className="mt-sm grid grid-cols-2 gap-x-xl gap-y-sm text-body-sm text-on-surface">
+              {(
+                [
+                  ['←', 'Pass'],
+                  ['→', 'Shortlist'],
+                  ['Enter', 'Request introduction'],
+                  ['Space', 'Play or pause'],
+                  ['i', 'Full profile'],
+                  ['?', 'This panel'],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k} className="flex items-center gap-sm">
+                  <dt>
+                    <kbd className="inline-flex min-w-[32px] justify-center rounded-[8px] border border-outline-strong bg-surface px-sm py-[2px] text-label-sm font-semibold">
+                      {k}
+                    </kbd>
+                  </dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
+      </Sheet>
 
       <Sheet
         open={!!confirm}

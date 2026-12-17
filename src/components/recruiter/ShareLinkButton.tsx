@@ -115,14 +115,13 @@ export function ShareLinkButton({
         {link && !revoked && (
           <div className="flex flex-col gap-sm">
             <p
-              className="break-all rounded border border-outline bg-surface px-md py-sm font-mono text-mono-sm text-primary"
+              className="break-all rounded border border-outline bg-surface px-md py-sm text-mono-sm text-primary"
               data-testid="share-url"
             >
               {link.url}
             </p>
             <p className="text-body-sm text-text-secondary">
-              Expires <span className="font-mono">{expires}</span>. You can turn it off any time from the role
-              page.
+              Expires <span>{expires}</span>. You can turn it off any time from the role page.
             </p>
           </div>
         )}

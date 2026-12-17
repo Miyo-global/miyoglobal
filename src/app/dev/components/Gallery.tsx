@@ -1,10 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { Logo } from '@/components/shell/Wordmark'
 import { useState } from 'react'
 import { Bookmark, Inbox, X } from '@/components/icons'
-import { Button } from '@/components/ui/Button'
+import { Button, LinkButton } from '@/components/ui/Button'
 import { Chip, PayBandChip, SkillBadge, StatusChip, TrustBadge, Overline } from '@/components/ui/Chips'
 import { Checkbox, CurrencyInput, Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { Banner, Card, EmptyState, Monogram, Skeleton, SkeletonRows } from '@/components/ui/Misc'
@@ -94,10 +93,43 @@ const role: RoleCardView = {
   niceToHaves: [],
 }
 
+const TYPE_SCALE: [string, string, string][] = [
+  ['font-heading text-display text-primary', 'Public display', 'Display'],
+  ['font-heading text-h1 text-primary', 'Page title', 'Workspace heading 1'],
+  ['font-heading text-h2 text-primary', 'Section title', 'Section heading 2'],
+  ['font-heading text-h3 text-primary', 'Sub-section', 'Heading 3'],
+  [
+    'font-heading text-quote text-primary',
+    'Pull quote',
+    '\u201cI made our dashboard usable with a keyboard.\u201d',
+  ],
+  ['tabular text-stat text-primary', 'Figures', '₹14,750 · AED 1,099'],
+  ['text-body-lg text-on-surface', 'Lead', 'Lead paragraph, 19 px'],
+  ['text-body-md text-on-surface', 'Body', 'Body text, 16 px'],
+  ['text-body-sm text-on-surface', 'Dense body', 'Table cells and dense rows, 15 px'],
+  ['text-label-md text-on-surface', 'Label', 'Labels and actions, 15 px'],
+  ['text-label-sm text-text-secondary', 'Metadata', 'Secondary metadata only, 14 px'],
+]
+
+const COLOURS: [string, string, string][] = [
+  ['bg-primary', 'Ink', 'Text, primary actions'],
+  ['bg-surface-card', 'White', 'Panels, public pages'],
+  ['bg-surface', 'Cloud', 'Workspace background'],
+  ['bg-text-secondary', 'Secondary', 'Secondary text'],
+  ['bg-outline', 'Rule', 'Rules, panel borders'],
+  ['bg-brand-gold', 'Gold', 'Accent action, markers'],
+  ['bg-gold-container', 'Gold container', 'Sample pill, active nav'],
+  ['bg-success', 'Success', 'Verified, done'],
+  ['bg-warning-container', 'Warning', 'Draft, waiting'],
+  ['bg-danger-container', 'Danger', 'Errors, destructive'],
+  ['bg-info-container', 'Info', 'Notices'],
+  ['bg-focus', 'Focus', 'Focus ring'],
+]
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4 border-t border-outline py-8">
-      <h2 className="font-headline text-headline-md text-primary">{title}</h2>
+      <h2 className="font-heading text-h2 text-primary">{title}</h2>
       {children}
     </section>
   )
@@ -113,51 +145,104 @@ function Inner({ serverNow }: { serverNow: string }) {
         <div className="flex items-center gap-md">
           <Logo />
           <div>
-            <h1 className="font-headline text-headline-md text-primary">MIYO Global component library</h1>
+            <h1 className="font-heading text-h1 text-primary">MIYO Global component library</h1>
             <p className="text-body-sm text-text-secondary">
               Every design-system primitive, domain card, trust indicator and state. Dev only.
             </p>
           </div>
         </div>
-        <Link
-          href="/"
-          className="inline-flex min-h-[32px] items-center rounded border border-outline bg-surface-card px-md text-label-md font-semibold text-primary"
-        >
+        <LinkButton href="/" variant="secondary" size="sm">
           Back to landing
-        </Link>
+        </LinkButton>
       </header>
 
       <Section title="Type">
-        <p className="font-headline text-display-md-mobile text-primary sm:text-display-lg">Display large</p>
-        <p className="font-headline text-headline-lg text-primary">Heading 1</p>
-        <p className="font-headline text-headline-md text-primary">Heading 2</p>
-        <p className="text-title-md text-on-surface">Heading 3</p>
-        <p className="text-body-lg">Body large</p>
-        <p className="text-body-md">Body</p>
-        <p className="text-body-sm text-text-secondary">Body small</p>
+        <p className="text-body-sm text-text-secondary">
+          Manrope for headings, names and aligned figures; DM Sans for everything else. Sizes are fluid.
+        </p>
+        <dl className="divide-y divide-outline rounded-xl border border-outline bg-surface-card">
+          {TYPE_SCALE.map(([cls, role, sample]) => (
+            <div
+              key={cls}
+              className="grid gap-xs p-lg sm:grid-cols-[200px_minmax(0,1fr)] sm:items-baseline sm:gap-xl"
+            >
+              <dt className="text-label-sm text-text-secondary">
+                {role}
+                <span className="block text-text-secondary">{cls}</span>
+              </dt>
+              <dd className={`min-w-0 break-words ${cls}`}>{sample}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="font-heading text-display text-primary">
+          A shortlist worth <span className="mark">meeting.</span>
+        </p>
         <Overline>Match request</Overline>
-        <p className="font-mono text-mono-lg text-on-surface">94</p>
-        <p className="font-mono text-mono-md">₹14,750 · MG-0142</p>
+      </Section>
+
+      <Section title="Colour">
+        <ul className="grid grid-cols-2 gap-md sm:grid-cols-4 lg:grid-cols-6">
+          {COLOURS.map(([cls, name, use]) => (
+            <li key={name} className="overflow-hidden rounded-lg border border-outline bg-surface-card">
+              <span className={`block h-16 ${cls}`} aria-hidden />
+              <span className="block p-md">
+                <span className="block text-label-md text-on-surface">{name}</span>
+                <span className="block text-label-sm text-text-secondary">{use}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section title="Buttons">
+        <p className="text-body-sm text-text-secondary">
+          Gold accent: the one action a public section asks for. Navy primary: the main action in a workspace.
+        </p>
         <div className="flex flex-wrap gap-3">
           <Button variant="primary">Save role</Button>
           <Button variant="accent">Request match</Button>
           <Button variant="secondary">Preview</Button>
           <Button variant="ghost">Edit</Button>
           <Button variant="danger">Decline</Button>
+          <Button variant="danger-solid">Close account</Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button size="sm">Small 40</Button>
+          <Button size="md">Medium 46</Button>
+          <Button size="lg">Large 54</Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" loading>
             Save role
+          </Button>
+          <Button variant="secondary" disabled>
+            Disabled
           </Button>
           <Button variant="accent" disabledReason="Verify your company to request matches.">
             Request match
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm">Small</Button>
-          <Button size="md">Medium</Button>
-          <Button size="lg">Large</Button>
+      </Section>
+
+      <Section title="Adaptive layouts">
+        <p className="text-body-sm text-text-secondary">
+          Work screens: main column and a context rail that stacks under it on phones. The dark rail holds the
+          single most important next step.
+        </p>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(265px,1fr)]">
+          <Card>
+            <h3 className="text-h3 text-primary">Main column</h3>
+            <p className="mt-xs text-body-sm text-text-secondary">
+              Rows divided by rules, not grids of cards.
+            </p>
+          </Card>
+          <div className="on-navy rounded-xl bg-primary p-[26px] text-on-primary">
+            <h3 className="text-h3 text-on-primary">1 introduction request</h3>
+            <p className="mt-xs text-body-sm text-navy-100">Review the role and decide what to share.</p>
+            <Button variant="accent" className="mt-lg">
+              Review request
+            </Button>
+          </div>
         </div>
       </Section>
 
@@ -268,7 +353,7 @@ function Inner({ serverNow }: { serverNow: string }) {
       </Section>
 
       <Section title="Swipe card and role card">
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div className="space-y-3">
             <SwipeCard
               card={card}

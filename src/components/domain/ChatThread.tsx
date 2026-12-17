@@ -199,9 +199,7 @@ export function ChatThread({
                     ? `Interview confirmed: ${formatDualTime(iv.chosenSlot, zone, other.tz !== zone.tz ? other : undefined)}, ${iv.durationMin} min, ${MODE[iv.mode]?.toLowerCase()}.`
                     : m.body}
                 </p>
-                {iv?.locationOrLink && (
-                  <p className="mt-1 break-all font-mono text-[13px]">{iv.locationOrLink}</p>
-                )}
+                {iv?.locationOrLink && <p className="mt-1 break-all text-[13px]">{iv.locationOrLink}</p>}
                 {iv && (
                   <a
                     href={`/api/interviews/${iv.id}/ics`}
@@ -243,9 +241,7 @@ export function ChatThread({
                   )}
                   {answered.has(m.id) && <p className="mt-1 text-body-sm text-text-secondary">Answered</p>}
                 </div>
-                <span className="mt-1 font-mono text-mono-sm text-text-secondary">
-                  {formatTime(m.createdAt, zone)}
-                </span>
+                <span className="mt-1 text-mono-sm text-text-secondary">{formatTime(m.createdAt, zone)}</span>
               </div>
             )
           }
@@ -268,9 +264,7 @@ export function ChatThread({
                   )}
                   <p className="p-2 text-body-sm text-on-surface">{m.body}</p>
                 </div>
-                <span className="mt-1 font-mono text-mono-sm text-text-secondary">
-                  {formatTime(m.createdAt, zone)}
-                </span>
+                <span className="mt-1 text-mono-sm text-text-secondary">{formatTime(m.createdAt, zone)}</span>
               </div>
             )
           }
@@ -349,7 +343,7 @@ export function ChatThread({
                 )}
               </>
             )}
-            <span className="ml-auto font-mono text-mono-sm text-text-secondary">{text.length}/2000</span>
+            <span className="ml-auto text-mono-sm text-text-secondary">{text.length}/2000</span>
             <Button type="submit" variant="primary" size="md" disabled={!text.trim()}>
               <Send size={16} strokeWidth={1.5} /> Send
             </Button>
@@ -550,9 +544,7 @@ function ProposalCard({
           </>
         )}
       </div>
-      <span className="mt-1 font-mono text-mono-sm text-text-secondary">
-        {formatDateTime(m.createdAt, zone)}
-      </span>
+      <span className="mt-1 text-mono-sm text-text-secondary">{formatDateTime(m.createdAt, zone)}</span>
     </div>
   )
 }

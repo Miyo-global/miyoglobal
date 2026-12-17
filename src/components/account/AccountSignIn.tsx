@@ -4,6 +4,7 @@ import { enterHref } from '@/lib/account-errors'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
+import { Banner } from '@/components/ui/Misc'
 import { authCall } from './auth-call'
 
 type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'reset' | 'second'
@@ -25,7 +26,7 @@ const ACTION: Record<Mode, string> = {
 }
 const RESEND_SECONDS = 45
 const linkClass =
-  'min-h-[44px] text-left text-label-lg text-primary underline underline-offset-4 disabled:opacity-60'
+  '-mx-sm inline-flex min-h-[44px] items-center rounded-[10px] px-sm text-label-md text-primary transition-colors duration-fast hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60'
 
 export function AccountSignIn({
   open,
@@ -162,32 +163,48 @@ export function AccountSignIn({
   const hasPassword = mode === 'signin' || mode === 'signup' || mode === 'reset'
   const newPassword = mode !== 'signin'
 
-  return (
-    <section
-      aria-labelledby="account-title"
-      className="rounded-md border border-outline bg-surface-card p-lg sm:p-xl"
-    >
-      <h2 id="account-title" className="font-title text-title-lg text-primary">
-        {TITLE[mode]}
-      </h2>
-      {!open && (
-        <p className="mt-sm rounded border border-outline bg-surface p-md text-body-sm text-on-surface">
+  if (!open)
+    return (
+      <section
+        aria-labelledby="account-title"
+        className="rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]"
+      >
+        <h2 id="account-title" className="font-heading text-h2 text-primary">
+          Personal accounts
+        </h2>
+        <p className="mt-sm text-body-md text-text-secondary">
           Personal accounts are not open on this beta yet, because it cannot send confirmation emails. Use the
           sample accounts to look around.
         </p>
-      )}
+        {initialError && (
+          <Banner tone="danger" className="mt-md">
+            {initialError}
+          </Banner>
+        )}
+      </section>
+    )
+
+  return (
+    <section
+      aria-labelledby="account-title"
+      className="rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]"
+    >
+      <h2 id="account-title" className="font-heading text-h2 text-primary">
+        {TITLE[mode]}
+      </h2>
       <div aria-live="polite">
         {error && (
-          <p role="alert" className="mt-md rounded bg-danger-container p-md text-body-sm text-danger">
+          <Banner tone="danger" className="mt-md">
             {error}
-          </p>
+          </Banner>
         )}
         {info && (
-          <p className="mt-md rounded bg-info-container p-md text-body-sm text-on-info-container">{info}</p>
+          <Banner tone="info" className="mt-md">
+            {info}
+          </Banner>
         )}
       </div>
-      <fieldset disabled={!open} className="mt-lg min-w-0">
-        <legend className="sr-only">{TITLE[mode]}</legend>
+      <div className="mt-lg min-w-0">
         <form onSubmit={submit} className="flex flex-col gap-lg">
           {mode === 'signup' && (
             <Field label="Full name">
@@ -217,7 +234,7 @@ export function AccountSignIn({
                   inputMode={mode === 'second' ? 'text' : 'numeric'}
                   autoComplete="one-time-code"
                   required
-                  className="font-mono"
+
                   value={code}
                   onChange={(e) =>
                     setCode(
@@ -302,33 +319,35 @@ export function AccountSignIn({
           )}
         </div>
         {(mode === 'signin' || mode === 'signup') && (
-          <div className="mt-md flex flex-col gap-sm border-t border-outline pt-lg">
-            {(['google', 'twitter'] as const).map((p) => {
-              const label = p === 'google' ? 'Google' : 'X'
-              return (
-                <div key={p}>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="lg"
-                    full
-                    loading={busy === p}
-                    disabled={!providers[p]}
-                    onClick={() => social(p)}
-                  >
-                    Continue with {label}
-                  </Button>
-                  {open && !providers[p] && (
-                    <p className="mt-xs text-body-sm text-text-secondary">
-                      {label} sign-in is not connected on this beta yet.
-                    </p>
-                  )}
-                </div>
-              )
-            })}
+          <div className="mt-md border-t border-outline pt-lg">
+            <p className="text-label-sm text-text-secondary">Or continue with</p>
+            <div className="mt-sm grid gap-sm sm:grid-cols-2">
+              {(['google', 'twitter'] as const).map((p) => {
+                const label = p === 'google' ? 'Google' : 'X'
+                return (
+                  <div key={p} className="min-w-0">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      full
+                      loading={busy === p}
+                      disabled={!providers[p]}
+                      onClick={() => social(p)}
+                    >
+                      Continue with {label}
+                    </Button>
+                    {!providers[p] && (
+                      <p className="mt-xs text-label-sm text-text-secondary">
+                        {label} sign-in is not connected on this beta yet.
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           </div>
         )}
-      </fieldset>
+      </div>
     </section>
   )
 }

@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CircleCheck, CircleX, CircleHelp, Upload } from '@/components/icons'
+import { CircleCheck, CircleX, CircleHelp, FileText, Upload } from '@/components/icons'
 import { Button, LinkButton, Spinner } from '@/components/ui/Button'
-import { TrustBadge } from '@/components/ui/Chips'
+import { StatusChip, TrustBadge, type Tone } from '@/components/ui/Chips'
 import { Field, Input, Select, Textarea, ErrorSummary } from '@/components/ui/Field'
 import { Banner, Card, PageHeader } from '@/components/ui/Misc'
 import { useToast } from '@/components/ui/Toast'
@@ -67,6 +67,40 @@ function resultText(c: Check) {
   return 'Found · Active'
 }
 
+/** Each verification state, in plain words, with what happens next. */
+const STATE: Record<string, { label: string; tone: Tone; text: string }> = {
+  NONE: {
+    label: 'Not verified yet',
+    tone: 'neutral',
+    text: 'Enter your registration numbers. We check them against public registries in about a minute.',
+  },
+  AUTO_PASSED: {
+    label: 'Approved',
+    tone: 'success',
+    text: 'You can publish roles and request matches. Update your details if your registration changes.',
+  },
+  APPROVED: {
+    label: 'Approved by the MIYO desk',
+    tone: 'success',
+    text: 'You can publish roles and request matches. Update your details if your registration changes.',
+  },
+  MANUAL_REVIEW: {
+    label: 'With a reviewer',
+    tone: 'warning',
+    text: 'Someone on the MIYO desk looks at your case, usually within one working day. A registration document helps them decide.',
+  },
+  INFO_REQUESTED: {
+    label: 'Information requested',
+    tone: 'warning',
+    text: 'Read the note from the desk, upload a document or correct your details, then run the checks again.',
+  },
+  REJECTED: {
+    label: 'Not approved',
+    tone: 'danger',
+    text: 'Read the reviewer’s note. You can’t publish roles or request matches with this registration.',
+  },
+}
+
 function Icon({ r }: { r: string }) {
   if (r === 'PASS')
     return <CircleCheck size={20} strokeWidth={1.5} className="text-success" aria-label="Passed" />
@@ -105,6 +139,7 @@ export function VerifyClient({
   const [file, setFile] = useState<File | null>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const toast = useToast()
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -225,7 +260,11 @@ export function VerifyClient({
     f.append('file', file)
     const r = await api(`/api/company/verification/${kase.id}/documents`, { method: 'POST', body: f })
     setBusy(false)
-    if (r.error) return toast.show(r.error.message, { tone: 'error' })
+    if (r.error) {
+      setUploadError(r.error.message)
+      return toast.show(r.error.message, { tone: 'error' })
+    }
+    setUploadError(null)
     setKase({ ...kase, documents: [...kase.documents, file.name] })
     setFile(null)
     toast.show('Document uploaded.')
@@ -236,28 +275,56 @@ export function VerifyClient({
   const shownScore = kase ? kase.checks.slice(0, revealed).reduce((s, c) => s + c.points, 0) : 0
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="flex max-w-3xl flex-col gap-lg">
       <PageHeader title="Verify your company" kicker={company.name}>
         Required before publishing roles and requesting candidate matches.
       </PageHeader>
-      <ol className="mb-xl grid max-w-[780px] grid-cols-3 gap-md" aria-label="Verification steps">
+      {(() => {
+        const st = STATE[running ? '' : (kase?.status ?? 'NONE')]
+        if (!st) return null
+        return (
+          <section
+            aria-label="Verification status"
+            className="flex flex-wrap items-start gap-x-lg gap-y-sm rounded-xl border border-outline bg-surface-card px-5 py-lg"
+          >
+            <StatusChip tone={st.tone}>{st.label}</StatusChip>
+            <p className="min-w-0 flex-1 basis-[260px] text-body-sm text-on-surface">{st.text}</p>
+          </section>
+        )
+      })()}
+      <ol
+        className="grid grid-cols-3 gap-xs rounded-xl border border-outline bg-surface-card p-xs"
+        aria-label="Verification steps"
+      >
         {(
           [
-            ['A', "1. What you'll need"],
-            ['B', '2. Registration details'],
-            ['C', '3. Checks & results'],
+            ['A', 1, "What you'll need"],
+            ['B', 2, 'Registration details'],
+            ['C', 3, 'Checks & results'],
           ] as const
-        ).map(([k, l]) => (
+        ).map(([k, n, l]) => (
           <li
             key={k}
             aria-current={step === k ? 'step' : undefined}
             className={
               step === k
-                ? 'rounded bg-primary px-md py-sm text-label-md text-on-primary'
-                : 'rounded border border-outline bg-surface-card px-md py-sm text-label-md text-on-surface'
+                ? 'flex min-h-[44px] items-center gap-sm rounded-[10px] bg-primary px-sm text-label-md text-on-primary sm:px-md'
+                : 'flex min-h-[44px] items-center gap-sm rounded-[10px] px-sm text-label-md text-text-secondary sm:px-md'
             }
           >
-            {l}
+            <span
+              aria-hidden
+              className={
+                step === k
+                  ? 'tabular grid size-6 shrink-0 place-items-center rounded-full bg-brand-gold text-label-sm text-on-brand-gold'
+                  : 'tabular grid size-6 shrink-0 place-items-center rounded-full bg-surface-container text-label-sm'
+              }
+            >
+              {n}
+            </span>
+            <span className="sr-only">{n}. </span>
+            <span className="hidden sm:inline">{l}</span>
+            <span className="sr-only sm:hidden">{l}</span>
           </li>
         ))}
       </ol>
@@ -269,17 +336,20 @@ export function VerifyClient({
 
       {step === 'A' && (
         <Card>
-          <h2 className="text-title-md text-primary">What you&apos;ll need</h2>
-          <p className="mt-2 text-body-md text-on-surface">
+          <h2 className="font-heading text-h3 text-primary">What you&apos;ll need</h2>
+          <p className="mt-xs text-body-md text-on-surface">
             About 5 minutes. We check these against public registries. Nothing is shown to candidates except
             your tier badge.
           </p>
-          <ul className="mt-4 list-disc space-y-1 pl-5 text-body-md text-on-surface">
+          <ul className="mt-lg divide-y divide-outline border-y border-outline">
             {(NEEDS[company.entityType] ?? NEEDS.FOREIGN).map((n) => (
-              <li key={n}>{n}</li>
+              <li key={n} className="flex items-center gap-sm py-sm text-body-md text-on-surface">
+                <CircleCheck size={18} aria-hidden className="shrink-0 text-text-secondary" />
+                {n}
+              </li>
             ))}
           </ul>
-          <div className="mt-6">
+          <div className="mt-xl">
             <Button variant="primary" size="lg" onClick={() => setStep('B')} disabled={!canSubmit}>
               Enter registration details
             </Button>
@@ -289,8 +359,8 @@ export function VerifyClient({
 
       {step === 'B' && (
         <Card>
-          <h2 className="text-title-md text-primary">Registration details</h2>
-          <p className="mt-1 text-body-sm text-text-secondary">
+          <h2 className="font-heading text-h3 text-primary">Registration details</h2>
+          <p className="mt-xs text-body-sm text-text-secondary">
             Legal name on file: <span className="font-semibold text-on-surface">{company.legalName}</span>
           </p>
           {kase?.status === 'INFO_REQUESTED' && kase.infoRequest && (
@@ -310,7 +380,7 @@ export function VerifyClient({
           </div>
           <form
             noValidate
-            className="grid gap-4 sm:grid-cols-2"
+            className="mt-lg grid gap-lg sm:grid-cols-2"
             onSubmit={(e) => {
               e.preventDefault()
               void run()
@@ -361,7 +431,7 @@ export function VerifyClient({
                 )}
               </Field>
             )}
-            <div className="flex gap-2 sm:col-span-2">
+            <div className="flex flex-wrap gap-sm border-t border-outline pt-lg sm:col-span-2">
               <Button type="button" variant="secondary" onClick={() => setStep(kase ? 'C' : 'A')}>
                 Back
               </Button>
@@ -375,28 +445,32 @@ export function VerifyClient({
 
       {step === 'C' && (
         <Card>
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-title-md text-primary">Checks</h2>
-            <p className="font-mono text-body-md text-on-surface" aria-live="polite">
+          <div className="flex flex-wrap items-baseline justify-between gap-sm">
+            <h2 className="font-heading text-h3 text-primary">Checks</h2>
+            <p className="tabular text-label-lg text-primary" aria-live="polite">
               Score {running ? 0 : shownScore} of 100
             </p>
           </div>
-          <ul className="mt-4 divide-y divide-outline" aria-busy={!!running0}>
+          <ul className="mt-md divide-y divide-outline border-y border-outline" aria-busy={!!running0}>
             {(running
               ? plannedKinds.map((k) => ({ kind: k, result: 'PENDING', points: 0, detail: {} }))
               : (kase?.checks ?? [])
             ).map((c, i) => {
               const pending = running || i >= revealed
               return (
-                <li key={c.kind + i} className="flex items-center gap-3 py-3" data-testid={`check-${c.kind}`}>
+                <li
+                  key={c.kind + i}
+                  className="flex flex-wrap items-center gap-x-md gap-y-xs py-md"
+                  data-testid={`check-${c.kind}`}
+                >
                   {pending ? <Spinner className="h-5 w-5 text-text-secondary" /> : <Icon r={c.result} />}
-                  <span className="flex-1 text-body-md text-on-surface">
+                  <span className="min-w-0 flex-1 basis-[160px] text-label-lg text-on-surface">
                     {CHECK_LABEL[c.kind] ?? (c.kind === 'REGISTRY' ? 'Company registry' : c.kind)}
                   </span>
-                  <span className="text-body-sm text-on-surface">
+                  <span className="text-body-sm text-text-secondary">
                     {pending ? 'Checking…' : resultText(c)}
                   </span>
-                  <span className="w-12 text-right font-mono text-body-sm text-on-surface">
+                  <span className="tabular w-12 text-right text-label-md text-on-surface">
                     {pending ? '' : `+${c.points}`}
                   </span>
                 </li>
@@ -404,7 +478,7 @@ export function VerifyClient({
             })}
           </ul>
           {kase && doneRevealing && !running && (
-            <div className="mt-5 space-y-4">
+            <div className="mt-xl flex flex-col gap-lg">
               {(kase.status === 'AUTO_PASSED' || kase.status === 'APPROVED') && (
                 <Banner
                   tone="success"
@@ -443,30 +517,58 @@ export function VerifyClient({
                 </Banner>
               )}
               {['MANUAL_REVIEW', 'INFO_REQUESTED'].includes(kase.status) && canSubmit && (
-                <div className="rounded-md border border-outline p-4">
-                  <p className="text-body-md font-semibold text-on-surface">Upload a document</p>
+                <div className="rounded-[14px] border border-outline p-lg">
+                  <p className="text-label-lg text-primary">Upload a document</p>
                   <p className="text-body-sm text-text-secondary">
                     GST certificate, trade licence or incorporation certificate. PDF, JPG or PNG up to 5 MB.
                   </p>
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="mt-md flex flex-col gap-sm sm:flex-row sm:items-center">
                     <input
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
                       aria-label="Document"
                       data-testid="verification-document"
-                      onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                      className="text-body-sm"
+                      onChange={(e) => {
+                        setFile(e.target.files?.[0] ?? null)
+                        setUploadError(null)
+                      }}
+                      className="min-w-0 text-body-sm file:mr-md file:min-h-[44px] file:cursor-pointer file:rounded-[10px] file:border file:border-outline-strong file:bg-surface-card file:px-md file:text-label-md file:text-primary"
                     />
                     <Button variant="secondary" size="sm" disabled={!file} loading={busy} onClick={upload}>
                       <Upload size={16} strokeWidth={1.5} /> Upload
                     </Button>
                   </div>
+                  {file && (
+                    <p
+                      className="mt-sm flex items-center gap-sm text-label-sm text-text-secondary"
+                      aria-live="polite"
+                    >
+                      {busy ? <Spinner className="h-4 w-4" /> : <FileText size={16} aria-hidden />}
+                      {busy ? 'Uploading ' : 'Ready to upload: '}
+                      {file.name} ({Math.max(1, Math.round(file.size / 1024))} KB)
+                    </p>
+                  )}
+                  {uploadError && <p className="mt-sm text-label-sm text-danger">{uploadError}</p>}
                   {kase.documents.length > 0 && (
-                    <p className="mt-2 text-body-sm text-on-surface">Uploaded: {kase.documents.join(', ')}</p>
+                    <ul
+                      className="mt-md divide-y divide-outline border-t border-outline"
+                      aria-label="Uploaded documents"
+                    >
+                      {kase.documents.map((d, i) => (
+                        <li key={d + i} className="flex flex-wrap items-center gap-sm py-sm">
+                          <FileText size={16} aria-hidden className="text-text-secondary" />
+                          <span className="min-w-0 flex-1 break-all text-body-sm text-on-surface">
+                            <span className="sr-only">Uploaded: </span>
+                            {d}
+                          </span>
+                          <StatusChip tone="info">Received · waiting for review</StatusChip>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
               )}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-sm border-t border-outline pt-lg">
                 <LinkButton href="/r/home" variant="primary">
                   Go to home
                 </LinkButton>

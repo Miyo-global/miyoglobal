@@ -156,7 +156,7 @@ export function BillingActions({
                       <span className="text-body-sm font-normal text-text-secondary">· current</span>
                     )}
                   </p>
-                  <p className="font-mono text-body-md text-on-surface">
+                  <p className="text-body-md text-on-surface">
                     {x.code === 'ENTERPRISE'
                       ? 'Custom'
                       : x.price
@@ -182,8 +182,8 @@ export function BillingActions({
           q ? (
             <p className="text-body-md text-on-surface">
               {pick.name} from today: {formatMoney(q.amount, currency)} + {formatMoney(q.tax.total, currency)}{' '}
-              {taxWord} = <span className="font-mono font-semibold">{formatMoney(q.total, currency)}</span>{' '}
-              for {q.extra.periodLabel}, then {formatMoney(q.extra.monthly ?? 0, currency)} a month.
+              {taxWord} = <span className="font-semibold">{formatMoney(q.total, currency)}</span> for{' '}
+              {q.extra.periodLabel}, then {formatMoney(q.extra.monthly ?? 0, currency)} a month.
             </p>
           ) : (
             <p className="text-body-md text-on-surface">Working out the pro-rated price</p>
@@ -237,13 +237,13 @@ export function BillingActions({
                   onChange={() => setQty(n)}
                   aria-label={`${n} ${n === 1 ? 'unlock' : 'unlocks'}`}
                 />
-                <span className="font-mono text-title-md text-primary">{n}</span>
+                <span className="text-title-md text-primary">{n}</span>
                 <span className="text-label-sm text-text-secondary">{n === 1 ? 'unlock' : 'unlocks'}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        <dl className="mt-3 space-y-1 font-mono text-body-sm">
+        <dl className="mt-3 space-y-1 text-body-sm">
           <div className="flex justify-between">
             <dt>Unlocks</dt>
             <dd>{formatMoney(p.amount, currency)}</dd>

@@ -1,12 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
-import { Banknote, CreditCard, Smartphone } from '@/components/icons'
+import { Banknote, CircleCheck, Clock, CreditCard, Smartphone, TriangleAlert } from '@/components/icons'
 import { Button, LinkButton, Spinner } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { Banner, Card } from '@/components/ui/Misc'
-import { Wordmark } from '@/components/shell/Wordmark'
 import { flashNext } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/cn'
@@ -89,69 +87,87 @@ export function CheckoutClient({
       : ''
 
   return (
-    <div className="mx-auto flex max-w-[860px] flex-col gap-xl">
-      <div className="-mx-lg -mt-lg bg-warning-container px-lg py-sm text-center text-label-md text-on-warning-container sm:-mx-2xl sm:-mt-2xl">
-        Test checkout. No real payment is taken.
+    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-xl">
+      <div className="flex flex-wrap items-center justify-between gap-md">
+        <span className="text-label-md text-text-secondary">MIYO checkout</span>
+        <span className="text-body-sm text-text-secondary">Paying for {company}</span>
       </div>
-      <div className="flex items-center justify-between">
-        <Wordmark href="/r/billing" />
-        <span className="text-body-sm text-text-secondary">{company}</span>
+      <div
+        role="note"
+        className="flex items-start gap-sm rounded-lg border border-warning-container bg-warning-container px-lg py-md text-on-warning-container"
+      >
+        <TriangleAlert size={20} strokeWidth={1.8} className="mt-[1px] shrink-0" aria-hidden />
+        <div>
+          <p className="text-label-md font-semibold">Test checkout. No real payment is taken.</p>
+          <p className="text-body-sm">
+            This is the sample workspace. Use the test details shown below; never enter a real card or bank
+            login.
+          </p>
+        </div>
       </div>
       {expired ? (
-        <Card>
-          <h1 className="font-headline text-headline-md text-primary">Checkout expired</h1>
-          <p className="mt-2 text-body-md text-on-surface">
+        <Card className="flex flex-col items-start gap-sm">
+          <Clock size={28} strokeWidth={1.75} className="text-warning" aria-hidden />
+          <h1 className="font-heading text-h2 text-primary">Checkout expired</h1>
+          <p className="text-body-md text-on-surface">
             {toSelect
               ? 'This checkout expired or the order changed. Open MIYO Select to start again.'
               : 'This checkout expired. Go back to Billing to start again.'}
           </p>
-          <LinkButton href={toSelect ? '/r/select' : '/r/billing'} className="mt-4">
+          <LinkButton href={toSelect ? '/r/select' : '/r/billing'} className="mt-sm">
             {toSelect ? 'Open MIYO Select' : 'Back to Billing'}
           </LinkButton>
         </Card>
       ) : done ? (
-        <Card>
-          <h1 className="font-headline text-headline-md text-primary">
+        <Card className="flex flex-col items-start gap-sm">
+          {done.kind === 'paid' ? (
+            <CircleCheck size={28} strokeWidth={1.75} className="text-success" aria-hidden />
+          ) : (
+            <Clock size={28} strokeWidth={1.75} className="text-warning" aria-hidden />
+          )}
+          <h1 className="font-heading text-h2 text-primary">
             {done.kind === 'paid' ? 'Payment received' : 'Waiting for your transfer'}
           </h1>
           {done.kind === 'paid' ? (
-            <p className="mt-2 text-body-md text-on-surface" role="status">
+            <p className="text-body-md text-on-surface" role="status">
               {successText}
             </p>
           ) : (
-            <p className="mt-2 text-body-md text-on-surface" role="status">
-              Payment recorded as pending. Use reference <span className="font-mono">{done.ref}</span>. It
-              activates when the MIYO desk confirms the money arrived.
+            <p className="text-body-md text-on-surface" role="status">
+              Payment recorded as pending. Use reference <span>{done.ref}</span>. It activates when the MIYO
+              desk confirms the money arrived.
             </p>
           )}
-          <Button
-            className="mt-4"
-            variant="primary"
-            onClick={() => {
-              if (done.kind === 'paid') flashNext(successText)
-              window.location.href = done.kind === 'paid' && returnTo ? returnTo : '/r/billing'
-            }}
-          >
-            {done.kind === 'paid' && returnTo
-              ? toSelect
-                ? 'Open your order'
-                : 'Back to your deck'
-              : 'Back to Billing'}
-          </Button>
-          {done.kind === 'paid' && done.invoice && (
-            <Link
-              href={`/r/billing/invoices/${done.invoice}`}
-              className="ml-3 text-body-sm text-primary underline"
+          <div className="mt-sm flex flex-wrap gap-sm">
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (done.kind === 'paid') flashNext(successText)
+                window.location.href = done.kind === 'paid' && returnTo ? returnTo : '/r/billing'
+              }}
             >
-              View invoice
-            </Link>
-          )}
+              {done.kind === 'paid' && returnTo
+                ? toSelect
+                  ? 'Open your order'
+                  : 'Back to your deck'
+                : 'Back to Billing'}
+            </Button>
+            {done.kind === 'paid' && done.invoice && (
+              <LinkButton href={`/r/billing/invoices/${done.invoice}`} variant="secondary">
+                View invoice
+              </LinkButton>
+            )}
+          </div>
         </Card>
       ) : (
-        <div className="grid items-start gap-xl md:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.65fr)_minmax(265px,1fr)]">
           <Card>
-            <h1 className="mb-lg font-headline text-headline-md text-primary">Payment method</h1>
-            <div role="tablist" className="flex flex-col gap-sm">
+            <h1 className="mb-lg font-heading text-h2 text-primary">Payment method</h1>
+            <div
+              role="tablist"
+              aria-label="Payment method"
+              className="grid auto-cols-fr grid-flow-col gap-xs rounded-[12px] bg-surface-container p-xs"
+            >
               {[
                 { k: 'CARD' as const, label: 'Card', Icon: CreditCard },
                 ...(currency === 'INR' ? [{ k: 'UPI' as const, label: 'UPI', Icon: Smartphone }] : []),
@@ -163,15 +179,18 @@ export function CheckoutClient({
                   aria-selected={method === k}
                   onClick={() => setMethod(k)}
                   className={cn(
-                    'flex min-h-[44px] items-center gap-sm rounded border px-md text-left text-body-sm',
-                    method === k ? 'border-2 border-primary text-primary' : 'border-outline text-on-surface',
+                    'flex min-h-[44px] items-center justify-center gap-xs rounded-[10px] px-sm text-label-md',
+                    method === k
+                      ? 'bg-surface-card text-primary shadow-1'
+                      : 'text-text-secondary hover:text-primary',
                   )}
                 >
-                  <Icon size={16} strokeWidth={1.5} aria-hidden /> {label}
+                  <Icon size={18} strokeWidth={1.75} aria-hidden className="hidden shrink-0 sm:block" />
+                  {label}
                 </button>
               ))}
             </div>
-            <div className="mt-4 space-y-3">
+            <div className="mt-lg flex flex-col gap-md">
               {error && <Banner tone="danger">{error}</Banner>}
               {method === 'CARD' && (
                 <>
@@ -185,7 +204,7 @@ export function CheckoutClient({
                         {...p}
                         inputMode="numeric"
                         autoComplete="off"
-                        className="font-mono"
+
                         value={card.number}
                         onChange={(e) =>
                           setCard({ ...card, number: e.target.value.replace(/[^\d ]/g, '').slice(0, 23) })
@@ -194,14 +213,14 @@ export function CheckoutClient({
                       />
                     )}
                   </Field>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-md">
                     <Field label="Expiry" error={fieldErr.expiry}>
                       {(p) => (
                         <Input
                           {...p}
                           inputMode="numeric"
                           autoComplete="off"
-                          className="font-mono"
+
                           value={card.expiry}
                           onChange={(e) => setCard({ ...card, expiry: e.target.value.slice(0, 7) })}
                           placeholder="MM / YY"
@@ -214,7 +233,7 @@ export function CheckoutClient({
                           {...p}
                           inputMode="numeric"
                           autoComplete="off"
-                          className="font-mono"
+
                           value={card.cvc}
                           onChange={(e) =>
                             setCard({ ...card, cvc: e.target.value.replace(/\D/g, '').slice(0, 4) })
@@ -237,7 +256,10 @@ export function CheckoutClient({
               )}
               {method === 'UPI' &&
                 (waiting ? (
-                  <div className="flex items-center gap-3 rounded border border-outline p-4" role="status">
+                  <div
+                    className="flex items-center gap-sm rounded-lg border border-outline bg-surface p-lg"
+                    role="status"
+                  >
                     <Spinner className="h-5 w-5" />
                     <span className="text-body-md text-on-surface">Waiting for approval in your UPI app</span>
                   </div>
@@ -250,7 +272,7 @@ export function CheckoutClient({
                     {(p) => (
                       <Input
                         {...p}
-                        className="font-mono"
+
                         value={vpa}
                         onChange={(e) => setVpa(e.target.value.trim())}
                         placeholder="name@bank"
@@ -259,7 +281,7 @@ export function CheckoutClient({
                   </Field>
                 ))}
               {method === 'BANK_TRANSFER' && (
-                <dl className="grid grid-cols-[140px_1fr] gap-y-1 text-body-sm">
+                <dl className="grid grid-cols-[minmax(0,120px)_1fr] gap-x-md gap-y-xs rounded-lg bg-surface p-lg text-body-sm">
                   <dt className="text-text-secondary">Account name</dt>
                   <dd>
                     {currency === 'INR'
@@ -267,14 +289,12 @@ export function CheckoutClient({
                       : 'Prime Assets Education & Training Ltd.'}
                   </dd>
                   <dt className="text-text-secondary">Account number</dt>
-                  <dd className="font-mono">
-                    {currency === 'INR' ? '0000 1234 5678 90' : 'AE00 0000 0000 1234 5678 901'}
-                  </dd>
+                  <dd>{currency === 'INR' ? '0000 1234 5678 90' : 'AE00 0000 0000 1234 5678 901'}</dd>
                   <dt className="text-text-secondary">{currency === 'INR' ? 'IFSC' : 'SWIFT'}</dt>
-                  <dd className="font-mono">{currency === 'INR' ? 'DEMO0001234' : 'DEMOAEAD'}</dd>
+                  <dd>{currency === 'INR' ? 'DEMO0001234' : 'DEMOAEAD'}</dd>
                   <dt className="text-text-secondary">Reference</dt>
-                  <dd className="font-mono">MIYO-PAY-{id.slice(-5).toUpperCase()}</dd>
-                  <dd className="col-span-2 mt-2 text-on-surface">
+                  <dd>MIYO-PAY-{id.slice(-5).toUpperCase()}</dd>
+                  <dd className="col-span-2 mt-sm text-on-surface">
                     Demo bank details. Your purchase activates when the MIYO desk marks the transfer as
                     received.
                   </dd>
@@ -285,23 +305,34 @@ export function CheckoutClient({
               {method === 'BANK_TRANSFER' ? 'I have sent the transfer' : `Pay ${m(total)}`}
             </Button>
           </Card>
-          <Card>
-            <h2 className="text-title-md text-primary">Order summary</h2>
-            <ul className="mt-3 space-y-2">
-              {lines.map((l, i) => (
-                <li key={i} className="flex justify-between gap-4 text-body-sm">
-                  <span className={cn(l.tax ? 'text-text-secondary' : 'text-on-surface')}>
-                    {l.description}
-                  </span>
-                  <span className="shrink-0 font-mono">{m(l.amountMinor)}</span>
+          <aside
+            className="order-first flex flex-col gap-5 md:sticky md:top-xl md:order-none"
+            aria-label="Order summary"
+          >
+            <Card>
+              <h2 className="font-heading text-title-lg text-primary">Order summary</h2>
+              <ul className="mt-md flex flex-col gap-sm">
+                {lines.map((l, i) => (
+                  <li key={i} className="flex justify-between gap-md text-body-sm">
+                    <span className={cn(l.tax ? 'text-text-secondary' : 'text-on-surface')}>
+                      {l.description}
+                    </span>
+                    <span className="tabular shrink-0">{m(l.amountMinor)}</span>
+                  </li>
+                ))}
+                <li className="flex justify-between gap-md border-t border-outline pt-sm text-title-md text-primary">
+                  <span>Total</span>
+                  <span className="tabular">{m(total)}</span>
                 </li>
-              ))}
-              <li className="flex justify-between gap-4 border-t border-outline pt-sm text-title-md text-primary">
-                <span>Total</span>
-                <span className="font-mono">{m(total)}</span>
-              </li>
-            </ul>
-          </Card>
+              </ul>
+            </Card>
+            <p className="px-xs text-label-sm text-text-secondary">
+              {toSelect
+                ? 'Paid by card or UPI: the seven days start at once. By transfer: when the desk confirms it.'
+                : 'Paid by card or UPI: active at once. By transfer: when the desk confirms it.'}{' '}
+              This page expires after 30 minutes.
+            </p>
+          </aside>
         </div>
       )}
     </div>

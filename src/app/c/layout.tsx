@@ -1,10 +1,11 @@
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { now } from '@/server/clock'
-import { DemoBanner } from '@/components/ui/DemoBanner'
 import { ToastProvider } from '@/components/ui/Toast'
 import { CandidateHeader, CandidateMain, CandidateTabBar } from '@/components/shell/CandidateChrome'
-import { DesktopSideNav } from '@/components/shell/SideNav'
+import { AppShell, WorkspacePill } from '@/components/shell/SideNav'
+import { NotificationBell } from '@/components/shell/NotificationBell'
+import { UserRound } from '@/components/icons'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,41 +32,42 @@ export default async function CandidateLayout({ children }: { children: React.Re
   const groups = [
     { items },
     {
-      label: 'Grow',
+      label: 'Opportunities',
       items: [
+        { href: '/c/select', label: 'Introduction requests', icon: 'select', count: asks },
         { href: '/c/roles', label: 'Roles for you', icon: 'roles' },
-        { href: '/c/select', label: 'Introductions', icon: 'select', count: asks },
         { href: '/c/assessments', label: 'Skill assessments', icon: 'assess' },
       ],
     },
     {
       label: 'Account',
-      items: [
-        { href: '/c/notifications', label: 'Notifications', icon: 'bell', count: unread },
-        { href: '/c/settings', label: 'Settings & privacy', icon: 'settings' },
-      ],
+      items: [{ href: '/c/settings', label: 'Settings and privacy', icon: 'settings' }],
     },
   ]
+  const live = u.workspace === 'LIVE'
   return (
     <ToastProvider>
-      <DemoBanner
-        name={u.fullName}
-        role="CANDIDATE"
-        right={<span className="font-mono text-brand-gold">Free forever</span>}
-      />
-      <div className="lg:flex">
-        <DesktopSideNav
-          groups={groups}
-          home="/c/home"
-          subtitle="Candidate"
-          footer={{ name: u.fullName, detail: 'Free forever' }}
-        />
-        <div className="mx-auto flex min-h-[calc(100vh-24px)] w-full min-w-0 max-w-candidate flex-col pb-[76px] lg:max-w-none lg:flex-1 lg:pb-0">
-          <CandidateHeader unread={unread} />
-          <CandidateMain>{children}</CandidateMain>
-        </div>
-      </div>
-      <CandidateTabBar items={items} />
+      <AppShell
+        groups={groups}
+        home="/c/home"
+        label="Candidate"
+        account={{ name: u.fullName, detail: 'Free for candidates' }}
+        sample={!live}
+        context={
+          <>
+            <UserRound size={18} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            <span className="truncate">
+              <span className="font-semibold text-primary">{u.fullName}</span> · Candidate
+            </span>
+          </>
+        }
+        status={<WorkspacePill live={live} />}
+        actions={<NotificationBell href="/c/notifications" count={unread} />}
+        mobileBar={<CandidateHeader unread={unread} live={live} />}
+        footer={<CandidateTabBar items={items} />}
+      >
+        <CandidateMain>{children}</CandidateMain>
+      </AppShell>
     </ToastProvider>
   )
 }

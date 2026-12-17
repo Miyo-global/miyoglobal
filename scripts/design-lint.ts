@@ -50,7 +50,15 @@ export const BANNED_ICONS = [
   'PartyPopper',
 ]
 
+// Phase 3 type: Manrope (headings, names, aligned figures) and DM Sans (everything else), both
+// self-hosted from @fontsource-variable. Anything else in a font stack is a finding.
 const BANNED_FONTS = [
+  'Source Serif',
+  'Source_Serif',
+  'IBM Plex',
+  'IBM_Plex',
+  'Georgia',
+  'Times',
   'Inter',
   'Roboto',
   'Poppins',
@@ -60,7 +68,7 @@ const BANNED_FONTS = [
   'Arial',
   'Helvetica',
 ]
-const ALLOWED_GOOGLE_FONTS = ['Source_Serif_4', 'IBM_Plex_Sans', 'IBM_Plex_Mono']
+const ALLOWED_FONT_PACKAGES = ['@fontsource-variable/manrope', '@fontsource-variable/dm-sans']
 
 export type Finding = { file: string; line: number; rule: string; text: string }
 
@@ -108,13 +116,16 @@ export function lintSource(file: string, raw: string): Finding[] {
       )
         at('font', line)
     }
-    const g = line.match(/import\s*\{([^}]+)\}\s*from\s*['"]next\/font\/google['"]/)
-    if (g) {
-      for (const name of g[1].split(',').map((s) => s.trim())) {
-        if (name && !ALLOWED_GOOGLE_FONTS.includes(name)) at('font', line)
-      }
-    }
-    if (base !== 'globals.css' && /(^|[^&\w])#[0-9a-fA-F]{3,8}\b/.test(line)) at('raw-hex', line)
+    // Fonts are self-hosted; a Google font import would add a build-time fetch and a third family.
+    if (/from\s*['"]next\/font\/google['"]/.test(line)) at('font', line)
+    const pkg = line.match(/['"](@fontsource(?:-variable)?\/[\w-]+)/)
+    if (pkg && !ALLOWED_FONT_PACKAGES.includes(pkg[1])) at('font', line)
+    // No serif or monospaced type in the interface.
+    if (/(?:font-?family|fontFamily)[^\n]*(?<![\w-])(?:serif|monospace)\b/.test(line)) at('font', line)
+    if (/(?<![\w-])font-(?:serif|mono)(?![\w-])/.test(line)) at('font', line)
+    // Colours live in globals.css. Mail clients cannot read it, so email templates keep one palette object.
+    const hexOk = base === 'globals.css' || file.includes(path.join('server', 'email'))
+    if (!hexOk && /(^|[^&\w])#[0-9a-fA-F]{3,8}\b/.test(line)) at('raw-hex', line)
   })
 
   if (base === 'icons.ts') {

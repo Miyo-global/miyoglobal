@@ -1,15 +1,25 @@
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
-import { PageHeader, Card, EmptyState } from '@/components/ui/Misc'
+import { PageHeader, EmptyState, DefList } from '@/components/ui/Misc'
 import { StatusChip } from '@/components/ui/Chips'
 import { ActionButton } from '@/components/admin/ActionButton'
-import { Flag } from '@/components/icons'
+import { ChevronRight, Flag, Lock } from '@/components/icons'
 import Link from 'next/link'
 import { now } from '@/server/clock'
 import { formatDateTime, relativeAge } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 
 export const metadata = { title: 'Reports' }
+
+const REASON: Record<string, string> = {
+  SPAM: 'spam',
+  FAKE_COMPANY: 'fake company',
+  INAPPROPRIATE: 'inappropriate behaviour',
+  OTHER: 'other',
+}
+/** Reports that can hurt a candidate (a fake employer, harassment) are looked at first. */
+const HIGH = ['FAKE_COMPANY', 'INAPPROPRIATE']
+const DAY_MS = 24 * 36e5
 
 export default async function Reports({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   // Every desk page checks for itself: layouts do not run again on client navigation.
@@ -41,26 +51,28 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   )
   const r = rows[idx]
   const open = rows.filter((x) => x.status === 'OPEN').length
-  const reason = (x: (typeof rows)[number]) => x.reason.toLowerCase().replace('_', ' ')
+  const reason = (x: (typeof rows)[number]) => REASON[x.reason] ?? x.reason.toLowerCase().replace(/_/g, ' ')
+  const high = (x: (typeof rows)[number]) => HIGH.includes(x.reason)
+  const late = (x: (typeof rows)[number]) =>
+    x.status === 'OPEN' && t.getTime() - x.createdAt.getTime() > DAY_MS
+  const nextOpen = rows.find((x, i) => i !== idx && x.status === 'OPEN')
   return (
     <div className="flex flex-col gap-xl">
-      <PageHeader title="Moderation and report queue">
-        Investigate salary misrepresentation, off-platform requests and inappropriate chat messages.{' '}
-        <span className="font-mono">{open}</span> open.
+      <PageHeader title="Moderation and report queue" kicker="Review">
+        Fake companies, off-platform payment requests and inappropriate messages. Decide each one with a
+        reason; every action is kept in the audit log. <span className="tabular">{open}</span> open.
       </PageHeader>
       {!r ? (
-        <Card>
-          <EmptyState icon={Flag}>No reports.</EmptyState>
-        </Card>
+        <EmptyState icon={Flag}>No reports.</EmptyState>
       ) : (
-        <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(240px,320px)_minmax(0,1fr)]">
           <nav
             aria-label="Reports"
-            className="overflow-hidden rounded-md border border-outline bg-surface-card"
+            className="min-w-0 overflow-hidden rounded-xl border border-outline bg-surface-card"
           >
-            <div className="border-b border-outline bg-surface-container px-lg py-md text-label-md text-text-secondary">
-              Reports (<span className="font-mono">{rows.length}</span>)
-            </div>
+            <p className="border-b border-outline px-lg py-md text-label-sm text-text-secondary">
+              Reports · <span className="tabular">{rows.length}</span> · open first
+            </p>
             <ul className="divide-y divide-outline">
               {rows.map((x, i) => (
                 <li key={x.id}>
@@ -68,99 +80,151 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                     href={`/admin/reports?id=${x.id}`}
                     aria-current={i === idx ? 'true' : undefined}
                     className={cn(
-                      'flex flex-col gap-xs px-lg py-lg hover:bg-surface',
-                      i === idx && 'border-l-4 border-primary bg-info-container/40',
+                      'flex flex-col gap-xs border-l-4 px-lg py-md hover:bg-surface',
+                      i === idx ? 'border-brand-gold bg-surface' : 'border-transparent',
                     )}
                   >
                     <span className="flex items-start justify-between gap-md">
-                      <span className="text-label-lg font-semibold capitalize text-primary">
-                        REP-{x.id.slice(-4).toUpperCase()} · {reason(x)}
+                      <span className="min-w-0 font-heading text-title-md text-primary first-letter:uppercase">
+                        {reason(x)}
                       </span>
-                      <span
-                        className={cn(
-                          'shrink-0 font-mono text-mono-sm',
-                          x.status === 'OPEN' ? 'text-danger' : 'text-text-secondary',
-                        )}
-                      >
+                      <span className="tabular shrink-0 text-label-sm text-text-secondary">
                         {x.status === 'OPEN' ? relativeAge(t.getTime() - x.createdAt.getTime()) : 'closed'}
                       </span>
                     </span>
-                    <span className="truncate text-body-sm text-text-secondary">
-                      Reported: {detail[i]} · by {users[x.reporterUserId]}
+                    <span className="text-body-sm text-text-secondary">
+                      {x.targetType.toLowerCase()} · REP-{x.id.slice(-4).toUpperCase()}
                     </span>
+                    {x.status === 'OPEN' && (high(x) || late(x)) && (
+                      <span className="flex flex-wrap gap-xs">
+                        {high(x) && <StatusChip tone="danger">High priority</StatusChip>}
+                        {late(x) && <StatusChip tone="warning">Over a day old</StatusChip>}
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-xl">
-            <header className="flex items-start justify-between gap-md border-b border-outline pb-lg">
-              <div>
-                <h2 className="font-headline text-headline-md text-primary">
+          <section className="flex min-w-0 flex-col gap-lg rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]">
+            <header className="flex flex-wrap items-start justify-between gap-md">
+              <div className="min-w-0">
+                <h2 className="font-heading text-h2 text-primary">
                   Report #REP-{r.id.slice(-4).toUpperCase()}
                 </h2>
                 <p className="mt-xs text-body-sm text-text-secondary">
-                  <span className="capitalize">{reason(r)}</span> · {r.targetType.toLowerCase()} reported by{' '}
-                  {users[r.reporterUserId]} · {formatDateTime(r.createdAt)}
+                  <span className="first-letter:uppercase">{reason(r)}</span> · {r.targetType.toLowerCase()}{' '}
+                  reported by {users[r.reporterUserId] ?? 'a user'} · {formatDateTime(r.createdAt)}
                 </p>
               </div>
-              <StatusChip tone={r.status === 'OPEN' ? 'warning' : 'neutral'}>
-                {r.status.toLowerCase()}
-              </StatusChip>
+              <span className="flex flex-wrap gap-xs">
+                {r.status === 'OPEN' && high(r) && <StatusChip tone="danger">High priority</StatusChip>}
+                <StatusChip tone={r.status === 'OPEN' ? 'warning' : 'neutral'}>
+                  {r.status === 'OPEN' ? 'Open' : r.status.toLowerCase()}
+                </StatusChip>
+              </span>
             </header>
-            <div className="rounded border border-outline bg-surface p-lg text-body-sm text-on-surface">
-              <p className="text-label-md text-text-secondary">Evidence</p>
-              <p className="mt-xs font-semibold">{detail[idx]}</p>
-              {r.details && <p className="mt-xs">&ldquo;{r.details}&rdquo;</p>}
-              {r.actionNote && <p className="mt-xs text-text-secondary">Desk note: {r.actionNote}</p>}
+            <DefList
+              items={[
+                ['Reported', detail[idx]],
+                ['Reporter', users[r.reporterUserId] ?? 'Unknown'],
+                [
+                  'Received',
+                  `${formatDateTime(r.createdAt)} · ${relativeAge(t.getTime() - r.createdAt.getTime())}`,
+                ],
+              ]}
+            />
+            <div className="min-w-0 rounded-lg border border-outline bg-surface p-lg">
+              <p className="flex items-center gap-sm text-label-md font-semibold text-text-secondary">
+                <Lock size={14} strokeWidth={2} aria-hidden /> Protected evidence · desk only
+              </p>
+              {r.details ? (
+                <p className="mt-sm break-words font-heading text-quote text-primary">
+                  &ldquo;{r.details}&rdquo;
+                </p>
+              ) : (
+                <p className="mt-sm text-body-md text-text-secondary">The reporter added no details.</p>
+              )}
+              {r.actionNote && (
+                <p className="mt-sm break-words text-body-sm text-text-secondary">
+                  Desk note: {r.actionNote}
+                </p>
+              )}
             </div>
-            {r.status === 'OPEN' && (
-              <div className="flex flex-wrap justify-end gap-md border-t border-outline pt-lg">
-                <ActionButton
-                  url={`/api/admin/reports/${r.id}/action`}
-                  label="Dismiss"
-                  body={{ action: 'DISMISS' }}
-                  noteField="note"
-                  done="Report dismissed."
-                />
-                {r.targetType === 'MESSAGE' && (
+            {r.status === 'OPEN' ? (
+              <div className="flex flex-col gap-md border-t border-outline pt-lg">
+                <p className="text-body-sm text-text-secondary">
+                  Choose a decision. Each one asks for the reason before it is applied.
+                </p>
+                <div className="flex flex-wrap gap-sm">
                   <ActionButton
                     url={`/api/admin/reports/${r.id}/action`}
-                    label="Hide message"
-                    body={{ action: 'HIDE_MESSAGE' }}
+                    label="Dismiss"
+                    size="md"
+                    body={{ action: 'DISMISS' }}
                     noteField="note"
-                    done="Message hidden."
+                    noteLabel="Reason"
+                    done="Report dismissed."
                   />
-                )}
-                {r.targetType !== 'CANDIDATE' && (
+                  {r.targetType === 'MESSAGE' && (
+                    <ActionButton
+                      url={`/api/admin/reports/${r.id}/action`}
+                      label="Hide message"
+                      size="md"
+                      body={{ action: 'HIDE_MESSAGE' }}
+                      noteField="note"
+                      noteLabel="Reason"
+                      done="Message hidden."
+                    />
+                  )}
+                  {r.targetType !== 'CANDIDATE' && (
+                    <ActionButton
+                      url={`/api/admin/reports/${r.id}/action`}
+                      label="Warn company"
+                      size="md"
+                      body={{ action: 'WARN_COMPANY' }}
+                      noteField="note"
+                      noteLabel="Message to the company"
+                      done="Warning sent."
+                    />
+                  )}
                   <ActionButton
                     url={`/api/admin/reports/${r.id}/action`}
-                    label="Warn company"
-                    body={{ action: 'WARN_COMPANY' }}
-                    noteField="note"
-                    noteLabel="Message to the company"
-                    done="Warning sent."
-                  />
-                )}
-                <ActionButton
-                  url={`/api/admin/reports/${r.id}/action`}
-                  label="Suspend user"
-                  variant="danger"
-                  body={{ action: 'SUSPEND_USER' }}
-                  noteField="note"
-                  done="User suspended."
-                />
-                {r.targetType !== 'CANDIDATE' && (
-                  <ActionButton
-                    url={`/api/admin/reports/${r.id}/action`}
-                    label="Revoke company verification"
+                    label="Suspend user"
                     variant="danger"
-                    body={{ action: 'REVOKE_COMPANY' }}
+                    size="md"
+                    body={{ action: 'SUSPEND_USER' }}
                     noteField="note"
-                    done="Verification revoked."
+                    noteLabel="Reason"
+                    done="User suspended."
                   />
-                )}
+                  {r.targetType !== 'CANDIDATE' && (
+                    <ActionButton
+                      url={`/api/admin/reports/${r.id}/action`}
+                      label="Revoke company verification"
+                      variant="danger"
+                      size="md"
+                      body={{ action: 'REVOKE_COMPANY' }}
+                      noteField="note"
+                      noteLabel="Reason"
+                      done="Verification revoked."
+                    />
+                  )}
+                </div>
               </div>
+            ) : (
+              <p className="border-t border-outline pt-lg text-body-md text-text-secondary">
+                Closed. No further decision needed.
+              </p>
+            )}
+            {nextOpen && (
+              <Link
+                href={`/admin/reports?id=${nextOpen.id}`}
+                className="inline-flex min-h-[44px] items-center gap-xs self-end text-label-md font-semibold text-primary hover:text-secondary-navy"
+              >
+                Next open report
+                <ChevronRight size={16} strokeWidth={2} aria-hidden />
+              </Link>
             )}
           </section>
         </div>

@@ -36,69 +36,65 @@ function headFor(path: string): Head | null {
 }
 
 const iconBtn =
-  'inline-flex h-[44px] w-[44px] items-center justify-center rounded text-primary hover:bg-surface-container'
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] text-primary hover:bg-surface'
 
-export function CandidateHeader({ unread }: { unread: number }) {
+/** Phone header: back button or logo, the screen title, and the one shortcut that screen needs. */
+export function CandidateHeader({ unread, live }: { unread: number; live?: boolean }) {
   const h = headFor(usePathname())
   if (!h) return null
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-30 flex h-[60px] items-center border-b border-outline bg-surface px-lg lg:px-2xl',
-        h.back && !h.action ? 'gap-md' : 'justify-between',
-      )}
-    >
+    <div className="flex h-[60px] items-center gap-sm border-b border-outline bg-surface-card px-md">
       {h.back ? (
-        <>
-          <Link href={h.back} aria-label="Back" className={iconBtn}>
-            <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-          </Link>
-          <span className="font-headline text-title-md text-primary">{h.title}</span>
-        </>
+        <Link href={h.back} aria-label="Back" className={iconBtn}>
+          <ArrowLeft className="size-5" strokeWidth={1.8} aria-hidden />
+        </Link>
       ) : (
-        <div className="flex items-center gap-sm">
-          <Logo className="h-7 lg:hidden" />
-          <span className="font-headline text-title-md text-primary">{h.title}</span>
-        </div>
+        <Link href="/c/home" aria-label="MIYO Global home" className="shrink-0 rounded-[8px] px-xs">
+          <Logo className="h-7" />
+        </Link>
+      )}
+      <span className="min-w-0 flex-1 truncate font-heading text-title-md text-primary">{h.title}</span>
+      {!live && (
+        <span className="hidden shrink-0 rounded-full bg-gold-container px-[9px] py-[3px] text-[0.75rem] font-bold text-on-gold-container min-[380px]:inline">
+          Sample
+        </span>
       )}
       {h.action === 'home' && (
-        <div className="flex items-center gap-xs">
+        <>
           <Link
             href="/c/notifications"
             aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
             className={cn(iconBtn, 'relative')}
           >
-            <Bell className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-            {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand-gold" />}
+            <Bell className="size-5" strokeWidth={1.8} aria-hidden />
+            {unread > 0 && (
+              <span className="absolute right-[9px] top-[9px] size-2 rounded-full bg-brand-gold ring-2 ring-surface-card" />
+            )}
           </Link>
           <Link href="/c/settings" aria-label="Settings" className={iconBtn}>
-            <Settings className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            <Settings className="size-5" strokeWidth={1.8} aria-hidden />
           </Link>
-        </div>
+        </>
       )}
       {h.action === 'profile' && (
-        <Link
-          href="/c/profile/preview"
-          className="inline-flex min-h-[36px] items-center gap-xs rounded border border-outline bg-surface-card px-md py-xs text-label-sm text-primary"
-        >
-          <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-          Preview as recruiter
+        <Link href="/c/profile/preview" aria-label="Preview as recruiter" className={iconBtn}>
+          <Eye className="size-5" strokeWidth={1.8} aria-hidden />
         </Link>
       )}
       {h.action === 'pitch' && (
         <Link
           href="/c/pitch/preview"
-          className="inline-flex min-h-[36px] items-center text-label-md text-primary underline"
+          className="inline-flex min-h-[40px] shrink-0 items-center rounded-[10px] px-sm text-label-md text-primary hover:bg-surface"
         >
           Preview
         </Link>
       )}
       {h.action === 'roles' && (
         <Link href="/c/roles/interested" aria-label="Interested roles" className={iconBtn}>
-          <Bookmark className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          <Bookmark className="size-5" strokeWidth={1.8} aria-hidden />
         </Link>
       )}
-    </header>
+    </div>
   )
 }
 
@@ -109,9 +105,9 @@ export function CandidateTabBar({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-outline bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid h-[68px] max-w-candidate grid-cols-4">
+      <div className="mx-auto grid h-[64px] max-w-[560px] grid-cols-4">
         {items.map((it) => {
           const Icon = NAV_ICONS[it.icon]
           const active = pathname.startsWith(it.match ?? it.href)
@@ -121,15 +117,21 @@ export function CandidateTabBar({ items }: { items: NavItem[] }) {
               href={it.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex flex-col items-center justify-center gap-xs',
-                active ? 'font-semibold text-primary' : 'text-text-secondary hover:text-primary',
+                'relative flex flex-col items-center justify-center gap-[3px] text-[0.8125rem]',
+                active ? 'font-bold text-gold-700' : 'font-medium text-text-secondary hover:text-primary',
               )}
             >
-              {Icon && <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />}
-              <span className="text-label-sm">{it.label}</span>
+              {active && (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-[28%] top-0 h-[3px] rounded-b-full bg-brand-gold"
+                />
+              )}
+              {Icon && <Icon className="size-[21px]" strokeWidth={active ? 2.1 : 1.8} aria-hidden />}
+              <span>{it.label}</span>
               {!!it.count && (
                 <span
-                  className="absolute right-[30%] top-3 h-2 w-2 rounded-full bg-brand-gold"
+                  className="absolute right-[28%] top-[9px] size-2 rounded-full bg-brand-gold ring-2 ring-surface-card"
                   aria-label={`${it.count} new`}
                 />
               )}
@@ -151,16 +153,18 @@ function isNarrow(path: string) {
 }
 
 export function CandidateMain({ children }: { children: React.ReactNode }) {
-  const narrow = isNarrow(usePathname())
+  const pathname = usePathname()
+  const narrow = isNarrow(pathname)
+  const tabs = headFor(pathname)?.tabs
   return (
-    <main
-      id="main"
+    <div
       className={cn(
-        'mx-auto flex w-full flex-1 flex-col gap-lg px-lg py-xl lg:px-2xl lg:py-2xl',
-        narrow ? 'lg:max-w-[720px]' : 'lg:max-w-content',
+        'mx-auto flex w-full flex-1 flex-col gap-lg',
+        narrow ? 'max-w-[720px]' : 'max-w-none',
+        tabs && 'pb-[84px] lg:pb-0',
       )}
     >
       {children}
-    </main>
+    </div>
   )
 }

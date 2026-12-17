@@ -151,23 +151,35 @@ export function ExamClient({
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-outline bg-surface px-4 py-2">
-        <p className="text-body-sm text-on-surface">
-          {skill} exam · question <span className="font-mono">{idx + 1}</span> of{' '}
-          <span className="font-mono">{items.length}</span>
+      <div className="sticky top-0 z-10 -mx-lg border-b border-outline bg-surface-card px-lg py-sm sm:-mx-2xl sm:px-2xl lg:mx-0 lg:rounded-xl lg:border lg:px-lg">
+        <div className="flex items-center justify-between gap-md">
+          <p className="min-w-0 text-body-sm text-on-surface">
+            <span className="font-semibold">{skill} exam</span> · question <span>{idx + 1}</span> of{' '}
+            <span>{items.length}</span>
+          </p>
+          <span
+            className={cn(
+              'tabular shrink-0 rounded-full px-md py-xs text-label-lg',
+              left <= 120
+                ? 'bg-warning-container text-on-warning-container'
+                : 'bg-surface-container text-primary',
+            )}
+            aria-label="Time left"
+            role="timer"
+          >
+            {clock(left)}
+          </span>
+        </div>
+        <div className="mt-sm h-1.5 w-full overflow-hidden rounded-full bg-surface-container" aria-hidden>
+          <div
+            className="h-1.5 rounded-full bg-primary transition-[width] duration-base"
+            style={{ width: `${((items.length - unanswered) / items.length) * 100}%` }}
+          />
+        </div>
+        <p className="mt-xs text-label-sm text-text-secondary" aria-live="polite">
+          {items.length - unanswered} of {items.length} answered
+          {offline ? ' · offline, saved on this device' : saved ? ` · saved ${saved}` : ''}
         </p>
-        <span
-          className={cn(
-            'rounded-full border px-3 py-1 font-mono text-body-md',
-            left <= 120
-              ? 'border-warning-container bg-warning-container text-warning'
-              : 'border-outline bg-surface-card text-on-surface',
-          )}
-          aria-label="Time left"
-          role="timer"
-        >
-          {clock(left)}
-        </span>
       </div>
       {offline && (
         <Banner tone="warning">
@@ -182,23 +194,26 @@ export function ExamClient({
             aria-current={i === idx ? 'step' : undefined}
             aria-label={`Question ${i + 1}${answers[q.id] ? ', answered' : ''}`}
             className={cn(
-              'h-9 w-9 rounded-sm border font-mono text-body-sm',
+              'tabular size-10 rounded-[10px] border text-label-md',
               i === idx
                 ? 'border-primary bg-primary text-on-primary'
                 : answers[q.id]
                   ? 'border-navy-300 bg-navy-100 text-primary'
-                  : 'border-outline bg-surface-card text-on-surface',
+                  : 'border-outline bg-surface-card text-on-surface hover:border-field',
             )}
           >
             {i + 1}
           </button>
         ))}
       </nav>
-      <section aria-labelledby="q">
+      <section
+        aria-labelledby="q"
+        className="rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]"
+      >
         <p className="text-label-sm text-text-secondary">
           {item.kind === 'SHORT_TASK' ? 'Short task' : 'Multiple choice'}
         </p>
-        <h1 id="q" className="mt-1 text-body-lg text-on-surface">
+        <h1 id="q" className="mt-xs font-heading text-title-lg text-primary">
           {item.prompt}
         </h1>
         {item.kind === 'MCQ' && item.options ? (
@@ -207,12 +222,12 @@ export function ExamClient({
             {item.options.map((o, oi) => (
               <label
                 key={oi}
-                className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded border border-outline bg-surface-card px-4 has-[:checked]:border-primary has-[:checked]:bg-navy-50"
+                className="flex min-h-[52px] cursor-pointer items-center gap-md rounded-[12px] border border-outline bg-surface-card px-lg py-sm hover:border-field has-[:checked]:border-primary has-[:checked]:bg-surface has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus"
               >
                 <input
                   type="radio"
                   name={item.id}
-                  className="accent-navy-900"
+                  className="size-4 shrink-0 accent-primary"
                   checked={answers[item.id] === String(oi)}
                   onChange={() => choose(String(oi))}
                 />
@@ -229,7 +244,7 @@ export function ExamClient({
               id="task"
               rows={12}
               maxLength={1500}
-              className="font-mono text-body-sm"
+              className="text-body-sm"
               value={answers[item.id] ?? ''}
               onPaste={() => (integ.current.pastes += 1)}
               onChange={(e) => {
@@ -257,19 +272,18 @@ export function ExamClient({
               }}
               aria-describedby="task-help"
             />
-            <div className="mt-1 flex justify-between gap-md font-mono text-[12px] text-text-secondary">
+            <div className="mt-xs flex justify-between gap-md text-label-sm text-text-secondary">
               <span id="task-help">
                 Tab adds two spaces · Esc then Tab leaves the box · Saved when you leave the box and every 10
                 seconds · Pastes are logged
               </span>
-              <span>{(answers[item.id] ?? '').length}/1500</span>
+              <span className="tabular shrink-0">{(answers[item.id] ?? '').length}/1500</span>
             </div>
           </div>
         )}
       </section>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-body-sm text-text-secondary">{saved ? `Saved ${saved}` : ''}</span>
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-sm">
+        <div className="flex flex-wrap justify-end gap-sm">
           <Button variant="secondary" disabled={idx === 0} onClick={() => go(idx - 1)}>
             Previous
           </Button>

@@ -165,6 +165,9 @@ test('an ended session and a suspended account each explain themselves at sign-i
 
 test('going offline shows a notice until the connection is back', async ({ page }) => {
   await page.goto('/pricing')
+  // Let the header's link prefetches finish first. Going offline while they are queued makes WebKit log
+  // "Failed to load resource" for each one, which says nothing about the offline notice under test.
+  await page.waitForLoadState('networkidle')
   await page.context().setOffline(true)
   await expect(page.getByTestId('offline-banner')).toBeVisible()
   await page.context().setOffline(false)

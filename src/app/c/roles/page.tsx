@@ -4,6 +4,7 @@ import { db } from '@/server/db'
 import { buildRoleDeck } from '@/server/services/matching'
 import { Banner } from '@/components/ui/Misc'
 import { RoleDeckClient } from './RoleDeckClient'
+import { PageTop } from '@/components/candidate/PageTop'
 
 export const metadata = { title: 'Roles for you' }
 
@@ -14,7 +15,7 @@ export default async function RolesForYou() {
   if (p.visibility !== 'PUBLISHED') {
     return (
       <div className="flex flex-col gap-lg">
-        <h1 className="sr-only">Roles for you</h1>
+        <PageTop title="Roles for you" />
         <Banner tone="info">
           Roles appear here once your pitch is published
           {p.visibility === 'PAUSED' ? ' and your profile is live again' : ''}.

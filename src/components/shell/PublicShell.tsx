@@ -1,28 +1,27 @@
 import Link from 'next/link'
+import { ArrowUpRight } from '@/components/icons'
 import { Logo } from './Wordmark'
 
 const NAV: [string, string][] = [
   ['/#how-it-works', 'How it works'],
-  ['/pricing', 'Pricing'],
+  ['/#sample-shortlist', 'For employers'],
   ['/#for-candidates', 'For candidates'],
+  ['/pricing', 'Pricing'],
 ]
 
 export function PublicHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-outline bg-surface">
-      <div className="mx-auto flex h-[72px] max-w-content items-center justify-between gap-xl px-lg sm:px-xl">
-        <Link href="/" className="flex shrink-0 items-center gap-md rounded">
-          <Logo className="h-9" />
-          <span className="font-headline text-title-md tracking-tight text-primary max-[419px]:sr-only">
-            MIYO Global
-          </span>
+    <header className="sticky top-0 z-40 border-b border-outline bg-surface-card">
+      <div className="mx-auto flex h-[68px] max-w-content items-center justify-between gap-xl px-lg sm:px-2xl lg:h-[84px]">
+        <Link href="/" className="flex shrink-0 items-center rounded-[8px]" aria-label="MIYO Global home">
+          <Logo className="h-9 lg:h-10" />
         </Link>
-        <nav aria-label="Primary navigation" className="hidden items-center gap-xl lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-2xl lg:flex">
           {NAV.map(([href, label]) => (
             <Link
               key={href}
               href={href}
-              className="text-label-lg text-text-secondary transition-colors duration-state-change hover:text-primary"
+              className="rounded-[8px] text-[0.9375rem] font-semibold text-on-surface transition-colors duration-fast hover:text-navy-600"
             >
               {label}
             </Link>
@@ -31,15 +30,16 @@ export function PublicHeader() {
         <div className="flex shrink-0 items-center gap-xs">
           <Link
             href="/pricing"
-            className="inline-flex min-h-[44px] items-center rounded px-md text-label-lg text-primary hover:bg-surface-container lg:hidden"
+            className="inline-flex min-h-[44px] items-center rounded-[10px] px-md text-[0.9375rem] font-semibold text-primary hover:bg-surface lg:hidden"
           >
             Pricing
           </Link>
           <Link
             href="/login"
-            className="inline-flex min-h-[44px] items-center rounded border border-field bg-surface-card px-lg text-label-lg text-primary hover:bg-surface-container"
+            className="inline-flex min-h-[44px] items-center gap-sm rounded-md bg-primary px-[18px] text-[0.9375rem] font-semibold text-on-primary transition-colors duration-fast hover:bg-secondary-navy lg:min-h-[46px] lg:px-5"
           >
             Sign in
+            <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden />
           </Link>
         </div>
       </div>
@@ -48,30 +48,28 @@ export function PublicHeader() {
 }
 
 export function PublicFooter() {
-  const col = 'flex flex-col gap-sm text-body-sm'
-  const a = 'text-outline-strong hover:text-on-deep-navy'
+  const col = 'flex flex-col gap-[10px] text-body-sm'
+  const a = 'w-fit rounded-[6px] text-text-secondary hover:text-primary'
+  const head = 'mb-xs font-heading text-label-md font-bold text-primary'
   return (
-    <footer className="border-t border-outline bg-deep-navy py-3xl text-on-deep-navy">
-      <div className="mx-auto grid max-w-content grid-cols-1 gap-2xl px-lg sm:px-xl md:grid-cols-4">
-        <div className="flex flex-col gap-md">
-          <div className="flex items-center gap-sm">
-            <Logo />
-            <span className="font-headline text-title-md text-on-deep-navy">MIYO Global</span>
-          </div>
-          <p className="text-body-sm text-outline-strong">
-            We introduce people who want the interview, in India and the UAE.
+    <footer className="border-t border-outline bg-surface">
+      <div className="mx-auto grid max-w-content grid-cols-2 gap-x-xl gap-y-2xl px-lg py-3xl sm:px-2xl md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="col-span-2 flex flex-col gap-md md:col-span-1">
+          <Logo className="h-9 self-start" />
+          <p className="max-w-[34ch] text-body-sm text-text-secondary">
+            Recruiter-screened shortlists and short video pitches for hiring in India and the UAE.
           </p>
           <a
             href="mailto:beta@miyoglobal.com"
-            className="font-mono text-mono-sm text-brand-gold hover:underline"
+            className="w-fit text-label-md text-primary underline-offset-4 hover:underline"
           >
             beta@miyoglobal.com
           </a>
         </div>
         <nav aria-label="For employers" className={col}>
-          <span className="text-label-md text-on-deep-navy">For employers</span>
+          <span className={head}>For employers</span>
           <Link href="/#sample-shortlist" className={a}>
-            See a sample
+            See a sample shortlist
           </Link>
           <Link href="/pricing" className={a}>
             Pricing
@@ -81,7 +79,7 @@ export function PublicFooter() {
           </Link>
         </nav>
         <nav aria-label="For candidates" className={col}>
-          <span className="text-label-md text-on-deep-navy">For candidates</span>
+          <span className={head}>For candidates</span>
           <Link href="/#for-candidates" className={a}>
             How it works for you
           </Link>
@@ -90,7 +88,7 @@ export function PublicFooter() {
           </Link>
         </nav>
         <nav aria-label="Legal" className={col}>
-          <span className="text-label-md font-semibold text-on-deep-navy">Legal</span>
+          <span className={head}>Legal</span>
           <Link href="/legal/privacy" className={a}>
             Privacy policy
           </Link>
@@ -102,9 +100,12 @@ export function PublicFooter() {
           </Link>
         </nav>
       </div>
-      <p className="mx-auto mt-2xl max-w-content px-lg text-body-sm text-outline-strong sm:px-xl">
-        MIYO Global · Hyderabad and Ras Al Khaimah · Private beta with fictional people and test payments
-      </p>
+      <div className="border-t border-outline">
+        <p className="mx-auto max-w-content px-lg py-lg text-label-sm text-text-secondary sm:px-2xl">
+          MIYO Global · Hyderabad and Ras Al Khaimah · Private beta. Sample accounts use fictional people and
+          a simulated checkout; pilot invoices are paid by bank transfer and recorded by MIYO.
+        </p>
+      </div>
     </footer>
   )
 }

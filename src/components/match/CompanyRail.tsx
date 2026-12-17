@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Lock } from '@/components/icons'
 import { Button } from '@/components/ui/Button'
 import { Field, Select, Textarea } from '@/components/ui/Field'
 import { Card } from '@/components/ui/Misc'
@@ -20,25 +21,31 @@ export function NotesCard({
   const toast = useToast()
   return (
     <div className="flex flex-col gap-xs">
-      <h3 className="text-label-md font-semibold text-primary">Recruiter-only notes</h3>
-      <p className="text-label-sm text-text-secondary">Only your company sees these.</p>
-      <ul className="mt-2 space-y-2 text-body-sm">
-        {list.map((n) => (
-          <li key={n.id}>
-            <p className="text-on-surface">{n.body}</p>
-            <p className="font-mono text-mono-sm text-text-secondary">
-              {n.author} · {formatDateTime(n.at)}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <Field label="Add a note" counter={{ value: body.length, max: 1000 }} className="mt-2">
+      <h2 id="private-notes" className="flex items-center gap-sm font-heading text-title-md text-primary">
+        <Lock size={16} strokeWidth={2} aria-hidden /> Recruiter-only notes
+      </h2>
+      <p className="text-label-sm text-on-warning-container">
+        Only your company sees these. They are never sent to the candidate.
+      </p>
+      {list.length > 0 && (
+        <ul className="mt-sm divide-y divide-warning-border/40 text-body-sm">
+          {list.map((n) => (
+            <li key={n.id} className="py-sm first:pt-0">
+              <p className="whitespace-pre-wrap text-on-surface">{n.body}</p>
+              <p className="mt-xs text-label-sm text-text-secondary">
+                {n.author} · {formatDateTime(n.at)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Field label="Add a private note" counter={{ value: body.length, max: 1000 }} className="mt-sm">
         {(p) => <Textarea {...p} value={body} onChange={(e) => setBody(e.target.value)} rows={2} />}
       </Field>
       <Button
         size="sm"
         variant="secondary"
-        className="mt-2"
+        className="mt-xs self-start"
         disabled={!body.trim()}
         onClick={async () => {
           const r = await api<{ id: string }>(`/api/matches/${matchId}/notes`, { json: { body } })
@@ -69,7 +76,7 @@ export function OutcomeCard({ interviewId, name }: { interviewId: string; name: 
   }
   return (
     <Card className="border-brand-gold">
-      <h2 className="text-title-md text-on-surface">How did the interview with {name} go?</h2>
+      <h2 className="font-heading text-title-lg text-primary">How did the interview with {name} go?</h2>
       <div className="mt-3 space-y-3">
         <Field label="Rating (private)">
           {(p) => (

@@ -32,7 +32,7 @@ export function PermissionActions({
     setError(r.error.message)
   }
   return (
-    <div className="mt-md">
+    <div className="pt-xs">
       {error && (
         <p role="alert" className="mb-sm text-body-sm text-danger">
           {error}

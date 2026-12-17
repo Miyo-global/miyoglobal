@@ -71,19 +71,21 @@ export default async function LoginPage({
   return (
     <>
       <PublicHeader />
-      <main id="main" className="mx-auto w-full max-w-content px-lg pb-4xl pt-2xl sm:px-xl">
-        {notice(sp.reason) && <div className="mb-xl max-w-prose">{notice(sp.reason)}</div>}
-        <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
-          Sign in{why ? ` ${why}` : ''}
-        </h1>
-        <p className="mt-sm max-w-prose text-body-md text-text-secondary">
-          {open
-            ? 'Sign in with your own account, or look around with fictional sample people. The two never mix.'
-            : 'This is a private beta with fictional people and test payments.'}
-        </p>
-        <div className="mt-xl grid items-start gap-xl lg:grid-cols-2">
-          {open ? account : sample}
-          {open ? sample : account}
+      <main id="main" className="bg-surface">
+        <div className="mx-auto grid w-full max-w-content items-start gap-xl px-lg pb-4xl pt-2xl sm:px-2xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-2xl lg:pt-3xl">
+          <div className="flex min-w-0 flex-col gap-xl">
+            {notice(sp.reason)}
+            <div>
+              <h1 className="font-heading text-h1 text-primary">Sign in{why ? ` ${why}` : ''}</h1>
+              <p className="mt-sm max-w-[34rem] text-body-md text-text-secondary">
+                {open
+                  ? 'Use your own account to hire or be found. The sample accounts beside it are fictional, and the two never mix.'
+                  : 'This private beta runs on fictional sample people. Pick one to look around; nothing you do is real or charged.'}
+              </p>
+            </div>
+            {open ? account : sample}
+          </div>
+          <div className="min-w-0">{open ? sample : account}</div>
         </div>
       </main>
     </>

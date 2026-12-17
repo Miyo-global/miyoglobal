@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Check } from '@/components/icons'
-import { Button } from '@/components/ui/Button'
+import { ArrowLeft } from '@/components/icons'
+import { Button, buttonClass } from '@/components/ui/Button'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { Banner } from '@/components/ui/Misc'
 import { LogoutLink } from '@/components/ui/LogoutLink'
@@ -107,9 +107,10 @@ export function CompanyOnboarding({
 
   if (freeMail) {
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col items-start gap-lg">
+        <h1 className="font-heading text-h1 text-primary">Use a work email</h1>
         <Banner tone="warning">Company accounts need a work email.</Banner>
-        <LogoutLink className="text-body-sm text-primary underline">Sign out</LogoutLink>
+        <LogoutLink className={buttonClass('secondary')}>Sign out</LogoutLink>
       </div>
     )
   }
@@ -127,23 +128,20 @@ export function CompanyOnboarding({
   return (
     <div>
       {step === 2 && (
-        <button
-          className="mb-4 inline-flex h-11 items-center gap-1 text-body-sm text-primary"
-          onClick={() => setStep(1)}
-        >
-          <ArrowLeft size={16} strokeWidth={1.5} /> Back
-        </button>
+        <Button variant="ghost" size="sm" className="-ml-[14px] mb-md" onClick={() => setStep(1)}>
+          <ArrowLeft aria-hidden /> Back
+        </Button>
       )}
-      <Progress step={step} total={2} label={step === 1 ? 'Your company' : 'What happens next'} />
+      <Progress step={step} labels={['Your company', 'What happens next']} />
       {serverError && (
-        <Banner tone="danger" className="mb-4">
+        <Banner tone="danger" className="mb-lg">
           {serverError}
         </Banner>
       )}
       {taken && (
         <Banner
           tone="info"
-          className="mb-4"
+          className="mb-lg"
           action={
             <Button variant="secondary" size="sm" loading={busy === 'join'} onClick={join}>
               Request to join
@@ -156,15 +154,15 @@ export function CompanyOnboarding({
       {step === 1 ? (
         <form
           noValidate
-          className="grid gap-md rounded-md border border-outline bg-surface-card p-lg sm:grid-cols-2 sm:p-xl [&>*]:min-w-0"
+          className="grid gap-x-lg gap-y-md sm:grid-cols-2 [&>*]:min-w-0"
           onSubmit={(e) => {
             e.preventDefault()
             if (validate()) setStep(2)
           }}
         >
-          <h1 className="font-headline text-headline-lg text-primary sm:col-span-2">Your company</h1>
-          <p className="text-body-sm text-text-secondary sm:col-span-2">
-            Company domain: <span className="font-mono">{domain}</span> (from your email)
+          <h1 className="font-heading text-h1 text-primary sm:col-span-2">Your company</h1>
+          <p className="-mt-xs text-body-md text-text-secondary sm:col-span-2">
+            Company domain: <span>{domain}</span> (from your email)
           </p>
           <Field label="Company name candidates see" error={errors.displayName}>
             {(p) => (
@@ -237,22 +235,17 @@ export function CompanyOnboarding({
           <p className="text-body-sm text-text-secondary sm:col-span-2">Signed in as {email}.</p>
         </form>
       ) : (
-        <div className="space-y-5">
-          <h1 className="font-headline text-headline-lg-mobile text-primary">What happens next</h1>
-          <ol className="space-y-3">
+        <div className="flex flex-col gap-lg">
+          <h1 className="font-heading text-h1 text-primary">What happens next</h1>
+          <ol className="divide-y divide-outline rounded-lg border border-outline bg-surface-card">
             {['Verify your company (about 5 minutes)', 'Post your first role', 'Swipe your deck'].map(
               (t, i) => (
-                <li
-                  key={t}
-                  className="flex items-center gap-3 rounded-md border border-outline bg-surface-card p-4"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-outline font-mono text-body-sm text-on-surface">
+                <li key={t} className="flex items-center gap-md p-lg">
+                  <span className="tabular flex size-8 shrink-0 items-center justify-center rounded-full border border-outline text-label-md text-on-surface">
                     {i + 1}
                   </span>
                   <span className="text-body-md text-on-surface">{t}</span>
-                  {i === 0 && (
-                    <Check size={18} strokeWidth={1.5} className="ml-auto text-text-secondary" aria-hidden />
-                  )}
+                  {i === 0 && <span className="ml-auto text-label-sm text-text-secondary">First</span>}
                 </li>
               ),
             )}

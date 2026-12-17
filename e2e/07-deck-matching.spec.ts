@@ -43,6 +43,7 @@ test('keyboard shortcuts and undo, or drag on mobile', async ({ page }, ti) => {
   await loginAs(page, 'rec-kavya')
   await page.goto(`/r/deck/${await role('MG-0101')}`)
   const card = page.getByTestId('swipe-card')
+  await expect(card).toBeVisible()
   const first = await card.getAttribute('data-candidate')
   if (isMobile(ti)) {
     const box = (await card.boundingBox())!
@@ -153,7 +154,8 @@ test('Ananya accepts M2 and Sneha sees her name only after that', async ({ page,
   await expect(page.getByRole('dialog')).toContainText('Kesari Fintech will see')
   await expect(page.getByRole('dialog')).toContainText('Email, phone and LinkedIn')
   await page.getByRole('dialog').getByRole('button', { name: 'Accept match' }).click()
-  await expect(page.getByText(/Match made on/)).toBeVisible()
+  // Scoped to the conversation: while a route streams, React briefly keeps a hidden copy of the page.
+  await expect(page.getByRole('log').getByText(/Match made on/)).toBeVisible()
   await shot(page, ti, 'candidate', '08-candidate-accepted')
   const after = (await (await sneha.get(`/api/matches/${m2}`)).json()).data
   expect(after.candidate.displayName).toBe('Ananya Rao')
@@ -174,8 +176,10 @@ test('a decline records the reason and keeps the unlock spent', async ({ page })
   await page.goto(`/c/matches/${id}`)
   await page.getByRole('button', { name: 'Decline' }).click()
   await page.getByRole('dialog').getByLabel('Reason (optional)').selectOption('Not the right role')
-  await page.getByRole('dialog').getByRole('button', { name: 'Decline' }).click()
-  await page.waitForLoadState('networkidle')
+  await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith(`/api/candidate/matches/${id}/respond`)),
+    page.getByRole('dialog').getByRole('button', { name: 'Decline' }).click(),
+  ])
   const m = await db.match.findUniqueOrThrow({ where: { id } })
   expect(m.status).toBe('DECLINED')
   expect(m.declineReason).toBe('Not the right role')

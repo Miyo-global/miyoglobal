@@ -1,3 +1,5 @@
+> **Superseded on 17 Dec 2026 for visual design.** Typography, colour, spacing and component styling now follow `docs/DESIGN_SYSTEM.md` (Manrope and DM Sans, Phase 3). The copy rules, microcopy and banned-word list in this file still apply where `docs/DESIGN_SYSTEM.md` does not replace them.
+
 # DESIGN_SYSTEM.md: Beta MIYO Global
 
 Version 1.0 · 10 Dec 2026 · Owner: Product (MIYO Global)

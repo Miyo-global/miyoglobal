@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonClass } from '@/components/ui/Button'
+import { Banner } from '@/components/ui/Misc'
 import { Field, Input } from '@/components/ui/Field'
 import { authCall } from './auth-call'
 
@@ -49,9 +50,9 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
   return (
     <div className="mt-md">
       {error && (
-        <p role="alert" className="mb-md rounded bg-danger-container p-md text-body-sm text-danger">
+        <Banner tone="danger" className="mb-md">
           {error}
-        </p>
+        </Banner>
       )}
       {!setup ? (
         <form onSubmit={start} className="flex flex-col gap-lg">
@@ -67,7 +68,7 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
               />
             )}
           </Field>
-          <Button type="submit" loading={busy}>
+          <Button type="submit" loading={busy} className="self-start">
             Set up authenticator codes
           </Button>
         </form>
@@ -77,10 +78,10 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
             In your authenticator app, add an account with this setup key, then type the six-digit code it
             shows.
           </p>
-          <p className="break-all rounded border border-outline bg-surface p-md font-mono text-body-md">
+          <p className="tabular break-all rounded-md border border-outline bg-surface p-md text-body-md">
             {setup.key}
           </p>
-          <a href={setup.uri} className="text-label-lg text-primary underline underline-offset-4">
+          <a href={setup.uri} className={buttonClass('secondary', 'md', 'self-start')}>
             Open in an authenticator app on this device
           </a>
           <div>
@@ -88,7 +89,7 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
             <p className="text-body-sm text-text-secondary">
               Each works once if you lose your phone. Keep them somewhere safe; we will not show them again.
             </p>
-            <ul className="mt-sm grid grid-cols-2 gap-xs font-mono text-body-sm">
+            <ul className="tabular mt-sm grid grid-cols-2 gap-xs rounded-md border border-outline bg-surface p-md text-body-sm">
               {setup.backup.map((b) => (
                 <li key={b}>{b}</li>
               ))}
@@ -100,14 +101,14 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
                 {...p}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                className="font-mono"
+
                 required
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               />
             )}
           </Field>
-          <Button type="submit" loading={busy}>
+          <Button type="submit" loading={busy} className="self-start">
             Turn on
           </Button>
         </form>

@@ -10,7 +10,12 @@ import { StageMenu } from '@/components/match/StageMenu'
 import { ThreadMenu } from '@/components/match/ThreadMenu'
 import { NotesCard, OutcomeCard } from '@/components/match/CompanyRail'
 import { StatusChip } from '@/components/ui/Chips'
-import { ArrowLeft } from '@/components/icons'
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown, Download } from '@/components/icons'
+import { LinkButton } from '@/components/ui/Button'
+import { cn } from '@/lib/cn'
+import { noticeLabel } from '@/lib/sample-people'
+import { formatDateTime, zoneFor } from '@/lib/dates'
+import { STAGES, STAGE_LABEL } from '@/lib/types'
 import { matchStatusLabel } from '@/lib/match-status'
 
 export const metadata = { title: 'Match' }
@@ -37,147 +42,228 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
   const ivs = Object.values(d.interviews)
   const due = ivs.find((iv) => iv.status === 'CONFIRMED' && iv.chosenSlot && new Date(iv.chosenSlot) < d.t)
   const stageLabel = matchStatusLabel(m)
+  const stageAt = STAGES.indexOf(m.stage as (typeof STAGES)[number])
   return (
-    <div className="-m-lg flex flex-col sm:-m-2xl">
-      <header className="flex flex-wrap items-center justify-between gap-md border-b border-outline bg-surface-card px-lg py-md sm:px-xl">
-        <div className="flex min-w-0 flex-wrap items-center gap-sm">
-          <Link href="/r/matches" className="inline-flex items-center gap-xs text-label-md text-primary">
-            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Matches
-          </Link>
-          <h1 className="font-headline text-title-lg text-primary">
-            {name} · {m.role.title}
-          </h1>
-          <StatusChip tone={m.status === 'ACTIVE' ? 'success' : m.status === 'HIRED' ? 'gold' : 'neutral'}>
-            {stageLabel}
-          </StatusChip>
-          <span className="w-full text-body-sm text-text-secondary">
-            {c.currentTitle} · <span className="font-mono">{m.role.ref}</span>
-            {m.source === 'SELECT' && ' · via MIYO Select'}
-          </span>
-        </div>
-        <div className="flex items-center gap-sm">
-          {m.status === 'ACTIVE' && (
-            <StageMenu
+    <div>
+      <header className="mb-xl">
+        <Link
+          href="/r/matches"
+          className="-ml-sm inline-flex min-h-[44px] items-center gap-xs rounded-[10px] px-sm text-label-md text-text-secondary hover:bg-surface-container hover:text-primary"
+        >
+          <ArrowLeft size={16} strokeWidth={1.8} aria-hidden /> Matches
+        </Link>
+        <div className="mt-xs flex flex-wrap items-end justify-between gap-x-xl gap-y-md">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-md gap-y-xs">
+              <h1 className="font-heading text-h1 text-primary">{name}</h1>
+              <StatusChip
+                tone={m.status === 'ACTIVE' ? 'success' : m.status === 'HIRED' ? 'gold' : 'neutral'}
+              >
+                {stageLabel}
+              </StatusChip>
+            </div>
+            <p className="mt-xs text-body-md text-text-secondary">
+              {m.role.title} · {m.role.ref}
+              {c.currentTitle && c.currentTitle !== m.role.title && ` · ${c.currentTitle}`}
+              {m.source === 'SELECT' && ' · via MIYO Select'}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-sm">
+            {m.status === 'ACTIVE' && (
+              <StageMenu
+                matchId={id}
+                stage={m.stage}
+                name={name}
+                hadInterview={ivs.some((iv) => ['CONFIRMED', 'DONE'].includes(iv.status))}
+                disabled={ctx.hasSeat ? null : 'You need a seat to move stages.'}
+              />
+            )}
+            <ThreadMenu
               matchId={id}
-              stage={m.stage}
-              name={name}
-              hadInterview={ivs.some((iv) => ['CONFIRMED', 'DONE'].includes(iv.status))}
-              disabled={ctx.hasSeat ? null : 'You need a seat to move stages.'}
+              side="COMPANY"
+              targetId={m.candidateId}
+              targetType="CANDIDATE"
+              canWithdraw={false}
             />
-          )}
-          <ThreadMenu
-            matchId={id}
-            side="COMPANY"
-            targetId={m.candidateId}
-            targetType="CANDIDATE"
-            canWithdraw={false}
-          />
+          </div>
         </div>
       </header>
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        <section className="flex min-w-0 flex-col gap-lg p-lg sm:p-xl lg:col-span-8 lg:border-r lg:border-outline">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
+        <section aria-label="Conversation" className="flex min-w-0 flex-col gap-lg">
           {due && m.status === 'ACTIVE' && ['INTERVIEW_SCHEDULED', 'CHATTING'].includes(m.stage) && (
             <OutcomeCard interviewId={due.id} name={c.firstName} />
           )}
-          <ChatThread
-            matchId={id}
-            side="COMPANY"
-            initial={d.messages}
-            interviews={d.interviews}
-            readOnly={d.readOnly}
-            serverNow={d.t.toISOString()}
-            replyBy={d.replyBy}
-            replyBanner={d.replyBanner}
-            viewerZone={d.viewerZone}
-            otherZone={d.otherZone}
-            videoQuestions={d.videoQuestions}
-            canPropose={d.canPropose && m.status === 'ACTIVE'}
-            asyncQuestions={d.asyncQuestions}
-          />
+          <div className="rounded-xl border border-outline bg-surface-card p-md sm:p-xl">
+            <ChatThread
+              matchId={id}
+              side="COMPANY"
+              initial={d.messages}
+              interviews={d.interviews}
+              readOnly={d.readOnly}
+              serverNow={d.t.toISOString()}
+              replyBy={d.replyBy}
+              replyBanner={d.replyBanner}
+              viewerZone={d.viewerZone}
+              otherZone={d.otherZone}
+              videoQuestions={d.videoQuestions}
+              canPropose={d.canPropose && m.status === 'ACTIVE'}
+              asyncQuestions={d.asyncQuestions}
+            />
+          </div>
         </section>
-        <aside className="flex flex-col gap-lg bg-surface-card p-lg sm:p-xl lg:col-span-4">
-          <div>
-            <h2 className="text-title-md text-primary">Revealed contact details</h2>
-            <p className="mt-xs font-mono text-mono-sm text-text-secondary">
-              <a className="underline" href={`mailto:${v.contact?.email}`}>
-                {v.contact?.email}
-              </a>
-              {v.contact?.phone && (
-                <>
-                  <br />
-                  {v.contact.phone}
-                </>
-              )}
-              {v.contact?.linkedinUrl && (
-                <>
-                  <br />
-                  <span className="break-all">{v.contact.linkedinUrl}</span>
-                </>
-              )}
+        <aside aria-label="Match context" className="flex min-w-0 flex-col gap-md">
+          <RailSection title="Candidate" open>
+            <p className="text-body-sm text-on-surface">
+              {c.city} · {v.years} yrs · {noticeLabel(v.noticeDays)}
+              {v.payDisplay && ` · expects ${v.payDisplay}`}
             </p>
-            {v.contact?.resumeUrl && (
-              <a
-                className="mt-xs inline-block text-label-md text-primary underline"
-                href={v.contact.resumeUrl}
-              >
-                Download consented resume
-              </a>
+            <p className="mt-xs text-label-sm text-text-secondary">
+              Fit at request <span className="tabular">{m.fitScore}</span>
+            </p>
+            {v.contact && (
+              <div className="mt-md border-t border-outline pt-md">
+                <h3 className="text-label-md text-text-secondary">Revealed contact details</h3>
+                <ul className="mt-xs space-y-xs text-body-sm text-on-surface">
+                  <li>
+                    <a className="break-all underline underline-offset-2" href={`mailto:${v.contact.email}`}>
+                      {v.contact.email}
+                    </a>
+                  </li>
+                  {v.contact.phone && <li className="tabular">{v.contact.phone}</li>}
+                  {v.contact.linkedinUrl && <li className="break-all">{v.contact.linkedinUrl}</li>}
+                </ul>
+                {v.contact.resumeUrl && (
+                  <LinkButton href={v.contact.resumeUrl} variant="secondary" size="sm" className="mt-md">
+                    <Download aria-hidden /> Download consented resume
+                  </LinkButton>
+                )}
+              </div>
             )}
-            <p className="mt-sm text-body-sm text-text-secondary">
-              {c.city} · {v.years} yrs · {v.noticeDays} days notice · expects {v.payDisplay} · Fit at request{' '}
-              <span className="font-mono">{m.fitScore}</span>
-            </p>
-          </div>
-          <div className="border-t border-outline pt-md">
-            <h3 className="text-label-md font-semibold text-primary">Published scores</h3>
-            <p className="mt-xs text-body-sm text-text-secondary">
-              {v.scores.length
-                ? v.scores.map((s) => `${s.label}: ${s.score}/100`).join(' · ')
-                : 'No published scores yet.'}
-            </p>
-          </div>
-          {ivs.length > 0 && (
-            <div className="border-t border-outline pt-md">
-              <h3 className="text-label-md font-semibold text-primary">Interviews</h3>
-              <ul className="mt-xs flex flex-col gap-sm text-body-sm">
-                {ivs.map((iv) => (
-                  <li key={iv.id}>
-                    <StatusChip
-                      tone={iv.status === 'CONFIRMED' ? 'success' : iv.status === 'DONE' ? 'info' : 'neutral'}
+            <div className="mt-md border-t border-outline pt-md">
+              <h3 className="text-label-md text-text-secondary">Published scores</h3>
+              <p className="mt-xs text-body-sm text-on-surface">
+                {v.scores.length
+                  ? v.scores.map((s) => `${s.label}: ${s.score}/100`).join(' · ')
+                  : 'No published scores yet.'}
+              </p>
+            </div>
+            <LinkButton
+              href={`/r/candidates/${m.candidateId}?role=${m.roleId}`}
+              variant="ghost"
+              size="sm"
+              className="-ml-sm mt-sm"
+            >
+              Full profile <ArrowUpRight aria-hidden />
+            </LinkButton>
+          </RailSection>
+
+          <RailSection title="Pipeline" open>
+            <ol className="space-y-xs" aria-label="Stages">
+              {STAGES.map((st, i) => {
+                const done = m.status === 'HIRED' || (stageAt >= 0 && i < stageAt)
+                const now = m.status !== 'HIRED' && st === m.stage
+                return (
+                  <li
+                    key={st}
+                    aria-current={now ? 'step' : undefined}
+                    className={cn(
+                      'flex items-center gap-sm text-body-sm',
+                      now ? 'font-semibold text-primary' : done ? 'text-on-surface' : 'text-text-secondary',
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'grid size-5 shrink-0 place-items-center rounded-full border',
+                        now
+                          ? 'border-brand-gold bg-brand-gold text-on-brand-gold'
+                          : done
+                            ? 'border-success bg-success text-on-primary'
+                            : 'border-outline-strong',
+                      )}
                     >
-                      {iv.status.toLowerCase().replace('_', ' ')}
-                    </StatusChip>
-                    {iv.rating && <span className="ml-sm font-mono">{iv.rating}/5</span>}
+                      {done && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    {STAGE_LABEL[st]}
+                  </li>
+                )
+              })}
+            </ol>
+            {m.status !== 'ACTIVE' && m.status !== 'HIRED' && (
+              <p className="mt-sm text-body-sm text-text-secondary">
+                {stageLabel}. Stages can no longer change.
+              </p>
+            )}
+            {m.status === 'HIRED' && (
+              <div className="mt-md border-t border-outline pt-md" data-testid="ats-status">
+                <h3 className="text-label-md text-text-secondary">MIYO ATS</h3>
+                {hook ? (
+                  <div className="mt-xs text-body-sm text-on-surface">
+                    <StatusChip tone={hook.status === 'FAILED' ? 'danger' : 'success'}>
+                      {hook.status === 'FAILED' ? 'Not delivered' : 'Hire sent'}
+                    </StatusChip>{' '}
+                    <span className="tabular text-label-sm text-text-secondary">
+                      {hook.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC
+                    </span>
+                    <p className="mt-xs text-text-secondary">
+                      Signed hire record sent to the MIYO ATS (test adapter in this beta).
+                      {m.hiredStartDate && ` Start date ${m.hiredStartDate}.`}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-xs text-body-sm text-text-secondary">
+                    Waiting to send the hire to the MIYO ATS.
+                  </p>
+                )}
+              </div>
+            )}
+          </RailSection>
+
+          <RailSection title="Interviews" count={ivs.length} open={ivs.length > 0}>
+            {ivs.length ? (
+              <ul className="divide-y divide-outline">
+                {ivs.map((iv) => (
+                  <li key={iv.id} className="py-sm text-body-sm first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center gap-sm">
+                      <StatusChip
+                        tone={
+                          iv.status === 'CONFIRMED' ? 'success' : iv.status === 'DONE' ? 'info' : 'neutral'
+                        }
+                      >
+                        {iv.status.charAt(0) + iv.status.slice(1).toLowerCase().replace('_', ' ')}
+                      </StatusChip>
+                      {iv.chosenSlot && (
+                        <span className="text-on-surface">
+                          {formatDateTime(iv.chosenSlot, zoneFor(m.company.country))}
+                        </span>
+                      )}
+                      {iv.rating && <span className="tabular text-on-surface">{iv.rating}/5</span>}
+                    </div>
                     {iv.feedback && <p className="mt-xs text-on-surface">{iv.feedback}</p>}
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-          {m.status === 'HIRED' && (
-            <div className="border-t border-outline pt-md" data-testid="ats-status">
-              <h3 className="text-label-md font-semibold text-primary">MIYO ATS</h3>
-              {hook ? (
-                <p className="mt-xs text-body-sm text-on-surface">
-                  <StatusChip tone={hook.status === 'FAILED' ? 'danger' : 'success'}>
-                    {hook.status === 'FAILED' ? 'Not delivered' : 'Hire sent'}
-                  </StatusChip>{' '}
-                  <span className="font-mono text-mono-sm text-text-secondary">
-                    {hook.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC
-                  </span>
-                  <span className="mt-xs block text-text-secondary">
-                    Signed hire record sent to the MIYO ATS (test adapter in this beta).
-                    {m.hiredStartDate && ` Start date ${m.hiredStartDate}.`}
-                  </span>
-                </p>
-              ) : (
-                <p className="mt-xs text-body-sm text-text-secondary">
-                  Waiting to send the hire to the MIYO ATS.
-                </p>
-              )}
-            </div>
-          )}
-          <div className="border-t border-outline pt-md">
+            ) : (
+              <p className="text-body-sm text-text-secondary">
+                No interviews yet. Use Propose interview under the conversation.
+              </p>
+            )}
+          </RailSection>
+
+          <RailSection title="Role" open={false}>
+            <p className="text-body-sm font-semibold text-on-surface">
+              {m.role.title} · {m.role.ref}
+            </p>
+            <p className="mt-xs text-body-sm text-text-secondary">{m.role.summary}</p>
+            <LinkButton href={`/r/roles/${m.roleId}`} variant="secondary" size="sm" className="mt-md">
+              Open role
+            </LinkButton>
+          </RailSection>
+
+          <section
+            aria-labelledby="private-notes"
+            className="rounded-xl border border-dashed border-warning-border bg-warning-container/40 p-lg"
+          >
             <NotesCard
               matchId={id}
               notes={notes.map((n) => ({
@@ -187,9 +273,41 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
                 at: n.createdAt.toISOString(),
               }))}
             />
-          </div>
+          </section>
         </aside>
       </div>
     </div>
+  )
+}
+
+function RailSection({
+  title,
+  count,
+  open,
+  children,
+}: {
+  title: string
+  count?: number
+  open?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <details open={open} className="group rounded-xl border border-outline bg-surface-card">
+      <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-md rounded-xl px-lg font-heading text-title-md text-primary [&::-webkit-details-marker]:hidden">
+        <span>
+          {title}
+          {count !== undefined && (
+            <span className="tabular ml-sm text-label-md text-text-secondary">{count}</span>
+          )}
+        </span>
+        <ChevronDown
+          size={18}
+          strokeWidth={1.8}
+          className="shrink-0 text-text-secondary transition-transform duration-fast group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="px-lg pb-lg">{children}</div>
+    </details>
   )
 }

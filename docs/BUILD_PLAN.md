@@ -4,7 +4,7 @@ Source: `docs/prd/00_README.md` build order. Each step ends with `npm run lint &
 
 ## Step 1 · Scaffold
 - [x] Next.js 16 (App Router) + TypeScript strict + Tailwind 3 (tokens in `globals.css` as CSS variables, mapped in `tailwind.config.ts`)
-- [x] Fonts via `next/font/google`: Source Serif 4, IBM Plex Sans, IBM Plex Mono
+- [x] Fonts: Manrope (headings) and DM Sans (body), self-hosted via `@fontsource-variable` (Phase 3; replaced Source Serif 4 and IBM Plex)
 - [x] `src/components/icons.ts` (only lucide import point)
 - [x] ESLint, Prettier, `scripts/design-lint.ts` (DESIGN_SYSTEM §10), `npm run lint` runs all three
 - [x] `.gitignore` (`.claude/`, `.env*` except example, `storage/`, `public/seed-media/`, `qa/screenshots/`, `qa/playwright-report/`, `*.db`), `.env.example` (TECH_STACK §6 names)

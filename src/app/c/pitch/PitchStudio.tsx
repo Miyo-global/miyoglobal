@@ -73,14 +73,19 @@ export function PitchStudio({ prompts }: { prompts: RecorderPrompt[] }) {
 
   if (state === 'uploading' || state === 'processing') {
     return (
-      <div className="space-y-3 rounded-md border border-outline bg-surface-card p-5" role="status">
-        <p className="text-body-md text-on-surface">
+      <div className="space-y-md py-lg" role="status">
+        <p className="font-heading text-title-lg text-primary">
           {state === 'processing' ? 'Joining your takes. This takes a few seconds.' : 'Uploading your pitch'}
         </p>
-        <div className="h-1 w-full rounded-full bg-outline">
-          <div className="h-1 rounded-full bg-brand-gold" style={{ width: `${pct}%` }} />
+        <div className="h-2 w-full rounded-full bg-surface-container">
+          <div
+            className="h-2 rounded-full bg-primary transition-[width] duration-base"
+            style={{ width: `${pct}%` }}
+          />
         </div>
-        <p className="font-mono text-body-sm text-text-secondary">{pct}%</p>
+        <p className="tabular text-body-sm text-text-secondary">
+          {pct}% · keep this page open until it finishes
+        </p>
       </div>
     )
   }

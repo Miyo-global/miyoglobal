@@ -24,8 +24,12 @@ export function AssessmentReview({ id, score }: { id: string; score: number }) {
     setTimeout(() => location.reload(), 500)
   }
   return (
-    <div className="space-y-3">
-      <Field label="Note to the candidate" error={err}>
+    <div className="flex flex-col gap-md">
+      <Field
+        label="Note to the candidate"
+        helper="The reason for your decision. The candidate sees it."
+        error={err}
+      >
         {(p) => (
           <Textarea
             {...p}
@@ -36,16 +40,16 @@ export function AssessmentReview({ id, score }: { id: string; score: number }) {
           />
         )}
       </Field>
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-wrap items-end gap-sm">
         <Button variant="primary" loading={busy === 'CONFIRM'} onClick={() => go('CONFIRM')}>
           Confirm score
         </Button>
-        <Field label="New score" className="w-28">
+        <span className="mx-xs hidden h-8 w-px bg-outline sm:block" aria-hidden />
+        <Field label="New score" className="w-24">
           {(p) => (
             <Input
               {...p}
               inputMode="numeric"
-              className="font-mono"
               value={val}
               onChange={(e) => setVal(e.target.value.replace(/\D/g, ''))}
             />

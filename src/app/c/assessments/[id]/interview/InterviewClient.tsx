@@ -109,7 +109,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
   if (phase === 'scoring')
     return (
       <div className="py-16 text-center" role="status">
-        <h1 className="font-headline text-headline-lg-mobile text-primary">Scoring your interview</h1>
+        <h1 className="font-heading text-h1 text-primary">Scoring your interview</h1>
         <p className="mt-2 text-body-md text-on-surface">
           Scoring your interview. This takes under a minute.
         </p>
@@ -117,10 +117,9 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
     )
 
   return (
-    <div className="space-y-4">
-      <p className="text-label-sm text-text-secondary">
-        AI interview · {title} · question <span className="font-mono">{idx + 1}</span> of{' '}
-        <span className="font-mono">{Math.max(total, 5)}</span>
+    <div className="flex flex-col gap-lg">
+      <p className="text-label-md text-text-secondary">
+        AI interview · {title} · question <span>{idx + 1}</span> of <span>{Math.max(total, 5)}</span>
       </p>
       <ol className="flex gap-xs" aria-label="Interview progress">
         {Array.from({ length: Math.max(total, 5) }).map((_, i) => (
@@ -153,7 +152,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
               key={k}
               aria-current={on ? 'step' : undefined}
               className={cn(
-                'rounded-sm border px-sm py-xs',
+                'rounded-[10px] border px-sm py-xs',
                 on
                   ? 'border-primary bg-primary text-on-primary'
                   : done
@@ -166,9 +165,12 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
           )
         })}
       </ol>
-      <div className="rounded-md border border-outline bg-surface-card p-5" data-testid="interview-question">
-        {item.kind === 'FOLLOW_UP' && <p className="mb-1 text-label-sm text-on-surface">Follow-up</p>}
-        <h1 className="text-body-lg text-on-surface">{item.prompt}</h1>
+      <div
+        className="rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]"
+        data-testid="interview-question"
+      >
+        {item.kind === 'FOLLOW_UP' && <p className="mb-xs text-label-sm text-text-secondary">Follow-up</p>}
+        <h1 className="font-heading text-title-lg text-primary">{item.prompt}</h1>
       </div>
       {err && (
         <Banner
@@ -191,7 +193,8 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
       {phase === 'think' && (
         <div className="space-y-3">
           <p className="text-body-md text-on-surface">
-            Take <span className="font-mono">{think}</span> seconds to think. Recording opens after that.
+            Take <span className="tabular font-semibold">{think}</span> seconds to think. Recording opens
+            after that.
           </p>
           <div className="h-2 w-full rounded-full bg-surface-container" aria-hidden>
             <div
@@ -227,7 +230,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
             </Button>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="flex flex-col gap-sm">
             <Recorder
               key={item.id}
               compact
@@ -243,18 +246,21 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
               canRetake={retakes > 0}
               onRetake={() => setRetakes((r) => Math.max(0, r - 1))}
             />
-            <p className="text-body-sm text-text-secondary">
-              Retake ({retakes} left) before you use the take.
-            </p>
-            <Button variant="ghost" size="sm" onClick={() => setTextMode(true)}>
-              Camera not working? Answer in text
-            </Button>
+            <div className="flex flex-wrap items-center justify-between gap-sm border-t border-outline pt-sm">
+              <p className="text-body-sm text-text-secondary">
+                Retake (<span className="tabular">{retakes}</span> left) before you use the take.
+              </p>
+              <Button variant="ghost" size="sm" onClick={() => setTextMode(true)}>
+                Camera not working? Answer in text
+              </Button>
+            </div>
           </div>
         ))}
       {phase === 'saving' && (
-        <p className="text-body-md text-on-surface" role="status">
-          Saving your answer
-        </p>
+        <div className="rounded-xl border border-outline bg-surface-card p-lg" role="status">
+          <p className="font-semibold text-on-surface">Saving your answer</p>
+          <p className="text-body-sm text-text-secondary">Uploading the video. Keep this page open.</p>
+        </div>
       )}
     </div>
   )

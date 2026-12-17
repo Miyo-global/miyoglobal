@@ -4,7 +4,8 @@ import { db } from '@/server/db'
 import { now } from '@/server/clock'
 import { pitchView } from '@/server/serializers/candidate'
 import { autoChecks } from '@/server/services/pitch'
-import { EmptyState } from '@/components/ui/Misc'
+import { EmptyState, PageHeader } from '@/components/ui/Misc'
+import { StatusChip } from '@/components/ui/Chips'
 import { relativeAge, formatDateTime } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 import { Inbox } from '@/components/icons'
@@ -29,13 +30,10 @@ export default async function AdminPitches({ searchParams }: { searchParams: Pro
   const active = pitches.find((p) => p.id === sp.id) ?? pitches[0]
   return (
     <div className="flex flex-col gap-xl">
-      <header>
-        <h1 className="font-headline text-headline-lg text-primary">Pitch review queue</h1>
-        <p className="mt-xs text-body-md text-text-secondary">
-          Check audio, lighting and that no contact details are spoken before a pitch reaches recruiter decks.{' '}
-          <span className="font-mono">{pitches.length}</span> waiting · SLA one working day.
-        </p>
-      </header>
+      <PageHeader title="Pitch review queue" kicker="Review">
+        Check audio, light and that no contact details are spoken before a pitch reaches company decks.{' '}
+        <span className="tabular">{pitches.length}</span> waiting · cleared within one working day.
+      </PageHeader>
       {pitches.length === 0 || !active ? (
         <EmptyState icon={Inbox}>
           No pitches waiting.
@@ -44,57 +42,55 @@ export default async function AdminPitches({ searchParams }: { searchParams: Pro
             : ''}
         </EmptyState>
       ) : (
-        <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(240px,300px)_minmax(0,1fr)]">
           <nav
             aria-label="Pitch queue"
-            className="overflow-hidden rounded-md border border-outline bg-surface-card"
+            className="min-w-0 overflow-hidden rounded-xl border border-outline bg-surface-card"
           >
-            <div className="flex items-center justify-between border-b border-outline bg-surface-container px-lg py-md text-label-md text-text-secondary">
+            <p className="flex items-center justify-between border-b border-outline px-lg py-md text-label-sm text-text-secondary">
               <span>
-                Queue (<span className="font-mono">{pitches.length}</span>)
+                Queue · <span className="tabular">{pitches.length}</span>
               </span>
-              <span>Sorted by oldest</span>
-            </div>
+              <span>Oldest first</span>
+            </p>
             <ul className="divide-y divide-outline">
               {pitches.map((p) => {
                 const checks = autoChecks(p)
                 const ok = checks.lengthOk && checks.audioOk && checks.faceDetected && !checks.profanity
                 const on = p.id === active.id
+                const age = t.getTime() - p.submittedAt!.getTime()
                 return (
                   <li key={p.id}>
                     <Link
                       href={`/admin/pitches?id=${p.id}`}
                       aria-current={on ? 'true' : undefined}
                       className={cn(
-                        'flex flex-col gap-xs px-lg py-lg hover:bg-surface',
-                        on && 'border-l-4 border-primary bg-info-container/40',
+                        'flex flex-col gap-xs border-l-4 px-lg py-md hover:bg-surface',
+                        on ? 'border-brand-gold bg-surface' : 'border-transparent',
                       )}
                     >
                       <span className="flex items-start justify-between gap-md">
-                        <span className="text-title-md font-semibold text-primary">
+                        <span className="min-w-0 font-heading text-title-md text-primary">
                           {p.candidate.firstName} {p.candidate.lastName}
                         </span>
-                        <span className="shrink-0 font-mono text-mono-sm text-text-secondary">
-                          {relativeAge(t.getTime() - p.submittedAt!.getTime())}
+                        <span
+                          className={cn(
+                            'tabular shrink-0 text-label-sm',
+                            age > 24 * 36e5
+                              ? 'font-semibold text-on-warning-container'
+                              : 'text-text-secondary',
+                          )}
+                        >
+                          {relativeAge(age)}
                         </span>
                       </span>
                       <span className="text-body-sm text-text-secondary">
                         {p.candidate.currentTitle} · {p.candidate.city}
                       </span>
-                      <span className="flex items-center gap-sm">
-                        <span
-                          className={cn(
-                            'rounded-sm px-sm py-[2px] text-label-sm',
-                            ok
-                              ? 'bg-success-container text-on-success-container'
-                              : 'bg-warning-container text-on-warning-container',
-                          )}
-                        >
-                          {ok ? 'Auto checks passed' : 'Check needed'}
-                        </span>
-                        <span className="font-mono text-mono-sm text-text-secondary">
-                          0:{String(p.durationSec ?? 0).padStart(2, '0')}
-                        </span>
+                      <span>
+                        <StatusChip tone={ok ? 'success' : 'warning'}>
+                          {ok ? 'Checks passed' : 'Check needed'}
+                        </StatusChip>
                       </span>
                     </Link>
                   </li>

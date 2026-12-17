@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { useToast } from '@/components/ui/Toast'
+import { DefList } from '@/components/ui/Misc'
+import { Pencil } from '@/components/icons'
 import { api } from '@/lib/api'
 import { SIZE_BANDS } from '@/lib/types'
 
@@ -16,18 +18,45 @@ export function CompanyForm({
 }) {
   const [f, setF] = useState(initial)
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const toast = useToast()
+  if (!editing)
+    return (
+      <div>
+        <DefList
+          items={[
+            ['Name candidates see', f.displayName],
+            ['City', f.city],
+            ['Website', f.website || 'Not added'],
+            ['Size', `${f.sizeBand} people`],
+            ['About', f.about || 'Not written yet'],
+          ]}
+        />
+        {canEdit ? (
+          <Button variant="secondary" className="mt-lg" onClick={() => setEditing(true)}>
+            <Pencil aria-hidden /> Edit public details
+          </Button>
+        ) : (
+          <p className="mt-lg text-body-sm text-text-secondary">
+            Only the company owner or an admin can edit these details.
+          </p>
+        )}
+      </div>
+    )
   return (
     <form
-      className="grid gap-4 sm:grid-cols-2"
+      className="grid gap-lg sm:grid-cols-2"
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)
         const r = await api('/api/company/profile', { method: 'PATCH', json: f })
         setBusy(false)
         if (r.error) setErrors(r.error.fields ?? { about: r.error.message })
-        else toast.show('Company profile saved.')
+        else {
+          toast.show('Company profile saved.')
+          setEditing(false)
+        }
       }}
     >
       <Field label="Name candidates see" error={errors.displayName}>
@@ -93,9 +122,20 @@ export function CompanyForm({
         )}
       </Field>
       {canEdit && (
-        <div className="sm:col-span-2">
+        <div className="flex flex-wrap gap-sm sm:col-span-2">
           <Button type="submit" loading={busy}>
             Save company profile
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setF(initial)
+              setErrors({})
+              setEditing(false)
+            }}
+          >
+            Cancel
           </Button>
         </div>
       )}

@@ -7,46 +7,54 @@ import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
 
-export function ResultActions({
+export function PublishToggle({
   id,
   published,
   canPublish,
-  canReview,
 }: {
   id: string
   published: boolean
   canPublish: boolean
-  canReview: boolean
 }) {
   const [on, setOn] = useState(published)
+  const toast = useToast()
+  return (
+    <div>
+      <Checkbox
+        label="Show on my profile"
+        checked={on}
+        disabled={!canPublish}
+        onChange={async (e) => {
+          const v = e.target.checked
+          setOn(v)
+          const r = await api(`/api/assessments/${id}/publish`, { json: { published: v } })
+          if (r.error) {
+            setOn(!v)
+            return toast.show(r.error.message, { tone: 'error' })
+          }
+          toast.show(v ? 'Companies can now see this score.' : 'Score hidden from companies.')
+        }}
+      />
+      <p className="text-body-sm text-text-secondary">
+        {canPublish
+          ? on
+            ? 'Companies that see your profile can read this score card.'
+            : 'Only you and the MIYO desk can see this score.'
+          : 'Pending review by the MIYO desk.'}
+      </p>
+    </div>
+  )
+}
+
+export function ReviewRequest({ id }: { id: string }) {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const toast = useToast()
   return (
-    <div className="flex w-full flex-wrap items-center justify-between gap-2">
-      <div>
-        <Checkbox
-          label="Show on my profile"
-          checked={on}
-          disabled={!canPublish}
-          onChange={async (e) => {
-            const v = e.target.checked
-            setOn(v)
-            const r = await api(`/api/assessments/${id}/publish`, { json: { published: v } })
-            if (r.error) {
-              setOn(!v)
-              return toast.show(r.error.message, { tone: 'error' })
-            }
-            toast.show(v ? 'Companies can now see this score.' : 'Score hidden from companies.')
-          }}
-        />
-        {!canPublish && <p className="text-body-sm text-text-secondary">Pending review by the MIYO desk.</p>}
-      </div>
-      {canReview && (
-        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
-          Request a human review
-        </Button>
-      )}
+    <>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Request a human review
+      </Button>
       <Sheet
         open={open}
         onOpenChange={setOpen}
@@ -82,6 +90,6 @@ export function ResultActions({
           )}
         </Field>
       </Sheet>
-    </div>
+    </>
   )
 }

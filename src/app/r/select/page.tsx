@@ -6,7 +6,10 @@ import { now, addDays } from '@/server/clock'
 import { ownerOf, recruiterContext } from '@/server/services/company'
 import { payRangeFor } from '@/server/services/matching'
 import { currentTerms, draftsFor, shortlistFor, sweepSelect, type Brief } from '@/server/services/select'
-import { PageHeader } from '@/components/ui/Misc'
+import { PageHeader, RowList, Section } from '@/components/ui/Misc'
+import { Briefcase, ChevronRight, Clock, ListChecks } from '@/components/icons'
+import { cn } from '@/lib/cn'
+import { currentWorkspace } from '@/server/workspace'
 import { StatusChip } from '@/components/ui/Chips'
 import { formatDate, zoneFor } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
@@ -23,7 +26,7 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
   if (!ctx) redirect('/onboarding')
   await sweepSelect()
   const sp = await searchParams
-  const [rows, roles, drafts, terms, owner, t] = await Promise.all([
+  const [rows, roles, drafts, terms, owner, t, ws] = await Promise.all([
     db.selectRequest.findMany({
       where: { companyId: ctx.company.id },
       include: { role: true },
@@ -37,6 +40,7 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
     currentTerms(ctx),
     ownerOf(ctx.company.id),
     now(),
+    currentWorkspace(),
   ])
   const zone = zoneFor(ctx.company.country)
   // Count only people the company can still open, the same way the order page does.
@@ -53,43 +57,79 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
   const verified = ctx.company.verificationStatus === 'VERIFIED'
   const live = rows.filter((r) => !['CLOSED', 'CANCELLED'].includes(r.status))
   const past = rows.filter((r) => ['CLOSED', 'CANCELLED'].includes(r.status))
-  const list = (items: typeof rows) => (
-    <ul className="divide-y divide-outline border-y border-outline">
+  const owners = await db.user.findMany({
+    where: { id: { in: rows.map((r) => r.assignedAdminId).filter((x): x is string => !!x) } },
+    select: { id: true, fullName: true },
+  })
+  const liveRows = live
+  const LIVE_WS = ws === 'LIVE'
+  const STAGES = ['AWAITING_PAYMENT', 'SUBMITTED', 'IN_PROGRESS', 'SHORTLIST_READY', 'CLOSED']
+  const list = (items: typeof rows, label: string) => (
+    <RowList label={label}>
       {items.map((r) => {
-        const [label, tone] = SELECT_STATUS[r.status] ?? SELECT_STATUS.SUBMITTED
+        const [statusLabel, tone] = SELECT_STATUS[r.status] ?? SELECT_STATUS.SUBMITTED
         const late = ['SUBMITTED', 'IN_PROGRESS'].includes(r.status) && r.dueAt && r.dueAt < t
         const shown = cards.get(r.id) ?? []
         const pending = shown.filter((e) => e.decision === 'PENDING').length
+        const owner = owners.find((o) => o.id === r.assignedAdminId)?.fullName
+        const stage = Math.max(0, STAGES.indexOf(r.status))
         return (
           <li key={r.id}>
             <Link
               href={`/r/select/${r.id}`}
-              className="flex flex-wrap items-center gap-md px-xs py-lg hover:bg-surface-card"
+              className="grid gap-x-lg gap-y-sm px-5 py-lg hover:bg-surface sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-[26px]"
             >
-              <span className="min-w-0 flex-1">
-                <span className="block text-body-md font-semibold text-primary">{r.role.title}</span>
-                <span className="block text-body-sm text-text-secondary">
+              <span className="min-w-0">
+                <span className="flex flex-wrap items-center gap-sm">
+                  <span className="font-heading text-title-md text-primary">{r.role.title}</span>
+                  <StatusChip tone={late ? 'warning' : tone}>{late ? 'Overdue' : statusLabel}</StatusChip>
+                </span>
+                <span className="mt-xs block text-body-sm text-on-surface">
                   {r.status === 'AWAITING_PAYMENT'
-                    ? 'Brief approved. Nothing starts until the test payment.'
+                    ? LIVE_WS
+                      ? 'Brief approved. Nothing starts until the payment is confirmed.'
+                      : 'Brief approved. Nothing starts until the test payment.'
                     : r.status === 'SHORTLIST_READY'
                       ? pending
                         ? `${pending} of ${shown.length} waiting for your answer`
                         : 'You answered on everyone'
                       : late
                         ? `Was due ${formatDate(r.dueAt!, zone)}. The desk owes you a delivery or a refund.`
-                        : r.dueAt && live.includes(r)
+                        : r.dueAt && liveRows.includes(r)
                           ? `Due ${formatDate(r.dueAt, zone)}`
                           : r.closedAt
                             ? `Ended ${formatDate(r.closedAt, zone)}`
                             : ''}
                 </span>
+                <span className="mt-xs block text-label-sm text-text-secondary">
+                  {r.role.ref}
+                  {owner ? ` · run by ${owner}` : ''}
+                </span>
               </span>
-              <StatusChip tone={late ? 'warning' : tone}>{late ? 'Overdue' : label}</StatusChip>
+              {liveRows.includes(r) && (
+                <span className="flex items-center gap-sm sm:w-[180px]">
+                  <span className="flex flex-1 gap-[3px]" aria-hidden>
+                    {[0, 1, 2, 3].map((i) => (
+                      <span
+                        key={i}
+                        className={cn(
+                          'h-1.5 flex-1 rounded-full',
+                          i <= stage ? 'bg-brand-gold' : 'bg-surface-container',
+                        )}
+                      />
+                    ))}
+                  </span>
+                  <span className="tabular text-label-sm text-text-secondary">
+                    Step {Math.min(stage + 1, 4)} of 4
+                  </span>
+                  <ChevronRight size={18} className="text-text-secondary" aria-hidden />
+                </span>
+              )}
             </Link>
           </li>
         )
       })}
-    </ul>
+    </RowList>
   )
   return (
     <div className="flex flex-col gap-2xl">
@@ -97,26 +137,36 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
         Give us one role. Our recruiters screen people, confirm they want it, and show you 3 to 5 within seven
         days.
       </PageHeader>
+      <ul className="-mt-xl grid gap-md sm:grid-cols-3" aria-label="How Select works">
+        {(
+          [
+            [Briefcase, 'One role', 'You write three must-haves and pick interview times.'],
+            [ListChecks, '3 to 5 screened people', 'Each one meets your must-haves and agreed to be shown.'],
+            [Clock, 'Seven days', SELECT_START],
+          ] as const
+        ).map(([Icon, title, body]) => (
+          <li key={title} className="flex items-start gap-md">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[14px] border border-outline bg-surface-card text-primary">
+              <Icon size={20} strokeWidth={1.75} aria-hidden />
+            </span>
+            <span>
+              <span className="block text-label-lg text-primary">{title}</span>
+              <span className="block text-body-sm text-text-secondary">{body}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
       {live.length > 0 && (
-        <section aria-labelledby="live">
-          <h2 id="live" className="mb-md font-title text-title-lg text-primary">
-            Open searches
-          </h2>
-          {list(live)}
-        </section>
+        <Section title="Your orders" description="Progress, who runs each search and what is due next.">
+          {list(live, 'Open searches')}
+        </Section>
       )}
-      <section
-        aria-labelledby="new"
-        className="rounded-md border border-outline bg-surface-card p-lg sm:p-xl"
+      <Section
+        title="Start a hiring brief"
+        description={`${formatMoney(terms.feeMinor, terms.currency)} plus tax per role. No unlocks, no placement fee.${LIVE_WS ? '' : ' Example price, test payment only.'} Your answers are saved as a draft until someone approves.`}
       >
-        <h2 id="new" className="font-title text-title-lg text-primary">
-          Start a hiring brief
-        </h2>
-        <p className="mt-xs max-w-prose text-body-sm text-text-secondary">
-          {formatMoney(terms.feeMinor, terms.currency)} plus tax per role. No unlocks, no placement fee.
-          Example price, test payment only. {SELECT_START}
-        </p>
         <SelectRequestForm
+          live={LIVE_WS}
           blockReason={
             !verified
               ? 'Verify your company before you order a search.'
@@ -148,15 +198,8 @@ export default async function SelectList({ searchParams }: { searchParams: Promi
             active: live.some((x) => x.roleId === r.id && x.status !== 'AWAITING_PAYMENT'),
           }))}
         />
-      </section>
-      {past.length > 0 && (
-        <section aria-labelledby="past">
-          <h2 id="past" className="mb-md font-title text-title-lg text-primary">
-            Finished
-          </h2>
-          {list(past)}
-        </section>
-      )}
+      </Section>
+      {past.length > 0 && <Section title="Finished">{list(past, 'Finished searches')}</Section>}
     </div>
   )
 }

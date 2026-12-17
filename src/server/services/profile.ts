@@ -179,12 +179,12 @@ export async function deleteAccount(userId: string) {
 
 /** File types a candidate can upload, checked by content as well as by name. */
 const FILE_RULES = {
-  resume: { maxMb: 4, ext: 'pdf', type: 'application/pdf', magic: [Buffer.from('%PDF-')] },
+  resume: { maxMb: 4, ext: 'pdf', type: 'application/pdf', signature: [Buffer.from('%PDF-')] },
   photo: {
     maxMb: 3,
     ext: 'jpg',
     type: 'image/jpeg',
-    magic: [Buffer.from([0xff, 0xd8, 0xff]), Buffer.from([0x89, 0x50, 0x4e, 0x47])],
+    signature: [Buffer.from([0xff, 0xd8, 0xff]), Buffer.from([0x89, 0x50, 0x4e, 0x47])],
   },
 } as const
 
@@ -196,7 +196,7 @@ export async function saveCandidateFile(
 ) {
   const rule = FILE_RULES[kind]
   if (data.length > rule.maxMb * 1024 * 1024) fail('TOO_LARGE', `Keep the file under ${rule.maxMb} MB.`)
-  if (!rule.magic.some((m) => data.subarray(0, m.length).equals(m)))
+  if (!rule.signature.some((m) => data.subarray(0, m.length).equals(m)))
     fail('VALIDATION', kind === 'resume' ? 'Upload your résumé as a PDF.' : 'Upload a JPG or PNG photo.')
   const p = await db.candidateProfile.findUniqueOrThrow({ where: { id: candidateId } })
   const png = kind === 'photo' && data[0] === 0x89

@@ -5,6 +5,7 @@ import { Banner } from '@/components/ui/Misc'
 import { LinkButton } from '@/components/ui/Button'
 import { PITCH_PROMPTS } from '@/lib/transcript'
 import { PitchStudio } from './PitchStudio'
+import { PageTop } from '@/components/candidate/PageTop'
 import { ActionButton } from '@/components/candidate/PublishButton'
 
 export const metadata = { title: 'Your pitch' }
@@ -14,16 +15,19 @@ export default async function PitchPage() {
   const profile = await db.candidateProfile.findUnique({ where: { userId: u.id } })
   if (!profile || u.onboardingStep !== 'DONE') {
     return (
-      <Banner
-        tone="info"
-        action={
-          <LinkButton href="/onboarding" size="sm">
-            Finish profile
-          </LinkButton>
-        }
-      >
-        Finish your profile to record a pitch.
-      </Banner>
+      <div className="flex flex-col gap-lg">
+        <PageTop title="Record your pitch" />
+        <Banner
+          tone="info"
+          action={
+            <LinkButton href="/onboarding" size="sm">
+              Finish profile
+            </LinkButton>
+          }
+        >
+          Finish your profile to record a pitch.
+        </Banner>
+      </div>
     )
   }
   const lock = await pitchLock(profile.id)
@@ -37,12 +41,10 @@ export default async function PitchPage() {
     : 'The MIYO desk'
   return (
     <div className="flex flex-col gap-lg">
-      <div>
-        <h1 className="sr-only">Record your pitch</h1>
-        <p className="text-body-sm text-text-secondary">
-          Three prompts, 20 seconds each. You can retake any prompt before you move on.
-        </p>
-      </div>
+      <PageTop title="Record your pitch">
+        Three prompts, 20 seconds each. You can pause, and retake any prompt before you move on. Nothing is
+        sent until you submit it for review.
+      </PageTop>
       {latest?.status === 'APPROVED' && (
         <Banner
           tone="success"
@@ -80,7 +82,9 @@ export default async function PitchPage() {
       {lock.locked && latest?.status !== 'SUBMITTED' && latest?.status !== 'REJECTED' ? (
         <Banner tone="info">{lock.reason}</Banner>
       ) : lock.locked ? null : (
-        <PitchStudio prompts={PITCH_PROMPTS.map((p) => ({ ...p, maxSec: 20 }))} />
+        <section className="rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]">
+          <PitchStudio prompts={PITCH_PROMPTS.map((p) => ({ ...p, maxSec: 20 }))} />
+        </section>
       )}
     </div>
   )

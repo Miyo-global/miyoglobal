@@ -28,10 +28,10 @@ function SampleCard({
       aria-label={`${p.name}, ${p.title}`}
       style={style}
       {...bind()}
-      className="relative cursor-grab select-none overflow-hidden rounded-lg border border-outline bg-surface-card shadow-deck active:cursor-grabbing"
+      className="relative cursor-grab select-none overflow-hidden rounded-2xl border border-outline bg-surface-card shadow-deck active:cursor-grabbing"
     >
       <SwipeStamp dx={dx} left="Pass" right="Shortlist" />
-      <div className="h-[clamp(220px,36vh,320px)] overflow-hidden border-b-[3px] border-brand-gold bg-surface-container">
+      <div className="h-[clamp(240px,38vh,340px)] overflow-hidden bg-surface-container">
         <Portrait
           src={p.portrait}
           size={560}
@@ -40,15 +40,17 @@ function SampleCard({
           className="size-full object-[50%_18%]"
         />
       </div>
-      <div className="flex flex-col gap-sm p-lg sm:px-xl">
+      <div className="flex flex-col gap-md p-lg sm:p-xl">
         <div>
-          <h3 className="font-headline text-[28px] leading-[34px] text-primary">{p.name}</h3>
-          <p className="text-body-md text-on-surface">{p.title}</p>
+          <h3 className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-primary">
+            {p.name}
+          </h3>
+          <p className="mt-xs text-body-md text-on-surface">{p.title}</p>
           <p className="text-body-sm text-text-secondary">
             {p.city} · {p.years} years · {noticeLabel(p.noticeDays)}
           </p>
         </div>
-        <blockquote className="min-h-[75px] font-headline text-[19px] leading-[25px] text-primary">
+        <blockquote className="min-h-[4.2em] font-heading text-quote text-primary">
           &ldquo;{p.quote}&rdquo;
         </blockquote>
       </div>
@@ -100,8 +102,8 @@ export function LandingDeck() {
       className="rounded-lg"
     >
       <div className="mb-md flex items-baseline justify-between text-body-sm text-text-secondary">
-        <span className="text-label-lg text-on-surface">Explore sample pitches</span>
-        <span className="font-mono">{who ? `${done.length + 1} / ${total}` : `${total} / ${total}`}</span>
+        <span className="text-label-lg text-on-surface">Sample pitches</span>
+        <span className="tabular">{who ? `${done.length + 1} / ${total}` : `${total} / ${total}`}</span>
       </div>
       {who ? (
         <>
@@ -112,7 +114,7 @@ export function LandingDeck() {
             onPass={() => decide(false)}
             onSave={() => decide(true)}
           />
-          <div className="mt-xl grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-xs sm:gap-sm [&>button]:px-md sm:[&>button]:px-xl">
+          <div className="mt-lg grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-xs sm:gap-sm [&>button]:px-md sm:[&>button]:px-xl">
             <Button variant="secondary" size="lg" onClick={() => decide(false)}>
               Pass
             </Button>
@@ -125,15 +127,18 @@ export function LandingDeck() {
           </div>
         </>
       ) : (
-        <div data-testid="landing-deck-end" className="rounded-lg border border-outline bg-surface-card p-xl">
-          <h3 className="font-headline text-headline-md text-primary">
+        <div
+          data-testid="landing-deck-end"
+          className="rounded-2xl border border-outline bg-surface-card p-5 sm:p-[26px]"
+        >
+          <h3 className="font-heading text-h2 text-primary">
             {saved.length ? `You shortlisted ${saved.length}` : 'You passed on everyone'}
           </h3>
           {saved.length > 0 && (
             <ul className="mt-md max-h-[280px] divide-y divide-outline overflow-y-auto">
               {saved.map((p) => (
                 <li key={p.key} className="flex items-center gap-md py-sm">
-                  <Portrait src={p.portrait} size={40} className="rounded-full" />
+                  <Portrait src={p.portrait} size={44} className="rounded-md" />
                   <span className="text-body-sm">
                     <span className="block font-semibold text-on-surface">{p.name}</span>
                     <span className="text-text-secondary">{p.title}</span>
@@ -146,7 +151,9 @@ export function LandingDeck() {
             With MIYO Select our recruiters do this part, then call each person before you see them.
           </p>
           <div className="mt-lg flex flex-wrap gap-sm">
-            <LinkButton href="/login?next=/r/select">Start a hiring brief</LinkButton>
+            <LinkButton href="/login?next=/r/select" variant="accent">
+              Start a hiring brief
+            </LinkButton>
             <Button variant="secondary" onClick={undo}>
               Undo
             </Button>

@@ -5,6 +5,7 @@ import { now } from '@/server/clock'
 import { strengthInput } from '@/server/services/candidate'
 import { computeStrength, nextBestAction } from '@/lib/strength'
 import { minorToInput } from '@/lib/money'
+import { storage } from '@/server/adapters/storage'
 import type { Currency, PayPeriod } from '@/lib/types'
 import { ProfileEditor } from './ProfileEditor'
 
@@ -62,7 +63,20 @@ export default async function ProfilePage() {
         hideMedia: p.hideMedia,
         hasResume: !!p.resumeKey,
         hasPhoto: !!p.photoKey,
-        pitch: p.pitches[0] ? { status: p.pitches[0].status, durationSec: p.pitches[0].durationSec } : null,
+        years: p.yearsExperience,
+        photoUrl: p.photoKey
+          ? storage.getSignedUrl(p.photoKey)
+          : p.pitches[0]?.posterKey
+            ? storage.getSignedUrl(p.pitches[0].posterKey)
+            : null,
+        pitch: p.pitches[0]
+          ? {
+              status: p.pitches[0].status,
+              durationSec: p.pitches[0].durationSec,
+              pullQuote: p.pitches[0].pullQuote,
+              posterUrl: p.pitches[0].posterKey ? storage.getSignedUrl(p.pitches[0].posterKey) : null,
+            }
+          : null,
         experiences: p.experiences.map((e) => ({
           id: e.id,
           kind: e.kind,

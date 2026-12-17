@@ -115,74 +115,14 @@ export function SelectEditor({
 
   return (
     <div className="flex flex-col gap-xl">
-      {err && <Banner tone="danger">{err}</Banner>}
-      <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
-        <div className="flex flex-col gap-xl">
-          {brief}
-          {open && (
-            <Card>
-              <h2 className="font-title text-title-lg text-primary">Progress the company sees</h2>
-              <div className="mt-md grid grid-cols-2 gap-md">
-                {(Object.keys(STAT_LABEL) as (keyof Stats)[]).map((k) => (
-                  <Field key={k} label={STAT_LABEL[k]}>
-                    {(p) => (
-                      <Input
-                        {...p}
-                        inputMode="numeric"
-                        className="font-mono"
-                        value={stats[k]}
-                        onChange={(e) =>
-                          setStats({ ...stats, [k]: Number(e.target.value.replace(/\D/g, '')) || 0 })
-                        }
-                      />
-                    )}
-                  </Field>
-                ))}
-              </div>
-              <Button
-                className="mt-md"
-                variant="secondary"
-                loading={busy === 'stats'}
-                onClick={async () => {
-                  if (await run('stats', `/api/admin/select/${id}/stats`, { method: 'PATCH', json: stats }))
-                    toast.show('Progress saved.')
-                }}
-              >
-                Save progress
-              </Button>
-              <form
-                className="mt-lg border-t border-outline pt-lg"
-                onSubmit={async (e) => {
-                  e.preventDefault()
-                  if (await run('contact', `/api/admin/select/${id}/contact`, { json: { note } })) {
-                    setNote('')
-                    reload()
-                  }
-                }}
-              >
-                <Field
-                  label="Log a contact"
-                  helper="Who you spoke to and what was agreed. Kept in the audit log."
-                >
-                  {(p) => (
-                    <Input
-                      {...p}
-                      required
-                      maxLength={300}
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                    />
-                  )}
-                </Field>
-                <Button className="mt-sm" type="submit" variant="secondary" loading={busy === 'contact'}>
-                  Log contact
-                </Button>
-              </form>
-            </Card>
-          )}
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
           {editable && (
             <Card>
-              <h2 className="font-title text-title-lg text-primary">Find people</h2>
+              <h2 className="font-heading text-h2 text-primary">Find people</h2>
+              <p className="mt-xs text-body-sm text-text-secondary">
+                Published candidates ranked by fit to this brief. Add the strongest to the shortlist.
+              </p>
               <form
                 className="mt-md grid grid-cols-2 gap-md"
                 onSubmit={async (e) => {
@@ -209,7 +149,7 @@ export function SelectEditor({
                     <Input
                       {...p}
                       inputMode="numeric"
-                      className="font-mono"
+
                       value={q.minFit}
                       onChange={(e) => setQ({ ...q, minFit: e.target.value })}
                     />
@@ -265,10 +205,72 @@ export function SelectEditor({
               )}
             </Card>
           )}
+          {open && (
+            <Card>
+              <h2 className="font-heading text-title-lg text-primary">Progress the company sees</h2>
+              <div className="mt-md grid grid-cols-2 gap-md">
+                {(Object.keys(STAT_LABEL) as (keyof Stats)[]).map((k) => (
+                  <Field key={k} label={STAT_LABEL[k]}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        inputMode="numeric"
+
+                        value={stats[k]}
+                        onChange={(e) =>
+                          setStats({ ...stats, [k]: Number(e.target.value.replace(/\D/g, '')) || 0 })
+                        }
+                      />
+                    )}
+                  </Field>
+                ))}
+              </div>
+              <Button
+                className="mt-md"
+                variant="secondary"
+                loading={busy === 'stats'}
+                onClick={async () => {
+                  if (await run('stats', `/api/admin/select/${id}/stats`, { method: 'PATCH', json: stats }))
+                    toast.show('Progress saved.')
+                }}
+              >
+                Save progress
+              </Button>
+              <form
+                className="mt-lg border-t border-outline pt-lg"
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  if (await run('contact', `/api/admin/select/${id}/contact`, { json: { note } })) {
+                    setNote('')
+                    reload()
+                  }
+                }}
+              >
+                <Field
+                  label="Log a contact"
+                  helper="Who you spoke to and what was agreed. Kept in the audit log."
+                >
+                  {(p) => (
+                    <Input
+                      {...p}
+                      required
+                      maxLength={300}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                  )}
+                </Field>
+                <Button className="mt-sm" type="submit" variant="secondary" loading={busy === 'contact'}>
+                  Log contact
+                </Button>
+              </form>
+            </Card>
+          )}
+          {brief}
         </div>
-        <section className="flex flex-col gap-lg" aria-labelledby="builder">
+        <section className="flex min-w-0 flex-col gap-lg" aria-labelledby="builder">
           <div>
-            <h2 id="builder" className="font-title text-title-lg text-primary">
+            <h2 id="builder" className="font-heading text-h2 text-primary">
               Shortlist, {showable.length} of 3 to 5
             </h2>
             <p className="text-body-sm text-text-secondary">
@@ -286,30 +288,35 @@ export function SelectEditor({
               total={entries.length}
             />
           ))}
-          {!entries.length && <p className="text-body-md text-on-surface">No one added yet.</p>}
+          {!entries.length && (
+            <p className="rounded-xl border border-dashed border-outline-strong bg-surface-card px-5 py-lg text-body-md text-text-secondary">
+              {editable ? 'No one added yet. Search and add 3 to 5 people.' : 'No one added yet.'}
+            </p>
+          )}
+          {err && <Banner tone="danger">{err}</Banner>}
+          {open && (
+            <div className="flex flex-wrap items-center justify-end gap-md rounded-xl border border-outline bg-surface-card px-5 py-md">
+              <Button variant="secondary" onClick={() => setClosing(true)}>
+                Close order
+              </Button>
+              {editable && (
+                <Button
+                  loading={busy === 'publish'}
+                  disabled={!fresh.length}
+                  onClick={async () => {
+                    if (await run('publish', `/api/admin/select/${id}/publish`, { method: 'POST' })) {
+                      toast.show('Shortlist published. The company is notified.')
+                      setTimeout(reload, 500)
+                    }
+                  }}
+                >
+                  {status === 'SHORTLIST_READY' ? 'Publish replacement' : 'Publish shortlist'}
+                </Button>
+              )}
+            </div>
+          )}
         </section>
       </div>
-      {open && (
-        <div className="flex flex-wrap justify-end gap-md border-t border-outline pt-lg">
-          <Button variant="secondary" onClick={() => setClosing(true)}>
-            Close order
-          </Button>
-          {editable && (
-            <Button
-              loading={busy === 'publish'}
-              disabled={!fresh.length}
-              onClick={async () => {
-                if (await run('publish', `/api/admin/select/${id}/publish`, { method: 'POST' })) {
-                  toast.show('Shortlist published. The company is notified.')
-                  setTimeout(reload, 500)
-                }
-              }}
-            >
-              {status === 'SHORTLIST_READY' ? 'Publish replacement' : 'Publish shortlist'}
-            </Button>
-          )}
-        </div>
-      )}
       <Sheet
         open={closing}
         onOpenChange={setClosing}
@@ -424,7 +431,7 @@ function EntryEditor({
     <Card testId="entry-editor" as="article">
       <div className="flex flex-wrap items-start justify-between gap-md">
         <div className="min-w-0">
-          <h3 className="text-title-md text-on-surface">
+          <h3 className="font-heading text-title-md text-primary">
             {e.rank}. {e.name}
           </h3>
           <p className="text-body-sm text-text-secondary">
@@ -451,17 +458,20 @@ function EntryEditor({
           {e.decision === 'PASS' ? `Company passed: ${e.passReason}` : 'Company asked to interview them.'}
         </p>
       )}
-      <ul className="mt-md divide-y divide-outline border-y border-outline">
+      <ul className="mt-md grid gap-sm sm:grid-cols-2" aria-label="Permissions">
         {(
           [
             ['SHORTLIST', 'Show them to the company', e.shortlist],
             ['INTRODUCTION', 'Introduce them for an interview', e.introduction],
           ] as const
         ).map(([kind, label, a]) => (
-          <li key={kind} className="flex flex-wrap items-center justify-between gap-sm py-sm text-body-sm">
+          <li
+            key={kind}
+            className={`flex flex-col gap-xs rounded-lg border px-md py-sm text-body-sm ${a.block ? 'border-warning-border/70 bg-warning-container/50' : 'border-success-border/70 bg-success-container/50'}`}
+          >
             <div className="min-w-0">
-              <p className="text-on-surface">{label}</p>
-              <p className="text-text-secondary">
+              <p className="font-semibold text-on-surface">{label}</p>
+              <p className="break-words text-text-secondary">
                 {a.block ? (ANSWER[a.block] ?? a.block) : 'Said yes'}
                 {a.decidedAt &&
                   ` · ${a.source === 'CANDIDATE' ? 'answered in the app' : a.source === 'DESK' ? `recorded by the desk (${a.evidenceRef})` : 'sample evidence'}`}
@@ -470,7 +480,8 @@ function EntryEditor({
             {canAsk && a.block && !['DECLINED', 'WITHDRAWN'].includes(a.block) && (
               <Button
                 size="sm"
-                variant="ghost"
+                variant="secondary"
+                className="self-start"
                 onClick={() => {
                   setRecord(kind)
                   setRef('')

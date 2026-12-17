@@ -7,7 +7,9 @@ import { recruiterContext } from '@/server/services/company'
 import { PageHeader } from '@/components/ui/Misc'
 import { FilterChip, Toolbar } from '@/components/ui/Table'
 import { Board } from './Board'
-import { STAGES, STAGE_LABEL } from '@/lib/types'
+import Link from 'next/link'
+import { Columns3, List } from '@/components/icons'
+import { cn } from '@/lib/cn'
 
 export const metadata = { title: 'Pipeline' }
 
@@ -54,57 +56,52 @@ export default async function Pipeline({
   const view = sp.view === 'list' ? 'list' : 'board'
   const q = (o: Record<string, string | undefined>) =>
     `/r/pipeline?${new URLSearchParams(Object.entries({ role: sp.role, view, ...o }).filter(([, v]) => v) as [string, string][])}`
+  const seg = (on: boolean) =>
+    cn(
+      'inline-flex min-h-[40px] items-center gap-sm rounded-[8px] px-md text-label-md transition-colors duration-fast',
+      on ? 'bg-surface-card text-primary shadow-1' : 'text-text-secondary hover:text-primary',
+    )
   return (
     <div>
-      <PageHeader title="Hiring pipeline" />
-      <section className="mb-xl flex flex-col gap-md rounded-md border border-outline bg-surface-card p-lg">
-        <div className="flex flex-wrap items-center justify-between gap-sm">
-          <div>
-            <h2 className="text-title-md text-primary">Stage conversion</h2>
-            <p className="text-body-sm text-text-secondary">
-              Share of active matches that reached each stage
-            </p>
-          </div>
-          <span className="font-mono text-mono-sm text-success">{cards.length} in pipeline</span>
-        </div>
-        <div className="grid grid-cols-2 gap-md sm:grid-cols-3 lg:grid-cols-6">
-          {STAGES.map((st, i) => {
-            const reached = cards.filter((c) => (STAGES as readonly string[]).indexOf(c.stage) >= i).length
-            const pct = cards.length ? Math.round((reached / cards.length) * 100) : 0
-            return (
-              <div key={st} className="flex flex-col gap-xs">
-                <div className="h-1.5 rounded-full bg-surface-container">
-                  <div
-                    className={`h-1.5 rounded-full ${st === 'OFFER' ? 'bg-brand-gold' : st === 'HIRED' ? 'bg-success' : 'bg-primary'}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                <div className="flex justify-between text-label-sm">
-                  <span>{STAGE_LABEL[st]}</span>
-                  <span className="font-mono text-text-secondary">{pct}%</span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-      <Toolbar count={`${cards.length} in pipeline`}>
-        <FilterChip href={q({ role: undefined })} active={!sp.role}>
-          All roles
-        </FilterChip>
-        {roles.map((r) => (
-          <FilterChip key={r.id} href={q({ role: r.id })} active={sp.role === r.id}>
-            {r.title}
+      <PageHeader
+        title="Pipeline"
+        actions={
+          <nav
+            aria-label="Pipeline view"
+            className="inline-flex gap-xs rounded-[12px] bg-surface-container p-xs"
+          >
+            <Link
+              href={q({ view: 'board' })}
+              aria-current={view === 'board' ? 'page' : undefined}
+              className={seg(view === 'board')}
+            >
+              <Columns3 size={18} strokeWidth={1.8} aria-hidden /> Board
+            </Link>
+            <Link
+              href={q({ view: 'list' })}
+              aria-current={view === 'list' ? 'page' : undefined}
+              className={seg(view === 'list')}
+            >
+              <List size={18} strokeWidth={1.8} aria-hidden /> List
+            </Link>
+          </nav>
+        }
+      >
+        Everyone who accepted and is still in play. Drag a card to another stage, or use its Move to menu with
+        the keyboard. Hiring always asks you to confirm.
+      </PageHeader>
+      {roles.length > 1 && (
+        <Toolbar>
+          <FilterChip href={q({ role: undefined })} active={!sp.role}>
+            All roles
           </FilterChip>
-        ))}
-        <span className="mx-sm h-6 w-px bg-outline" aria-hidden />
-        <FilterChip href={q({ view: 'board' })} active={view === 'board'}>
-          Board
-        </FilterChip>
-        <FilterChip href={q({ view: 'list' })} active={view === 'list'}>
-          List
-        </FilterChip>
-      </Toolbar>
+          {roles.map((r) => (
+            <FilterChip key={r.id} href={q({ role: r.id })} active={sp.role === r.id}>
+              {r.title}
+            </FilterChip>
+          ))}
+        </Toolbar>
+      )}
       <Board cards={cards} view={view} canMove={ctx.hasSeat} />
     </div>
   )
