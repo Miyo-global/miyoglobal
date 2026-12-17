@@ -3,7 +3,8 @@ import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { recruiterContext } from '@/server/services/company'
 import { planFor } from '@/server/services/ledger'
-import { PageHeader } from '@/components/ui/Misc'
+import { Card, PageHeader, Stats } from '@/components/ui/Misc'
+import { LinkButton } from '@/components/ui/Button'
 import { TeamClient } from './TeamClient'
 
 export const metadata = { title: 'Team' }
@@ -18,20 +19,33 @@ export default async function Team() {
     include: { user: true },
     orderBy: { createdAt: 'asc' },
   })
+  const seated = members.filter((m) => m.hasSeat).length
+  const seats = plan.seats === -1 ? 'unlimited' : plan.seats
   return (
     <div className="flex flex-col gap-xl">
-      <PageHeader
-        title={`Team (${members.filter((m) => m.hasSeat).length} of ${plan.seats === -1 ? 'unlimited' : plan.seats} seats used)`}
-        kicker={ctx.company.displayName}
-      >
-        <span>{members.filter((m) => m.hasSeat).length}</span> of{' '}
-        <span>{plan.seats === -1 ? 'unlimited' : plan.seats}</span> seats in use on {plan.name}. A seat lets
-        someone request matches and move candidates.
+      <PageHeader title="Team" kicker={ctx.company.displayName}>
+        <span>{seated}</span> of <span>{seats}</span> seats in use on {plan.name}. A seat lets someone request
+        matches and move candidates.
       </PageHeader>
       <TeamClient
         canEdit={ctx.canAdminBilling}
         domain={ctx.company.domain}
         me={u.id}
+        summary={
+          <Card>
+            <Stats
+              items={[
+                { label: 'Seats in use', value: `${seated} / ${seats}` },
+                { label: 'Waiting to join', value: members.filter((m) => m.status === 'REQUESTED').length },
+              ]}
+            />
+            {plan.seats !== -1 && seated >= plan.seats && ctx.canAdminBilling && (
+              <LinkButton href="/r/billing?change=1" variant="secondary" size="sm" className="mt-lg">
+                Add seats with a bigger plan
+              </LinkButton>
+            )}
+          </Card>
+        }
         members={members.map((m) => ({
           id: m.id,
           userId: m.userId,

@@ -1,26 +1,34 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { recruiterContext, tierTooltip } from '@/server/services/company'
 import { currentCase } from '@/server/services/verification'
 import { json } from '@/server/db'
-import { Card, CompanyMark } from '@/components/ui/Misc'
+import { Card, CompanyMark, DefList, PageHeader } from '@/components/ui/Misc'
 import { StatusChip, TrustBadge } from '@/components/ui/Chips'
 import { LinkButton } from '@/components/ui/Button'
 import { CompanyBanner } from '@/components/recruiter/CompanyBanner'
+import { ChevronRight, Lock } from '@/components/icons'
 import { formatDate } from '@/lib/dates'
 import { ENTITY_LABEL } from '@/lib/verification-rules'
 import { CompanyForm } from './CompanyForm'
 
 export const metadata = { title: 'Company' }
 
-const STATUS: Record<string, [string, 'success' | 'warning' | 'danger' | 'info' | 'neutral']> = {
-  VERIFIED: ['Approved', 'success'],
-  MANUAL_REVIEW: ['Under review', 'warning'],
-  PENDING: ['Submitted', 'info'],
-  REJECTED: ['Rejected', 'danger'],
-  SUSPENDED: ['Suspended', 'danger'],
-  UNVERIFIED: ['Draft: not submitted', 'neutral'],
+const STATUS: Record<string, [string, 'success' | 'warning' | 'danger' | 'info' | 'neutral', string]> = {
+  VERIFIED: ['Approved', 'success', 'Your verified badge shows on every role.'],
+  MANUAL_REVIEW: [
+    'Under review',
+    'warning',
+    'A MIYO reviewer is checking your registration. Expect an answer within one working day.',
+  ],
+  PENDING: ['Submitted', 'info', 'Checks are running on the details you submitted.'],
+  REJECTED: ['Rejected', 'danger', 'Write to beta@miyoglobal.com if you think this is wrong.'],
+  SUSPENDED: ['Suspended', 'danger', 'Roles and match requests are paused. Write to beta@miyoglobal.com.'],
+  UNVERIFIED: [
+    'Draft: not submitted',
+    'neutral',
+    'Verify to publish roles and request matches. It takes about 5 minutes.',
+  ],
 }
 
 export default async function CompanyPage() {
@@ -29,65 +37,89 @@ export default async function CompanyPage() {
   if (!ctx) redirect('/onboarding')
   const c = ctx.company
   const vc = await currentCase(c.id)
-  const [label, tone] = STATUS[c.verificationStatus] ?? STATUS.UNVERIFIED
+  const [label, tone, explain] = STATUS[c.verificationStatus] ?? STATUS.UNVERIFIED
   return (
     <div className="flex flex-col gap-xl">
-      <header className="flex flex-wrap items-center justify-between gap-md">
-        <div>
-          <h1 className="font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
-            {c.displayName}
-          </h1>
-          <p className="text-body-sm text-text-secondary">
+      <PageHeader title={c.displayName} kicker="Company">
+        <span className="inline-flex flex-wrap items-center gap-x-md gap-y-xs">
+          <StatusChip tone={tone}>{label}</StatusChip>
+          <span>
             {c.domain} · {c.city}, {c.country === 'AE' ? 'UAE' : 'India'} · {c.sizeBand} employees
-          </p>
-        </div>
-        <span className="rounded-sm border border-brand-gold bg-gold-container px-md py-xs text-label-md text-on-gold-container">
-          {label}
-          {c.reliabilityScore !== null && ` · ${c.reliabilityScore}% Reliability`}
+          </span>
         </span>
-      </header>
+      </PageHeader>
       <CompanyBanner
         status={c.verificationStatus}
         flags={json<string[]>(vc?.redFlags, [])}
         infoRequest={vc?.status === 'INFO_REQUESTED' ? vc.infoRequest : null}
         adminNote={vc?.adminNote}
       />
-      <div className="grid gap-xl lg:grid-cols-[1fr_360px]">
-        <Card>
-          <h2 className="mb-md text-title-md text-primary">About the company</h2>
-          <div className="mb-lg flex items-center gap-md">
-            <CompanyMark text={c.logoMonogram} size={48} />
-            <div>
-              <p className="text-body-md font-semibold text-on-surface">{c.legalName}</p>
-              <p className="text-body-sm text-text-secondary">
-                {ENTITY_LABEL[c.entityType] ?? c.entityType} · {c.city} · <span>{c.domain}</span>
-              </p>
-            </div>
-          </div>
-          <CompanyForm
-            canEdit={ctx.canAdminBilling}
-            initial={{
-              displayName: c.displayName,
-              about: c.about,
-              website: c.website,
-              city: c.city,
-              sizeBand: c.sizeBand,
-            }}
-          />
-        </Card>
-        <div className="flex flex-col gap-lg">
+      <div className="grid gap-xl lg:grid-cols-[minmax(0,1.65fr)_minmax(265px,1fr)]">
+        <div className="flex min-w-0 flex-col gap-xl">
           <Card>
-            <h2 className="text-title-md text-primary">Verification &amp; trust history</h2>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mb-lg flex flex-wrap items-center gap-md">
+              <CompanyMark text={c.logoMonogram} size={48} />
+              <div className="min-w-0">
+                <h2 className="font-heading text-h3 text-primary">Public profile</h2>
+                <p className="text-body-sm text-text-secondary">
+                  What candidates see on your roles and pitches.
+                </p>
+              </div>
+            </div>
+            <CompanyForm
+              canEdit={ctx.canAdminBilling}
+              initial={{
+                displayName: c.displayName,
+                about: c.about,
+                website: c.website,
+                city: c.city,
+                sizeBand: c.sizeBand,
+              }}
+            />
+          </Card>
+          <Card>
+            <h2 className="flex items-center gap-sm font-heading text-h3 text-primary">
+              <Lock size={18} aria-hidden className="text-text-secondary" /> Private records
+            </h2>
+            <p className="mb-lg mt-xs text-body-sm text-text-secondary">
+              Seen by your team and the MIYO desk only. Never shown to candidates.
+            </p>
+            <DefList
+              items={[
+                ['Legal name', c.legalName],
+                ['Type of company', ENTITY_LABEL[c.entityType] ?? c.entityType],
+                ['Email domain', c.domain],
+                ['Country', c.country === 'AE' ? 'UAE' : 'India'],
+                ['Billing currency', c.billingCurrency],
+                ...((ctx.canAdminBilling
+                  ? [
+                      ['Billing name', c.billingName || 'Not set'],
+                      ['Tax ID', c.taxId || 'Not set'],
+                    ]
+                  : []) as [string, string][]),
+              ]}
+            />
+            {ctx.canAdminBilling && (
+              <LinkButton href="/r/billing" variant="ghost" size="sm" className="-ml-[14px] mt-md">
+                Billing details <ChevronRight aria-hidden />
+              </LinkButton>
+            )}
+          </Card>
+        </div>
+        <aside className="flex min-w-0 flex-col gap-lg" aria-label="Registration and reliability">
+          <Card>
+            <h2 className="font-heading text-h3 text-primary">Registration status</h2>
+            <div className="mt-sm flex flex-wrap items-center gap-sm">
               <StatusChip tone={tone}>{label}</StatusChip>
               <TrustBadge tier={c.trustTier} tooltip={tierTooltip(c.trustTier, vc?.checks ?? [])} />
             </div>
-            <p className="mt-3 text-body-sm text-on-surface">
-              Score <span>{c.trustScore}</span> of 100
+            <p className="mt-md text-body-sm text-on-surface">{explain}</p>
+            <p className="tabular mt-sm text-label-sm text-text-secondary">
+              Score {c.trustScore} of 100
               {vc ? ` · last checked ${formatDate(vc.submittedAt)}` : ''}
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <LinkButton href="/r/company/verify" variant="secondary" size="sm">
+            <div className="mt-lg flex flex-wrap gap-sm">
+              <LinkButton href="/r/company/verify" variant={vc ? 'secondary' : 'primary'} size="sm">
                 {vc ? 'View checks' : 'Start verification'}
               </LinkButton>
               {vc && ctx.canAdminBilling && !['MANUAL_REVIEW', 'PENDING'].includes(vc.status) && (
@@ -98,25 +130,23 @@ export default async function CompanyPage() {
             </div>
           </Card>
           <Card>
-            <h2 className="text-title-md text-primary">90-day 48h reply reliability</h2>
-            <p className="mt-sm text-mono-lg text-primary">
+            <h2 className="font-heading text-h3 text-primary">48-hour reply reliability</h2>
+            <p className="tabular mt-sm text-stat text-primary">
               {c.reliabilityScore === null ? 'New' : `${c.reliabilityScore}%`}
             </p>
-            <p className="mt-1 text-body-sm text-on-surface">
-              Share of matches where this company replied within 48 hours, last 90 days.
+            <p className="mt-xs text-body-sm text-on-surface">
+              Share of matches where this company replied within 48 hours, last 90 days. Candidates see it.
             </p>
             {c.reliabilityScore === null && (
-              <p className="mt-1 text-body-sm text-text-secondary">
+              <p className="mt-xs text-body-sm text-text-secondary">
                 Shown as New until 3 candidates accept your requests.
               </p>
             )}
-            <p className="mt-2 text-body-sm">
-              <Link href="/r/matches" className="text-primary underline">
-                See matches waiting for a reply
-              </Link>
-            </p>
+            <LinkButton href="/r/matches" variant="ghost" size="sm" className="-ml-[14px] mt-sm">
+              Matches waiting for a reply <ChevronRight aria-hidden />
+            </LinkButton>
           </Card>
-        </div>
+        </aside>
       </div>
     </div>
   )

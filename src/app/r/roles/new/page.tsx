@@ -3,6 +3,7 @@ import { pageUser } from '@/server/auth/session'
 import { recruiterContext } from '@/server/services/company'
 import { roleFormContext } from '@/server/services/role-form'
 import { PageHeader } from '@/components/ui/Misc'
+import { LinkButton } from '@/components/ui/Button'
 import { RoleForm } from '@/components/recruiter/RoleForm'
 import { CompanyBanner } from '@/components/recruiter/CompanyBanner'
 
@@ -15,8 +16,18 @@ export default async function NewRole() {
   const f = await roleFormContext(ctx)
   const inr = ctx.company.billingCurrency === 'INR'
   return (
-    <div className="space-y-4">
-      <PageHeader title="New role" kicker={ctx.company.displayName} />
+    <div className="flex flex-col gap-lg">
+      <PageHeader
+        title="New role"
+        kicker={ctx.company.displayName}
+        actions={
+          <LinkButton href="/r/roles" variant="ghost">
+            Cancel
+          </LinkButton>
+        }
+      >
+        Four short steps. Save a draft at any point and publish when the checklist is complete.
+      </PageHeader>
       <CompanyBanner status={ctx.company.verificationStatus} />
       <RoleForm
         {...f}

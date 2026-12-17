@@ -7,6 +7,7 @@ import { Sheet } from '@/components/ui/Sheet'
 import { flashNext, useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
 import { CLOSE_REASONS } from '@/lib/close-reasons'
+import { Pencil } from '@/components/icons'
 
 export function RoleActions({
   id,
@@ -37,15 +38,15 @@ export function RoleActions({
   }
   const size = compact ? 'sm' : 'md'
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-sm">
       {['OPEN', 'DRAFT', 'PAUSED'].includes(status) && (
         <LinkButton href={`/r/deck/${id}`} variant={compact ? 'ghost' : 'primary'} size={size}>
           Open deck
         </LinkButton>
       )}
       {!['CLOSED', 'FILLED'].includes(status) && (
-        <LinkButton href={`/r/roles/${id}/edit`} variant="ghost" size={size}>
-          Edit
+        <LinkButton href={`/r/roles/${id}/edit`} variant={compact ? 'ghost' : 'secondary'} size={size}>
+          <Pencil aria-hidden /> Edit
         </LinkButton>
       )}
       {status === 'OPEN' && (

@@ -13,7 +13,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Download } from '@/components/icons'
+import { ChartColumn, Download, List } from '@/components/icons'
+import { Button, buttonClass } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Misc'
 
 export const SERIES = [
@@ -25,19 +26,23 @@ export const SERIES = [
 ]
 const AXIS = {
   stroke: 'rgb(var(--stone-300))',
-  tick: { fill: 'rgb(var(--stone-600))', fontSize: 12, fontFamily: 'var(--)' },
+  tick: { fill: 'rgb(var(--stone-600))', fontSize: 12, fontFamily: 'var(--font-ui)' },
 }
 const TIP = {
   contentStyle: {
     background: 'rgb(var(--white))',
     border: '1px solid rgb(var(--stone-200))',
     borderRadius: 8,
-    fontFamily: 'var(--font-sans)',
+    fontFamily: 'var(--font-ui)',
     fontSize: 13,
   },
   labelStyle: { color: 'rgb(var(--ink))', fontWeight: 600 },
   itemStyle: { color: 'rgb(var(--stone-800))' },
 }
+
+/** Short axis labels so large figures (e.g. 4,40,000) are not clipped: 4.4L, 12K. */
+const compact = (n: number) =>
+  new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 
 type Row = Record<string, string | number | null>
 export type ChartSpec = {
@@ -64,29 +69,34 @@ export function ChartCard({
   const [table, setTable] = useState(false)
   return (
     <Card>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-headline text-title-lg text-primary">{title}</h2>
-        <div className="flex items-center gap-3 text-body-sm">
-          <button className="text-primary underline" onClick={() => setTable((x) => !x)}>
+      <div className="mb-md flex flex-wrap items-center justify-between gap-sm">
+        <h2 className="font-heading text-h3 text-primary">{title}</h2>
+        <div className="flex items-center gap-xs">
+          <Button variant="ghost" size="sm" onClick={() => setTable((x) => !x)}>
+            {table ? <ChartColumn aria-hidden /> : <List aria-hidden />}
             {table ? 'Chart' : 'Table'}
-          </button>
+            <span className="sr-only"> view of {title}</span>
+          </Button>
           {csvHref && (
-            <a href={csvHref} className="inline-flex items-center gap-1 text-primary underline" download>
-              <Download size={14} strokeWidth={1.5} /> CSV
+            <a href={csvHref} className={buttonClass('ghost', 'sm')} download>
+              <Download aria-hidden /> CSV
             </a>
           )}
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-body-md text-on-surface">No events in this range.</p>
+        <p className="py-2xl text-center text-body-md text-text-secondary">No events in this range.</p>
       ) : table ? (
-        <div className="max-h-[300px] overflow-auto">
+        <div className="max-h-[300px] overflow-auto" tabIndex={0} role="region" aria-label={`${title} table`}>
           <table className="w-full text-body-sm">
+            <caption className="sr-only">{title}</caption>
             <thead>
-              <tr className="text-left text-text-secondary">
-                <th className="py-1">{spec.x}</th>
+              <tr className="text-left text-label-sm text-text-secondary">
+                <th scope="col" className="py-sm font-semibold capitalize">
+                  {spec.x}
+                </th>
                 {spec.series.map((s) => (
-                  <th key={s.key} className="py-1 text-right">
+                  <th key={s.key} scope="col" className="py-sm text-right font-semibold">
                     {s.label}
                   </th>
                 ))}
@@ -95,9 +105,9 @@ export function ChartCard({
             <tbody>
               {rows.map((r, i) => (
                 <tr key={i} className="border-t border-outline">
-                  <td className="py-1">{r[spec.x]}</td>
+                  <td className="py-sm">{r[spec.x]}</td>
                   {spec.series.map((s) => (
-                    <td key={s.key} className="py-1 text-right">
+                    <td key={s.key} className="tabular py-sm text-right">
                       {r[s.key] ?? '-'}
                     </td>
                   ))}
@@ -107,13 +117,17 @@ export function ChartCard({
           </table>
         </div>
       ) : (
-        <div style={{ height }} role="img" aria-label={`${title} chart. Use the Table link for the numbers.`}>
+        <div
+          style={{ height }}
+          role="img"
+          aria-label={`${title} chart. Use the Table button for the numbers.`}
+        >
           <ResponsiveContainer width="100%" height="100%">
             {spec.kind === 'line' ? (
-              <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+              <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="rgb(var(--stone-200))" vertical={false} />
                 <XAxis dataKey={spec.x} {...AXIS} minTickGap={24} />
-                <YAxis {...AXIS} allowDecimals={false} />
+                <YAxis {...AXIS} allowDecimals={false} tickFormatter={compact} width={56} />
                 <Tooltip {...TIP} />
                 {spec.series.length > 1 && <Legend wrapperStyle={{ fontSize: 13 }} />}
                 {spec.series.map((s, i) => (
@@ -133,13 +147,13 @@ export function ChartCard({
             ) : spec.kind === 'hbar' ? (
               <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 24 }}>
                 <CartesianGrid stroke="rgb(var(--stone-200))" horizontal={false} />
-                <XAxis type="number" {...AXIS} allowDecimals={false} />
+                <XAxis type="number" {...AXIS} allowDecimals={false} tickFormatter={compact} />
                 <YAxis
                   type="category"
                   dataKey={spec.x}
                   {...AXIS}
                   width={100}
-                  tick={{ ...AXIS.tick, fontFamily: 'var(--font-sans)' }}
+                  tick={{ ...AXIS.tick, fontFamily: 'var(--font-ui)' }}
                 />
                 <Tooltip {...TIP} cursor={{ fill: 'rgb(var(--stone-100))' }} />
                 {spec.series.map((s, i) => (
@@ -154,10 +168,10 @@ export function ChartCard({
                 ))}
               </BarChart>
             ) : (
-              <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+              <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="rgb(var(--stone-200))" vertical={false} />
                 <XAxis dataKey={spec.x} {...AXIS} />
-                <YAxis {...AXIS} allowDecimals={false} />
+                <YAxis {...AXIS} allowDecimals={false} tickFormatter={compact} width={56} />
                 <Tooltip {...TIP} cursor={{ fill: 'rgb(var(--stone-100))' }} />
                 {spec.series.length > 1 && <Legend wrapperStyle={{ fontSize: 13 }} />}
                 {spec.series.map((s, i) => (
@@ -178,7 +192,7 @@ export function ChartCard({
           </ResponsiveContainer>
         </div>
       )}
-      {note && <p className="mt-2 text-body-sm text-text-secondary">{note}</p>}
+      {note && <p className="mt-sm text-body-sm text-text-secondary">{note}</p>}
     </Card>
   )
 }
