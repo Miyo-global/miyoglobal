@@ -16,6 +16,7 @@ type M = {
   title: string
   role: string
   seat: boolean
+  status: string
 }
 const ROLE: Record<string, string> = { OWNER: 'Owner', ADMIN: 'Admin', HIRING_MANAGER: 'Hiring manager' }
 
@@ -57,21 +58,54 @@ export function TeamClient({
               <Td className="font-mono text-[13px]">{m.email}</Td>
               <Td>{ROLE[m.role]}</Td>
               <Td>
-                <Checkbox
-                  label={m.seat ? 'Has a seat' : 'No seat'}
-                  checked={m.seat}
-                  disabled={!canEdit || m.role === 'OWNER'}
-                  onChange={async (e) => {
-                    const v = e.target.checked
-                    setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, seat: v } : x)))
-                    const r = await api(`/api/team/${m.id}`, { method: 'PATCH', json: { hasSeat: v } })
-                    if (r.error) {
-                      setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, seat: !v } : x)))
-                      return toast.show(r.error.message, { tone: 'error' })
-                    }
-                    toast.show(v ? `${m.name} has a seat.` : `${m.name}'s seat is free.`)
-                  }}
-                />
+                {m.status === 'REQUESTED' ? (
+                  canEdit ? (
+                    <div className="flex flex-wrap gap-sm">
+                      {(['APPROVE', 'DECLINE'] as const).map((d) => (
+                        <Button
+                          key={d}
+                          size="sm"
+                          variant={d === 'APPROVE' ? 'primary' : 'secondary'}
+                          onClick={async () => {
+                            const r = await api(`/api/team/${m.id}`, {
+                              method: 'PATCH',
+                              json: { decision: d },
+                            })
+                            if (r.error) return toast.show(r.error.message, { tone: 'error' })
+                            setMembers((ms) =>
+                              d === 'APPROVE'
+                                ? ms.map((x) => (x.id === m.id ? { ...x, status: 'ACTIVE' } : x))
+                                : ms.filter((x) => x.id !== m.id),
+                            )
+                            toast.show(d === 'APPROVE' ? `${m.name} joined.` : 'Request declined.')
+                          }}
+                        >
+                          {d === 'APPROVE' ? 'Approve' : 'Decline'}
+                        </Button>
+                      ))}
+                    </div>
+                  ) : (
+                    'Asked to join'
+                  )
+                ) : m.status === 'INVITED' ? (
+                  'Invited, not signed in yet'
+                ) : (
+                  <Checkbox
+                    label={m.seat ? 'Has a seat' : 'No seat'}
+                    checked={m.seat}
+                    disabled={!canEdit || m.role === 'OWNER'}
+                    onChange={async (e) => {
+                      const v = e.target.checked
+                      setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, seat: v } : x)))
+                      const r = await api(`/api/team/${m.id}`, { method: 'PATCH', json: { hasSeat: v } })
+                      if (r.error) {
+                        setMembers((ms) => ms.map((x) => (x.id === m.id ? { ...x, seat: !v } : x)))
+                        return toast.show(r.error.message, { tone: 'error' })
+                      }
+                      toast.show(v ? `${m.name} has a seat.` : `${m.name}'s seat is free.`)
+                    }}
+                  />
+                )}
               </Td>
             </Tr>
           ))}

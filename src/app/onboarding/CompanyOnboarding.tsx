@@ -68,12 +68,15 @@ export function CompanyOnboarding({
   const join = async () => {
     if (!taken) return
     setBusy('join')
-    const r = await api<{ redirectTo: string }>('/api/onboarding/company/join', {
+    const r = await api<{ redirectTo: string; status: string }>('/api/onboarding/company/join', {
       json: { companyId: taken.companyId },
     })
     setBusy(null)
     if (r.data) {
-      flashNext(`You joined ${taken.companyName}. ${taken.ownerName} can give you a seat to request matches.`)
+      if (r.data.status === 'JOINED')
+        flashNext(
+          `You joined ${taken.companyName}. ${taken.ownerName} can give you a seat to request matches.`,
+        )
       window.location.href = r.data.redirectTo
     } else setServerError(r.error?.message ?? 'Try again.')
   }
