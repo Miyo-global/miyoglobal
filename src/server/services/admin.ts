@@ -251,10 +251,28 @@ export async function updatePlans(
   return { saved: true }
 }
 
+export const SELLER_KEYS = {
+  sellerLegalName: 'seller_legal_name',
+  sellerAddress: 'seller_address',
+  sellerTaxId: 'seller_tax_id',
+  sellerBankDetails: 'seller_bank_details',
+} as const
+
 export async function updateSettings(
   adminId: string,
-  input: { selectFeeInr?: number; selectFeeAed?: number; inrPerAed?: number },
+  input: {
+    selectFeeInr?: number
+    selectFeeAed?: number
+    inrPerAed?: number
+    seller?: Partial<Record<keyof typeof SELLER_KEYS, string>>
+    sellerApproved?: boolean
+  },
 ) {
+  for (const [k, key] of Object.entries(SELLER_KEYS))
+    if (input.seller?.[k as keyof typeof SELLER_KEYS] !== undefined)
+      await setSetting(key, input.seller[k as keyof typeof SELLER_KEYS]!.trim())
+  if (input.sellerApproved !== undefined)
+    await setSetting('seller_details_approved', String(input.sellerApproved))
   const before = {
     selectFeeInr: await getSetting('select_fee_inr'),
     selectFeeAed: await getSetting('select_fee_aed'),

@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client'
-import { db, demoUser, json, lockRow, type Tx } from '../db'
+import { db, demoUser, json, liveUser, lockRow, type Tx } from '../db'
+import { currentWorkspace } from '../workspace'
+export { recordExternalPayment, pilotOpen } from './pilot-payments'
 import { now, addDays, addHours } from '../clock'
 import { track } from '../events'
 import { audit } from '../audit'
@@ -65,7 +67,8 @@ const REQUEST_INCLUDE = {
   company: true,
   permissions: true,
   entries: {
-    where: { candidate: { user: demoUser } },
+    // A request belongs to one workspace through its company; this only keeps legacy people out.
+    where: { candidate: { user: { OR: [demoUser, liveUser] } } },
     include: ENTRY_INCLUDE,
     orderBy: { rank: 'asc' },
   },
@@ -158,6 +161,23 @@ async function load(id: string, where: Prisma.SelectRequestWhereInput = {}): Pro
 }
 
 // --- Company: brief, order, decisions ---------------------------------------------------------------------
+
+/** Reminds the desk owner (or the whole desk) a day before a paid search is due. Once per due date. */
+export async function remindDeadlines() {
+  const t = await now()
+  const due = await db.selectRequest.findMany({
+    where: { status: { in: ['SUBMITTED', 'IN_PROGRESS'] }, dueAt: { gt: t, lt: addHours(t, 24) } },
+    include: { role: true, company: true },
+  })
+  for (const r of due)
+    await notifyMany(r.assignedAdminId ? [r.assignedAdminId] : await adminUserIds(), 'SELECT_DEADLINE', {
+      title: `Due within a day: ${r.role.title}`,
+      body: `The shortlist for ${r.company.displayName} is due ${formatDate(r.dueAt!, zoneFor(r.company.country))}.`,
+      href: `/admin/select/${r.id}`,
+      dedupeKey: `deadline:${r.id}:${r.dueAt!.toISOString()}`,
+    })
+  return due.length
+}
 
 /** Closes shortlists nobody has touched for 30 days. One with a live interview or match stays open. */
 export async function sweepSelect() {
@@ -301,6 +321,16 @@ export async function createSelectRequest(
     { requestId: order.id, version: order.version, currency: terms.currency, amount: terms.totalMinor },
     { userId, companyId: ctx.company.id, once: `${order.id}:${order.version}` },
   )
+  if ((await currentWorkspace()) === 'LIVE') {
+    // Verified companies: the desk reviews the brief, then sends an invoice for bank transfer.
+    if (order.made)
+      await notifyMany(await adminUserIds(), 'SELECT_BRIEF_RECEIVED', {
+        title: `New Select brief: ${role.title}`,
+        body: `${ctx.company.displayName} approved the scope and fee. Review the brief, then issue the invoice.`,
+        href: `/admin/select/${order.id}`,
+      })
+    return { id: order.id, url: `/r/select/${order.id}` }
+  }
   const c = await createCheckout(ctx, userId, {
     purpose: 'SELECT_FEE',
     selectRequestId: order.id,
@@ -1264,49 +1294,4 @@ export async function deskQueue() {
   return { t, rows: out.sort((a, b) => order(a) - order(b)) }
 }
 
-// --- Money received outside the app (verified pilot only) ---------------------------------------------------
-
-/**
- * Recording a real bank receipt belongs to a verified pilot. This build only has sample companies, so the
- * path stays shut while sample accounts are open, and a test checkout can never turn into pilot revenue.
- */
-export const pilotOpen = () =>
-  process.env.PILOT_OPERATIONS_ENABLED === 'true' && process.env.DEMO_LOGIN_ENABLED !== 'true'
-
-export async function recordExternalPayment(
-  adminId: string,
-  id: string,
-  v: { reference: string; currency: string; amountMinor: number; receivedOn: Date },
-) {
-  if (!pilotOpen()) return fail('PILOT_CLOSED', 'Real payments cannot be recorded in the sample workspace.')
-  const r = await load(id)
-  if (r.status !== 'AWAITING_PAYMENT' || !r.approvedAt)
-    return fail('CONFLICT', 'Only an approved, unpaid order can be marked as paid.')
-  const terms = json<SelectTerms | null>(r.terms, null)
-  if (v.currency !== r.feeCurrency || v.amountMinor !== terms?.totalMinor)
-    return fail('VALIDATION', 'The amount and currency must match the approved terms.')
-  if (await db.externalPayment.count({ where: { reference: v.reference.trim() } }))
-    return fail('CONFLICT', 'That reference is already recorded.')
-  const start = r.approvedAt > v.receivedOn ? r.approvedAt : v.receivedOn
-  const row = await db.$transaction(async (tx) => {
-    const n = await tx.selectRequest.updateMany({
-      where: { id, status: 'AWAITING_PAYMENT' },
-      data: { status: 'SUBMITTED', kickoffAt: start, dueAt: addDays(start, terms.days) },
-    })
-    if (!n.count) return fail('CONFLICT', 'This order was paid a moment ago.')
-    return tx.externalPayment.create({
-      data: {
-        requestId: id,
-        reference: v.reference.trim(),
-        currency: v.currency,
-        amountMinor: v.amountMinor,
-        receivedOn: v.receivedOn,
-        recordedById: adminId,
-      },
-    })
-  })
-  await audit(adminId, 'select.external_payment', 'SELECT_REQUEST', id, undefined, {
-    reference: row.reference,
-  })
-  return { id: row.id }
-}
+// --- Money received outside the app: see pilot-payments.ts ----------------------------------------------

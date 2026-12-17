@@ -3,10 +3,17 @@ import { now } from '@/server/clock'
 import { PageHeader } from '@/components/ui/Misc'
 import { formatDateTimeLong } from '@/lib/dates'
 import { SettingsClient } from './SettingsClient'
+import { SellerCard } from './SellerCard'
+import { currentWorkspace } from '@/server/workspace'
+import { SELLER_KEYS } from '@/server/services/admin'
 
 export const metadata = { title: 'Settings' }
 
 export default async function AdminSettings() {
+  const live = (await currentWorkspace()) === 'LIVE'
+  const seller = Object.fromEntries(
+    await Promise.all(Object.entries(SELLER_KEYS).map(async ([k, key]) => [k, await getSetting(key)])),
+  )
   return (
     <div className="flex flex-col gap-xl">
       <PageHeader title="System settings">
@@ -18,8 +25,14 @@ export default async function AdminSettings() {
         feeInr={Number(await getSetting('select_fee_inr'))}
         feeAed={Number(await getSetting('select_fee_aed'))}
         rate={Number(await getSetting('inr_per_aed'))}
-        tools={process.env.DEMO_TOOLS_ENABLED === 'true'}
+        tools={!live && process.env.DEMO_TOOLS_ENABLED === 'true'}
       />
+      {live && (
+        <SellerCard
+          initial={seller as Parameters<typeof SellerCard>[0]['initial']}
+          approved={(await getSetting('seller_details_approved')) === 'true'}
+        />
+      )}
     </div>
   )
 }
