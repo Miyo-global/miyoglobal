@@ -25,8 +25,8 @@ export default async function Companies() {
   return (
     <div className="flex flex-col gap-xl">
       <PageHeader title="Company directory">
-        Manage employer verification tiers, unlock balances and subscription plans.{' '}
-        <span className="font-mono">{rows.length}</span> companies.
+        Manage employer verification tiers, unlock balances and subscription plans. <span>{rows.length}</span>{' '}
+        companies.
       </PageHeader>
       <Table label="Companies">
         <thead>
@@ -59,14 +59,14 @@ export default async function Companies() {
               </Td>
               <Td>{c.subscription?.plan.name ?? '-'}</Td>
               <Td num>
-                <span className="font-mono">{extra[i].open}</span>
+                <span>{extra[i].open}</span>
               </Td>
               <Td num>
-                <span className="font-mono">{extra[i].unlocks}</span>
+                <span>{extra[i].unlocks}</span>
               </Td>
               <Td num>{c.reliabilityScore === null ? 'New' : `${c.reliabilityScore}%`}</Td>
               <Td>
-                <span className="font-mono text-mono-sm">{formatDate(c.createdAt)}</span>
+                <span className="text-mono-sm">{formatDate(c.createdAt)}</span>
               </Td>
               <Td num>
                 <Link

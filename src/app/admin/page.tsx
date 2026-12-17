@@ -87,12 +87,12 @@ export default async function AdminHome() {
             <div className="flex items-start justify-between gap-sm">
               <p className="text-label-md text-text-secondary">{label}</p>
               {tag && (
-                <span className="rounded-sm bg-surface-container px-sm py-[2px] font-mono text-mono-sm text-text-secondary">
+                <span className="rounded-sm bg-surface-container px-sm py-[2px] text-mono-sm text-text-secondary">
                   {tag}
                 </span>
               )}
             </div>
-            <p className={cn('font-mono text-mono-lg', good ? 'text-success' : 'text-primary')}>{value}</p>
+            <p className={cn('text-mono-lg', good ? 'text-success' : 'text-primary')}>{value}</p>
             <p className="text-body-sm text-text-secondary">{sub}</p>
           </div>
         ))}
@@ -124,10 +124,10 @@ export default async function AdminHome() {
               {queues.map((q) => (
                 <tr key={q.key} className="border-t border-outline text-body-sm">
                   <td className="px-xl py-md font-semibold text-on-surface">{q.label}</td>
-                  <td className="px-md py-md font-mono text-mono-md" data-testid={`queue-${q.key}`}>
+                  <td className="px-md py-md text-mono-md" data-testid={`queue-${q.key}`}>
                     {q.n}
                   </td>
-                  <td className="px-md py-md font-mono text-mono-md text-text-secondary">
+                  <td className="px-md py-md text-mono-md text-text-secondary">
                     {q.n > 0 && q.age !== null ? relativeAge(q.age) : '-'}
                   </td>
                   <td className="px-md py-md text-on-surface">{q.n ? q.owner : '-'}</td>
@@ -172,9 +172,7 @@ export default async function AdminHome() {
                       {e.targetType} · by {e.actor.fullName}
                     </p>
                   </div>
-                  <span className="shrink-0 font-mono text-mono-sm text-text-secondary">
-                    {formatTime(e.createdAt)}
-                  </span>
+                  <span className="shrink-0 text-mono-sm text-text-secondary">{formatTime(e.createdAt)}</span>
                 </li>
               ))}
             </ul>
@@ -191,7 +189,7 @@ export default async function AdminHome() {
             {health.map(([label, value, sub]) => (
               <div key={label} className="rounded border border-outline bg-surface p-lg">
                 <dt className="text-label-md text-text-secondary">{label}</dt>
-                <dd className="mt-xs font-mono text-mono-lg text-primary">{value}</dd>
+                <dd className="mt-xs text-mono-lg text-primary">{value}</dd>
                 <dd className="text-body-sm text-text-secondary">{sub}</dd>
               </div>
             ))}

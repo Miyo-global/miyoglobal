@@ -142,7 +142,7 @@ export function Board({
                   >
                     {c.name}
                   </Link>
-                  <p className="font-mono text-mono-sm text-success">
+                  <p className="text-mono-sm text-success">
                     {c.fit}% Fit · {c.days}d
                   </p>
                   <p className="text-body-sm text-text-secondary">{c.role}</p>

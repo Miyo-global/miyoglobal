@@ -119,8 +119,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
   return (
     <div className="space-y-4">
       <p className="text-label-sm text-text-secondary">
-        AI interview · {title} · question <span className="font-mono">{idx + 1}</span> of{' '}
-        <span className="font-mono">{Math.max(total, 5)}</span>
+        AI interview · {title} · question <span>{idx + 1}</span> of <span>{Math.max(total, 5)}</span>
       </p>
       <ol className="flex gap-xs" aria-label="Interview progress">
         {Array.from({ length: Math.max(total, 5) }).map((_, i) => (
@@ -191,7 +190,7 @@ export function InterviewClient({ id, title, items: initial }: { id: string; tit
       {phase === 'think' && (
         <div className="space-y-3">
           <p className="text-body-md text-on-surface">
-            Take <span className="font-mono">{think}</span> seconds to think. Recording opens after that.
+            Take <span>{think}</span> seconds to think. Recording opens after that.
           </p>
           <div className="h-2 w-full rounded-full bg-surface-container" aria-hidden>
             <div

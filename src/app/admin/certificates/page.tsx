@@ -46,7 +46,7 @@ export default async function Certificates() {
               </Td>
               <Td>{c.skillId ? skills[c.skillId] : '-'}</Td>
               <Td>
-                <span className="font-mono text-mono-sm">{formatDate(c.issuedOn)}</span>
+                <span className="text-mono-sm">{formatDate(c.issuedOn)}</span>
               </Td>
               <Td>
                 {c.fileKey ? (

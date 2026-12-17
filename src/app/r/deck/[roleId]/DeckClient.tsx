@@ -356,20 +356,15 @@ export function DeckClient({
         <header className="mb-xl flex flex-wrap items-end justify-between gap-md">
           <div className="min-w-0">
             <p className="text-label-sm text-text-secondary">
-              Your deck · <span className="font-mono">{role.ref}</span>
+              Your deck · <span>{role.ref}</span>
             </p>
             <h1 className="truncate font-headline text-headline-lg-mobile text-primary sm:text-headline-lg">
               {role.title}
             </h1>
             <p className="text-body-sm text-text-secondary">
-              <span className="font-mono">{cards.length}</span>{' '}
-              {cards.length === 1 ? 'candidate' : 'candidates'} ·{' '}
+              <span>{cards.length}</span> {cards.length === 1 ? 'candidate' : 'candidates'} ·{' '}
               <Link href="/r/billing" className="text-primary underline">
-                Unlocks:{' '}
-                <span data-testid="unlocks-remaining" className="font-mono">
-                  {unlocks.total}
-                </span>{' '}
-                left this month
+                Unlocks: <span data-testid="unlocks-remaining">{unlocks.total}</span> left this month
               </Link>
             </p>
           </div>
@@ -428,7 +423,7 @@ export function DeckClient({
         {keysOpen && (
           <Card className="mb-4 text-body-sm">
             <p className="font-semibold text-on-surface">Keyboard shortcuts</p>
-            <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-on-surface">
+            <ul className="mt-2 grid grid-cols-2 gap-1 text-on-surface">
               <li>← Pass</li>
               <li>→ Shortlist</li>
               <li>Enter Request introduction</li>
@@ -535,7 +530,7 @@ export function DeckClient({
                 city to see more.
                 {hidden > 0 && (
                   <span className="mt-2 block text-body-sm text-text-secondary">
-                    <span className="font-mono">{hidden}</span> hidden by your filters.
+                    <span>{hidden}</span> hidden by your filters.
                   </span>
                 )}
               </EmptyState>
@@ -547,7 +542,7 @@ export function DeckClient({
       <aside className="hidden flex-col gap-lg lg:col-span-4 lg:flex">
         <Card>
           <p className="text-label-sm text-text-secondary">Role summary</p>
-          <p className="mt-2 font-mono text-body-md text-on-surface">{role.payRange}</p>
+          <p className="mt-2 text-body-md text-on-surface">{role.payRange}</p>
           <p className="text-body-sm text-text-secondary">{role.city}</p>
           <p className="mt-2 text-body-sm text-on-surface">{role.summary}</p>
           <Link
@@ -567,14 +562,14 @@ export function DeckClient({
             ].map(([k, n]) => (
               <div key={k as string} className="flex justify-between">
                 <dt>{k}</dt>
-                <dd className="font-mono tabular-nums">{n}</dd>
+                <dd className="tabular-nums">{n}</dd>
               </div>
             ))}
           </dl>
         </Card>
         <Card>
           <p className="text-label-sm text-text-secondary">Shortcuts</p>
-          <ul className="mt-2 space-y-1 font-mono text-body-sm text-on-surface">
+          <ul className="mt-2 space-y-1 text-body-sm text-on-surface">
             <li>← Pass · → Shortlist</li>
             <li>Enter Request introduction</li>
             <li>Space Play · i Profile</li>

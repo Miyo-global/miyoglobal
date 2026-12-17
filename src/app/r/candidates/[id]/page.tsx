@@ -73,7 +73,7 @@ export default async function CandidateForRecruiter({
           </h1>
           {role && (
             <span className="w-full text-body-sm text-text-secondary">
-              For {role.title} (<span className="font-mono">{role.ref}</span>)
+              For {role.title} (<span>{role.ref}</span>)
             </span>
           )}
         </div>

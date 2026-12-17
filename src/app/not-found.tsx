@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="mx-auto flex min-h-[70vh] max-w-[480px] flex-col justify-center gap-xl px-xl">
       <Wordmark />
       <div className="flex flex-col gap-sm rounded-md border border-outline bg-surface-card p-xl">
-        <span className="font-mono text-mono-sm text-text-secondary">404 · Not Found</span>
+        <span className="text-mono-sm text-text-secondary">404 · Not Found</span>
         <h1 className="font-headline text-title-md text-primary">This page does not exist</h1>
         <p className="text-body-sm text-text-secondary">
           This link may have expired or the candidate switched their profile visibility to private.

@@ -104,9 +104,8 @@ export function RoleActions({
       >
         {pending ? (
           <p className="text-body-sm text-on-surface">
-            <span className="font-mono">{pending}</span> pending{' '}
-            {pending === 1 ? 'request stays' : 'requests stay'} open until the candidate answers or the
-            request expires.
+            <span>{pending}</span> pending {pending === 1 ? 'request stays' : 'requests stay'} open until the
+            candidate answers or the request expires.
           </p>
         ) : null}
       </Sheet>

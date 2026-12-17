@@ -290,7 +290,7 @@ export function Recorder({
               </span>
             )}
             <span
-              className="absolute right-3 top-3 rounded-full bg-navy-950/70 px-3 py-1 font-mono text-body-md text-on-primary"
+              className="absolute right-3 top-3 rounded-full bg-navy-950/70 px-3 py-1 text-body-md text-on-primary"
               aria-label="Time left"
             >
               {fmtClock(phase === 'recording' ? Math.ceil(left) : p.maxSec)}

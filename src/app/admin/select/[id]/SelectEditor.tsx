@@ -129,7 +129,7 @@ export function SelectEditor({
                       <Input
                         {...p}
                         inputMode="numeric"
-                        className="font-mono"
+
                         value={stats[k]}
                         onChange={(e) =>
                           setStats({ ...stats, [k]: Number(e.target.value.replace(/\D/g, '')) || 0 })
@@ -209,7 +209,7 @@ export function SelectEditor({
                     <Input
                       {...p}
                       inputMode="numeric"
-                      className="font-mono"
+
                       value={q.minFit}
                       onChange={(e) => setQ({ ...q, minFit: e.target.value })}
                     />

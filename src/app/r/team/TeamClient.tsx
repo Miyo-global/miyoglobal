@@ -55,7 +55,7 @@ export function TeamClient({
                 {m.userId === me && <span className="text-text-secondary"> (you)</span>}
                 <span className="block text-body-sm font-normal text-text-secondary">{m.title}</span>
               </Td>
-              <Td className="font-mono text-[13px]">{m.email}</Td>
+              <Td className="text-[13px]">{m.email}</Td>
               <Td>{ROLE[m.role]}</Td>
               <Td>
                 {m.status === 'REQUESTED' ? (

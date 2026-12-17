@@ -121,7 +121,7 @@ export function ActionButton({
                     <Input
                       {...p}
                       inputMode={e.type === 'number' ? 'numeric' : undefined}
-                      className={e.type === 'number' ? 'font-mono' : ''}
+                      className={e.type === 'number' ? '' : ''}
                       value={vals[e.name]}
                       onChange={(ev) => setVals({ ...vals, [e.name]: ev.target.value })}
                     />

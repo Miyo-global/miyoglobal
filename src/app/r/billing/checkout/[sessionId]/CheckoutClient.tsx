@@ -120,8 +120,8 @@ export function CheckoutClient({
             </p>
           ) : (
             <p className="mt-2 text-body-md text-on-surface" role="status">
-              Payment recorded as pending. Use reference <span className="font-mono">{done.ref}</span>. It
-              activates when the MIYO desk confirms the money arrived.
+              Payment recorded as pending. Use reference <span>{done.ref}</span>. It activates when the MIYO
+              desk confirms the money arrived.
             </p>
           )}
           <Button
@@ -185,7 +185,7 @@ export function CheckoutClient({
                         {...p}
                         inputMode="numeric"
                         autoComplete="off"
-                        className="font-mono"
+
                         value={card.number}
                         onChange={(e) =>
                           setCard({ ...card, number: e.target.value.replace(/[^\d ]/g, '').slice(0, 23) })
@@ -201,7 +201,7 @@ export function CheckoutClient({
                           {...p}
                           inputMode="numeric"
                           autoComplete="off"
-                          className="font-mono"
+
                           value={card.expiry}
                           onChange={(e) => setCard({ ...card, expiry: e.target.value.slice(0, 7) })}
                           placeholder="MM / YY"
@@ -214,7 +214,7 @@ export function CheckoutClient({
                           {...p}
                           inputMode="numeric"
                           autoComplete="off"
-                          className="font-mono"
+
                           value={card.cvc}
                           onChange={(e) =>
                             setCard({ ...card, cvc: e.target.value.replace(/\D/g, '').slice(0, 4) })
@@ -250,7 +250,7 @@ export function CheckoutClient({
                     {(p) => (
                       <Input
                         {...p}
-                        className="font-mono"
+
                         value={vpa}
                         onChange={(e) => setVpa(e.target.value.trim())}
                         placeholder="name@bank"
@@ -267,13 +267,11 @@ export function CheckoutClient({
                       : 'Prime Assets Education & Training Ltd.'}
                   </dd>
                   <dt className="text-text-secondary">Account number</dt>
-                  <dd className="font-mono">
-                    {currency === 'INR' ? '0000 1234 5678 90' : 'AE00 0000 0000 1234 5678 901'}
-                  </dd>
+                  <dd>{currency === 'INR' ? '0000 1234 5678 90' : 'AE00 0000 0000 1234 5678 901'}</dd>
                   <dt className="text-text-secondary">{currency === 'INR' ? 'IFSC' : 'SWIFT'}</dt>
-                  <dd className="font-mono">{currency === 'INR' ? 'DEMO0001234' : 'DEMOAEAD'}</dd>
+                  <dd>{currency === 'INR' ? 'DEMO0001234' : 'DEMOAEAD'}</dd>
                   <dt className="text-text-secondary">Reference</dt>
-                  <dd className="font-mono">MIYO-PAY-{id.slice(-5).toUpperCase()}</dd>
+                  <dd>MIYO-PAY-{id.slice(-5).toUpperCase()}</dd>
                   <dd className="col-span-2 mt-2 text-on-surface">
                     Demo bank details. Your purchase activates when the MIYO desk marks the transfer as
                     received.
@@ -293,12 +291,12 @@ export function CheckoutClient({
                   <span className={cn(l.tax ? 'text-text-secondary' : 'text-on-surface')}>
                     {l.description}
                   </span>
-                  <span className="shrink-0 font-mono">{m(l.amountMinor)}</span>
+                  <span className="shrink-0">{m(l.amountMinor)}</span>
                 </li>
               ))}
               <li className="flex justify-between gap-4 border-t border-outline pt-sm text-title-md text-primary">
                 <span>Total</span>
-                <span className="font-mono">{m(total)}</span>
+                <span>{m(total)}</span>
               </li>
             </ul>
           </Card>

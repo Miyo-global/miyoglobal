@@ -77,9 +77,7 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
             In your authenticator app, add an account with this setup key, then type the six-digit code it
             shows.
           </p>
-          <p className="break-all rounded border border-outline bg-surface p-md font-mono text-body-md">
-            {setup.key}
-          </p>
+          <p className="break-all rounded border border-outline bg-surface p-md text-body-md">{setup.key}</p>
           <a href={setup.uri} className="text-label-lg text-primary underline underline-offset-4">
             Open in an authenticator app on this device
           </a>
@@ -88,7 +86,7 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
             <p className="text-body-sm text-text-secondary">
               Each works once if you lose your phone. Keep them somewhere safe; we will not show them again.
             </p>
-            <ul className="mt-sm grid grid-cols-2 gap-xs font-mono text-body-sm">
+            <ul className="mt-sm grid grid-cols-2 gap-xs text-body-sm">
               {setup.backup.map((b) => (
                 <li key={b}>{b}</li>
               ))}
@@ -100,7 +98,7 @@ export function TwoFactorSetup({ enabled }: { enabled: boolean }) {
                 {...p}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                className="font-mono"
+
                 required
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}

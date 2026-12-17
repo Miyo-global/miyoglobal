@@ -139,7 +139,7 @@ export function SwipeCard({
             <div>
               <h3 className="text-label-lg text-on-surface">
                 Why they fit{' '}
-                <span data-testid="fit-score" className="font-mono text-mono-md text-text-secondary">
+                <span data-testid="fit-score" className="text-mono-md text-text-secondary">
                   {card.fit.total}% Fit
                 </span>
               </h3>

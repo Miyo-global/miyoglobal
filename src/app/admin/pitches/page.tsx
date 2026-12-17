@@ -33,7 +33,7 @@ export default async function AdminPitches({ searchParams }: { searchParams: Pro
         <h1 className="font-headline text-headline-lg text-primary">Pitch review queue</h1>
         <p className="mt-xs text-body-md text-text-secondary">
           Check audio, lighting and that no contact details are spoken before a pitch reaches recruiter decks.{' '}
-          <span className="font-mono">{pitches.length}</span> waiting · SLA one working day.
+          <span>{pitches.length}</span> waiting · SLA one working day.
         </p>
       </header>
       {pitches.length === 0 || !active ? (
@@ -51,7 +51,7 @@ export default async function AdminPitches({ searchParams }: { searchParams: Pro
           >
             <div className="flex items-center justify-between border-b border-outline bg-surface-container px-lg py-md text-label-md text-text-secondary">
               <span>
-                Queue (<span className="font-mono">{pitches.length}</span>)
+                Queue (<span>{pitches.length}</span>)
               </span>
               <span>Sorted by oldest</span>
             </div>
@@ -74,7 +74,7 @@ export default async function AdminPitches({ searchParams }: { searchParams: Pro
                         <span className="text-title-md font-semibold text-primary">
                           {p.candidate.firstName} {p.candidate.lastName}
                         </span>
-                        <span className="shrink-0 font-mono text-mono-sm text-text-secondary">
+                        <span className="shrink-0 text-mono-sm text-text-secondary">
                           {relativeAge(t.getTime() - p.submittedAt!.getTime())}
                         </span>
                       </span>
@@ -92,7 +92,7 @@ export default async function AdminPitches({ searchParams }: { searchParams: Pro
                         >
                           {ok ? 'Auto checks passed' : 'Check needed'}
                         </span>
-                        <span className="font-mono text-mono-sm text-text-secondary">
+                        <span className="text-mono-sm text-text-secondary">
                           0:{String(p.durationSec ?? 0).padStart(2, '0')}
                         </span>
                       </span>

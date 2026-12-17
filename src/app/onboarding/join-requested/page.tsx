@@ -34,7 +34,7 @@ export default async function JoinRequested() {
             {c ? (
               <>
                 {' '}
-                (<span className="font-mono text-mono-sm">{c.domain}</span>)
+                (<span className="text-mono-sm">{c.domain}</span>)
               </>
             ) : null}
             . You&apos;ll get access when {owner ? 'they approve' : 'it is approved'} it.

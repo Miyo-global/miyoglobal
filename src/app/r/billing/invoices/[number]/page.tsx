@@ -59,14 +59,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
               <p className="font-headline text-title-lg text-primary">MIYO Global</p>
               <p className="text-body-sm text-on-surface">{seller.name}</p>
               <p className="text-body-sm text-on-surface">{seller.addr}</p>
-              <p className="font-mono text-body-sm text-on-surface">{seller.id}</p>
+              <p className="text-body-sm text-on-surface">{seller.id}</p>
             </div>
           </div>
           <div className="text-right">
             <h1 className="font-headline text-headline-md uppercase text-primary">
               {inv.taxType === 'GST' ? 'Tax invoice' : 'Tax invoice (VAT)'}
             </h1>
-            <p className="font-mono text-body-md">{inv.number}</p>
+            <p className="text-body-md">{inv.number}</p>
             <p className="text-body-sm text-on-surface">Issued {formatDate(inv.issuedAt)}</p>
           </div>
         </header>
@@ -75,7 +75,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
           <p className="mt-1 text-body-md font-semibold text-on-surface">{billed.name}</p>
           <p className="text-body-sm text-on-surface">{billed.address}</p>
           {billed.taxId && (
-            <p className="font-mono text-body-sm text-on-surface">
+            <p className="text-body-sm text-on-surface">
               {cur === 'INR' ? 'GSTIN' : 'TRN'} {billed.taxId}
             </p>
           )}
@@ -93,7 +93,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
                 <td className={l.tax ? 'py-2 text-text-secondary' : 'py-2 text-on-surface'}>
                   {l.description}
                 </td>
-                <td className="py-2 text-right font-mono">{m(l.amountMinor)}</td>
+                <td className="py-2 text-right">{m(l.amountMinor)}</td>
               </tr>
             ))}
             {inv.payment.status === 'REFUNDED' && (
@@ -101,24 +101,24 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
                 <td className="py-2 text-danger">
                   Credit note: refund {inv.payment.refundNote ? `(${inv.payment.refundNote})` : ''}
                 </td>
-                <td className="py-2 text-right font-mono text-danger">-{m(inv.payment.totalMinor)}</td>
+                <td className="py-2 text-right text-danger">-{m(inv.payment.totalMinor)}</td>
               </tr>
             )}
           </tbody>
           <tfoot>
             <tr>
               <td className="pt-3 text-on-surface">Subtotal</td>
-              <td className="pt-3 text-right font-mono">{m(inv.payment.amountMinor)}</td>
+              <td className="pt-3 text-right">{m(inv.payment.amountMinor)}</td>
             </tr>
             <tr>
               <td className="text-on-surface">
                 {inv.taxType} {inv.taxRateBp / 100}%
               </td>
-              <td className="text-right font-mono">{m(inv.payment.taxMinor)}</td>
+              <td className="text-right">{m(inv.payment.taxMinor)}</td>
             </tr>
             <tr className="text-body-md font-semibold text-on-surface">
               <td className="pt-2">Total</td>
-              <td className="pt-2 text-right font-mono">{m(inv.payment.totalMinor)}</td>
+              <td className="pt-2 text-right">{m(inv.payment.totalMinor)}</td>
             </tr>
           </tfoot>
         </table>
@@ -130,29 +130,29 @@ export default async function InvoicePage({ params }: { params: Promise<{ number
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="cn-h" className="text-title-md text-primary">
-                Credit note <span className="font-mono">CN-{inv.number}</span>
+                Credit note <span>CN-{inv.number}</span>
               </h2>
               {inv.payment.refundedAt && (
-                <span className="font-mono text-mono-sm text-text-secondary">
+                <span className="text-mono-sm text-text-secondary">
                   Issued {formatDate(inv.payment.refundedAt)}
                 </span>
               )}
             </div>
             <p className="mt-1 text-body-sm text-on-surface">
-              Against invoice <span className="font-mono">{inv.number}</span>
+              Against invoice <span>{inv.number}</span>
               {inv.payment.refundNote ? `. Reason: ${inv.payment.refundNote}` : ''}.
             </p>
             <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-body-sm">
               <dt>Credit, before tax</dt>
-              <dd className="text-right font-mono">-{m(inv.payment.amountMinor)}</dd>
+              <dd className="text-right">-{m(inv.payment.amountMinor)}</dd>
               <dt>
                 {inv.taxType} {inv.taxRateBp / 100}% reversed
               </dt>
-              <dd className="text-right font-mono">-{m(inv.payment.taxMinor)}</dd>
+              <dd className="text-right">-{m(inv.payment.taxMinor)}</dd>
               <dt className="font-semibold">Total credited</dt>
-              <dd className="text-right font-mono font-semibold text-danger">-{m(inv.payment.totalMinor)}</dd>
+              <dd className="text-right font-semibold text-danger">-{m(inv.payment.totalMinor)}</dd>
               <dt className="font-semibold">Balance after credit</dt>
-              <dd className="text-right font-mono font-semibold">{m(0)}</dd>
+              <dd className="text-right font-semibold">{m(0)}</dd>
             </dl>
           </section>
         )}

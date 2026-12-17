@@ -16,7 +16,7 @@ export default async function AdminRoles() {
     <div className="flex flex-col gap-xl">
       <PageHeader title="Marketplace roles">
         Monitor pay band transparency, pause listings that break the rules, or close stale roles.{' '}
-        <span className="font-mono">{rows.length}</span> roles.
+        <span>{rows.length}</span> roles.
       </PageHeader>
       <Table label="Roles">
         <thead>
@@ -31,7 +31,7 @@ export default async function AdminRoles() {
         <tbody>
           {rows.map((r) => (
             <Tr key={r.id}>
-              <Td className="font-mono text-mono-sm text-text-secondary">{r.ref}</Td>
+              <Td className="text-mono-sm text-text-secondary">{r.ref}</Td>
               <Td>
                 <span className="block font-semibold text-on-surface">{r.title}</span>
                 <span className="block text-body-sm text-text-secondary">
@@ -41,7 +41,7 @@ export default async function AdminRoles() {
                   <span className="block text-body-sm text-danger">Paused by desk: {r.adminPauseReason}</span>
                 )}
               </Td>
-              <Td className="whitespace-nowrap font-mono">{payRangeFor(r)}</Td>
+              <Td className="whitespace-nowrap">{payRangeFor(r)}</Td>
               <Td>
                 <RoleStatus status={r.status} />
               </Td>

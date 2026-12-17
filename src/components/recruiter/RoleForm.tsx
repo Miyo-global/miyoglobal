@@ -107,7 +107,7 @@ function Lines({
     <fieldset id={id}>
       <legend className="mb-1.5 text-label-md text-on-surface">
         {label}{' '}
-        <span className="font-mono text-text-secondary">
+        <span className="text-text-secondary">
           ({items.length}/{max})
         </span>
       </legend>
@@ -340,7 +340,7 @@ export function RoleForm({
                   >
                     <span
                       className={cn(
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm',
+                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-mono-sm',
                         done[x.n]
                           ? 'bg-success-container text-on-success-container'
                           : 'bg-surface-container text-text-secondary',
@@ -434,7 +434,7 @@ export function RoleForm({
                     <Input
                       {...p}
                       inputMode="numeric"
-                      className="font-mono"
+
                       value={v.contractMonths ?? ''}
                       onChange={(e) =>
                         set('contractMonths', Number(e.target.value.replace(/\D/g, '')) || null)
@@ -448,7 +448,7 @@ export function RoleForm({
                     <Input
                       {...p}
                       inputMode="numeric"
-                      className="font-mono"
+
                       value={v.openings}
                       onChange={(e) => set('openings', Number(e.target.value.replace(/\D/g, '')) || 1)}
                     />
@@ -821,7 +821,7 @@ export function RoleForm({
                   }
                 >
                   Open roles:{' '}
-                  <span className="font-mono">
+                  <span>
                     {publishChecks.open} of {publishChecks.limit === -1 ? 'unlimited' : publishChecks.limit}
                   </span>{' '}
                   on {publishChecks.planName}
@@ -845,9 +845,7 @@ export function RoleForm({
               </ul>
             </div>
           )}
-          <p className="mb-sm font-mono text-mono-sm uppercase text-on-gold-container">
-            Live candidate card preview
-          </p>
+          <p className="mb-sm text-mono-sm uppercase text-on-gold-container">Live candidate card preview</p>
           <RoleCard role={preview} />
         </aside>
       </div>

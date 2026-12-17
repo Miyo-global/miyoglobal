@@ -49,7 +49,7 @@ export default async function BetaAccess({
             required
             aria-invalid={sp.e ? true : undefined}
             aria-describedby={sp.e ? 'code-error' : undefined}
-            className="min-h-[44px] rounded border border-field bg-surface-card px-md font-mono text-body-md"
+            className="min-h-[44px] rounded border border-field bg-surface-card px-md text-body-md"
           />
         </label>
         <button

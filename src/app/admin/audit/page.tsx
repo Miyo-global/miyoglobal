@@ -69,17 +69,17 @@ export default async function Audit({
         <tbody>
           {rows.map((a) => (
             <Tr key={a.id}>
-              <Td className="whitespace-nowrap font-mono text-mono-sm">{formatDateTime(a.createdAt)}</Td>
+              <Td className="whitespace-nowrap text-mono-sm">{formatDateTime(a.createdAt)}</Td>
               <Td className="whitespace-nowrap">{a.actor.fullName}</Td>
               <Td>
                 <span className="font-semibold text-on-surface">{a.action}</span>
                 <span className="text-text-secondary">
                   {' '}
                   · {a.targetType.toLowerCase().replace('_', ' ')}{' '}
-                  <span className="font-mono text-mono-sm">{a.targetId.slice(-6)}</span>
+                  <span className="text-mono-sm">{a.targetId.slice(-6)}</span>
                 </span>
               </Td>
-              <Td className="max-w-[420px] truncate font-mono text-mono-sm text-text-secondary">
+              <Td className="max-w-[420px] truncate text-mono-sm text-text-secondary">
                 {a.before ? JSON.stringify(a.before) : '-'} → {a.after ? JSON.stringify(a.after) : '-'}
               </Td>
             </Tr>

@@ -92,7 +92,7 @@ export default async function RecruiterAnalytics({
                 className="flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg"
               >
                 <dt className="text-label-sm text-text-secondary">{k}</dt>
-                <dd className="font-mono text-headline-md tabular-nums text-primary">{v}</dd>
+                <dd className="text-headline-md tabular-nums text-primary">{v}</dd>
                 <dd className="text-label-sm text-success">{note}</dd>
               </div>
             ))}
@@ -115,7 +115,7 @@ export default async function RecruiterAnalytics({
                         style={{ width: `${(f.n / max) * 100}%` }}
                       />
                     </dd>
-                    <dd className="text-right font-mono tabular-nums">{f.n}</dd>
+                    <dd className="text-right tabular-nums">{f.n}</dd>
                   </div>
                 )
               })}

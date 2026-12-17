@@ -60,7 +60,7 @@ export default async function Users({
             <Tr key={u.id}>
               <Td>
                 <span className="block font-semibold text-on-surface">{u.fullName}</span>
-                <span className="font-mono text-mono-sm text-text-secondary">
+                <span className="text-mono-sm text-text-secondary">
                   USR-{u.id.slice(-4).toUpperCase()} · {u.email}
                 </span>
               </Td>
@@ -71,12 +71,10 @@ export default async function Users({
                 </StatusChip>
               </Td>
               <Td>
-                <span className="font-mono text-mono-sm">{formatDate(u.createdAt)}</span>
+                <span className="text-mono-sm">{formatDate(u.createdAt)}</span>
               </Td>
               <Td>
-                <span className="font-mono text-mono-sm">
-                  {u.lastLoginAt ? formatDate(u.lastLoginAt) : '-'}
-                </span>
+                <span className="text-mono-sm">{u.lastLoginAt ? formatDate(u.lastLoginAt) : '-'}</span>
               </Td>
               <Td num>
                 <Link

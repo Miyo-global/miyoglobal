@@ -39,8 +39,8 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
         <div>
           <h1 className="font-headline text-headline-lg text-primary">{u.fullName}</h1>
           <p className="mt-xs text-body-sm text-text-secondary">
-            <span className="font-mono">USR-{u.id.slice(-4).toUpperCase()}</span> · {u.email} · {u.country} ·
-            Joined {formatDate(u.createdAt)}
+            <span>USR-{u.id.slice(-4).toUpperCase()}</span> · {u.email} · {u.country} · Joined{' '}
+            {formatDate(u.createdAt)}
           </p>
         </div>
         <StatusChip tone={u.status === 'ACTIVE' ? 'success' : 'danger'}>
@@ -54,12 +54,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
             <div className="mt-md">
               <DefList
                 items={[
-                  [
-                    'Email',
-                    <span key="e" className="font-mono">
-                      {u.email}
-                    </span>,
-                  ],
+                  ['Email', <span key="e">{u.email}</span>],
                   ['Role', u.role === 'ADMIN' ? 'desk' : u.role.toLowerCase()],
                   ['Country', u.country],
                   ['Onboarding', u.onboardingStep.toLowerCase().replace('_', ' ')],
@@ -70,12 +65,7 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
                       ? `${u.candidate.currentTitle}, ${u.candidate.city} · ${u.candidate.visibility.toLowerCase()}`
                       : '-',
                   ],
-                  [
-                    'Active matches',
-                    <span key="m" className="font-mono">
-                      {matches.length}
-                    </span>,
-                  ],
+                  ['Active matches', <span key="m">{matches.length}</span>],
                 ]}
               />
             </div>
@@ -100,10 +90,8 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
             <ul className="mt-md flex flex-col gap-xs text-body-sm">
               {events.map((e) => (
                 <li key={e.id}>
-                  <span className="font-mono text-mono-sm text-text-secondary">
-                    {formatDateTime(e.createdAt)}
-                  </span>{' '}
-                  · {e.name}
+                  <span className="text-mono-sm text-text-secondary">{formatDateTime(e.createdAt)}</span> ·{' '}
+                  {e.name}
                 </li>
               ))}
               {!events.length && <li className="text-on-surface">No activity recorded.</li>}

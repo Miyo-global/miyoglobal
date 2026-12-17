@@ -51,7 +51,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
             {stageLabel}
           </StatusChip>
           <span className="w-full text-body-sm text-text-secondary">
-            {c.currentTitle} · <span className="font-mono">{m.role.ref}</span>
+            {c.currentTitle} · <span>{m.role.ref}</span>
             {m.source === 'SELECT' && ' · via MIYO Select'}
           </span>
         </div>
@@ -98,7 +98,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
         <aside className="flex flex-col gap-lg bg-surface-card p-lg sm:p-xl lg:col-span-4">
           <div>
             <h2 className="text-title-md text-primary">Revealed contact details</h2>
-            <p className="mt-xs font-mono text-mono-sm text-text-secondary">
+            <p className="mt-xs text-mono-sm text-text-secondary">
               <a className="underline" href={`mailto:${v.contact?.email}`}>
                 {v.contact?.email}
               </a>
@@ -125,7 +125,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
             )}
             <p className="mt-sm text-body-sm text-text-secondary">
               {c.city} · {v.years} yrs · {v.noticeDays} days notice · expects {v.payDisplay} · Fit at request{' '}
-              <span className="font-mono">{m.fitScore}</span>
+              <span>{m.fitScore}</span>
             </p>
           </div>
           <div className="border-t border-outline pt-md">
@@ -147,7 +147,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
                     >
                       {iv.status.toLowerCase().replace('_', ' ')}
                     </StatusChip>
-                    {iv.rating && <span className="ml-sm font-mono">{iv.rating}/5</span>}
+                    {iv.rating && <span className="ml-sm">{iv.rating}/5</span>}
                     {iv.feedback && <p className="mt-xs text-on-surface">{iv.feedback}</p>}
                   </li>
                 ))}
@@ -162,7 +162,7 @@ export default async function RecruiterThread({ params }: { params: Promise<{ id
                   <StatusChip tone={hook.status === 'FAILED' ? 'danger' : 'success'}>
                     {hook.status === 'FAILED' ? 'Not delivered' : 'Hire sent'}
                   </StatusChip>{' '}
-                  <span className="font-mono text-mono-sm text-text-secondary">
+                  <span className="text-mono-sm text-text-secondary">
                     {hook.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC
                   </span>
                   <span className="mt-xs block text-text-secondary">

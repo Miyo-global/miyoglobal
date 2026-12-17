@@ -44,7 +44,7 @@ export default async function Emails() {
           {rows.map((r) => (
             <Tr key={r.id}>
               <Td className="whitespace-nowrap">{formatDateTime(r.createdAt)}</Td>
-              <Td className="font-mono text-mono-sm">{r.to}</Td>
+              <Td className="text-mono-sm">{r.to}</Td>
               <Td>
                 <span className="block">{r.template}</span>
                 <span className="text-body-sm text-text-secondary">{r.subject}</span>

@@ -24,9 +24,9 @@ export default async function Team() {
         title={`Team (${members.filter((m) => m.hasSeat).length} of ${plan.seats === -1 ? 'unlimited' : plan.seats} seats used)`}
         kicker={ctx.company.displayName}
       >
-        <span className="font-mono">{members.filter((m) => m.hasSeat).length}</span> of{' '}
-        <span className="font-mono">{plan.seats === -1 ? 'unlimited' : plan.seats}</span> seats in use on{' '}
-        {plan.name}. A seat lets someone request matches and move candidates.
+        <span>{members.filter((m) => m.hasSeat).length}</span> of{' '}
+        <span>{plan.seats === -1 ? 'unlimited' : plan.seats}</span> seats in use on {plan.name}. A seat lets
+        someone request matches and move candidates.
       </PageHeader>
       <TeamClient
         canEdit={ctx.canAdminBilling}

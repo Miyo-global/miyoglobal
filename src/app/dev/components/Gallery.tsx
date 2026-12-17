@@ -136,8 +136,8 @@ function Inner({ serverNow }: { serverNow: string }) {
         <p className="text-body-md">Body</p>
         <p className="text-body-sm text-text-secondary">Body small</p>
         <Overline>Match request</Overline>
-        <p className="font-mono text-mono-lg text-on-surface">94</p>
-        <p className="font-mono text-mono-md">₹14,750 · MG-0142</p>
+        <p className="text-mono-lg text-on-surface">94</p>
+        <p className="text-mono-md">₹14,750 · MG-0142</p>
       </Section>
 
       <Section title="Buttons">

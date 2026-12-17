@@ -104,9 +104,9 @@ export function SettingsClient({
         <h2 className="font-title text-title-md font-semibold text-danger">Delete account</h2>
         <p className="mt-xs text-body-sm text-on-danger-container">
           Closes your account and takes your profile, pitch and scores out of every deck now. You cannot sign
-          in again. This also records an erasure request: the MIYO team then removes your personal details
-          and files and confirms when that is done. Until then your records are hidden, not yet deleted. A
-          few records we must keep are listed in the privacy notice.
+          in again. This also records an erasure request: the MIYO team then removes your personal details and
+          files and confirms when that is done. Until then your records are hidden, not yet deleted. A few
+          records we must keep are listed in the privacy notice.
         </p>
         <button
           type="button"
@@ -144,14 +144,7 @@ export function SettingsClient({
         }
       >
         <Field label="Type DELETE" error={err}>
-          {(p) => (
-            <Input
-              {...p}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className="font-mono"
-            />
-          )}
+          {(p) => <Input {...p} value={confirm} onChange={(e) => setConfirm(e.target.value)} />}
         </Field>
       </Sheet>
     </div>

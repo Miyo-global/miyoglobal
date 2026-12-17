@@ -164,7 +164,7 @@ export function CompanyOnboarding({
         >
           <h1 className="font-headline text-headline-lg text-primary sm:col-span-2">Your company</h1>
           <p className="text-body-sm text-text-secondary sm:col-span-2">
-            Company domain: <span className="font-mono">{domain}</span> (from your email)
+            Company domain: <span>{domain}</span> (from your email)
           </p>
           <Field label="Company name candidates see" error={errors.displayName}>
             {(p) => (
@@ -246,7 +246,7 @@ export function CompanyOnboarding({
                   key={t}
                   className="flex items-center gap-3 rounded-md border border-outline bg-surface-card p-4"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-outline font-mono text-body-sm text-on-surface">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-outline text-body-sm text-on-surface">
                     {i + 1}
                   </span>
                   <span className="text-body-md text-on-surface">{t}</span>

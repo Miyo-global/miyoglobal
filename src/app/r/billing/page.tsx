@@ -49,7 +49,7 @@ export default async function BillingPage({
             <div>
               <p className="text-label-sm text-text-secondary">Current plan</p>
               <p className="mt-xs font-headline text-headline-md text-primary">{o.plan.name}</p>
-              <p className="font-mono text-body-md text-on-surface">
+              <p className="text-body-md text-on-surface">
                 {price
                   ? `${formatMoney(price, cur)} / month + ${cur === 'INR' ? '18% GST' : '5% VAT'}`
                   : o.plan.code === 'ENTERPRISE'
@@ -100,12 +100,11 @@ export default async function BillingPage({
         </Card>
         <Card className="flex flex-col gap-xs">
           <p className="text-label-sm text-text-secondary">Unlocks available now</p>
-          <p className="font-mono text-display-md tabular-nums text-primary" data-testid="unlocks-remaining">
+          <p className="text-display-md tabular-nums text-primary" data-testid="unlocks-remaining">
             {o.unlocks.total}
           </p>
           <p className="text-body-sm text-on-surface">
-            <span className="font-mono">{o.unlocks.planLeft}</span> from your plan ·{' '}
-            <span className="font-mono">{o.unlocks.purchased}</span> purchased
+            <span>{o.unlocks.planLeft}</span> from your plan · <span>{o.unlocks.purchased}</span> purchased
           </p>
           <p className="text-body-sm text-text-secondary">
             One match request uses one unlock. Passing and shortlisting are free.
@@ -119,7 +118,7 @@ export default async function BillingPage({
         <div className="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
           <Card className="flex flex-col gap-sm">
             <p className="text-label-sm text-text-secondary">Monthly plan unlocks</p>
-            <p className="font-mono text-title-lg tabular-nums text-primary">
+            <p className="text-title-lg tabular-nums text-primary">
               {usedPlan} of {o.unlocks.planAllowance === -1 ? 'custom' : o.unlocks.planAllowance} used
             </p>
             <Meter value={usedPlan} max={Math.max(1, o.unlocks.planAllowance)} label="Plan unlocks used" />
@@ -131,7 +130,7 @@ export default async function BillingPage({
           </Card>
           <Card className="flex flex-col gap-sm">
             <p className="text-label-sm text-text-secondary">Purchased unlocks</p>
-            <p className="font-mono text-title-lg tabular-nums text-primary">{o.unlocks.purchased} left</p>
+            <p className="text-title-lg tabular-nums text-primary">{o.unlocks.purchased} left</p>
             <p className="text-body-sm text-text-secondary">
               {formatMoney(unit, cur)} each + {taxWord}. Purchased unlocks don&apos;t expire and are used
               after your plan unlocks.
@@ -139,7 +138,7 @@ export default async function BillingPage({
           </Card>
           <Card className="flex flex-col gap-sm">
             <p className="text-label-sm text-text-secondary">Open roles</p>
-            <p className="font-mono text-title-lg tabular-nums text-primary">
+            <p className="text-title-lg tabular-nums text-primary">
               {o.open} of {o.plan.openRoles === -1 ? 'unlimited' : o.plan.openRoles}
             </p>
             {o.plan.openRoles !== -1 && (
@@ -154,7 +153,7 @@ export default async function BillingPage({
           </Card>
           <Card className="flex flex-col gap-sm">
             <p className="text-label-sm text-text-secondary">Recruiter seats</p>
-            <p className="font-mono text-title-lg tabular-nums text-primary">
+            <p className="text-title-lg tabular-nums text-primary">
               {o.seats} of {seatsLimit === -1 ? 'unlimited' : seatsLimit}
             </p>
             {seatsLimit !== -1 && <Meter value={o.seats} max={seatsLimit} label="Seats used" />}
@@ -190,7 +189,7 @@ export default async function BillingPage({
                 <Td num>{formatMoney(p.amountMinor, cur)}</Td>
                 <Td num>{formatMoney(p.taxMinor, cur)}</Td>
                 <Td num>{formatMoney(p.totalMinor, cur)}</Td>
-                <Td className="font-mono">
+                <Td>
                   {p.method === 'CARD'
                     ? `Card ·${p.methodLast4OrHandle}`
                     : p.method === 'UPI'
@@ -217,10 +216,7 @@ export default async function BillingPage({
                 </Td>
                 <Td>
                   {p.invoice ? (
-                    <Link
-                      href={`/r/billing/invoices/${p.invoice.number}`}
-                      className="font-mono text-primary underline"
-                    >
+                    <Link href={`/r/billing/invoices/${p.invoice.number}`} className="text-primary underline">
                       {p.invoice.number}
                     </Link>
                   ) : (

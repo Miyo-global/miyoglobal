@@ -48,7 +48,7 @@ export async function NotificationList({
       )}
       <div className="flex items-center justify-between gap-md">
         <p className="text-body-sm text-text-secondary">
-          <span className="font-mono">{unread}</span> unread
+          <span>{unread}</span> unread
         </p>
         {unread > 0 && <MarkAllRead />}
       </div>
@@ -85,7 +85,7 @@ export async function NotificationList({
                       )}
                     </div>
                     <p className="mt-xs text-body-sm text-text-secondary">{n.body}</p>
-                    <p className="mt-xs font-mono text-mono-sm text-text-secondary">
+                    <p className="mt-xs text-mono-sm text-text-secondary">
                       {formatDateTime(n.createdAt, zone)}
                       {n.readAt ? ' · Read' : ''}
                     </p>

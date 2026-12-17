@@ -79,7 +79,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             {vc.status.replace('_', ' ').toLowerCase()}
           </StatusChip>
           <TrustBadge tier={vc.tierComputed} />
-          <span className="rounded-sm border border-brand-gold bg-gold-container px-md py-xs font-mono text-mono-md font-semibold text-on-gold-container">
+          <span className="rounded-sm border border-brand-gold bg-gold-container px-md py-xs text-mono-md font-semibold text-on-gold-container">
             Trust score: {vc.score} / 100
           </span>
         </div>
@@ -104,7 +104,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
                 <dt className="text-body-sm text-text-secondary">Legal name entered</dt>
-                <dd className="font-mono text-body-sm text-on-surface">
+                <dd className="text-body-sm text-on-surface">
                   {registryName ? (
                     <Diff a={vc.company.legalName} b={registryName} />
                   ) : (
@@ -114,14 +114,14 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
               </div>
               <div>
                 <dt className="text-body-sm text-text-secondary">Legal name on registry</dt>
-                <dd className="font-mono text-body-sm text-on-surface">
+                <dd className="text-body-sm text-on-surface">
                   {registryName ? <Diff a={registryName} b={vc.company.legalName} /> : 'Not found'}
                 </dd>
               </div>
               {Object.entries(inputs).map(([k, v]) => (
                 <div key={k}>
                   <dt className="text-body-sm text-text-secondary">{k}</dt>
-                  <dd className="font-mono text-body-sm text-on-surface">{v}</dd>
+                  <dd className="text-body-sm text-on-surface">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -140,15 +140,15 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
                         {c.result.toLowerCase().replace('_', ' ')}
                       </StatusChip>
                     </p>
-                    <p className="mt-xs truncate font-mono text-mono-sm text-text-secondary">
+                    <p className="mt-xs truncate text-mono-sm text-text-secondary">
                       {JSON.stringify(c.detail)}
                     </p>
                   </div>
                   <span
                     className={
                       c.points > 0
-                        ? 'shrink-0 rounded-sm bg-success-container px-sm py-[2px] font-mono text-mono-sm text-on-success-container'
-                        : 'shrink-0 rounded-sm bg-surface-container px-sm py-[2px] font-mono text-mono-sm text-text-secondary'
+                        ? 'shrink-0 rounded-sm bg-success-container px-sm py-[2px] text-mono-sm text-on-success-container'
+                        : 'shrink-0 rounded-sm bg-surface-container px-sm py-[2px] text-mono-sm text-text-secondary'
                     }
                   >
                     +{c.points} pts
@@ -189,7 +189,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             <ul className="mt-2 space-y-1 text-body-sm">
               {history.map((h) => (
                 <li key={h.id}>
-                  <span className="font-mono text-text-secondary">{formatDateTime(h.createdAt)}</span> ·{' '}
+                  <span className="text-text-secondary">{formatDateTime(h.createdAt)}</span> ·{' '}
                   {h.actor.fullName} · {h.action}
                 </li>
               ))}
@@ -210,7 +210,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             <ul className="mt-2 space-y-1 text-body-sm">
               {vc.company.members.map((m) => (
                 <li key={m.id}>
-                  {m.user.fullName} · {m.title} · <span className="font-mono">{m.user.email}</span>
+                  {m.user.fullName} · {m.title} · <span>{m.user.email}</span>
                 </li>
               ))}
             </ul>

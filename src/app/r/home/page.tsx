@@ -83,17 +83,14 @@ export default async function RecruiterHome() {
                   : 'Not verified'}
           </span>
           <span className="flex flex-wrap items-center gap-xs">
-            <span className={`font-mono text-mono-sm ${verified ? 'text-success' : 'text-warning'}`}>
+            <span className={`text-mono-sm ${verified ? 'text-success' : 'text-warning'}`}>
               {c.reliabilityScore === null ? 'New company' : `${c.reliabilityScore}% Reliability`}
             </span>
             <TrustBadge tier={c.trustTier} />
           </span>
         </Stat>
         <Stat label="Available unlocks">
-          <span
-            className="font-mono text-headline-md tabular-nums text-primary"
-            data-testid="unlocks-remaining"
-          >
+          <span className="text-headline-md tabular-nums text-primary" data-testid="unlocks-remaining">
             {unlocks.total}
           </span>
           <span className="text-label-sm text-text-secondary">
@@ -103,7 +100,7 @@ export default async function RecruiterHome() {
           </span>
         </Stat>
         <Stat label="Active roles">
-          <span className="font-mono text-headline-md tabular-nums text-primary">{roles.length}</span>
+          <span className="text-headline-md tabular-nums text-primary">{roles.length}</span>
           <span className="text-label-sm text-text-secondary">
             {drafts} draft {drafts === 1 ? 'role' : 'roles'}
           </span>
@@ -181,7 +178,7 @@ export default async function RecruiterHome() {
                 <span className="text-label-lg font-semibold text-primary">
                   {iv.match.candidate.firstName} {iv.match.candidate.lastName} · {iv.match.role.title}
                 </span>
-                <span className="font-mono text-mono-sm text-text-secondary">
+                <span className="text-mono-sm text-text-secondary">
                   {formatDateTime(iv.chosenSlot!, zone)} · {iv.mode.toLowerCase().replace('_', ' ')}
                 </span>
               </Link>
@@ -192,7 +189,7 @@ export default async function RecruiterHome() {
           <div className="flex items-center justify-between gap-md border-t border-outline pt-md">
             <div>
               <div className="text-label-sm text-text-secondary">Match reliability</div>
-              <div className="font-mono text-mono-md tabular-nums text-success">
+              <div className="text-mono-md tabular-nums text-success">
                 {c.reliabilityScore === null ? 'New' : `${c.reliabilityScore}%`}
               </div>
             </div>
@@ -221,7 +218,7 @@ export default async function RecruiterHome() {
                   <Link href={`/r/roles/${r.id}`} className="text-title-md text-primary hover:underline">
                     {r.title}
                   </Link>
-                  <div className="font-mono text-body-sm text-text-secondary">
+                  <div className="text-body-sm text-text-secondary">
                     {r.ref} · {r.city} · {payRangeFor(r)}
                   </div>
                 </div>

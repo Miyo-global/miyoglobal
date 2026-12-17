@@ -65,7 +65,7 @@ export default async function Pipeline({
               Share of active matches that reached each stage
             </p>
           </div>
-          <span className="font-mono text-mono-sm text-success">{cards.length} in pipeline</span>
+          <span className="text-mono-sm text-success">{cards.length} in pipeline</span>
         </div>
         <div className="grid grid-cols-2 gap-md sm:grid-cols-3 lg:grid-cols-6">
           {STAGES.map((st, i) => {
@@ -81,7 +81,7 @@ export default async function Pipeline({
                 </div>
                 <div className="flex justify-between text-label-sm">
                   <span>{STAGE_LABEL[st]}</span>
-                  <span className="font-mono text-text-secondary">{pct}%</span>
+                  <span className="text-text-secondary">{pct}%</span>
                 </div>
               </div>
             )

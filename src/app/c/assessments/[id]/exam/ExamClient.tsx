@@ -153,12 +153,11 @@ export function ExamClient({
     <div className="space-y-4">
       <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-outline bg-surface px-4 py-2">
         <p className="text-body-sm text-on-surface">
-          {skill} exam · question <span className="font-mono">{idx + 1}</span> of{' '}
-          <span className="font-mono">{items.length}</span>
+          {skill} exam · question <span>{idx + 1}</span> of <span>{items.length}</span>
         </p>
         <span
           className={cn(
-            'rounded-full border px-3 py-1 font-mono text-body-md',
+            'rounded-full border px-3 py-1 text-body-md',
             left <= 120
               ? 'border-warning-container bg-warning-container text-warning'
               : 'border-outline bg-surface-card text-on-surface',
@@ -182,7 +181,7 @@ export function ExamClient({
             aria-current={i === idx ? 'step' : undefined}
             aria-label={`Question ${i + 1}${answers[q.id] ? ', answered' : ''}`}
             className={cn(
-              'h-9 w-9 rounded-sm border font-mono text-body-sm',
+              'h-9 w-9 rounded-sm border text-body-sm',
               i === idx
                 ? 'border-primary bg-primary text-on-primary'
                 : answers[q.id]
@@ -229,7 +228,7 @@ export function ExamClient({
               id="task"
               rows={12}
               maxLength={1500}
-              className="font-mono text-body-sm"
+              className="text-body-sm"
               value={answers[item.id] ?? ''}
               onPaste={() => (integ.current.pastes += 1)}
               onChange={(e) => {
@@ -257,7 +256,7 @@ export function ExamClient({
               }}
               aria-describedby="task-help"
             />
-            <div className="mt-1 flex justify-between gap-md font-mono text-[12px] text-text-secondary">
+            <div className="mt-1 flex justify-between gap-md text-[12px] text-text-secondary">
               <span id="task-help">
                 Tab adds two spaces · Esc then Tab leaves the box · Saved when you leave the box and every 10
                 seconds · Pastes are logged

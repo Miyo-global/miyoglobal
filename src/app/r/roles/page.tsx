@@ -50,10 +50,8 @@ export default async function RolesPage({
   return (
     <div>
       <PageHeader title="Roles" actions={<LinkButton href="/r/roles/new">Create role</LinkButton>}>
-        Manage open roles, transparent salary bands, and candidate decks.{' '}
-        <span className="font-mono">{lim.open}</span> of{' '}
-        <span className="font-mono">{lim.limit === -1 ? 'unlimited' : lim.limit}</span> open roles on{' '}
-        {lim.planName}
+        Manage open roles, transparent salary bands, and candidate decks. <span>{lim.open}</span> of{' '}
+        <span>{lim.limit === -1 ? 'unlimited' : lim.limit}</span> open roles on {lim.planName}
       </PageHeader>
       {all === 0 ? (
         <Card>
@@ -94,7 +92,7 @@ export default async function RolesPage({
             <tbody>
               {rows.map(({ r, c, pending }) => (
                 <Tr key={r.id}>
-                  <Td className="font-mono">{r.ref}</Td>
+                  <Td>{r.ref}</Td>
                   <Td>
                     <Link href={`/r/roles/${r.id}`} className="font-medium text-primary underline">
                       {r.title}
@@ -106,7 +104,7 @@ export default async function RolesPage({
                   <Td>
                     <RoleStatus status={r.status} />
                   </Td>
-                  <Td className="whitespace-nowrap font-mono">{payRangeFor(r)}</Td>
+                  <Td className="whitespace-nowrap">{payRangeFor(r)}</Td>
                   <Td num>{c.shortlisted}</Td>
                   <Td num>{c.requested}</Td>
                   <Td num>{c.matched}</Td>

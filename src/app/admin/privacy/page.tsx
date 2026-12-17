@@ -40,7 +40,7 @@ export default async function Privacy() {
               <Td className="whitespace-nowrap">{formatDate(r.createdAt)}</Td>
               <Td>
                 <span className="block">{r.user.fullName}</span>
-                <span className="font-mono text-mono-sm text-text-secondary">{r.user.email}</span>
+                <span className="text-mono-sm text-text-secondary">{r.user.email}</span>
               </Td>
               <Td>{r.kind === 'ERASURE' ? 'Erase my data' : 'Copy of my data'}</Td>
               <Td>

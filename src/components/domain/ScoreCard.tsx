@@ -45,8 +45,8 @@ export function ScoreCard({
         {s.reviewed ? 'Scored by AI · Reviewed by MIYO' : 'Scored by AI · Not yet reviewed'}
       </p>
       <div className="mt-4 flex items-baseline gap-3">
-        <span className="font-mono text-mono-lg text-on-surface">{s.score}</span>
-        <span className="font-mono text-body-md text-text-secondary">/ 100</span>
+        <span className="text-mono-lg text-on-surface">{s.score}</span>
+        <span className="text-body-md text-text-secondary">/ 100</span>
         <span className="text-title-md text-on-surface">{VERDICT[s.verdict] ?? verdictWord(s.score)}</span>
         {pending && (
           <span className="ml-auto rounded-sm border border-warning-container bg-warning-container px-2 py-0.5 text-label-md text-warning">

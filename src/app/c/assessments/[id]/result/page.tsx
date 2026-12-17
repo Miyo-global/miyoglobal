@@ -73,7 +73,7 @@ export default async function Result({ params }: { params: Promise<{ id: string 
           <ol className="mt-2 divide-y divide-outline">
             {a.items.map((i) => (
               <li key={i.id} className="flex gap-3 py-2 text-body-sm">
-                <span className="font-mono text-text-secondary">{i.order}</span>
+                <span className="text-text-secondary">{i.order}</span>
                 <span className="min-w-0 flex-1 text-on-surface">
                   {i.prompt}
                   {i.kind === 'SHORT_TASK' && i.feedback && (
@@ -83,7 +83,7 @@ export default async function Result({ params }: { params: Promise<{ id: string 
                 <span
                   className={
                     i.kind === 'SHORT_TASK'
-                      ? 'font-mono text-on-surface'
+                      ? 'text-on-surface'
                       : i.itemScore
                         ? 'text-success'
                         : 'text-text-secondary'

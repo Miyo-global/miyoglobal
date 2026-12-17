@@ -64,7 +64,7 @@ export function ProfileView({
                 return (
                   <li key={i} className="flex gap-3 text-body-sm">
                     <button
-                      className="shrink-0 font-mono text-primary underline"
+                      className="shrink-0 text-primary underline"
                       onClick={() => player?.seek(at)}
                       aria-label={`Play from ${fmt(at)}${seg ? `, ${seg.label}` : ''}`}
                     >
@@ -94,7 +94,7 @@ export function ProfileView({
               {fit && <PayBandChip band={fit.band} />}
               {fit && (
                 <Chip>
-                  Fit <span className="font-mono">{fit.total}</span>
+                  Fit <span>{fit.total}</span>
                 </Chip>
               )}
               {v.payDisplay && <Chip>Expects {v.payDisplay}</Chip>}
@@ -119,7 +119,7 @@ export function ProfileView({
               {v.contact.phone && (
                 <li className="flex items-center gap-2">
                   <Phone size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
-                  <span className="font-mono">{v.contact.phone}</span>
+                  <span>{v.contact.phone}</span>
                 </li>
               )}
               {v.contact.linkedinUrl && (

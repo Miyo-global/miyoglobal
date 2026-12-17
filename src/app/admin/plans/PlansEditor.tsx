@@ -57,7 +57,7 @@ export function PlansEditor({
                   className="w-36"
                 />
               ) : (
-                <span className="font-mono">{p.code === 'ENTERPRISE' ? 'Custom' : 'AED 0'}</span>
+                <span>{p.code === 'ENTERPRISE' ? 'Custom' : 'AED 0'}</span>
               )}
             </li>
           ))}
@@ -106,15 +106,13 @@ export function PlansEditor({
           {plans.map((p) => (
             <li key={p.code} className="flex items-center justify-between gap-md text-label-lg">
               <span>{label(p)}</span>
-              <span className="font-mono">
-                {p.code === 'ENTERPRISE' ? 'Custom' : formatMoney(p.inr, 'INR')}
-              </span>
+              <span>{p.code === 'ENTERPRISE' ? 'Custom' : formatMoney(p.inr, 'INR')}</span>
             </li>
           ))}
         </ul>
         <div className="flex items-center justify-between gap-md border-t border-outline pt-md text-label-lg">
           <span>Additional unlock (per unlock)</span>
-          <span className="font-mono">{formatMoney(extraInr, 'INR')}</span>
+          <span>{formatMoney(extraInr, 'INR')}</span>
         </div>
         <p className="text-body-sm text-text-secondary">
           INR prices follow the live pricing page and are fixed here.

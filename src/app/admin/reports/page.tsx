@@ -46,7 +46,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     <div className="flex flex-col gap-xl">
       <PageHeader title="Moderation and report queue">
         Investigate salary misrepresentation, off-platform requests and inappropriate chat messages.{' '}
-        <span className="font-mono">{open}</span> open.
+        <span>{open}</span> open.
       </PageHeader>
       {!r ? (
         <Card>
@@ -59,7 +59,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
             className="overflow-hidden rounded-md border border-outline bg-surface-card"
           >
             <div className="border-b border-outline bg-surface-container px-lg py-md text-label-md text-text-secondary">
-              Reports (<span className="font-mono">{rows.length}</span>)
+              Reports (<span>{rows.length}</span>)
             </div>
             <ul className="divide-y divide-outline">
               {rows.map((x, i) => (
@@ -78,7 +78,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                       </span>
                       <span
                         className={cn(
-                          'shrink-0 font-mono text-mono-sm',
+                          'shrink-0 text-mono-sm',
                           x.status === 'OPEN' ? 'text-danger' : 'text-text-secondary',
                         )}
                       >

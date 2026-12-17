@@ -80,7 +80,7 @@ export function PitchStudio({ prompts }: { prompts: RecorderPrompt[] }) {
         <div className="h-1 w-full rounded-full bg-outline">
           <div className="h-1 rounded-full bg-brand-gold" style={{ width: `${pct}%` }} />
         </div>
-        <p className="font-mono text-body-sm text-text-secondary">{pct}%</p>
+        <p className="text-body-sm text-text-secondary">{pct}%</p>
       </div>
     )
   }

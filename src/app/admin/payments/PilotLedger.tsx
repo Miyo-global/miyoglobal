@@ -9,7 +9,7 @@ import { json } from '@/server/db'
 import type { SelectTerms } from '@/lib/select-terms'
 import type { Currency } from '@/lib/types'
 
-const money = (m: number, c: string) => <span className="font-mono">{formatMoney(m, c as Currency)}</span>
+const money = (m: number, c: string) => <span>{formatMoney(m, c as Currency)}</span>
 
 /** Verified workspace: invoices issued by hand, bank receipts, reversals and refunds. Nothing here moves money. */
 export async function PilotLedger({ canWrite }: { canWrite: boolean }) {
@@ -60,7 +60,7 @@ export async function PilotLedger({ canWrite }: { canWrite: boolean }) {
                     </span>
                   </Td>
                   <Td num>{terms ? money(terms.totalMinor, terms.currency) : '-'}</Td>
-                  <Td className="font-mono text-mono-sm">{inv?.number ?? 'Not issued'}</Td>
+                  <Td className="text-mono-sm">{inv?.number ?? 'Not issued'}</Td>
                   <Td num>
                     {canWrite && open && !inv && (
                       <ActionButton
@@ -130,7 +130,7 @@ export async function PilotLedger({ canWrite }: { canWrite: boolean }) {
           <tbody>
             {invoices.map((i) => (
               <Tr key={i.id}>
-                <Td className="font-mono text-mono-sm">{i.number}</Td>
+                <Td className="text-mono-sm">{i.number}</Td>
                 <Td>
                   <span className="block">{i.request.company.displayName}</span>
                   <span className="text-body-sm text-text-secondary">
@@ -185,7 +185,7 @@ export async function PilotLedger({ canWrite }: { canWrite: boolean }) {
           <tbody>
             {receipts.map((p) => (
               <Tr key={p.id}>
-                <Td className="font-mono text-mono-sm">
+                <Td className="text-mono-sm">
                   {p.reference}
                   <span className="block text-text-secondary">{p.invoiceNumber ?? ''}</span>
                 </Td>

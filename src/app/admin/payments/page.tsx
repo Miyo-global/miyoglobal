@@ -73,7 +73,7 @@ export default async function Payments({
         <tbody>
           {rows.map((p) => (
             <Tr key={p.id}>
-              <Td className="font-mono text-mono-sm text-text-secondary">{p.invoice?.number ?? '-'}</Td>
+              <Td className="text-mono-sm text-text-secondary">{p.invoice?.number ?? '-'}</Td>
               <Td>
                 <span className="block font-semibold text-on-surface">{p.company.displayName}</span>
                 <span className="text-body-sm text-text-secondary">
@@ -84,12 +84,12 @@ export default async function Payments({
                 <span className="block">
                   {p.method === 'CARD' ? 'Card' : p.method === 'UPI' ? 'UPI' : 'Bank transfer'}
                 </span>
-                <span className="font-mono text-mono-sm text-text-secondary">
+                <span className="text-mono-sm text-text-secondary">
                   {p.method === 'CARD' ? `·${p.methodLast4OrHandle}` : p.methodLast4OrHandle}
                 </span>
               </Td>
               <Td num>
-                <span className="font-mono">{formatMoney(p.totalMinor, p.currency as Currency)}</span>
+                <span>{formatMoney(p.totalMinor, p.currency as Currency)}</span>
               </Td>
               <Td>
                 <StatusChip

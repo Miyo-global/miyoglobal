@@ -125,9 +125,7 @@ export function MatchList({
                       </StatusChip>
                     )}
                     {m.lastAt && (
-                      <span className="font-mono text-mono-sm text-text-secondary">
-                        {formatTime(m.lastAt)}
-                      </span>
+                      <span className="text-mono-sm text-text-secondary">{formatTime(m.lastAt)}</span>
                     )}
                   </div>
                 </div>

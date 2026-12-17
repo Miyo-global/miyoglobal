@@ -24,9 +24,9 @@ export default function Page() {
               skills, published scores and a general description of your employer. Your face and voice are in
               the pitch, so someone who knows you may recognise you. After you agree, that company also sees
               your full name, email, phone, LinkedIn and résumé. If you withdraw, their access stops, but they
-              may have saved what they saw. You can choose text-first review: companies then see your words but
-              never your photo or video. Every file is checked against your current choices each time it is
-              opened, so a withdrawn permission takes effect at once.
+              may have saved what they saw. You can choose text-first review: companies then see your words
+              but never your photo or video. Every file is checked against your current choices each time it
+              is opened, so a withdrawn permission takes effect at once.
             </p>
           </section>
           <section key="2">
@@ -34,9 +34,9 @@ export default function Page() {
             <p className="mt-xs text-body-md text-text-secondary">
               Closing your account takes you out of every deck at once, ends your access and records an
               erasure request. Until the team completes it your records are hidden, not deleted. Completing it
-              overwrites your name and contact details, deletes your résumé, photo and videos, and removes your
-              sign-in. We keep invoices, payment and refund records and our audit log, because tax law and
-              disputes need them, linked to an anonymous record. Assessment scores stop showing after 12
+              overwrites your name and contact details, deletes your résumé, photo and videos, and removes
+              your sign-in. We keep invoices, payment and refund records and our audit log, because tax law
+              and disputes need them, linked to an anonymous record. Assessment scores stop showing after 12
               months. You can download your data from Settings. [Counsel: confirm erasure deadline, retention
               periods per record type, legal bases under the DPDP Act 2023 and UAE PDPL, and the grievance
               officer.]

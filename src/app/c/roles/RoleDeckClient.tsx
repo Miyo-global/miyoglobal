@@ -97,7 +97,7 @@ export function RoleDeckClient({
     <div className="flex w-full flex-col gap-lg lg:mx-auto lg:max-w-[460px]">
       <div className="flex items-center justify-between">
         <h1 className="text-label-lg text-text-secondary">
-          Roles for you · <span className="font-mono">{cards.length}</span> left today
+          Roles for you · <span>{cards.length}</span> left today
         </h1>
         <Link href="/c/roles/interested" className="text-body-sm text-primary underline">
           Interested

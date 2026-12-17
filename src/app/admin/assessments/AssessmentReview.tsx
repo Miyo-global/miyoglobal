@@ -45,7 +45,7 @@ export function AssessmentReview({ id, score }: { id: string; score: number }) {
             <Input
               {...p}
               inputMode="numeric"
-              className="font-mono"
+
               value={val}
               onChange={(e) => setVal(e.target.value.replace(/\D/g, ''))}
             />

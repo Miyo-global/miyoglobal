@@ -39,8 +39,7 @@ export default async function Interested() {
                 </div>
                 <p className="mt-1 font-headline text-title-md text-primary">{s.role.title}</p>
                 <p className="text-body-sm text-text-secondary">
-                  {s.role.city} · <span className="font-mono">{payRangeFor(s.role)}</span> · marked{' '}
-                  {formatDate(s.updatedAt)}
+                  {s.role.city} · <span>{payRangeFor(s.role)}</span> · marked {formatDate(s.updatedAt)}
                 </p>
                 <p className="mt-sm text-body-sm text-on-surface">
                   {s.shareConsentAt

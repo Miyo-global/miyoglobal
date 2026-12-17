@@ -54,17 +54,12 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         <DefList
           items={[
             ['Legal name', c.legalName],
-            [
-              'Domain',
-              <span key="d" className="font-mono">
-                {c.domain}
-              </span>,
-            ],
+            ['Domain', <span key="d">{c.domain}</span>],
             ['Status', c.verificationStatus.toLowerCase().replace('_', ' ')],
             ['Plan', c.subscription?.plan.name ?? '-'],
             [
               'Unlocks',
-              <span key="u" className="font-mono">
+              <span key="u">
                 {bal.planLeft} plan · {bal.purchased} purchased
               </span>,
             ],
@@ -142,8 +137,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
               <Link className="text-primary underline" href={`/admin/verification/${v.id}`}>
                 {formatDate(v.submittedAt)}
               </Link>{' '}
-              · {v.status.toLowerCase().replace('_', ' ')} · score{' '}
-              <span className="font-mono">{v.score}</span>
+              · {v.status.toLowerCase().replace('_', ' ')} · score <span>{v.score}</span>
             </li>
           ))}
           {!c.verifications.length && <li className="text-on-surface">Not submitted yet.</li>}
@@ -165,10 +159,10 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
           <tbody>
             {c.ledger.map((l) => (
               <Tr key={l.id}>
-                <Td className="font-mono">{formatDateTime(l.createdAt)}</Td>
+                <Td>{formatDateTime(l.createdAt)}</Td>
                 <Td>{l.reason.toLowerCase().replace(/_/g, ' ')}</Td>
                 <Td>{l.bucket.toLowerCase()}</Td>
-                <Td className="font-mono">{l.periodKey}</Td>
+                <Td>{l.periodKey}</Td>
                 <Td num>{l.delta > 0 ? `+${l.delta}` : l.delta}</Td>
                 <Td>{l.note ?? ''}</Td>
               </Tr>
@@ -182,8 +176,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         <ul className="mb-3 space-y-1 text-body-sm">
           {c.roles.map((r) => (
             <li key={r.id}>
-              <span className="font-mono">{r.ref}</span> {r.title} ·{' '}
-              <StatusChip>{r.status.toLowerCase()}</StatusChip>
+              <span>{r.ref}</span> {r.title} · <StatusChip>{r.status.toLowerCase()}</StatusChip>
             </li>
           ))}
         </ul>
@@ -191,8 +184,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
           {c.payments.map((p) => (
             <li key={p.id}>
               {formatDate(p.createdAt)} · {p.purpose.toLowerCase().replace('_', ' ')} ·{' '}
-              <span className="font-mono">{formatMoney(p.totalMinor, p.currency as Currency)}</span> ·{' '}
-              {p.status.toLowerCase()}
+              <span>{formatMoney(p.totalMinor, p.currency as Currency)}</span> · {p.status.toLowerCase()}
             </li>
           ))}
         </ul>

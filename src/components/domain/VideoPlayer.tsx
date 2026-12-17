@@ -166,7 +166,7 @@ export function VideoPlayer({
         {vttUrl && <track kind="captions" srcLang="en" label="English" src={vttUrl} default />}
       </video>
       {watermark && (
-        <span className="pointer-events-none absolute left-3 top-[15%] font-mono text-wm text-white/70">
+        <span className="pointer-events-none absolute left-3 top-[15%] text-wm text-white/70">
           {watermark}
         </span>
       )}
@@ -228,7 +228,7 @@ export function VideoPlayer({
           className="h-1 min-w-0 flex-1 cursor-pointer accent-gold-500"
           style={{ accentColor: 'rgb(var(--gold-500))' }}
         />
-        <span className="whitespace-nowrap px-1 text-center font-mono text-mono-sm tabular">
+        <span className="whitespace-nowrap px-1 text-center text-mono-sm tabular">
           {fmt(t)} / {fmt(dur)}
         </span>
         {hasAudio && (
@@ -254,7 +254,7 @@ export function VideoPlayer({
         {!compact && (
           <button
             aria-label={`Playback speed ${rate}×`}
-            className="h-11 w-11 rounded font-mono text-mono-sm hover:bg-white/10"
+            className="h-11 w-11 rounded text-mono-sm hover:bg-white/10"
             onClick={() => setRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
           >
             {rate}×

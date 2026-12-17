@@ -180,7 +180,6 @@ export function CandidateOnboarding({
                 inputMode="numeric"
                 value={s1.yearsExperience}
                 onChange={set1('yearsExperience')}
-                className="font-mono"
               />
             )}
           </Field>
@@ -333,7 +332,7 @@ export function CandidateOnboarding({
                       <Input
                         {...p}
                         inputMode="numeric"
-                        className="font-mono"
+
                         value={s.years}
                         onChange={(e) =>
                           setSkills(

@@ -57,7 +57,7 @@ export default async function AdminAnalytics({
             {pilot.currencies.map((c) => (
               <div key={c.currency} className="rounded-sm border border-outline p-md">
                 <dt className="text-label-md text-text-secondary">{c.currency}, one-time fees</dt>
-                <dd className="mt-xs font-mono text-mono-md">
+                <dd className="mt-xs text-mono-md">
                   Received {formatMoney(c.received, c.currency as Currency)} · refunded{' '}
                   {formatMoney(c.refunded, c.currency as Currency)} · net{' '}
                   {formatMoney(c.net, c.currency as Currency)}
@@ -79,7 +79,7 @@ export default async function AdminAnalytics({
             className="flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg"
           >
             <p className="text-label-md text-text-secondary">{label}</p>
-            <p className="font-mono text-mono-lg text-primary">{value}</p>
+            <p className="text-mono-lg text-primary">{value}</p>
             <p className="text-body-sm text-text-secondary">{sub}</p>
           </div>
         ))}

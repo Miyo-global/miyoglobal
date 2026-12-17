@@ -49,11 +49,11 @@ export default async function Webhooks({ searchParams }: { searchParams: Promise
                     {w.match.candidate.firstName} {w.match.candidate.lastName}
                   </Link>
                 </Td>
-                <Td className="font-mono text-mono-sm">{w.match.role.ref}</Td>
+                <Td className="text-mono-sm">{w.match.role.ref}</Td>
                 <Td>
                   <span
                     className={cn(
-                      'rounded-sm px-sm py-[2px] font-mono text-mono-sm',
+                      'rounded-sm px-sm py-[2px] text-mono-sm',
                       w.status === 'FAILED'
                         ? 'bg-danger-container text-on-danger-container'
                         : 'bg-success-container text-on-success-container',
@@ -62,7 +62,7 @@ export default async function Webhooks({ searchParams }: { searchParams: Promise
                     {w.status}
                   </span>
                 </Td>
-                <Td className="font-mono text-mono-sm">{formatDateTime(new Date(w.timestamp * 1000))}</Td>
+                <Td className="text-mono-sm">{formatDateTime(new Date(w.timestamp * 1000))}</Td>
               </Tr>
             ))}
             {!rows.length && <TableEmpty cols={4}>No hires sent to the ATS yet.</TableEmpty>}
@@ -75,13 +75,13 @@ export default async function Webhooks({ searchParams }: { searchParams: Promise
             </h2>
             <div>
               <p className="text-label-md text-text-secondary">HMAC signature</p>
-              <p className="mt-xs truncate rounded bg-surface-container px-md py-sm font-mono text-mono-sm">
+              <p className="mt-xs truncate rounded bg-surface-container px-md py-sm text-mono-sm">
                 X-MIYO-Signature: sha256={sel.signature}
               </p>
             </div>
             <div>
               <p className="text-label-md text-text-secondary">JSON payload</p>
-              <pre className="mt-xs overflow-auto whitespace-pre-wrap rounded bg-deep-navy p-md font-mono text-mono-sm text-on-primary">
+              <pre className="mt-xs overflow-auto whitespace-pre-wrap rounded bg-deep-navy p-md text-mono-sm text-on-primary">
                 {JSON.stringify(json(sel.payload, {}), null, 2)}
               </pre>
             </div>

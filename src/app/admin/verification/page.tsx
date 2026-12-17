@@ -82,9 +82,7 @@ export default async function VerificationQueue({
             return (
               <Tr key={r.id}>
                 <Td>
-                  <span className="font-mono text-mono-sm text-text-secondary">
-                    VER-{r.id.slice(-6).toUpperCase()}
-                  </span>
+                  <span className="text-mono-sm text-text-secondary">VER-{r.id.slice(-6).toUpperCase()}</span>
                 </Td>
                 <Td>
                   <span className="font-semibold text-on-surface">{r.company.displayName}</span>
@@ -115,15 +113,13 @@ export default async function VerificationQueue({
                   </div>
                 </Td>
                 <Td>
-                  <span className="font-mono text-mono-md">{r.score} / 100</span>
+                  <span className="text-mono-md">{r.score} / 100</span>
                 </Td>
                 <Td>
-                  <span className="block font-mono text-mono-md">
+                  <span className="block text-mono-md">
                     {relativeAge(t.getTime() - r.submittedAt.getTime())}
                   </span>
-                  <span className="font-mono text-mono-sm text-text-secondary">
-                    {formatDateTime(r.submittedAt)}
-                  </span>
+                  <span className="text-mono-sm text-text-secondary">{formatDateTime(r.submittedAt)}</span>
                 </Td>
                 <Td>
                   <StatusChip

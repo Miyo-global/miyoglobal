@@ -54,7 +54,7 @@ export function PitchReview({
           <p className="text-body-sm text-text-secondary">{title}</p>
           <p className="text-body-sm text-text-secondary">Submitted {submitted}</p>
         </div>
-        <span className="shrink-0 rounded-sm border border-outline bg-surface-container px-sm py-xs font-mono text-mono-sm text-on-surface">
+        <span className="shrink-0 rounded-sm border border-outline bg-surface-container px-sm py-xs text-mono-sm text-on-surface">
           Version {version} · {pitch.durationSec}s
         </span>
       </header>

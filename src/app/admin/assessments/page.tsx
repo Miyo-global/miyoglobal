@@ -39,7 +39,7 @@ export default async function AdminAssessments({ searchParams }: { searchParams:
     <div className="flex flex-col gap-xl">
       <PageHeader title="Flagged assessments and review requests">
         Inspect integrity flags and human-review requests. Integrity signals are never shown to recruiters.{' '}
-        <span className="font-mono">{rows.length}</span> waiting.
+        <span>{rows.length}</span> waiting.
       </PageHeader>
       {!a || !integ ? (
         <Card>
@@ -52,7 +52,7 @@ export default async function AdminAssessments({ searchParams }: { searchParams:
             className="overflow-hidden rounded-md border border-outline bg-surface-card"
           >
             <div className="border-b border-outline bg-surface-container px-lg py-md text-label-md text-text-secondary">
-              Flagged attempts (<span className="font-mono">{rows.length}</span>)
+              Flagged attempts (<span>{rows.length}</span>)
             </div>
             <ul className="divide-y divide-outline">
               {rows.map((r) => {
@@ -73,7 +73,7 @@ export default async function AdminAssessments({ searchParams }: { searchParams:
                           {r.candidate.firstName} {r.candidate.lastName}
                         </span>
                         {r.submittedAt && (
-                          <span className="shrink-0 font-mono text-mono-sm text-danger">
+                          <span className="shrink-0 text-mono-sm text-danger">
                             {relativeAge(t.getTime() - r.submittedAt.getTime())}
                           </span>
                         )}
@@ -95,7 +95,7 @@ export default async function AdminAssessments({ searchParams }: { searchParams:
                               : 'Waiting for score'}
                         </span>
                         {r.score !== null && (
-                          <span className="font-mono text-mono-sm text-on-surface">Score: {r.score}/100</span>
+                          <span className="text-mono-sm text-on-surface">Score: {r.score}/100</span>
                         )}
                       </span>
                     </Link>
@@ -119,7 +119,7 @@ export default async function AdminAssessments({ searchParams }: { searchParams:
               </div>
               <div className="flex shrink-0 flex-col items-end gap-sm">
                 {a.score !== null && (
-                  <span className="rounded-sm border border-outline bg-surface-container px-sm py-xs font-mono text-mono-sm">
+                  <span className="rounded-sm border border-outline bg-surface-container px-sm py-xs text-mono-sm">
                     Auto score: {a.score} / 100
                   </span>
                 )}
@@ -138,13 +138,13 @@ export default async function AdminAssessments({ searchParams }: { searchParams:
               </p>
               <ul className="mt-sm list-disc space-y-xs pl-xl text-body-sm">
                 <li>
-                  Tab switches: <span className="font-mono">{integ.tabSwitches}</span>
+                  Tab switches: <span>{integ.tabSwitches}</span>
                 </li>
                 <li>
-                  Pastes: <span className="font-mono">{integ.pastes}</span>
+                  Pastes: <span>{integ.pastes}</span>
                 </li>
                 <li>
-                  Fullscreen exits: <span className="font-mono">{integ.fullscreenExits}</span>
+                  Fullscreen exits: <span>{integ.fullscreenExits}</span>
                 </li>
                 {integ.flags.length > 0 && <li>Flags: {integ.flags.join(', ')}</li>}
               </ul>

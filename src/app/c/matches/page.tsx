@@ -128,7 +128,7 @@ export default async function CandidateMatches({
                       </StatusChip>
                     )}
                     {m.messages[0] && (
-                      <span className="font-mono text-[12px] text-text-secondary">
+                      <span className="text-[12px] text-text-secondary">
                         {formatTime(m.messages[0].createdAt, zoneFor(p.country))}
                       </span>
                     )}

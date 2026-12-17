@@ -377,7 +377,7 @@ export function VerifyClient({
         <Card>
           <div className="flex items-baseline justify-between">
             <h2 className="text-title-md text-primary">Checks</h2>
-            <p className="font-mono text-body-md text-on-surface" aria-live="polite">
+            <p className="text-body-md text-on-surface" aria-live="polite">
               Score {running ? 0 : shownScore} of 100
             </p>
           </div>
@@ -396,7 +396,7 @@ export function VerifyClient({
                   <span className="text-body-sm text-on-surface">
                     {pending ? 'Checking…' : resultText(c)}
                   </span>
-                  <span className="w-12 text-right font-mono text-body-sm text-on-surface">
+                  <span className="w-12 text-right text-body-sm text-on-surface">
                     {pending ? '' : `+${c.points}`}
                   </span>
                 </li>

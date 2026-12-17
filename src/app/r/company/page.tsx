@@ -60,8 +60,7 @@ export default async function CompanyPage() {
             <div>
               <p className="text-body-md font-semibold text-on-surface">{c.legalName}</p>
               <p className="text-body-sm text-text-secondary">
-                {ENTITY_LABEL[c.entityType] ?? c.entityType} · {c.city} ·{' '}
-                <span className="font-mono">{c.domain}</span>
+                {ENTITY_LABEL[c.entityType] ?? c.entityType} · {c.city} · <span>{c.domain}</span>
               </p>
             </div>
           </div>
@@ -84,7 +83,7 @@ export default async function CompanyPage() {
               <TrustBadge tier={c.trustTier} tooltip={tierTooltip(c.trustTier, vc?.checks ?? [])} />
             </div>
             <p className="mt-3 text-body-sm text-on-surface">
-              Score <span className="font-mono">{c.trustScore}</span> of 100
+              Score <span>{c.trustScore}</span> of 100
               {vc ? ` · last checked ${formatDate(vc.submittedAt)}` : ''}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -100,7 +99,7 @@ export default async function CompanyPage() {
           </Card>
           <Card>
             <h2 className="text-title-md text-primary">90-day 48h reply reliability</h2>
-            <p className="mt-sm font-mono text-mono-lg text-primary">
+            <p className="mt-sm text-mono-lg text-primary">
               {c.reliabilityScore === null ? 'New' : `${c.reliabilityScore}%`}
             </p>
             <p className="mt-1 text-body-sm text-on-surface">

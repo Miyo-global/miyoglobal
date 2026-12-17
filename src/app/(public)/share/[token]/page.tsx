@@ -37,9 +37,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
                     </span>
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-mono-sm text-text-secondary">
-                  Expires {r.expires}
-                </span>
+                <span className="shrink-0 text-mono-sm text-text-secondary">Expires {r.expires}</span>
               </div>
               <div className="rounded-lg border border-outline bg-surface-card p-xl">
                 <ProfileView

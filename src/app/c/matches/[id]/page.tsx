@@ -56,7 +56,7 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
                   title="Share of matches where this company replied within 48 hours, last 90 days."
                 >
                   Reliability{' '}
-                  <span className="font-mono">
+                  <span>
                     {m.company.reliabilityScore === null ? 'New' : `${m.company.reliabilityScore}%`}
                   </span>
                 </span>
@@ -73,7 +73,7 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
           </p>
           {changed && (
             <p className="mt-1 text-body-sm text-text-secondary">
-              Updated band: <span className="font-mono">{payRangeFor(role)}</span>
+              Updated band: <span>{payRangeFor(role)}</span>
             </p>
           )}
           {m.note && (
@@ -116,9 +116,7 @@ export default async function CandidateThread({ params }: { params: Promise<{ id
           <p className="truncate text-body-sm text-text-secondary">
             {m.role.title} · {m.status === 'ACTIVE' ? STAGE_LABEL[m.stage as Stage] : m.status.toLowerCase()}{' '}
             · Reliability{' '}
-            <span className="font-mono">
-              {m.company.reliabilityScore === null ? 'New' : `${m.company.reliabilityScore}%`}
-            </span>
+            <span>{m.company.reliabilityScore === null ? 'New' : `${m.company.reliabilityScore}%`}</span>
           </p>
         </div>
         <ThreadMenu

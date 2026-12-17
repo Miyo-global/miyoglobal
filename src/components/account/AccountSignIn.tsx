@@ -217,7 +217,7 @@ export function AccountSignIn({
                   inputMode={mode === 'second' ? 'text' : 'numeric'}
                   autoComplete="one-time-code"
                   required
-                  className="font-mono"
+
                   value={code}
                   onChange={(e) =>
                     setCode(

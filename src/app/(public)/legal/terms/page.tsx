@@ -34,12 +34,12 @@ export default function Page() {
           <section key="3">
             <h2 className="font-title text-title-md font-semibold text-on-surface">Payments</h2>
             <p className="mt-xs text-body-md text-text-secondary">
-              Subscription prices in the sample workspace are a test and take no real money. In the pilot, MIYO
-              Select is a one-time fee per role, plus tax where it applies, agreed before any work starts. We
-              send an invoice; you pay by bank transfer quoting its number. The delivery period starts when the
-              payment reaches us. If we miss the agreed shortlist, the remedy shown when you approved the order
-              applies. Refunds go back to the account that paid. [Counsel: confirm seller entity, tax
-              treatment, liability cap, governing law and dispute forum.]
+              Subscription prices in the sample workspace are a test and take no real money. In the pilot,
+              MIYO Select is a one-time fee per role, plus tax where it applies, agreed before any work
+              starts. We send an invoice; you pay by bank transfer quoting its number. The delivery period
+              starts when the payment reaches us. If we miss the agreed shortlist, the remedy shown when you
+              approved the order applies. Refunds go back to the account that paid. [Counsel: confirm seller
+              entity, tax treatment, liability cap, governing law and dispute forum.]
             </p>
           </section>
         </div>

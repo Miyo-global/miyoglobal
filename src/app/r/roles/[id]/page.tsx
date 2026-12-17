@@ -79,7 +79,7 @@ export default async function RoleDetail({
         {funnel.map(([k, n]) => (
           <div key={k} className="flex flex-col gap-xs rounded-md border border-outline bg-surface-card p-lg">
             <dt className="text-label-sm text-text-secondary">{k}</dt>
-            <dd className="font-mono text-headline-md tabular-nums text-primary">{n}</dd>
+            <dd className="text-headline-md tabular-nums text-primary">{n}</dd>
           </div>
         ))}
       </dl>
@@ -122,8 +122,7 @@ function Overview({
       <RoleCard role={card} />
       <Card className="space-y-4">
         <p className="text-body-sm text-text-secondary">
-          Openings <span className="font-mono">{r.openings}</span> · hired{' '}
-          <span className="font-mono">{r.hires}</span>
+          Openings <span>{r.openings}</span> · hired <span>{r.hires}</span>
         </p>
         {list('Responsibilities', json<string[]>(r.responsibilities, []))}
         {list('Must-haves', json<string[]>(r.mustHaves, []))}
@@ -214,7 +213,7 @@ async function MatchesTab({ roleId }: { roleId: string }) {
                 </StatusChip>
               </Td>
               <Td>{revealed ? STAGE_LABEL[m.stage as Stage] : '-'}</Td>
-              <Td className="font-mono">{formatDateTime(m.requestedAt)}</Td>
+              <Td>{formatDateTime(m.requestedAt)}</Td>
             </Tr>
           )
         })}
@@ -252,7 +251,7 @@ async function ShareTab({ roleId, at }: { roleId: string; at: Date }) {
               <Td>
                 {l.candidate.firstName} {l.candidate.lastName.slice(0, 1)}.
               </Td>
-              <Td className="font-mono text-[12px]">/share/{l.token.slice(0, 10)}…</Td>
+              <Td className="text-[12px]">/share/{l.token.slice(0, 10)}…</Td>
               <Td>{formatDate(l.expiresAt)}</Td>
               <Td num>{l.viewCount}</Td>
               <Td>
@@ -292,8 +291,8 @@ async function ActivityTab({ roleId }: { roleId: string }) {
       <ul className="space-y-2 text-body-sm">
         {rows.map((a) => (
           <li key={a.id}>
-            <span className="font-mono text-text-secondary">{formatDateTime(a.createdAt)}</span> ·{' '}
-            {a.actor.fullName} · {a.action.replace('role.', '').replace('_', ' ')}
+            <span className="text-text-secondary">{formatDateTime(a.createdAt)}</span> · {a.actor.fullName} ·{' '}
+            {a.action.replace('role.', '').replace('_', ' ')}
             {a.after && typeof a.after === 'object' && 'fields' in (a.after as object)
               ? `: ${((a.after as { fields: string[] }).fields ?? []).join(', ')}`
               : ''}

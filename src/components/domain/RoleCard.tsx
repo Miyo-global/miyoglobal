@@ -50,19 +50,17 @@ export function RoleCard({
               title="Share of matches where this company replied within 48 hours, last 90 days."
             >
               Reliability{' '}
-              <span className="font-mono">
-                {role.company.reliability === null ? 'New' : `${role.company.reliability}%`}
-              </span>
+              <span>{role.company.reliability === null ? 'New' : `${role.company.reliability}%`}</span>
             </span>
           </div>
         </div>
       </div>
       <h2 className="mt-4 font-headline text-headline-md text-primary">{role.title}</h2>
       <p className="mt-1 text-body-sm text-text-secondary">
-        <span className="font-mono">{role.ref}</span> · {role.city} ({MODE[role.workMode] ?? role.workMode}) ·{' '}
+        <span>{role.ref}</span> · {role.city} ({MODE[role.workMode] ?? role.workMode}) ·{' '}
         {EMPLOYMENT_LABEL[role.employmentType as keyof typeof EMPLOYMENT_LABEL] ?? 'Full-time'}
       </p>
-      <p className="mt-3 font-mono text-title-md text-on-surface">{role.payRange}</p>
+      <p className="mt-3 text-title-md text-on-surface">{role.payRange}</p>
       {role.paidInNote && <p className="text-body-sm text-text-secondary">{role.paidInNote}</p>}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {role.skills.map((s) =>

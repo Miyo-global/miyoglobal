@@ -28,7 +28,7 @@ export function ChatBubble({
         <div className="mb-xs text-label-sm text-text-secondary">
           {sender ?? (mine ? 'You' : '')}
           {(sender || mine) && ' · '}
-          <span className="font-mono">{time}</span>
+          <span>{time}</span>
           {mine && seen ? ` · Seen ${seen}` : ''}
         </div>
         <div className="text-body-sm text-on-surface">{children}</div>

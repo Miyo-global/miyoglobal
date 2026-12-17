@@ -25,7 +25,7 @@ export const SERIES = [
 ]
 const AXIS = {
   stroke: 'rgb(var(--stone-300))',
-  tick: { fill: 'rgb(var(--stone-600))', fontSize: 12, fontFamily: 'var(--font-mono)' },
+  tick: { fill: 'rgb(var(--stone-600))', fontSize: 12, fontFamily: 'var(--)' },
 }
 const TIP = {
   contentStyle: {
@@ -97,7 +97,7 @@ export function ChartCard({
                 <tr key={i} className="border-t border-outline">
                   <td className="py-1">{r[spec.x]}</td>
                   {spec.series.map((s) => (
-                    <td key={s.key} className="py-1 text-right font-mono">
+                    <td key={s.key} className="py-1 text-right">
                       {r[s.key] ?? '-'}
                     </td>
                   ))}

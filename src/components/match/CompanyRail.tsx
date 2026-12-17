@@ -26,7 +26,7 @@ export function NotesCard({
         {list.map((n) => (
           <li key={n.id}>
             <p className="text-on-surface">{n.body}</p>
-            <p className="font-mono text-mono-sm text-text-secondary">
+            <p className="text-mono-sm text-text-secondary">
               {n.author} · {formatDateTime(n.at)}
             </p>
           </li>

@@ -48,14 +48,11 @@ export function SettingsClient({
           </span>
         </div>
         <p className="mt-2 text-body-md text-on-surface">
-          Demo time:{' '}
-          <span className="font-mono" data-testid="demo-time">
-            {time}
-          </span>
+          Demo time: <span data-testid="demo-time">{time}</span>
         </p>
         <p className="text-body-sm text-text-secondary">
-          Offset <span className="font-mono">{offset} h</span>. 48-hour timers, monthly unlocks, cool-offs and
-          Select deadlines read this clock.
+          Offset <span>{offset} h</span>. 48-hour timers, monthly unlocks, cool-offs and Select deadlines read
+          this clock.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {[1, 12, 49, 8 * 24, 31 * 24].map((h) => (
@@ -95,7 +92,7 @@ export function SettingsClient({
             {(p) => (
               <Input
                 {...p}
-                className="font-mono"
+
                 value={f.rate}
                 onChange={(e) => setF({ ...f, rate: e.target.value.replace(/[^\d.]/g, '') })}
               />
@@ -163,7 +160,7 @@ export function SettingsClient({
           {(p) => (
             <Input
               {...p}
-              className="font-mono"
+
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
             />

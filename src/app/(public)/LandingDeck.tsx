@@ -101,7 +101,7 @@ export function LandingDeck() {
     >
       <div className="mb-md flex items-baseline justify-between text-body-sm text-text-secondary">
         <span className="text-label-lg text-on-surface">Explore sample pitches</span>
-        <span className="font-mono">{who ? `${done.length + 1} / ${total}` : `${total} / ${total}`}</span>
+        <span>{who ? `${done.length + 1} / ${total}` : `${total} / ${total}`}</span>
       </div>
       {who ? (
         <>

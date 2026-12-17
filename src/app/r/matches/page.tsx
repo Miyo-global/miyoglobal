@@ -51,7 +51,7 @@ export default async function RecruiterMatches({
         >
           Sent requests
           {pendingCount > 0 && (
-            <span className="rounded-sm bg-info-container px-sm font-mono text-mono-sm text-on-info-container">
+            <span className="rounded-sm bg-info-container px-sm text-mono-sm text-on-info-container">
               {pendingCount}
             </span>
           )}

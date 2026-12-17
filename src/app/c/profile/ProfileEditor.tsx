@@ -194,7 +194,7 @@ export function ProfileEditor({
         <div className="mt-4">
           <div className="flex items-baseline justify-between text-body-sm">
             <span className="text-on-surface">Profile strength</span>
-            <span className="font-mono text-on-surface">{strength.score}%</span>
+            <span className="text-on-surface">{strength.score}%</span>
           </div>
           <div className="mt-1.5">
             <Meter value={strength.score} label="Profile strength" />
@@ -302,7 +302,7 @@ export function ProfileEditor({
         {data.pitch ? (
           <p className="mt-1 text-body-md text-on-surface">
             Version status: {data.pitch.status.toLowerCase().replace('_', ' ')} ·{' '}
-            <span className="font-mono">{data.pitch.durationSec}s</span>
+            <span>{data.pitch.durationSec}s</span>
           </p>
         ) : (
           <p className="mt-1 text-body-md text-on-surface">
@@ -359,7 +359,7 @@ export function ProfileEditor({
                 <p className="text-body-sm text-text-secondary">
                   {e.org} · shown as &ldquo;{e.orgDescriptor}&rdquo;
                 </p>
-                <p className="font-mono text-body-sm text-text-secondary">
+                <p className="text-body-sm text-text-secondary">
                   {e.startDate} to {e.endDate || 'now'}
                 </p>
               </div>
@@ -500,7 +500,7 @@ export function ProfileEditor({
               <div>
                 <p className="text-body-md text-on-surface">{c.name}</p>
                 <p className="text-body-sm text-text-secondary">
-                  {c.issuer} · <span className="font-mono">{c.issuedOn}</span>
+                  {c.issuer} · <span>{c.issuedOn}</span>
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -544,7 +544,7 @@ export function ProfileEditor({
             return (
               <li key={a.id} className="flex items-center justify-between gap-3 py-2">
                 <span className="text-body-md text-on-surface">
-                  {a.label} <span className="font-mono">{a.score}</span>
+                  {a.label} <span>{a.score}</span>
                   {a.expired && (
                     <span className="ml-2 text-body-sm text-text-secondary">
                       Expired. Retake to show it again.
@@ -592,7 +592,6 @@ export function ProfileEditor({
                 value={priv.phone}
                 onChange={(e) => setPriv({ ...priv, phone: e.target.value })}
                 inputMode="tel"
-                className="font-mono"
               />
             )}
           </Field>

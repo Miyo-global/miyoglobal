@@ -62,9 +62,9 @@ export async function SentRequests({ companyId, now, zone }: { companyId: string
             <Tr key={m.id}>
               <Td className="font-medium text-primary">{name}</Td>
               <Td>
-                {m.role.title} <span className="font-mono text-text-secondary">{m.role.ref}</span>
+                {m.role.title} <span className="text-text-secondary">{m.role.ref}</span>
               </Td>
-              <Td className="font-mono">{formatDateTime(m.requestedAt, zone)}</Td>
+              <Td>{formatDateTime(m.requestedAt, zone)}</Td>
               <Td>
                 <StatusChip tone={status.tone as 'info' | 'warning' | 'neutral'}>{status.text}</StatusChip>
                 {m.status === 'REQUESTED' && (

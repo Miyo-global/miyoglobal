@@ -131,7 +131,7 @@ export function AccountClient({
                     {...p}
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    className="font-mono"
+
                     required
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}

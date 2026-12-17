@@ -171,7 +171,7 @@ export default async function CandidateHome() {
         </Link>
         <Link href="/c/profile" className={tile}>
           <span className="text-label-md text-text-secondary">Profile strength</span>
-          <span className="font-mono text-mono-lg text-primary">{score}%</span>
+          <span className="text-mono-lg text-primary">{score}%</span>
           <span className="text-label-sm text-success">{next ? 'Next step below' : 'Complete'}</span>
         </Link>
       </div>
@@ -201,7 +201,7 @@ export default async function CandidateHome() {
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-md">
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm ${i === 0 ? 'bg-brand-gold text-on-brand-gold' : 'bg-surface-container text-text-secondary'}`}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-mono-sm ${i === 0 ? 'bg-brand-gold text-on-brand-gold' : 'bg-surface-container text-text-secondary'}`}
                   aria-hidden
                 >
                   {i + 1}
@@ -312,7 +312,7 @@ export default async function CandidateHome() {
               {unverifiedExams.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-md py-sm">
                   <span className="text-label-lg text-on-surface">{e.skill.name} exam</span>
-                  <span className="font-mono text-mono-sm text-text-secondary">20 min</span>
+                  <span className="text-mono-sm text-text-secondary">20 min</span>
                 </li>
               ))}
             </ul>
@@ -340,8 +340,7 @@ export default async function CandidateHome() {
           {profile.visibility === 'PUBLISHED' ? (
             <Card className="p-lg sm:p-lg">
               <p className="text-body-md text-on-surface">
-                <span className="font-mono">{deck.length}</span>{' '}
-                {deck.length === 1 ? 'role fits' : 'roles fit'} your profile today.
+                <span>{deck.length}</span> {deck.length === 1 ? 'role fits' : 'roles fit'} your profile today.
               </p>
               <div className="mt-md">
                 <LinkButton href="/c/roles" variant="secondary" full>

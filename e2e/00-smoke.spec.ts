@@ -7,16 +7,18 @@ test('public pages load with noindex and brand fonts and colours', async ({ page
     expect(r.headers()['x-robots-tag']).toBe('noindex, nofollow')
   }
   await page.goto('/')
-  expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Source Serif 4')
-  expect(await page.locator('body').evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
-    'IBM Plex Sans',
-  )
+  expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Manrope')
+  expect(await page.locator('body').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('DM Sans')
+  // The faces are really loaded, not just named in the stack.
+  await page.evaluate(() => document.fonts.ready)
+  expect(await page.evaluate(() => document.fonts.check('700 32px "Manrope Variable"'))).toBe(true)
+  expect(await page.evaluate(() => document.fonts.check('400 16px "DM Sans Variable"', '₹ AED'))).toBe(true)
   const colour = (name: string) =>
     page
       .getByRole('link', { name })
       .first()
       .evaluate((e) => getComputedStyle(e).backgroundColor)
-  expect(await colour('Start a hiring brief')).toBe('rgb(11, 25, 47)')
+  expect(await colour('Start a hiring brief')).toBe('rgb(255, 206, 80)')
   await shot(page, ti, 'public', '01-landing')
   await page.goto('/pricing')
   await expect(page.getByTestId('price-GROWTH')).toHaveText('₹12,500')
