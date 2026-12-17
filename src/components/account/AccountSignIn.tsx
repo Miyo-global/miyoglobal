@@ -5,13 +5,14 @@ import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { authCall } from './auth-call'
 
-type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'reset'
+type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'reset' | 'second'
 const TITLE: Record<Mode, string> = {
   signin: 'Sign in with your account',
   signup: 'Create your account',
   verify: 'Confirm your email',
   forgot: 'Set a new password',
   reset: 'Choose a new password',
+  second: 'Enter your authenticator code',
 }
 const ACTION: Record<Mode, string> = {
   signin: 'Sign in',
@@ -19,19 +20,26 @@ const ACTION: Record<Mode, string> = {
   verify: 'Confirm email',
   forgot: 'Send me a code',
   reset: 'Save new password',
+  second: 'Continue',
 }
 const RESEND_SECONDS = 45
 const linkClass =
   'min-h-[44px] text-left text-label-lg text-primary underline underline-offset-4 disabled:opacity-60'
 
+/** Where a verified sign-in lands: the hiring app in the verified workspace, or the account page to finish setup. */
+export const enterHref = (next?: string | null) =>
+  `/api/account/enter${next ? `?next=${encodeURIComponent(next)}` : ''}`
+
 export function AccountSignIn({
   open,
   providers,
   initialError,
+  next = null,
 }: {
   open: boolean
   providers: { google: boolean; twitter: boolean }
   initialError: string | null
+  next?: string | null
 }) {
   const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
@@ -59,9 +67,14 @@ export function AccountSignIn({
   const sent = `If ${email} can receive mail from us, an 8-digit code is on its way. It works for 10 minutes.`
 
   const signIn = async () => {
-    const r = await authCall('/sign-in/email', { email, password })
+    const r = await authCall<{ twoFactorRedirect?: boolean }>('/sign-in/email', { email, password })
+    if (r.data?.twoFactorRedirect) {
+      setPassword('')
+      to('second')
+      return
+    }
     if (!r.error) {
-      window.location.href = '/account'
+      window.location.href = enterHref(next)
       return
     }
     if (r.code === 'EMAIL_NOT_VERIFIED') {
@@ -100,6 +113,13 @@ export function AccountSignIn({
         setPassword('')
         to('reset', sent)
       }
+    } else if (mode === 'second') {
+      // Six digits from the authenticator app, or one of the backup codes.
+      const r = /^\d{6}$/.test(code)
+        ? await authCall('/two-factor/verify-totp', { code })
+        : await authCall('/two-factor/verify-backup-code', { code })
+      if (r.error) setError(r.error)
+      else window.location.href = enterHref(next)
     } else {
       const r = await authCall('/email-otp/reset-password', { email, otp: code, password })
       if (r.error) setError(r.error)
@@ -129,7 +149,7 @@ export function AccountSignIn({
     setError(null)
     const r = await authCall<{ url: string }>('/sign-in/social', {
       provider,
-      callbackURL: '/account',
+      callbackURL: enterHref(next),
       errorCallbackURL: '/login',
       disableRedirect: true,
     })
@@ -141,7 +161,7 @@ export function AccountSignIn({
     setError(r.error!)
   }
 
-  const hasCode = mode === 'verify' || mode === 'reset'
+  const hasCode = mode === 'verify' || mode === 'reset' || mode === 'second'
   const hasPassword = mode === 'signin' || mode === 'signup' || mode === 'reset'
   const newPassword = mode !== 'signin'
 
@@ -189,17 +209,26 @@ export function AccountSignIn({
             </Field>
           )}
           {hasCode ? (
-            <Field label="8-digit code">
+            <Field
+              label={mode === 'second' ? 'Code from your authenticator app' : '8-digit code'}
+              helper={mode === 'second' ? 'Six digits, or one of your backup codes.' : undefined}
+            >
               {(p) => (
                 <Input
                   {...p}
                   name="code"
-                  inputMode="numeric"
+                  inputMode={mode === 'second' ? 'text' : 'numeric'}
                   autoComplete="one-time-code"
                   required
                   className="font-mono"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                  onChange={(e) =>
+                    setCode(
+                      mode === 'second'
+                        ? e.target.value.replace(/[^\w-]/g, '').slice(0, 20)
+                        : e.target.value.replace(/\D/g, '').slice(0, 8),
+                    )
+                  }
                 />
               )}
             </Field>
@@ -264,7 +293,7 @@ export function AccountSignIn({
               </button>
             </>
           )}
-          {hasCode && (
+          {hasCode && mode !== 'second' && (
             <button type="button" className={linkClass} disabled={wait > 0} onClick={resend}>
               {wait > 0 ? `Send a new code in ${wait} s` : 'Send a new code'}
             </button>

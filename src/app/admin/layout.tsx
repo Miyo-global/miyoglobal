@@ -5,6 +5,7 @@ import { formatDateTimeLong } from '@/lib/dates'
 import { TopBar } from '@/components/shell/TopBar'
 import { ToastProvider } from '@/components/ui/Toast'
 import { SideNav } from '@/components/shell/SideNav'
+import { STAFF_LABEL, deskAllows, type StaffRole } from '@/lib/desk-roles'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,15 +51,28 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       ],
     },
   ]
+  const live = u.workspace === 'LIVE'
+  // Verified staff see only the parts of the desk their role opens; the server refuses the rest anyway.
+  const visible = live
+    ? groups
+        .map((g) => ({
+          ...g,
+          items: g.items.filter((i) => deskAllows(u.staffRole, i.href.replace(/^\/admin\/?/, ''), false)),
+        }))
+        .filter((g) => g.items.length)
+    : groups
   return (
     <ToastProvider>
       <div className="md:flex">
         <SideNav
-          groups={groups}
+          groups={visible}
           home="/admin"
           title="MIYO Desk"
           subtitle="Internal operations"
-          footer={{ name: u.fullName, detail: 'MIYO Desk' }}
+          footer={{
+            name: u.fullName,
+            detail: live ? (STAFF_LABEL[u.staffRole as StaffRole] ?? 'MIYO Desk') : 'Sample desk',
+          }}
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar
@@ -70,7 +84,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               )
             }
           >
-            MIYO Desk · India &amp; UAE Operations · Demo clock: {formatDateTimeLong(t)}
+            {live
+              ? 'MIYO Desk · Verified workspace · Real people and real money'
+              : `MIYO Desk · Sample workspace · Demo clock: ${formatDateTimeLong(t)}`}
           </TopBar>
           <main id="main" className="flex w-full max-w-[1160px] flex-1 flex-col p-lg sm:p-2xl">
             {children}

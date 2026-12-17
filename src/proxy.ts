@@ -25,6 +25,14 @@ function crossOriginWrite(req: NextRequest) {
   }
 }
 
+/** The path and method, for server-side desk-role checks. Always overwritten, so a client cannot supply them. */
+function pass(req: NextRequest) {
+  const headers = new Headers(req.headers)
+  headers.set('x-miyo-path', req.nextUrl.pathname)
+  headers.set('x-miyo-method', req.method)
+  return NextResponse.next({ request: { headers } })
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
   if (pathname.startsWith('/api/') && crossOriginWrite(req))
@@ -57,7 +65,7 @@ export async function proxy(req: NextRequest) {
     }
   }
   const guard = GUARDS.find((g) => pathname === g.prefix.replace(/\/$/, '') || pathname.startsWith(g.prefix))
-  if (!guard) return NextResponse.next()
+  if (!guard) return pass(req)
   const cookie = req.cookies.get(SESSION_COOKIE)?.value
   const claims = await verifySession(cookie)
   if (!claims) {
@@ -68,7 +76,7 @@ export async function proxy(req: NextRequest) {
   }
   if (guard.role && claims.role !== guard.role)
     return NextResponse.redirect(new URL(homeFor(claims.role), req.url))
-  return NextResponse.next()
+  return pass(req)
 }
 
 export const config = {
