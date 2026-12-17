@@ -48,16 +48,16 @@ export function ToastProvider({ children, initial }: { children: React.ReactNode
           <div
             role={toast.tone === 'error' ? 'alert' : 'status'}
             className={cn(
-              'pointer-events-auto flex max-w-md items-center gap-md rounded-md p-lg text-body-sm shadow-3',
+              'rise-in pointer-events-auto flex max-w-md items-center gap-md rounded-lg py-[12px] pl-lg pr-md text-body-sm shadow-3',
               toast.tone === 'error'
-                ? 'border border-danger-container bg-danger-container text-danger'
+                ? 'border border-danger-border bg-danger-container text-on-danger-container'
                 : 'bg-primary text-on-primary',
             )}
           >
             <span>{toast.text}</span>
             {toast.action && (
               <button
-                className="font-semibold text-brand-gold underline-offset-2 hover:underline"
+                className="min-h-[36px] rounded-[8px] px-sm font-semibold text-brand-gold hover:bg-secondary-navy"
                 onClick={() => {
                   toast.action?.onClick()
                   setToast(null)
@@ -68,7 +68,7 @@ export function ToastProvider({ children, initial }: { children: React.ReactNode
             )}
             <button
               aria-label="Dismiss"
-              className="ml-1 opacity-70 hover:opacity-100"
+              className="grid size-9 shrink-0 place-items-center rounded-[8px] opacity-70 hover:opacity-100"
               onClick={() => setToast(null)}
             >
               <X size={16} strokeWidth={1.5} />

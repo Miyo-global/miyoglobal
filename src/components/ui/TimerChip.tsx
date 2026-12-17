@@ -50,8 +50,8 @@ export function TimerChip({
       data-testid="timer-chip"
       data-tone={left <= 0 ? 'expired' : left < 12 * 3600_000 ? 'warning' : 'neutral'}
       className={cn(
-        'inline-flex items-center gap-xs whitespace-nowrap rounded-sm font-mono tabular-nums',
-        size === 'lg' ? 'px-md py-sm text-mono-md' : 'px-sm py-xs text-mono-sm',
+        'tabular inline-flex items-center gap-[6px] whitespace-nowrap rounded-full font-semibold',
+        size === 'lg' ? 'px-md py-[7px] text-mono-md' : 'px-[10px] py-[4px] text-mono-sm',
         tone,
         className,
       )}

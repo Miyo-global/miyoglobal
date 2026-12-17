@@ -15,7 +15,7 @@ export function Chip({
     <span
       title={title}
       className={cn(
-        'inline-flex items-center gap-xs whitespace-nowrap rounded-sm border border-outline bg-surface-container px-sm py-xs text-label-sm text-on-surface',
+        'inline-flex items-center gap-xs whitespace-nowrap rounded-full bg-surface-container px-[10px] py-[4px] text-label-sm font-semibold text-on-surface',
         className,
       )}
     >
@@ -52,10 +52,10 @@ export function SkillBadge({
     <span
       title={source}
       aria-label={source ? `${name} verified. ${source}` : `${name} verified`}
-      className="inline-flex items-center gap-xs whitespace-nowrap rounded-sm border border-brand-gold bg-gold-container px-sm py-xs text-label-sm text-on-gold-container"
+      className="inline-flex items-center gap-xs whitespace-nowrap rounded-full bg-success-container px-[10px] py-[4px] text-label-sm font-semibold text-on-success-container"
     >
       {name}
-      <Check size={14} strokeWidth={1.75} className="text-dark-gold" aria-hidden />
+      <Check size={14} strokeWidth={2.2} aria-hidden />
     </span>
   )
 }
@@ -65,7 +65,7 @@ export function TrustBadge({ tier, tooltip }: { tier: TrustTier | string; toolti
     return (
       <span
         title={tooltip}
-        className="inline-flex items-center gap-xs rounded-sm border border-brand-gold bg-gold-container px-sm py-xs text-label-sm text-on-gold-container"
+        className="inline-flex items-center gap-xs rounded-full bg-gold-container px-[10px] py-[4px] text-label-sm font-semibold text-on-gold-container"
       >
         <ShieldCheck size={14} strokeWidth={1.75} aria-hidden />
         Trusted
@@ -75,7 +75,7 @@ export function TrustBadge({ tier, tooltip }: { tier: TrustTier | string; toolti
     return (
       <span
         title={tooltip}
-        className="inline-flex items-center gap-xs rounded-sm bg-success-container px-sm py-xs text-label-sm text-on-success-container"
+        className="inline-flex items-center gap-xs rounded-full bg-success-container px-[10px] py-[4px] text-label-sm font-semibold text-on-success-container"
       >
         <BadgeCheck size={14} strokeWidth={1.75} aria-hidden />
         Verified
@@ -85,13 +85,13 @@ export function TrustBadge({ tier, tooltip }: { tier: TrustTier | string; toolti
     return (
       <span
         title={tooltip}
-        className="inline-flex items-center rounded-sm bg-surface-container px-sm py-xs text-label-sm text-on-surface"
+        className="inline-flex items-center rounded-full bg-surface-container px-[10px] py-[4px] text-label-sm font-semibold text-on-surface"
       >
         Basic
       </span>
     )
   return (
-    <span className="inline-flex items-center rounded-sm bg-warning-container px-sm py-xs text-label-sm text-on-warning-container">
+    <span className="inline-flex items-center rounded-full bg-warning-container px-[10px] py-[4px] text-label-sm font-semibold text-on-warning-container">
       Not verified
     </span>
   )
@@ -99,7 +99,7 @@ export function TrustBadge({ tier, tooltip }: { tier: TrustTier | string; toolti
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'gold'
 const DOT: Record<Tone, string> = {
-  neutral: 'bg-surface-container text-on-surface',
+  neutral: 'bg-surface-container text-text-secondary',
   success: 'bg-success-container text-on-success-container',
   warning: 'bg-warning-container text-on-warning-container',
   danger: 'bg-danger-container text-on-danger-container',
@@ -120,7 +120,7 @@ export function StatusChip({
     <span
       data-testid={testId}
       className={cn(
-        'inline-flex items-center gap-xs whitespace-nowrap rounded-sm px-sm py-xs text-label-sm',
+        'inline-flex items-center gap-[6px] whitespace-nowrap rounded-full px-[10px] py-[4px] text-label-sm font-semibold',
         DOT[tone],
       )}
     >
@@ -133,12 +133,12 @@ export function StatusChip({
 export function CountPill({ n }: { n: number }) {
   if (!n) return null
   return (
-    <span className="ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 font-mono text-mono-sm tabular-nums text-on-primary">
+    <span className="tabular ml-auto inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-brand-gold px-1.5 text-[0.8125rem] font-bold text-on-brand-gold">
       {n}
     </span>
   )
 }
 
 export function Overline({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn('text-label-sm text-text-secondary', className)}>{children}</p>
+  return <p className={cn('text-label-sm font-semibold text-text-secondary', className)}>{children}</p>
 }

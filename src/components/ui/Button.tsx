@@ -5,25 +5,32 @@ import { cn } from '@/lib/cn'
 export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger' | 'danger-solid'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
+/**
+ * primary: navy, the main action in a workspace. accent: gold with dark ink, the one action a public
+ * section asks for. secondary: quiet outline. ghost: text-weight action. danger: destructive, outlined
+ * until the final confirmation (danger-solid).
+ */
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-secondary-navy border border-primary',
-  /** Kept for existing call sites. There is one main action style: navy. */
-  accent: 'bg-primary text-on-primary hover:bg-secondary-navy border border-primary',
-  secondary: 'bg-surface-card text-on-surface border border-field hover:bg-surface-container',
-  ghost: 'bg-transparent text-primary border border-transparent hover:bg-surface-container',
-  danger: 'bg-surface-card text-danger border border-danger-container hover:bg-danger-container',
+  primary:
+    'bg-primary text-on-primary border border-primary hover:bg-secondary-navy hover:border-secondary-navy',
+  accent: 'bg-brand-gold text-on-brand-gold border border-brand-gold hover:bg-gold-300 hover:border-gold-300',
+  secondary:
+    'bg-surface-card text-on-surface border border-outline-strong hover:bg-surface hover:border-field',
+  ghost: 'bg-transparent text-on-surface border border-transparent hover:bg-surface-container',
+  danger: 'bg-surface-card text-danger border border-danger-border hover:bg-danger-container',
   'danger-solid': 'bg-danger text-on-danger border border-danger hover:opacity-90',
 }
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-[40px] px-md py-xs text-label-md',
-  md: 'min-h-[44px] px-lg py-sm text-label-lg',
-  lg: 'min-h-[48px] px-xl py-md text-label-lg',
+  sm: 'min-h-[40px] px-[14px] text-[0.9375rem] leading-5 rounded-[10px]',
+  md: 'min-h-[46px] px-5 text-[0.9375rem] leading-5 rounded-md',
+  lg: 'min-h-[54px] px-6 text-base leading-6 rounded-md',
 }
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra?: string) {
   return cn(
-    'inline-flex select-none items-center justify-center gap-sm rounded font-medium transition-colors duration-state-change ease-state-change',
-    'disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40',
+    'inline-flex select-none items-center justify-center gap-[9px] text-center font-semibold transition-[background-color,border-color,color,transform] duration-fast ease-standard active:translate-y-px',
+    '[&_svg]:size-[18px] [&_svg]:shrink-0',
+    'disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 disabled:active:translate-y-0',
     VARIANT[variant],
     SIZE[size],
     extra,
@@ -85,7 +92,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       {btn}
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-max max-w-[260px] rounded bg-primary px-md py-sm text-body-sm text-on-primary opacity-0 shadow-2 transition-opacity duration-fast group-hover:opacity-100 group-focus:opacity-100"
+        className="pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-max max-w-[260px] rounded-[10px] bg-primary px-md py-sm text-label-sm text-on-primary opacity-0 shadow-2 transition-opacity duration-fast group-hover:opacity-100 group-focus:opacity-100"
       >
         {disabledReason}
       </span>
