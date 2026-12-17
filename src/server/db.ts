@@ -19,6 +19,8 @@ if (process.env.NODE_ENV !== 'production') g.prisma = rawDb
 export const demoUser = { seedKey: { not: null } }
 export const liveUser = { workspace: 'LIVE', seedKey: null }
 export const peopleOf = (w: Workspace) => (w === 'LIVE' ? liveUser : demoUser)
+/** The people filter of the current request, for nested includes. */
+export const people = async () => peopleOf(await currentWorkspace())
 
 function rules(person: object, w: Workspace): Record<string, object> {
   const company = { members: { some: { user: person } } }

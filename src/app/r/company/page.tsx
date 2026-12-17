@@ -15,11 +15,12 @@ import { CompanyForm } from './CompanyForm'
 export const metadata = { title: 'Company' }
 
 const STATUS: Record<string, [string, 'success' | 'warning' | 'danger' | 'info' | 'neutral']> = {
-  VERIFIED: ['Verified', 'success'],
-  MANUAL_REVIEW: ['In manual review', 'warning'],
-  PENDING: ['Checking', 'info'],
-  REJECTED: ['Not approved', 'danger'],
-  UNVERIFIED: ['Not verified', 'neutral'],
+  VERIFIED: ['Approved', 'success'],
+  MANUAL_REVIEW: ['Under review', 'warning'],
+  PENDING: ['Submitted', 'info'],
+  REJECTED: ['Rejected', 'danger'],
+  SUSPENDED: ['Suspended', 'danger'],
+  UNVERIFIED: ['Draft: not submitted', 'neutral'],
 }
 
 export default async function CompanyPage() {

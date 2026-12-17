@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { db, demoUser, json } from '@/server/db'
+import { db, people, json } from '@/server/db'
 import { storage } from '@/server/adapters/storage'
 import Link from 'next/link'
 import { Card } from '@/components/ui/Misc'
@@ -8,6 +8,7 @@ import { StatusChip, TrustBadge } from '@/components/ui/Chips'
 import { CHECK_LABEL, ENTITY_LABEL, FLAG_LABEL, normaliseName } from '@/lib/verification-rules'
 import { formatDateTime } from '@/lib/dates'
 import { DecidePanel } from './DecidePanel'
+import { currentWorkspace } from '@/server/workspace'
 
 export const metadata = { title: 'Verification case' }
 
@@ -31,7 +32,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
   const vc = await db.verificationCase.findUnique({
     where: { id: caseId },
     include: {
-      company: { include: { members: { where: { user: demoUser }, include: { user: true } } } },
+      company: { include: { members: { where: { user: await people() }, include: { user: true } } } },
       checks: true,
     },
   })
@@ -199,6 +200,7 @@ export default async function CasePage({ params }: { params: Promise<{ caseId: s
             companyId={vc.companyId}
             computed={vc.tierComputed}
             status={vc.status}
+            live={(await currentWorkspace()) === 'LIVE'}
           />
           <Card>
             <h2 className="font-headline text-title-lg text-primary">Members</h2>

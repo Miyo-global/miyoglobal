@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Field, Select, Textarea } from '@/components/ui/Field'
+import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { Card } from '@/components/ui/Misc'
 import { useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
@@ -12,12 +12,16 @@ export function DecidePanel({
   companyId,
   computed,
   status,
+  live = false,
 }: {
   caseId: string
   companyId: string
   computed: string
   status: string
+  /** Verified workspace: manual review only, with a recorded evidence reference. */
+  live?: boolean
 }) {
+  const [evidenceRef, setEvidenceRef] = useState('')
   const [tier, setTier] = useState(computed === 'NONE' ? 'BASIC' : computed)
   const [message, setMessage] = useState('')
   const [reason, setReason] = useState('Registry details do not match')
@@ -38,6 +42,31 @@ export function DecidePanel({
       <h2 className="font-headline text-title-lg text-primary">Verification decision</h2>
       {err && <p className="mt-2 text-body-sm text-danger">{err}</p>}
       <div className="mt-lg flex flex-col gap-md">
+        {live && status === 'PENDING' && (
+          <Button
+            variant="secondary"
+            full
+            loading={busy === 's'}
+            onClick={() =>
+              go(
+                `/api/admin/verification/${caseId}/decide`,
+                { action: 'START_REVIEW' },
+                's',
+                'You are reviewing this case.',
+              )
+            }
+          >
+            Start review
+          </Button>
+        )}
+        {live && (
+          <Field
+            label="Evidence reference"
+            helper="Required to approve. Where you saw the proof: registry search id, document name, call date. Never paste the document."
+          >
+            {(p) => <Input {...p} value={evidenceRef} onChange={(e) => setEvidenceRef(e.target.value)} />}
+          </Field>
+        )}
         <Field label="Approve as">
           {(p) => (
             <Select {...p} value={tier} onChange={(e) => setTier(e.target.value)}>
@@ -54,7 +83,7 @@ export function DecidePanel({
           onClick={() =>
             go(
               `/api/admin/verification/${caseId}/decide`,
-              { action: 'APPROVE', tier },
+              { action: 'APPROVE', tier, evidenceRef },
               'a',
               'Company approved.',
             )
@@ -98,7 +127,7 @@ export function DecidePanel({
           onClick={() =>
             go(
               `/api/admin/verification/${caseId}/decide`,
-              { action: 'REJECT', message: message ? `${reason}. ${message}` : reason },
+              { action: 'REJECT', message: message ? `${reason}. ${message}` : reason, evidenceRef },
               'r',
               'Company rejected.',
             )
@@ -106,14 +135,16 @@ export function DecidePanel({
         >
           Reject
         </Button>
-        <Button
-          variant="ghost"
-          full
-          loading={busy === 'x'}
-          onClick={() => go(`/api/admin/verification/${caseId}/rerun`, {}, 'x', 'Checks re-run.')}
-        >
-          Re-run checks
-        </Button>
+        {!live && (
+          <Button
+            variant="ghost"
+            full
+            loading={busy === 'x'}
+            onClick={() => go(`/api/admin/verification/${caseId}/rerun`, {}, 'x', 'Checks re-run.')}
+          >
+            Re-run checks
+          </Button>
+        )}
         {status !== 'REJECTED' && (
           <Button
             variant="ghost"
@@ -128,7 +159,7 @@ export function DecidePanel({
               )
             }
           >
-            Revoke verification
+            {live ? 'Suspend company' : 'Revoke verification'}
           </Button>
         )}
       </div>
