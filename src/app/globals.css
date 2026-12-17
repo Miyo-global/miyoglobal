@@ -201,7 +201,7 @@ textarea {
 }
 
 .rise-in {
-  animation: rise-in 0.24s var(--ease-standard) both;
+  animation: rise-in 0.24s var(--ease-standard) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
