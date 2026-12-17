@@ -18,13 +18,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     {
       items: [
         { href: '/admin', label: 'Today', icon: 'dashboard' },
-        { href: '/admin/select', label: 'Select assignments', icon: 'select', count: q.select },
+        { href: '/admin/select', label: 'Select orders', icon: 'select', count: q.select },
       ],
     },
     {
       label: 'Review',
       items: [
-        { href: '/admin/verification', label: 'Company verification', icon: 'verify', count: q.verification },
+        { href: '/admin/verification', label: 'Verification', icon: 'verify', count: q.verification },
         { href: '/admin/pitches', label: 'Pitches', icon: 'pitch', count: q.pitches },
         { href: '/admin/assessments', label: 'Assessments', icon: 'assessCheck', count: q.assessments },
         { href: '/admin/certificates', label: 'Certificates', icon: 'certificate', count: q.certificates },
