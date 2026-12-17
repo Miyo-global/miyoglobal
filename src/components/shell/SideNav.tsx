@@ -161,9 +161,11 @@ export function AppShell({
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   useEffect(() => setOpen(false), [pathname])
+  // Timed exam and interview screens hide the sidebar so nothing pulls attention from the task.
+  const focus = /^\/c\/assessments\/[^/]+\/(exam|interview)$/.test(pathname)
   return (
-    <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="no-print hidden border-r border-outline bg-surface-card lg:block">
+    <div className={cn('min-h-screen bg-surface', !focus && 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)]')}>
+      <aside className={cn('no-print hidden border-r border-outline bg-surface-card', !focus && 'lg:block')}>
         <div className="sticky top-0 h-screen overflow-y-auto">
           <SidebarBody groups={groups} home={home} account={account} pathname={pathname} label={label} />
         </div>
