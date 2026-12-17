@@ -43,6 +43,7 @@ test('keyboard shortcuts and undo, or drag on mobile', async ({ page }, ti) => {
   await loginAs(page, 'rec-kavya')
   await page.goto(`/r/deck/${await role('MG-0101')}`)
   const card = page.getByTestId('swipe-card')
+  await expect(card).toBeVisible()
   const first = await card.getAttribute('data-candidate')
   if (isMobile(ti)) {
     const box = (await card.boundingBox())!
