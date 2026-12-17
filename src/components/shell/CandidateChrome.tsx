@@ -105,7 +105,7 @@ export function CandidateTabBar({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-outline bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <div className="mx-auto grid h-[64px] max-w-[560px] grid-cols-4">
         {items.map((it) => {

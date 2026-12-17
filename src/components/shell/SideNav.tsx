@@ -163,11 +163,13 @@ export function AppShell({
   useEffect(() => setOpen(false), [pathname])
   return (
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen overflow-y-auto border-r border-outline bg-surface-card lg:block">
-        <SidebarBody groups={groups} home={home} account={account} pathname={pathname} label={label} />
+      <aside className="no-print hidden border-r border-outline bg-surface-card lg:block">
+        <div className="sticky top-0 h-screen overflow-y-auto">
+          <SidebarBody groups={groups} home={home} account={account} pathname={pathname} label={label} />
+        </div>
       </aside>
       <div className="flex min-w-0 flex-col">
-        <header data-testid="demo-banner" className="sticky top-0 z-30">
+        <header data-testid="demo-banner" className="no-print sticky top-0 z-30">
           {mobileBar && <div className="lg:hidden">{mobileBar}</div>}
           <div
             className={cn(
