@@ -12,7 +12,12 @@ export async function patchBlock(candidateId: string, userId: string, input: z.i
   if (input.block === 'private') {
     await db.candidateProfile.update({
       where: { id: candidateId },
-      data: { phone: input.value.phone || null, linkedinUrl: input.value.linkedinUrl || null },
+      data: {
+        phone: input.value.phone || null,
+        linkedinUrl: input.value.linkedinUrl || null,
+        portfolioUrl: input.value.portfolioUrl || null,
+        ...(input.value.hideMedia !== undefined ? { hideMedia: input.value.hideMedia } : {}),
+      },
     })
   } else if (input.block === 'basics') {
     const v = input.value
@@ -170,4 +175,57 @@ export async function deleteAccount(userId: string) {
     })
   }
   await db.user.update({ where: { id: userId }, data: { deletedAt: t, status: 'SUSPENDED' } })
+}
+
+/** File types a candidate can upload, checked by content as well as by name. */
+const FILE_RULES = {
+  resume: { maxMb: 4, ext: 'pdf', type: 'application/pdf', magic: [Buffer.from('%PDF-')] },
+  photo: {
+    maxMb: 3,
+    ext: 'jpg',
+    type: 'image/jpeg',
+    magic: [Buffer.from([0xff, 0xd8, 0xff]), Buffer.from([0x89, 0x50, 0x4e, 0x47])],
+  },
+} as const
+
+export async function saveCandidateFile(
+  candidateId: string,
+  userId: string,
+  kind: keyof typeof FILE_RULES,
+  data: Buffer,
+) {
+  const rule = FILE_RULES[kind]
+  if (data.length > rule.maxMb * 1024 * 1024) fail('TOO_LARGE', `Keep the file under ${rule.maxMb} MB.`)
+  if (!rule.magic.some((m) => data.subarray(0, m.length).equals(m)))
+    fail('VALIDATION', kind === 'resume' ? 'Upload your résumé as a PDF.' : 'Upload a JPG or PNG photo.')
+  const p = await db.candidateProfile.findUniqueOrThrow({ where: { id: candidateId } })
+  const png = kind === 'photo' && data[0] === 0x89
+  const key = `${kind === 'resume' ? 'resumes' : 'photos'}/${candidateId}/${Date.now()}.${png ? 'png' : rule.ext}`
+  await storage.putObject(key, data, png ? 'image/png' : rule.type)
+  const old = kind === 'resume' ? p.resumeKey : p.photoKey
+  await db.candidateProfile.update({
+    where: { id: candidateId },
+    data: kind === 'resume' ? { resumeKey: key } : { photoKey: key },
+  })
+  // Replaced files are deleted, not just unlinked. Sample résumés (fixtures) are left alone.
+  if (
+    old &&
+    !old.startsWith('fixtures/') &&
+    old.startsWith(`${kind === 'resume' ? 'resumes' : 'photos'}/${candidateId}/`)
+  )
+    await storage.delete(old).catch(() => undefined)
+  await refreshStrength(candidateId)
+  await track(`candidate_${kind}_uploaded`, { sizeKb: Math.round(data.length / 1024) }, { userId })
+  return { key }
+}
+
+export async function removeCandidateFile(candidateId: string, kind: 'resume' | 'photo') {
+  const p = await db.candidateProfile.findUniqueOrThrow({ where: { id: candidateId } })
+  const old = kind === 'resume' ? p.resumeKey : p.photoKey
+  await db.candidateProfile.update({
+    where: { id: candidateId },
+    data: kind === 'resume' ? { resumeKey: null } : { photoKey: null },
+  })
+  if (old && !old.startsWith('fixtures/')) await storage.delete(old).catch(() => undefined)
+  return { removed: true }
 }

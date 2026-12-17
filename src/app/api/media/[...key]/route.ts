@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { contentTypeFor, storage, verifyMedia } from '@/server/adapters/storage'
 import { currentUser } from '@/server/auth/session'
+import { mayRead } from '@/server/media-access'
 
 export async function GET(req: Request, ctx: { params: Promise<{ key: string[] }> }) {
   const { key: parts } = await ctx.params
@@ -13,10 +14,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ key: string[] }
       { error: { code: 'FORBIDDEN', message: 'This link expired. Reload the page.' } },
       { status: 403 },
     )
-  if (!pub && !(await currentUser()))
+  const user = await currentUser()
+  if (!pub && !user)
     return NextResponse.json(
       { error: { code: 'UNAUTHENTICATED', message: 'Sign in to continue.' } },
       { status: 401 },
+    )
+  // The link only proves where it came from. Whether this person may see the file is decided now.
+  if (!(await mayRead(user, key, pub)))
+    return NextResponse.json(
+      { error: { code: 'FORBIDDEN', message: 'This file is not shared with you.' } },
+      { status: 403 },
     )
   const data = await storage.getObject(key)
   if (!data)
@@ -25,7 +33,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ key: string[] }
   const headers: Record<string, string> = {
     'content-type': type,
     'accept-ranges': 'bytes',
-    'cache-control': 'private, max-age=600',
+    // Never reused from a cache: access can be withdrawn at any moment.
+    'cache-control': 'private, no-store',
     'content-disposition': 'inline',
   }
   const range = req.headers.get('range')

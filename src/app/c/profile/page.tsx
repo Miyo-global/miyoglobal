@@ -58,7 +58,10 @@ export default async function ProfilePage() {
         myJourney: p.myJourney ?? '',
         phone: p.phone ?? '',
         linkedinUrl: p.linkedinUrl ?? '',
+        portfolioUrl: p.portfolioUrl ?? '',
+        hideMedia: p.hideMedia,
         hasResume: !!p.resumeKey,
+        hasPhoto: !!p.photoKey,
         pitch: p.pitches[0] ? { status: p.pitches[0].status, durationSec: p.pitches[0].durationSec } : null,
         experiences: p.experiences.map((e) => ({
           id: e.id,

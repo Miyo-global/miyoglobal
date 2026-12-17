@@ -128,6 +128,12 @@ export function ProfileView({
                   <span className="break-all">{v.contact.linkedinUrl}</span>
                 </li>
               )}
+              {v.contact.portfolioUrl && (
+                <li className="flex items-center gap-2">
+                  <LinkIcon size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
+                  <span className="break-all">{v.contact.portfolioUrl}</span>
+                </li>
+              )}
               {v.contact.resumeUrl && (
                 <li className="flex items-center gap-2">
                   <Download size={18} strokeWidth={1.5} className="text-text-secondary" aria-hidden />
