@@ -57,7 +57,7 @@ All colours are CSS variables in `src/app/globals.css`; components use the Tailw
 | `surface-container` | #EEF1F5 | Chips, tracks |
 | `text-secondary` | #546173 | Secondary text (5.9:1 on white) |
 | `outline` | #E0E5EA | Rules and panel borders |
-| `field` | #8A96A6 | Form control borders (3:1) |
+| `field` | #7C8898 | Form control borders (3.3:1 on surface) |
 | `brand-gold` | #FFCE50 | Accent buttons, active nav fill, markers. Always with dark ink, never small text |
 | `gold-container` / `on-gold-container` | #FFF2CB / #704505 | Sample-data pill, active sidebar item |
 | `success` | #126749 | Success text, verified states |
