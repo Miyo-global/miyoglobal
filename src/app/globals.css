@@ -85,7 +85,7 @@
   --info-container: 234 241 251;
   --on-info-container: 17 51 95;
   /* Form control borders keep 3:1 against white (WCAG 1.4.11). */
-  --field: 138 150 166;
+  --field: 124 136 152;
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-slow: cubic-bezier(0.3, 0, 0, 1);

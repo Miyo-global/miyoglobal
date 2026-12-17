@@ -113,26 +113,59 @@ const config: Config = {
     extend: {
       fontSize: {
         // Fluid rem scale (Phase 3). Old names are kept so every screen moves to the new scale together.
-        display: ['clamp(2.375rem, 1.1rem + 4.4vw, 5rem)', { lineHeight: '1.04', letterSpacing: '-0.05em', fontWeight: '780' }],
-        'display-lg': ['clamp(2.375rem, 1.1rem + 4.4vw, 5rem)', { lineHeight: '1.04', letterSpacing: '-0.05em', fontWeight: '780' }],
-        'display-lg-mobile': ['2.375rem', { lineHeight: '1.08', letterSpacing: '-0.04em', fontWeight: '780' }],
-        'display-md': ['clamp(2rem, 1.3rem + 2.4vw, 3.25rem)', { lineHeight: '1.08', letterSpacing: '-0.045em', fontWeight: '760' }],
+        display: [
+          'clamp(2.375rem, 1.1rem + 4.4vw, 5rem)',
+          { lineHeight: '1.04', letterSpacing: '-0.05em', fontWeight: '780' },
+        ],
+        'display-lg': [
+          'clamp(2.375rem, 1.1rem + 4.4vw, 5rem)',
+          { lineHeight: '1.04', letterSpacing: '-0.05em', fontWeight: '780' },
+        ],
+        'display-lg-mobile': [
+          '2.375rem',
+          { lineHeight: '1.08', letterSpacing: '-0.04em', fontWeight: '780' },
+        ],
+        'display-md': [
+          'clamp(2rem, 1.3rem + 2.4vw, 3.25rem)',
+          { lineHeight: '1.08', letterSpacing: '-0.045em', fontWeight: '760' },
+        ],
         'display-md-mobile': ['2rem', { lineHeight: '1.1', letterSpacing: '-0.04em', fontWeight: '760' }],
-        'display-xl': ['clamp(2.375rem, 1.1rem + 4.4vw, 5rem)', { lineHeight: '1.04', letterSpacing: '-0.05em', fontWeight: '780' }],
+        'display-xl': [
+          'clamp(2.375rem, 1.1rem + 4.4vw, 5rem)',
+          { lineHeight: '1.04', letterSpacing: '-0.05em', fontWeight: '780' },
+        ],
         'display-xl-m': ['2.375rem', { lineHeight: '1.08', letterSpacing: '-0.04em', fontWeight: '780' }],
         'display-lg-m': ['2rem', { lineHeight: '1.1', letterSpacing: '-0.04em', fontWeight: '760' }],
         // Workspace page title
-        h1: ['clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem)', { lineHeight: '1.15', letterSpacing: '-0.035em', fontWeight: '740' }],
+        h1: [
+          'clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem)',
+          { lineHeight: '1.15', letterSpacing: '-0.035em', fontWeight: '740' },
+        ],
         'h1-m': ['1.75rem', { lineHeight: '1.18', letterSpacing: '-0.03em', fontWeight: '740' }],
-        'headline-lg': ['clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem)', { lineHeight: '1.15', letterSpacing: '-0.035em', fontWeight: '740' }],
-        'headline-lg-mobile': ['1.75rem', { lineHeight: '1.18', letterSpacing: '-0.03em', fontWeight: '740' }],
+        'headline-lg': [
+          'clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem)',
+          { lineHeight: '1.15', letterSpacing: '-0.035em', fontWeight: '740' },
+        ],
+        'headline-lg-mobile': [
+          '1.75rem',
+          { lineHeight: '1.18', letterSpacing: '-0.03em', fontWeight: '740' },
+        ],
         // Section title
-        h2: ['clamp(1.25rem, 1.08rem + 0.6vw, 1.625rem)', { lineHeight: '1.25', letterSpacing: '-0.025em', fontWeight: '700' }],
-        'headline-md': ['clamp(1.25rem, 1.08rem + 0.6vw, 1.625rem)', { lineHeight: '1.25', letterSpacing: '-0.025em', fontWeight: '700' }],
+        h2: [
+          'clamp(1.25rem, 1.08rem + 0.6vw, 1.625rem)',
+          { lineHeight: '1.25', letterSpacing: '-0.025em', fontWeight: '700' },
+        ],
+        'headline-md': [
+          'clamp(1.25rem, 1.08rem + 0.6vw, 1.625rem)',
+          { lineHeight: '1.25', letterSpacing: '-0.025em', fontWeight: '700' },
+        ],
         h3: ['1.125rem', { lineHeight: '1.4', letterSpacing: '-0.015em', fontWeight: '700' }],
         'title-lg': ['1.25rem', { lineHeight: '1.35', letterSpacing: '-0.02em', fontWeight: '700' }],
         'title-md': ['1.0625rem', { lineHeight: '1.45', letterSpacing: '-0.01em', fontWeight: '700' }],
-        quote: ['clamp(1.1875rem, 1rem + 0.6vw, 1.5rem)', { lineHeight: '1.36', letterSpacing: '-0.025em', fontWeight: '650' }],
+        quote: [
+          'clamp(1.1875rem, 1rem + 0.6vw, 1.5rem)',
+          { lineHeight: '1.36', letterSpacing: '-0.025em', fontWeight: '650' },
+        ],
         'body-lg': ['1.1875rem', { lineHeight: '1.56' }],
         body: ['1rem', { lineHeight: '1.5' }],
         'body-md': ['1rem', { lineHeight: '1.5' }],
@@ -148,7 +181,10 @@ const config: Config = {
         'mono-md': ['0.9375rem', { lineHeight: '1.35', fontWeight: '600' }],
         'mono-sm': ['0.875rem', { lineHeight: '1.43', fontWeight: '600' }],
         mono: ['0.9375rem', { lineHeight: '1.35', fontWeight: '600' }],
-        stat: ['clamp(1.625rem, 1.3rem + 1vw, 2rem)', { lineHeight: '1.1', letterSpacing: '-0.04em', fontWeight: '760' }],
+        stat: [
+          'clamp(1.625rem, 1.3rem + 1vw, 2rem)',
+          { lineHeight: '1.1', letterSpacing: '-0.04em', fontWeight: '760' },
+        ],
         wm: ['0.8125rem', { lineHeight: '1.2' }],
       },
       transitionTimingFunction: {
