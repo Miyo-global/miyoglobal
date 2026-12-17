@@ -109,12 +109,14 @@ export default async function VerificationQueue({
               <li key={r.id}>
                 <Link
                   href={`/admin/verification/${r.id}`}
-                  aria-label={`Open case for ${r.company.displayName}`}
                   className="flex flex-col gap-sm px-5 py-md hover:bg-surface sm:px-[26px] md:flex-row md:items-center md:justify-between md:gap-xl"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-sm gap-y-xs">
-                      <span className="font-heading text-title-md text-primary">{r.company.displayName}</span>
+                      <span className="font-heading text-title-md text-primary">
+                        <span className="sr-only">Open case for </span>
+                        {r.company.displayName}
+                      </span>
                       <StatusChip tone={tone}>{label}</StatusChip>
                       {r.tierFinal && <TrustBadge tier={r.tierFinal} />}
                     </span>

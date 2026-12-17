@@ -129,6 +129,7 @@ test('reduced motion: no rotation while dragging', async ({ page }) => {
   await loginAs(page, 'rec-kavya')
   await page.goto(`/r/deck/${await role('MG-0101')}`)
   const card = page.getByTestId('swipe-card')
+  await expect(card).toBeVisible()
   const box = (await card.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + 60)
   await page.mouse.down()
