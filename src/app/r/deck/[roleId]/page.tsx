@@ -70,7 +70,7 @@ export default async function DeckPage({
   const planWord =
     plan.code === 'FREE' ? `${plan.unlocksPerMonth} free` : `${plan.unlocksPerMonth} ${plan.name}`
   const dayStart = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()))
-  const [viewed, shortlisted, requested] = await Promise.all([
+  const [viewed, shortlisted, requested, shortlistedAll] = await Promise.all([
     db.event
       .findMany({
         where: { name: 'deck_card_viewed', companyId: ctx.company.id, createdAt: { gte: dayStart } },
@@ -79,6 +79,7 @@ export default async function DeckPage({
       .then((rows) => rows.filter((r) => (r.props as { roleId?: string })?.roleId === roleId).length),
     db.swipe.count({ where: { side: 'COMPANY', roleId, action: 'SHORTLIST', updatedAt: { gte: dayStart } } }),
     db.match.count({ where: { roleId, requestedAt: { gte: dayStart } } }),
+    db.swipe.count({ where: { side: 'COMPANY', roleId, action: 'SHORTLIST' } }),
   ])
   let block: string | null = null
   if (role.status !== 'OPEN') block = 'Preview: publish this role and verify your company to request matches.'
@@ -114,6 +115,7 @@ export default async function DeckPage({
       }}
       today={{ viewed, shortlisted, requested }}
       canShare={!!ctx.features.shareLinks}
+      shortlisted={shortlistedAll}
     />
   )
 }

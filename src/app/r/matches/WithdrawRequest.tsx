@@ -12,7 +12,7 @@ export function WithdrawRequest({ id, name, role }: { id: string; name: string; 
   const toast = useToast()
   return (
     <>
-      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="danger" onClick={() => setOpen(true)}>
         Withdraw
       </Button>
       <Sheet

@@ -25,6 +25,8 @@ export function VideoPlayer({
   sample = false,
   onRetry,
   compact = false,
+  cover = false,
+  overlay,
 }: {
   src: string | null
   poster?: string | null
@@ -43,6 +45,11 @@ export function VideoPlayer({
   onRetry?: () => void
   /** For narrow cards: leaves out playback speed so the seek bar stays usable. */
   compact?: boolean
+  /** Fills the tile edge to edge (portrait tiles in the deck) instead of letterboxing. */
+  cover?: boolean
+  /** Decorative caption over the bottom of the frame, above the controls (for example name and title).
+   *  Shown from the md breakpoint up, where the tile is tall enough not to cover the face. */
+  overlay?: React.ReactNode
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -135,7 +142,7 @@ export function VideoPlayer({
         ref={ref}
         src={src ?? undefined}
         poster={poster ?? undefined}
-        className="h-full w-full object-contain"
+        className={cn('h-full w-full', cover ? 'object-cover object-[50%_30%]' : 'object-contain')}
         playsInline
         preload={poster ? 'none' : 'metadata'}
         muted={muted}
@@ -174,6 +181,11 @@ export function VideoPlayer({
         <span className="pointer-events-none absolute right-3 top-3 rounded-sm bg-deep-navy/80 px-sm py-xs text-label-sm text-on-primary">
           Sample pitch · no audio
         </span>
+      )}
+      {overlay && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-11 bg-deep-navy/55 max-md:hidden px-lg pb-md pt-sm text-on-primary">
+          {overlay}
+        </div>
       )}
       {loading && !error && (
         <span className="absolute inset-0 flex items-center justify-center text-on-primary">

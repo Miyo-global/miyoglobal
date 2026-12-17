@@ -14,12 +14,15 @@ export function ThreadMenu({
   targetId,
   targetType,
   canWithdraw,
+  labelled = false,
 }: {
   matchId: string
   side: 'CANDIDATE' | 'COMPANY' | 'DESK'
   targetId: string
   targetType: 'COMPANY' | 'CANDIDATE'
   canWithdraw: boolean
+  /** Shows the words next to the dots, for screens where report and withdraw must be easy to find. */
+  labelled?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [report, setReport] = useState(false)
@@ -31,22 +34,24 @@ export function ThreadMenu({
   return (
     <div className="relative">
       <Button
-        variant="ghost"
+        variant={labelled ? 'secondary' : 'ghost'}
         size="sm"
-        aria-label="More actions"
+        aria-label={labelled ? undefined : 'More actions'}
+        aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <Ellipsis size={18} strokeWidth={1.5} />
+        <Ellipsis size={18} strokeWidth={1.8} aria-hidden />
+        {labelled && 'More actions'}
       </Button>
       {open && (
         <div
-          className="absolute right-0 z-30 mt-1 w-48 rounded border border-outline bg-surface-card py-1 shadow-2"
+          className="absolute right-0 z-30 mt-1 w-56 rounded-lg border border-outline bg-surface-card py-1 shadow-3"
           role="menu"
         >
           <button
             role="menuitem"
-            className="block h-11 w-full px-3 text-left text-body-sm hover:bg-surface-container"
+            className="block h-11 w-full px-lg text-left text-label-md text-on-surface hover:bg-surface-container"
             onClick={() => (setOpen(false), setReport(true))}
           >
             Report
@@ -54,7 +59,7 @@ export function ThreadMenu({
           {side === 'CANDIDATE' && canWithdraw && (
             <button
               role="menuitem"
-              className="block h-11 w-full px-3 text-left text-body-sm text-danger hover:bg-surface-container"
+              className="block h-11 w-full px-lg text-left text-label-md text-danger hover:bg-danger-container"
               onClick={() => (setOpen(false), setWithdraw(true))}
             >
               Withdraw from this role

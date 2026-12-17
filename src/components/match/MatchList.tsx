@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { db } from '@/server/db'
 import { FilterChip, Toolbar } from '@/components/ui/Table'
 import { StatusChip } from '@/components/ui/Chips'
-import { EmptyState, Card } from '@/components/ui/Misc'
+import { EmptyState, RowList } from '@/components/ui/Misc'
 import { TimerChip } from '@/components/ui/TimerChip'
 import { MessageSquare } from '@/components/icons'
 import { cn } from '@/lib/cn'
@@ -55,6 +55,44 @@ export async function matchListData(companyId: string, f: { role?: string; stage
   }
 }
 
+type Row = Awaited<ReturnType<typeof matchListData>>['rows'][number]
+
+function MatchRow({ m, serverNow, active }: { m: Row; serverNow: string; active?: boolean }) {
+  return (
+    <li data-testid={`match-row-${m.id}`}>
+      <Link
+        href={`/r/matches/${m.id}`}
+        aria-current={active ? 'true' : undefined}
+        className="flex items-start gap-md px-lg py-md transition-colors duration-fast hover:bg-surface sm:px-xl"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-sm font-heading text-title-md text-primary">
+            <span className="truncate">{m.name}</span>
+            {m.unread && (
+              <span className="size-2 shrink-0 rounded-full bg-brand-gold" role="img" aria-label="Unread" />
+            )}
+          </p>
+          <p className="text-body-sm text-text-secondary">{m.role}</p>
+          {m.last && <p className="mt-xs line-clamp-1 text-body-sm text-on-surface">{m.last}</p>}
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-xs">
+          {m.replyBy ? (
+            <TimerChip deadline={m.replyBy} serverNow={serverNow} />
+          ) : (
+            <StatusChip tone={m.status === 'ACTIVE' ? 'success' : m.status === 'HIRED' ? 'gold' : 'neutral'}>
+              <span className="max-w-[18ch] truncate sm:max-w-none">{m.label}</span>
+            </StatusChip>
+          )}
+          {m.lastAt && (
+            <span className="tabular text-label-sm text-text-secondary">{formatTime(m.lastAt)}</span>
+          )}
+        </div>
+      </Link>
+    </li>
+  )
+}
+
+/** Matches in three plain groups: replies you owe, conversations in progress, and history. */
 export function MatchList({
   rows,
   roles,
@@ -68,6 +106,26 @@ export function MatchList({
   activeId?: string
   compact?: boolean
 }) {
+  const groups = [
+    {
+      key: 'due',
+      title: 'Reply due',
+      note: 'They accepted. Send your first message before the timer runs out or the match expires.',
+      list: rows.filter((m) => m.replyBy),
+    },
+    {
+      key: 'active',
+      title: 'Active conversations',
+      note: null,
+      list: rows.filter((m) => !m.replyBy && m.status === 'ACTIVE'),
+    },
+    {
+      key: 'history',
+      title: 'Hired and closed',
+      note: 'Read-only. Withdrawn, expired and closed matches stay here for your records.',
+      list: rows.filter((m) => m.status !== 'ACTIVE'),
+    },
+  ].filter((g) => g.list.length)
   return (
     <div>
       {!compact && (
@@ -86,53 +144,30 @@ export function MatchList({
         </Toolbar>
       )}
       {rows.length === 0 ? (
-        <Card>
-          <EmptyState icon={MessageSquare}>
-            No active matches. Requests you send from the deck show up here when candidates accept.
-          </EmptyState>
-        </Card>
+        <EmptyState icon={MessageSquare}>
+          No active matches. Requests you send from the deck show up here when candidates accept.
+        </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-sm">
-          {rows.map((m) => (
-            <li key={m.id} data-testid={`match-row-${m.id}`}>
-              <Link
-                href={`/r/matches/${m.id}`}
-                className={cn(
-                  'block rounded-md border bg-surface-card p-md transition-colors duration-state-change hover:bg-surface-container',
-                  m.replyBy ? 'border-brand-gold' : 'border-outline',
-                  activeId === m.id && 'ring-1 ring-primary',
-                )}
+        <div className="space-y-xl">
+          {groups.map((g) => (
+            <section key={g.key} aria-labelledby={`matches-${g.key}`}>
+              <h2
+                id={`matches-${g.key}`}
+                className="flex items-center gap-sm font-heading text-title-lg text-primary"
               >
-                <div className="flex items-start justify-between gap-md">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-sm text-label-lg font-semibold text-primary">
-                      {m.name}
-                      {m.unread && (
-                        <span className="h-2 w-2 rounded-full bg-brand-gold" aria-label="Unread" />
-                      )}
-                    </p>
-                    <p className="text-body-sm text-text-secondary">{m.role}</p>
-                    {m.last && <p className="mt-xs line-clamp-1 text-body-sm text-on-surface">{m.last}</p>}
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-xs">
-                    {m.replyBy ? (
-                      <TimerChip deadline={m.replyBy} serverNow={serverNow} />
-                    ) : (
-                      <StatusChip
-                        tone={m.status === 'ACTIVE' ? 'success' : m.status === 'HIRED' ? 'gold' : 'neutral'}
-                      >
-                        {m.label}
-                      </StatusChip>
-                    )}
-                    {m.lastAt && (
-                      <span className="text-mono-sm text-text-secondary">{formatTime(m.lastAt)}</span>
-                    )}
-                  </div>
-                </div>
-              </Link>
-            </li>
+                {g.key === 'due' && <span className="size-2 rounded-full bg-brand-gold" aria-hidden />}
+                {g.title}
+                <span className="tabular text-label-md text-text-secondary">{g.list.length}</span>
+              </h2>
+              {g.note && <p className="mt-xs text-body-sm text-text-secondary">{g.note}</p>}
+              <RowList className={cn('mt-md', g.key === 'due' && 'border-brand-gold')} label={g.title}>
+                {g.list.map((m) => (
+                  <MatchRow key={m.id} m={m} serverNow={serverNow} active={activeId === m.id} />
+                ))}
+              </RowList>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   )
