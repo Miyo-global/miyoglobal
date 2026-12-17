@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { pageUser } from '@/server/auth/session'
+import { deskAllows } from '@/lib/desk-roles'
+import { PilotLedger } from './PilotLedger'
 import { db } from '@/server/db'
 import { PageHeader } from '@/components/ui/Misc'
 import { Table, Th, Td, Tr, TableEmpty, Toolbar, FilterChip } from '@/components/ui/Table'
@@ -16,6 +19,8 @@ export default async function Payments({
   searchParams: Promise<{ status?: string; currency?: string; purpose?: string }>
 }) {
   const sp = await searchParams
+  const u = await pageUser('ADMIN')
+  if (u.workspace === 'LIVE') return <PilotLedger canWrite={deskAllows(u.staffRole, 'payments', true)} />
   const rows = await db.payment.findMany({
     where: {
       ...(sp.status ? { status: sp.status } : {}),

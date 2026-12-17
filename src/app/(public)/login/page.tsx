@@ -52,7 +52,9 @@ export default async function LoginPage({
           u.onboardingStep === 'DONE' || (u.role === 'CANDIDATE' && u.onboardingStep === 'PROFILE'),
         ),
     )
-  if (!sp.next && !sp.error && (await accountSession(await headers()))) redirect('/account')
+  // Signed in with a verified account but no app session yet (or it lapsed): pick the hiring app back up.
+  if (!sp.error && (await accountSession(await headers())))
+    redirect(`/api/account/enter${sp.next ? `?next=${encodeURIComponent(sp.next)}` : ''}`)
   const demo = demoLoginEnabled()
   const open = accountsEnabled()
   const next = typeof sp.next === 'string' ? sp.next : null
@@ -62,6 +64,7 @@ export default async function LoginPage({
       open={open}
       providers={{ google: open && providerReady('google'), twitter: open && providerReady('twitter') }}
       initialError={accountErrorText(sp.error)}
+      next={next}
     />
   )
   const sample = demo && <SamplePicker personas={PERSONAS} next={next} />
@@ -74,7 +77,9 @@ export default async function LoginPage({
           Sign in{why ? ` ${why}` : ''}
         </h1>
         <p className="mt-sm max-w-prose text-body-md text-text-secondary">
-          This is a private beta with fictional people and test payments.
+          {open
+            ? 'Sign in with your own account, or look around with fictional sample people. The two never mix.'
+            : 'This is a private beta with fictional people and test payments.'}
         </p>
         <div className="mt-xl grid items-start gap-xl lg:grid-cols-2">
           {open ? account : sample}

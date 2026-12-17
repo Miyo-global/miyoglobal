@@ -19,7 +19,7 @@ Nothing in this document touches production (`main`, www.miyoglobal.com, adm.miy
 The hosted beta uses its own Postgres database: Neon project `miyoglobal-beta-app`. That database is used for nothing else, and the `DATABASE_URL` on this Vercel project is never read.
 
 1. `BETA_DATABASE_URL` (pooled, `pgbouncer=true`) and `BETA_DIRECT_URL` (direct, for schema changes) are set on the Vercel project.
-2. `scripts/vercel-build.ts` writes `prisma/schema.postgres.prisma` from `prisma/schema.prisma`, runs `prisma db push` (it never drops data), and seeds only when the database is empty. It then runs `scripts/fixture-update.ts` twice: once to print what it would add, once with `--apply`. That step never deletes and is a no-op when nothing is new. There is no reseed switch.
+2. `scripts/vercel-build.ts` writes `prisma/schema.postgres.prisma` from `prisma/schema.prisma`, runs `prisma/postgres-prepush.sql` (idempotent: adds new unique columns and their indexes before the push), then `prisma db push` (it never drops data and is never given `--accept-data-loss`), and seeds only when the database is empty. It then runs `scripts/fixture-update.ts` twice: once to print what it would add, once with `--apply`. That step never deletes and is a no-op when nothing is new. There is no reseed switch.
 3. Uploads (pitch videos, posters, documents) are stored in the `MediaObject` table, so every server instance sees them.
 4. Without `BETA_DATABASE_URL`, the build falls back to a bundled SQLite demo copy per instance. Saves do not persist in that mode.
 
@@ -38,6 +38,7 @@ Names only. Never commit values. Placeholders are in `.env.example`.
 | `ACCOUNTS_ENABLED` and the account settings | unset | Verified sign-in stays closed. Full list in `docs/SELECT_PRIVATE_BETA.md` |
 | `BETA_ACCESS_CODE` | a shared code | Turns on the private-testing gate. Unset = open |
 | `PAYMENTS_PROVIDER` | unset (`mock`) | There is no live gateway in the code |
+| `PILOT_OPERATIONS_ENABLED`, `CRON_SECRET` | see `docs/PILOT_OPERATIONS.md` | Paid pilot: manual invoices and receipts, daily job |
 | `AI_PROVIDER`, `VERIFICATION_PROVIDER`, `STORAGE_PROVIDER`, `ATS_WEBHOOK_MODE`, `NOTIFY_CHANNELS` | unset (mock / local / in-app) | |
 
 ## Private testing boundary
@@ -59,7 +60,7 @@ To change who has access, change the code in Vercel and redeploy; old passes sta
 
 In Vercel, promote the previous Ready deployment of `miyoglobal-beta` (instant). For a code rollback, push a revert commit to `beta`; do not rewrite history.
 
-The schema changes of 16 Dec 2026 only add tables and columns, so the build before them still runs on the new database. Rolling back code does not undo the added sample data, and does not need to.
+The schema changes of 16 and 17 Dec 2026 only add tables and columns, so the build before them still runs on the new database. Rolling back code does not undo the added sample data, and does not need to.
 
 ## Health check
 

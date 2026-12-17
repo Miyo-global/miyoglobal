@@ -37,6 +37,14 @@ export const PatchBlock = z.discriminatedUnion('block', [
         .optional()
         .default(''),
       linkedinUrl: z.string().trim().max(200).optional().default(''),
+      portfolioUrl: z
+        .string()
+        .trim()
+        .max(200)
+        .regex(/^(https?:\/\/\S+)?$/, 'Start the link with https://')
+        .optional()
+        .default(''),
+      hideMedia: z.boolean().optional(),
     }),
   }),
   z.object({

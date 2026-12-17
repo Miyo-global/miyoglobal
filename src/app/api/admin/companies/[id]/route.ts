@@ -1,4 +1,4 @@
-import { db, demoUser } from '@/server/db'
+import { db, people } from '@/server/db'
 import { ok, route } from '@/server/http'
 import { apiUser } from '@/server/auth/session'
 import { unlockBalance } from '@/server/services/ledger'
@@ -8,7 +8,7 @@ export const GET = route<{ id: string }>(async (_req, { id }) => {
   const c = await db.company.findUnique({
     where: { id },
     include: {
-      members: { where: { user: demoUser }, include: { user: true } },
+      members: { where: { user: await people() }, include: { user: true } },
       roles: true,
       payments: true,
       ledger: { orderBy: { createdAt: 'desc' } },

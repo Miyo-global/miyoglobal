@@ -1,3 +1,6 @@
+import { pageUser } from '@/server/auth/session'
+import { currentWorkspace } from '@/server/workspace'
+import { pilotFigures } from '@/server/services/pilot-payments'
 import Link from 'next/link'
 import { db } from '@/server/db'
 import { now } from '@/server/clock'
@@ -17,6 +20,8 @@ function delta(n: number) {
 const card = 'rounded-md border border-outline bg-surface-card p-xl'
 
 export default async function AdminHome() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   await expireDueRecords()
   const t = await now()
   const { kpis: k } = await adminOverview()
@@ -26,17 +31,20 @@ export default async function AdminHome() {
     orderBy: { createdAt: 'desc' },
     take: 5,
   })
+  const live = (await currentWorkspace()) === 'LIVE'
+  const pilot = live ? await pilotFigures() : null
+  const net = (c: 'INR' | 'AED') => pilot?.currencies.find((x) => x.currency === c)?.net ?? 0
   const kpis: [string, string | null, string, string, boolean?][] = [
     [
-      'India test payments (month)',
-      'INR · 18% GST',
-      formatMoney(k.revenueInr, 'INR'),
+      live ? 'India pilot fees received, net' : 'India test payments (month)',
+      live ? 'INR · one-time, all time' : 'INR · 18% GST',
+      formatMoney(live ? net('INR') : k.revenueInr, 'INR'),
       `${k.hires30} hires in 30 days`,
     ],
     [
-      'UAE test payments (month)',
-      'AED · 5% VAT',
-      formatMoney(k.revenueAed, 'AED'),
+      live ? 'UAE pilot fees received, net' : 'UAE test payments (month)',
+      live ? 'AED · one-time, all time' : 'AED · 5% VAT',
+      formatMoney(live ? net('AED') : k.revenueAed, 'AED'),
       `${k.openRoles} open roles`,
     ],
     [

@@ -1,5 +1,6 @@
 import { db, json } from '../db'
 import { now } from '../clock'
+import { currentWorkspace } from '../workspace'
 import { reliabilityFrom } from '@/lib/reliability'
 
 const DAY = 864e5
@@ -106,6 +107,9 @@ const CLEAR_WITHIN_HOURS: Record<string, number> = {
   reports: 24,
   payments: 48,
   certificates: 72,
+  emails: 24,
+  privacy: 24 * 7,
+  joins: 48,
 }
 
 export async function queueTiles() {
@@ -125,9 +129,23 @@ export async function queueTiles() {
       },
     }),
     db.report.findMany({ where: { status: 'OPEN' } }),
-    db.payment.findMany({ where: { status: 'PENDING' } }),
+    // Verified workspace: approved orders waiting for an invoice or a bank receipt. Sample: test transfers.
+    (await currentWorkspace()) === 'LIVE'
+      ? db.selectRequest.findMany({
+          where: { status: 'AWAITING_PAYMENT', approvedAt: { not: null } },
+          select: { createdAt: true },
+        })
+      : db.payment.findMany({ where: { status: 'PENDING' }, select: { createdAt: true } }),
     db.certificate.findMany({ where: { status: 'PENDING' } }),
   ])
+  const live = (await currentWorkspace()) === 'LIVE'
+  const [emails, privacy, joins] = live
+    ? await Promise.all([
+        db.emailDelivery.findMany({ where: { status: 'FAILED' } }),
+        db.dataRequest.findMany({ where: { status: 'RECEIVED' } }),
+        db.companyMember.findMany({ where: { status: 'REQUESTED' } }),
+      ])
+    : [[], [], []]
   const claimed = await db.user.findMany({
     where: { id: { in: select.map((r) => r.assignedAdminId).filter((x): x is string => !!x) } },
     select: { fullName: true },
@@ -170,11 +188,36 @@ export async function queueTiles() {
     },
     {
       key: 'payments',
-      label: 'Pending bank transfers',
-      href: '/admin/payments?status=PENDING',
+      label: live ? 'Orders waiting for payment' : 'Pending bank transfers',
+      href: live ? '/admin/payments' : '/admin/payments?status=PENDING',
       n: payments.length,
       age: await oldest(payments),
     },
+    ...(live
+      ? [
+          {
+            key: 'emails',
+            label: 'Failed emails',
+            href: '/admin/emails',
+            n: emails.length,
+            age: await oldest(emails),
+          },
+          {
+            key: 'privacy',
+            label: 'Privacy requests',
+            href: '/admin/privacy',
+            n: privacy.length,
+            age: await oldest(privacy),
+          },
+          {
+            key: 'joins',
+            label: 'Join requests',
+            href: '/admin/companies',
+            n: joins.length,
+            age: await oldest(joins),
+          },
+        ]
+      : []),
     {
       key: 'certificates',
       label: 'Certificates to check',

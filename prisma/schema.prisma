@@ -9,13 +9,19 @@ datasource db {
 
 model User {
   id             String    @id @default(cuid())
-  email          String    @unique
+  email          String
   fullName       String
   role           String
   status         String    @default("ACTIVE")
   onboardingStep String    @default("NONE")
   country        String    @default("IN")
   seedKey        String?   @unique
+  /// DEMO (sample people, and legacy rows without a seedKey) or LIVE (verified people). Never changes.
+  workspace      String    @default("DEMO")
+  /// LIVE only: the verified account (AuthUser.id) that signs in as this person.
+  authUserId     String?   @unique
+  /// LIVE desk accounts only: OPS_ADMIN, RECRUITER, VERIFIER or FINANCE. Set by scripts/staff.ts, never by a page.
+  staffRole      String?
   lastLoginAt    DateTime?
   deletedAt      DateTime?
   notifyPrefs    Json      @default("{}")
@@ -27,6 +33,10 @@ model User {
   notifications Notification[]
   events        Event[]
   audits        AuditLog[]
+  emails        EmailDelivery[]
+  dataRequests  DataRequest[]
+
+  @@unique([workspace, email])
 }
 
 model Setting {
@@ -58,6 +68,10 @@ model CandidateProfile {
   myJourney           String?
   phone               String?
   linkedinUrl         String?
+  portfolioUrl        String?
+  photoKey            String?
+  /// Text-first review: companies see no photograph or pitch video, only the transcript.
+  hideMedia           Boolean   @default(false)
   resumeKey           String?
   visibility          String    @default("DRAFT")
   profileStrength     Int       @default(0)
@@ -322,6 +336,9 @@ model VerificationCase {
   infoRequest   String?
   ownerResponse String?
   decidedById   String?
+  /// Where the reviewer saw the proof (registry search id, document reference). Never the document itself.
+  evidenceRef   String?
+  reviewerId    String?
   submittedAt   DateTime  @default(now())
   decidedAt     DateTime?
   createdAt     DateTime  @default(now())
@@ -561,12 +578,38 @@ model SelectRequest {
   terms             Json?
   kickoffAt         DateTime?
   lastContactAt     DateTime?
+  /// Desk effort and direct cost, entered by the desk, for contribution per assignment.
+  deskMinutes       Int       @default(0)
+  deliveryCostMinor Int       @default(0)
+  feedback          String?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
   entries          SelectCandidate[]
   permissions      SelectPermission[]
   externalPayments ExternalPayment[]
+  invoices         PaymentRequest[]
+}
+
+/// An invoice or payment request the desk issued outside the app (bank transfer). Pilot workspace only.
+model PaymentRequest {
+  id           String        @id @default(cuid())
+  requestId    String
+  request      SelectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  number       String        @unique
+  currency     String
+  amountMinor  Int
+  taxMinor     Int
+  totalMinor   Int
+  billedTo     Json          @default("{}")
+  status       String        @default("ISSUED")
+  issuedOn     DateTime
+  dueOn        DateTime?
+  issuedById   String
+  cancelledAt  DateTime?
+  cancelReason String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 }
 
 /// A brief someone is still writing. It never starts the clock and is not a paid request.
@@ -621,6 +664,13 @@ model ExternalPayment {
   reversalRef    String?
   reversalReason String?
   reversedById   String?
+  invoiceNumber  String?
+  payerName      String        @default("")
+  refundedAt     DateTime?
+  refundMinor    Int?
+  refundRef      String?       @unique
+  refundReason   String?
+  refundedById   String?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 }
@@ -791,6 +841,7 @@ model Report {
   status         String   @default("OPEN")
   handledById    String?
   actionNote     String?
+  workspace      String   @default("DEMO")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
@@ -803,9 +854,11 @@ model Event {
   companyId String?
   role      String?
   props     Json     @default("{}")
+  workspace String   @default("DEMO")
   createdAt DateTime @default(now())
 
   @@index([name, createdAt])
+  @@index([workspace, name])
 }
 
 model AuditLog {
@@ -846,17 +899,19 @@ model MediaObject {
 /// Verified accounts (better-auth). Deliberately separate from `User`, which only holds sample people:
 /// no relation joins the two, so a sample session can never reach a real identity.
 model AuthUser {
-  id            String         @id
-  name          String
-  email         String         @unique
-  emailVerified Boolean        @default(false)
-  image         String?
+  id               String          @id
+  name             String
+  email            String          @unique
+  emailVerified    Boolean         @default(false)
+  image            String?
   /// CANDIDATE or COMPANY, chosen once.
-  intent        String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  sessions      AuthSession[]
-  identities    AuthIdentity[]
+  intent           String?
+  twoFactorEnabled Boolean?        @default(false)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  sessions         AuthSession[]
+  identities       AuthIdentity[]
+  twoFactors       AuthTwoFactor[]
 }
 
 model AuthSession {
@@ -919,4 +974,53 @@ model AuthAudit {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+/// One transactional email. The dedupe key makes a retry send nothing twice.
+model EmailDelivery {
+  id        String    @id @default(cuid())
+  dedupeKey String    @unique
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  workspace String
+  to        String
+  template  String
+  subject   String
+  status    String    @default("QUEUED")
+  attempts  Int       @default(0)
+  lastError String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([status, updatedAt])
+}
+
+/// A person's request for a copy of their data or for erasure, and what the desk did about it.
+model DataRequest {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        String
+  status      String    @default("RECEIVED")
+  note        String?
+  handledById String?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+/// better-auth two-factor (TOTP) secret for desk accounts. Stored encrypted by the library.
+model AuthTwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    AuthUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([userId])
+  @@index([secret])
 }

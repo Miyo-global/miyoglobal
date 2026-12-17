@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db, json } from '@/server/db'
 import { now } from '@/server/clock'
 import { scoreView } from '@/server/serializers/candidate'
@@ -14,6 +15,8 @@ import { AssessmentReview } from './AssessmentReview'
 export const metadata = { title: 'Assessments' }
 
 export default async function AdminAssessments({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const sp = await searchParams
   const t = await now()
   const rows = await db.assessment.findMany({

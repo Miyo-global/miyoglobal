@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { storage } from '@/server/adapters/storage'
 import { PageHeader } from '@/components/ui/Misc'
@@ -8,6 +9,8 @@ import { formatDate } from '@/lib/dates'
 export const metadata = { title: 'Certificates' }
 
 export default async function Certificates() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const rows = await db.certificate.findMany({
     where: { status: 'PENDING' },
     include: { candidate: true },

@@ -63,6 +63,7 @@ export type CandidateView = {
     email: string
     phone: string | null
     linkedinUrl: string | null
+    portfolioUrl?: string | null
     resumeUrl: string | null
     employers: { org: string; title: string }[]
   }

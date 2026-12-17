@@ -22,6 +22,16 @@ export const PATCH = route(async (req) => {
       selectFeeInr: z.number().int().min(0).optional(),
       selectFeeAed: z.number().int().min(0).optional(),
       inrPerAed: z.number().optional(),
+      seller: z
+        .object({
+          sellerLegalName: z.string().max(200),
+          sellerAddress: z.string().max(500),
+          sellerTaxId: z.string().max(60),
+          sellerBankDetails: z.string().max(500),
+        })
+        .partial()
+        .optional(),
+      sellerApproved: z.boolean().optional(),
     }),
   )
   return ok(await updateSettings(u.id, v))

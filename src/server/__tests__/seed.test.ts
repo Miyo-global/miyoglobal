@@ -14,6 +14,10 @@ const T = new Date('2026-12-16T09:00:00Z')
 const EMPTY = new Set([
   'SelectBriefDraft', // drafts are private work in progress
   'ExternalPayment', // real money, verified pilot only
+  'PaymentRequest', // real invoices, verified pilot only
+  'EmailDelivery', // real mail, verified people only
+  'DataRequest', // real people's export and erasure requests
+  'AuthTwoFactor', // desk staff authenticator secrets
   'CheckoutSession', // short-lived, created when someone pays
   ...(SHARED_DB ? [] : ['MediaObject']), // local runs keep media on disk
   'AuthUser', // real people only, never seeded
@@ -37,6 +41,9 @@ beforeAll(async () => {
   await db.authVerification.deleteMany()
   await db.authRateLimit.deleteMany()
   await db.authAudit.deleteMany()
+  // Nor the verified workspace: clear what the verified-workspace tests left there.
+  await db.emailDelivery.deleteMany()
+  await db.user.deleteMany({ where: { workspace: 'LIVE' } })
   await seed(db, { now: T, quiet: true })
 }, 60_000)
 

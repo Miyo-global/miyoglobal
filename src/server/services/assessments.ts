@@ -1,3 +1,4 @@
+import { currentWorkspace } from '../workspace'
 import { db, json } from '../db'
 import { now, addHours, addMinutes } from '../clock'
 import { track } from '../events'
@@ -151,6 +152,13 @@ export async function startAssessment(
   input: { type: 'EXAM' | 'INTERVIEW'; skillId?: string; consent: boolean; testLimitSec?: number },
 ) {
   if (!input.consent) fail('CONSENT_REQUIRED', 'Tick the box to confirm you understand how this is scored.')
+  // Scoring here is a sample scorer. A real person's result would be invented, so verified profiles wait
+  // until a reviewed scorer is connected.
+  if ((await currentWorkspace()) === 'LIVE')
+    fail(
+      'NOT_IN_PILOT',
+      'Skill checks are not part of the pilot yet. Your profile and pitch are what companies see.',
+    )
   await sweep(candidateId)
   const p = await db.candidateProfile.findUniqueOrThrow({ where: { id: candidateId } })
   const open = await db.assessment.findFirst({ where: { candidateId, status: 'IN_PROGRESS' } })

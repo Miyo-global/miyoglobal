@@ -1,7 +1,8 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { ArrowLeft } from '@/components/icons'
 import { notFound } from 'next/navigation'
-import { db, demoUser } from '@/server/db'
+import { db, people } from '@/server/db'
 import { unlockBalance } from '@/server/services/ledger'
 import { Card, DefList } from '@/components/ui/Misc'
 import { StatusChip, TrustBadge } from '@/components/ui/Chips'
@@ -14,11 +15,13 @@ import type { Currency } from '@/lib/types'
 export const metadata = { title: 'Company' }
 
 export default async function CompanyDetail({ params }: { params: Promise<{ id: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const { id } = await params
   const c = await db.company.findUnique({
     where: { id },
     include: {
-      members: { where: { user: demoUser }, include: { user: true } },
+      members: { where: { user: await people() }, include: { user: true } },
       roles: { orderBy: { ref: 'asc' } },
       payments: { orderBy: { createdAt: 'desc' } },
       ledger: { orderBy: { createdAt: 'desc' }, take: 30 },

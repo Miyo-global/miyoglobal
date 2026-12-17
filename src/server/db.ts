@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { SHARED_DB, serverlessDatabaseUrl } from './runtime'
+import { currentWorkspace, type Workspace } from './workspace'
 
 const g = globalThis as unknown as { prisma?: PrismaClient }
 const datasourceUrl = serverlessDatabaseUrl()
@@ -9,37 +10,67 @@ export const rawDb = g.prisma ?? new PrismaClient(datasourceUrl ? { datasourceUr
 if (process.env.NODE_ENV !== 'production') g.prisma = rawDb
 
 /**
- * Demo workspace fence. Every fixture person carries a `seedKey`; accounts that testers typed in before
- * this release do not, so they count as legacy. The whole demo app (desk included) reads and writes
- * through `db`, which adds these filters. They apply to the model being queried: an `include` that lists
- * people needs `where: { user: demoUser }` of its own.
+ * Workspace fences. Every fixture person carries a `seedKey`; accounts that testers typed in before verified
+ * accounts existed do not, so they count as legacy and sit in no workspace at all. Verified people are
+ * `workspace: 'LIVE'` and never have a seedKey. The whole app (desk included) reads and writes through `db`,
+ * which adds the filters of the request's workspace (see workspace.ts). They apply to the model being queried:
+ * an `include` that lists people needs `where: { user: peopleOf(ws) }` of its own (use `demoUser` in DEMO-only code).
  */
 export const demoUser = { seedKey: { not: null } }
-const demoCompany = { members: { some: { user: demoUser } } }
-const demoCandidate = { user: demoUser }
-const demoMatch = { company: demoCompany, candidate: demoCandidate }
-export const DEMO_FENCE: Record<string, object> = {
-  User: demoUser,
-  CandidateProfile: demoCandidate,
-  Pitch: { candidate: demoCandidate },
-  Certificate: { candidate: demoCandidate },
-  Assessment: { candidate: demoCandidate },
-  Company: demoCompany,
-  Role: { company: demoCompany },
-  VerificationCase: { company: demoCompany },
-  Payment: { company: demoCompany },
-  SelectRequest: { company: demoCompany },
-  Match: demoMatch,
-  Message: { match: demoMatch },
-  Interview: { match: demoMatch },
-  OutboundWebhook: { match: demoMatch },
-  CompanyMember: { user: demoUser },
-  Swipe: { candidate: demoCandidate },
-  ShareLink: { candidate: demoCandidate },
-  SelectCandidate: { candidate: demoCandidate },
-  SelectPermission: { candidate: demoCandidate },
-  AuditLog: { actor: demoUser },
+export const liveUser = { workspace: 'LIVE', seedKey: null }
+export const peopleOf = (w: Workspace) => (w === 'LIVE' ? liveUser : demoUser)
+/** The people filter of the current request, for nested includes. */
+export const people = async () => peopleOf(await currentWorkspace())
+
+function rules(person: object, w: Workspace): Record<string, object> {
+  const company = { members: { some: { user: person } } }
+  const candidate = { user: person }
+  const match = { company, candidate }
+  const own = { workspace: w }
+  return {
+    User: person,
+    CandidateProfile: candidate,
+    Pitch: { candidate },
+    Certificate: { candidate },
+    Assessment: { candidate },
+    Company: company,
+    Role: { company },
+    VerificationCase: { company },
+    Payment: { company },
+    Invoice: { payment: { company } },
+    CheckoutSession: { company },
+    Subscription: { company },
+    UnlockLedger: { company },
+    SelectRequest: { company },
+    ExternalPayment: { request: { company } },
+    PaymentRequest: { request: { company } },
+    Match: match,
+    Message: { match },
+    Interview: { match },
+    PipelineEvent: { match },
+    MatchNote: { match },
+    OutboundWebhook: { match },
+    CompanyMember: { user: person },
+    Swipe: { candidate },
+    ShareLink: { candidate },
+    BlockedCompany: { candidate },
+    SelectCandidate: { candidate },
+    SelectPermission: { candidate },
+    AuditLog: { actor: person },
+    Notification: { user: person },
+    DataRequest: { user: person },
+    Event: own,
+    Report: own,
+    EmailDelivery: own,
+  }
 }
+export const FENCES: Record<Workspace, Record<string, object>> = {
+  DEMO: rules(demoUser, 'DEMO'),
+  LIVE: rules(liveUser, 'LIVE'),
+}
+/** Kept for the tests and fixture code written against the demo fence. */
+export const DEMO_FENCE = FENCES.DEMO
+
 const FENCED_OPS = new Set([
   'findUnique',
   'findUniqueOrThrow',
@@ -51,18 +82,36 @@ const FENCED_OPS = new Set([
   'groupBy',
   'update',
   'updateMany',
+  'upsert',
   'delete',
   'deleteMany',
 ])
+/** Rows that carry their workspace themselves get it stamped on every create, whatever the caller passed. */
+const STAMPED = new Set(['User', 'Event', 'Report', 'EmailDelivery'])
 
-export function fence(client: PrismaClient) {
+function stamp(model: string, data: unknown, w: Workspace): unknown {
+  if (!STAMPED.has(model) || !data || typeof data !== 'object') return data
+  if (Array.isArray(data)) return data.map((d): unknown => stamp(model, d, w))
+  const d: Record<string, unknown> = { ...(data as Record<string, unknown>), workspace: w }
+  if (model === 'User' && w === 'LIVE') {
+    if (d.seedKey) throw new Error('A verified person never has a seedKey.')
+    d.seedKey = null
+  }
+  return d
+}
+
+export function fence(client: PrismaClient, fixed?: Workspace) {
   return client.$extends({
     query: {
       $allModels: {
-        $allOperations({ model, operation, args, query }) {
-          const rule = DEMO_FENCE[model]
-          if (!rule || !FENCED_OPS.has(operation)) return query(args)
-          const a = (args ?? {}) as { where?: { AND?: object | object[] } }
+        async $allOperations({ model, operation, args, query }) {
+          const w = fixed ?? (await currentWorkspace())
+          let a = (args ?? {}) as Record<string, unknown> & { where?: { AND?: object | object[] } }
+          if (operation === 'create' || operation === 'createMany' || operation === 'createManyAndReturn')
+            a = { ...a, data: stamp(model, a.data, w) }
+          if (operation === 'upsert') a = { ...a, create: stamp(model, a.create, w) }
+          const rule = FENCES[w][model]
+          if (!rule || !FENCED_OPS.has(operation)) return query(a as typeof args)
           const and = a.where?.AND
           const list = and === undefined ? [] : Array.isArray(and) ? and : [and]
           return query({ ...a, where: { ...a.where, AND: [...list, rule] } } as typeof args)
@@ -72,7 +121,12 @@ export function fence(client: PrismaClient) {
   }) as unknown as PrismaClient
 }
 
+/** Follows the request's workspace. */
 export const db = fence(rawDb)
+/** Always the sample workspace: public pages that show the sample people, fixtures. */
+export const demoDb = fence(rawDb, 'DEMO')
+/** Always the verified workspace: verified-account plumbing that runs before an app session exists. */
+export const liveDb = fence(rawDb, 'LIVE')
 
 export type Tx = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$extends'>
 

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { db, rawDb } from '../db'
+import { currentWorkspace } from '../workspace'
 import { track } from '../events'
 import { audit } from '../audit'
 import { planFor } from './ledger'
@@ -18,16 +19,26 @@ export async function inviteMember(
   const e = email.trim().toLowerCase()
   if (emailDomain(e) !== ctx.company.domain)
     fail('VALIDATION', `Invites must use your company domain, like name@${ctx.company.domain}.`)
-  let u = await db.user.findUnique({ where: { email: e } })
+  const live = (await currentWorkspace()) === 'LIVE'
+  let u = await db.user.findFirst({ where: { email: e } })
   if (u && u.role !== 'RECRUITER') fail('CONFLICT', 'That email belongs to a candidate or desk account.')
-  if (!u && (await rawDb.user.count({ where: { email: e } })))
+  if (!live && !u && (await rawDb.user.count({ where: { email: e } })))
     fail('CONFLICT', 'That email is already in use outside the sample data.')
+  if (u && live && (await db.companyMember.count({ where: { userId: u.id, status: 'ACTIVE' } })))
+    fail('CONFLICT', 'That person already works in another company on MIYO.')
+  // Nobody joins a company without agreeing: someone who already signs in asks to join from their own account.
+  if (u && live && u.authUserId)
+    fail(
+      'CONFLICT',
+      'This person already has a MIYO account. Ask them to request to join your company from their account; you then approve it in Team.',
+    )
   if (!u)
     u = await db.user.create({
       data: {
         email: e,
-        // Fixture-owned, so it stays inside the demo fence. It is not in the picker and cannot sign in.
-        seedKey: `invited-${randomUUID()}`,
+        // Sample: fixture-owned, so it stays inside the demo fence; not in the picker, cannot sign in.
+        // Verified: a waiting record the invitee claims by confirming this exact address (bridge.ts).
+        ...(live ? {} : { seedKey: `invited-${randomUUID()}` }),
         fullName: fullName.trim() || e.split('@')[0],
         role: 'RECRUITER',
         onboardingStep: 'DONE',
@@ -43,10 +54,11 @@ export async function inviteMember(
       memberRole: 'HIRING_MANAGER',
       hasSeat: false,
       title: title.trim(),
-      status: 'ACTIVE',
+      status: live ? 'INVITED' : 'ACTIVE',
     },
     update: {},
   })
+  await audit(userId, 'team.invite', 'COMPANY_MEMBER', m.id, undefined, { email: e })
   await track('team_member_invited', {}, { userId, companyId: ctx.company.id })
   return m
 }
@@ -89,4 +101,19 @@ export async function updateMember(
     { hasSeat: next.hasSeat, memberRole: next.memberRole },
   )
   return next
+}
+
+/** Owner or admin answers someone who asked to join. An email domain alone never makes anyone a member. */
+export async function decideJoin(ctx: RecruiterCtx, userId: string, memberId: string, approve: boolean) {
+  if (!ctx.canAdminBilling) fail('FORBIDDEN', 'Only the owner or an admin can answer join requests.')
+  const m = await db.companyMember.findFirst({
+    where: { id: memberId, companyId: ctx.company.id, status: 'REQUESTED' },
+  })
+  if (!m) return fail('NOT_FOUND', 'That request was answered already.')
+  if (approve) {
+    await db.companyMember.update({ where: { id: m.id }, data: { status: 'ACTIVE' } })
+    await db.user.update({ where: { id: m.userId }, data: { onboardingStep: 'DONE' } })
+  } else await db.companyMember.delete({ where: { id: m.id } })
+  await audit(userId, approve ? 'team.join_approved' : 'team.join_declined', 'COMPANY_MEMBER', m.id)
+  return { approved: approve }
 }

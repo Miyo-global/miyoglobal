@@ -18,8 +18,10 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (u.role === 'ADMIN') redirect('/admin')
   const next = safeNext((await searchParams).next, u.role)
   if (u.onboardingStep === 'DONE') redirect(next ?? homeFor(u.role))
-  if (u.role === 'RECRUITER' && (await db.companyMember.findFirst({ where: { userId: u.id } })))
-    redirect('/r/home')
+  if (u.role === 'RECRUITER') {
+    const m = await db.companyMember.findFirst({ where: { userId: u.id } })
+    if (m) redirect(m.status === 'ACTIVE' ? '/r/home' : '/onboarding/join-requested')
+  }
   const state = await onboardingState(u)
   const skills = await db.skill.findMany({
     orderBy: { name: 'asc' },

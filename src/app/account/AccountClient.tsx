@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { authCall } from '@/components/account/auth-call'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonClass } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { api } from '@/lib/api'
+import { enterHref } from '@/lib/account-errors'
 
 type Connection = {
   provider: 'credential' | 'google' | 'twitter'
@@ -62,6 +63,7 @@ export function AccountClient({
       const r = await api('/api/account/intent', { json: { intent: v } })
       if (r.error) return { error: r.error.message }
       setIntent(v)
+      window.location.href = enterHref()
     })
 
   return (
@@ -157,11 +159,16 @@ export function AccountClient({
             How you will use MIYO
           </h2>
           {intent ? (
-            <p className="mt-sm text-body-md text-on-surface">
-              {intent === 'CANDIDATE'
-                ? 'You are here to find work. We will write when candidate profiles open.'
-                : 'You are here to hire. We will write when company setup opens. The desk checks your company and your role in it before anyone gets access.'}
-            </p>
+            <>
+              <p className="mt-sm text-body-md text-on-surface">
+                {intent === 'CANDIDATE'
+                  ? 'You are here to find work.'
+                  : 'You are here to hire. The MIYO desk checks your company and your role in it before you can see anyone’s contact details.'}
+              </p>
+              <a href={enterHref()} className={buttonClass('primary', 'md', 'mt-lg')}>
+                {intent === 'CANDIDATE' ? 'Go to my profile' : 'Go to my company'}
+              </a>
+            </>
           ) : (
             <>
               <p className="mt-sm text-body-md text-on-surface">
@@ -170,15 +177,11 @@ export function AccountClient({
                   ' Your address looks like a work address. That is only a hint; it does not join you to a company.'}
               </p>
               <div className="mt-lg flex flex-wrap gap-md">
-                <Button loading={busy === 'COMPANY'} onClick={() => choose('COMPANY')}>
-                  I want to hire
+                <Button loading={busy === 'CANDIDATE'} onClick={() => choose('CANDIDATE')}>
+                  I am looking for a job
                 </Button>
-                <Button
-                  variant="secondary"
-                  loading={busy === 'CANDIDATE'}
-                  onClick={() => choose('CANDIDATE')}
-                >
-                  I am looking for work
+                <Button variant="secondary" loading={busy === 'COMPANY'} onClick={() => choose('COMPANY')}>
+                  I am hiring
                 </Button>
               </div>
             </>
@@ -247,6 +250,7 @@ export function AccountClient({
           onClick={() =>
             run('out', async () => {
               const r = await authCall('/sign-out')
+              await fetch('/api/auth/logout', { method: 'POST' })
               if (!r.error) window.location.href = '/login'
               return r
             })
@@ -260,6 +264,7 @@ export function AccountClient({
           onClick={() =>
             run('all', async () => {
               const r = await authCall('/revoke-sessions')
+              await fetch('/api/auth/logout', { method: 'POST' })
               if (!r.error) window.location.href = '/login'
               return r
             })

@@ -83,7 +83,9 @@ export function toCandidateView(
   const scores = (opts.self ? c.assessments.filter((a) => a.score !== null) : visibleScores(c, opts.at)).map(
     scoreView,
   )
-  const pitch = c.pitches[0] ? pitchView(c.pitches[0], { public: opts.publicMedia }) : null
+  const p0 = c.pitches[0] ? pitchView(c.pitches[0], { public: opts.publicMedia }) : null
+  // Text-first review: other people get the transcript, never the video or its still frame.
+  const pitch = p0 && c.hideMedia && !opts.self ? { ...p0, videoUrl: null, posterUrl: null } : p0
   const view: CandidateView = {
     candidateId: c.id,
     displayName: opts.revealed ? `${c.firstName} ${c.lastName}` : `${c.firstName} ${c.lastName.slice(0, 1)}.`,
@@ -144,6 +146,7 @@ export function toCandidateView(
       email: c.user.email,
       phone: c.phone,
       linkedinUrl: c.linkedinUrl,
+      portfolioUrl: c.portfolioUrl,
       resumeUrl: c.resumeKey ? `/api/candidate/${c.id}/resume` : null,
       employers: c.experiences.filter((e) => e.kind === 'JOB').map((e) => ({ org: e.org, title: e.title })),
     }

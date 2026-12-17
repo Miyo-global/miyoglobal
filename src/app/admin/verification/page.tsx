@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { db, json } from '@/server/db'
 import { now } from '@/server/clock'
@@ -21,6 +22,8 @@ export default async function VerificationQueue({
 }: {
   searchParams: Promise<{ status?: string; country?: string }>
 }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const sp = await searchParams
   const status = sp.status ?? 'MANUAL_REVIEW,INFO_REQUESTED'
   const t = await now()

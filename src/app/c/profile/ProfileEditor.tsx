@@ -47,7 +47,10 @@ type Data = {
   myJourney: string
   phone: string
   linkedinUrl: string
+  portfolioUrl: string
+  hideMedia: boolean
   hasResume: boolean
+  hasPhoto: boolean
   pitch: { status: string; durationSec: number } | null
   experiences: Exp[]
   skills: Skill[]
@@ -148,7 +151,24 @@ export function ProfileEditor({
   const saver = useSaver()
   const [b, setB] = useState({ ...data.basics, payAmount: String(data.basics.payAmount) })
   const [headline, setHeadline] = useState(data.headline)
-  const [priv, setPriv] = useState({ phone: data.phone, linkedinUrl: data.linkedinUrl })
+  const [priv, setPriv] = useState({
+    phone: data.phone,
+    linkedinUrl: data.linkedinUrl,
+    portfolioUrl: data.portfolioUrl,
+    hideMedia: data.hideMedia,
+  })
+  const [fileErr, setFileErr] = useState<string | null>(null)
+  const upload = async (kind: 'resume' | 'photo', f: File | undefined) => {
+    if (!f) return
+    setFileErr(null)
+    const form = new FormData()
+    form.set('kind', kind)
+    form.set('file', f)
+    const res = await fetch('/api/candidate/files', { method: 'POST', body: form })
+    if (res.ok) return location.reload()
+    const b = (await res.json().catch(() => null)) as { error?: { message?: string } } | null
+    setFileErr(b?.error?.message ?? 'The upload did not finish. Check your connection and try again.')
+  }
   const [skills, setSkills] = useState(data.skills)
   const [pick, setPick] = useState('')
   const [expOpen, setExpOpen] = useState<null | Partial<Exp>>(null)
@@ -586,9 +606,61 @@ export function ProfileEditor({
             )}
           </Field>
         </div>
-        <p className="mt-2 text-body-sm text-text-secondary">
-          {data.hasResume ? 'Resume on file.' : 'No resume on file.'}
-        </p>
+        <div className="mt-3">
+          <Field label="Portfolio or website (optional)" helper="Shared with your contact details.">
+            {(p) => (
+              <Input
+                {...p}
+                type="url"
+                value={priv.portfolioUrl}
+                onChange={(e) => setPriv({ ...priv, portfolioUrl: e.target.value })}
+              />
+            )}
+          </Field>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <p className="text-label-lg text-on-surface">Résumé</p>
+            <p className="text-body-sm text-text-secondary">
+              {data.hasResume ? 'On file. Upload again to replace it.' : 'Not uploaded. PDF, up to 4 MB.'}
+            </p>
+            <input
+              type="file"
+              accept="application/pdf"
+              aria-label="Upload résumé (PDF)"
+              className="mt-2 block w-full text-body-sm"
+              onChange={(e) => upload('resume', e.target.files?.[0])}
+            />
+          </div>
+          <div>
+            <p className="text-label-lg text-on-surface">Profile photo</p>
+            <p className="text-body-sm text-text-secondary">
+              {data.hasPhoto ? 'On file. Upload again to replace it.' : 'Optional. JPG or PNG, up to 3 MB.'}
+            </p>
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              aria-label="Upload profile photo"
+              className="mt-2 block w-full text-body-sm"
+              onChange={(e) => upload('photo', e.target.files?.[0])}
+            />
+          </div>
+        </div>
+        {fileErr && (
+          <p role="alert" className="mt-2 text-body-sm text-danger">
+            {fileErr}
+          </p>
+        )}
+        <div className="mt-3">
+          <Checkbox
+            label="Text-first review: companies see my transcript, not my photo or video"
+            checked={priv.hideMedia}
+            onChange={(e) => setPriv({ ...priv, hideMedia: e.target.checked })}
+          />
+          <p className="text-body-sm text-text-secondary">
+            Nobody is judged on looks. This hides your video and photo from every company; your words stay.
+          </p>
+        </div>
         <div className="mt-3 flex justify-end">
           <Button
             size="sm"

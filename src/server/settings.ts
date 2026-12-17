@@ -1,4 +1,5 @@
 import { db, type Tx } from './db'
+import { currentWorkspace } from './workspace'
 
 export const SETTING_DEFAULTS: Record<string, string> = {
   demo_clock_offset_hours: '0',
@@ -12,13 +13,21 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   extra_unlock_aed: '1500',
 }
 
+/**
+ * The verified workspace keeps its own settings (keys prefixed `live:`), so the sample desk can never change
+ * real prices, seller details or invoice numbers. Missing live values fall back to the defaults, never to
+ * sample values.
+ */
+const scoped = async (key: string) => ((await currentWorkspace()) === 'LIVE' ? `live:${key}` : key)
+
 export async function getSetting(key: string, tx: Tx = db): Promise<string> {
-  const row = await tx.setting.findUnique({ where: { key } })
+  const row = await tx.setting.findUnique({ where: { key: await scoped(key) } })
   return row?.value ?? SETTING_DEFAULTS[key] ?? ''
 }
 
 export async function setSetting(key: string, value: string, tx: Tx = db) {
-  await tx.setting.upsert({ where: { key }, create: { key, value }, update: { value } })
+  const k = await scoped(key)
+  await tx.setting.upsert({ where: { key: k }, create: { key: k, value }, update: { value } })
 }
 
 export async function nextSeq(key: string, tx: Tx): Promise<number> {

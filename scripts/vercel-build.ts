@@ -18,6 +18,16 @@ if (shared) {
   // Shared Postgres: apply the schema without dropping data, and seed only an empty database, so testers' changes survive redeploys.
   run('node', ['--import', 'tsx', 'scripts/postgres-schema.ts'])
   run('npx', ['prisma', 'generate', '--schema', 'prisma/schema.postgres.prisma'])
+  // New unique columns first, so db push never has to add a unique constraint to existing rows.
+  run('npx', [
+    'prisma',
+    'db',
+    'execute',
+    '--schema',
+    'prisma/schema.postgres.prisma',
+    '--file',
+    'prisma/postgres-prepush.sql',
+  ])
   run('npx', ['prisma', 'db', 'push', '--schema', 'prisma/schema.postgres.prisma', '--skip-generate'])
   run('node', ['--import', 'tsx', 'scripts/seed-if-empty.ts'])
   // Additive sample data for a database that already has testers' changes. A second run is a no-op.

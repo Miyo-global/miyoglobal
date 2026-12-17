@@ -40,6 +40,7 @@ export default async function Team() {
           title: m.title,
           role: m.memberRole,
           seat: m.hasSeat,
+          status: m.status,
         }))}
       />
     </div>

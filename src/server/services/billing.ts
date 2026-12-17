@@ -1,3 +1,4 @@
+import { currentWorkspace } from '../workspace'
 import { db, json, type Tx } from '../db'
 import { now, addMinutes } from '../clock'
 import { track } from '../events'
@@ -159,6 +160,13 @@ export async function createCheckout(
   input: Parameters<typeof quote>[1] & { returnTo?: string },
 ) {
   if (!ctx.canAdminBilling) fail('NOT_BILLING_ADMIN', 'Only the company owner or an admin can pay.')
+  // The checkout page only takes published test cards. Verified companies pay by invoice and bank transfer,
+  // which the MIYO desk records; a test payment must never look like their money.
+  if ((await currentWorkspace()) === 'LIVE')
+    fail(
+      'INVOICE_ONLY',
+      'Payments for verified companies are by invoice and bank transfer. Write to beta@miyoglobal.com and the MIYO desk will send one.',
+    )
   const q = await quote(ctx, input)
   const t = await now()
   const session = await db.checkoutSession.create({

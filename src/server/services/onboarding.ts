@@ -215,6 +215,30 @@ export async function joinCompany(user: SessionUser, companyId: string) {
   const company = await db.company.findUnique({ where: { id: companyId } })
   if (!company || company.domain !== emailDomain(user.email))
     return fail('FORBIDDEN', 'You can only join the company that uses your email domain.')
+  if (user.workspace === 'LIVE') {
+    // Verified companies: a matching domain only lets you ask. The owner or an admin decides.
+    await db.companyMember.upsert({
+      where: { companyId_userId: { companyId, userId: user.id } },
+      create: {
+        companyId,
+        userId: user.id,
+        memberRole: 'HIRING_MANAGER',
+        hasSeat: false,
+        title: '',
+        status: 'REQUESTED',
+      },
+      update: {},
+    })
+    const owner = await db.companyMember.findFirst({ where: { companyId, memberRole: 'OWNER' } })
+    if (owner)
+      await notifier.notify(owner.userId, 'TEAM_JOIN_REQUEST', {
+        title: `${user.fullName} asked to join ${company.displayName}`,
+        body: `${user.fullName} (${user.email}) asked to join. Approve or decline in Team.`,
+        href: '/r/team',
+      })
+    await track('company_join_requested', { companyId }, { userId: user.id, companyId, role: user.role })
+    return { status: 'REQUESTED' as const, redirectTo: '/onboarding/join-requested' }
+  }
   await db.companyMember.upsert({
     where: { companyId_userId: { companyId, userId: user.id } },
     create: { companyId, userId: user.id, memberRole: 'HIRING_MANAGER', hasSeat: false, title: '' },

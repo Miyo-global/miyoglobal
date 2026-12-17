@@ -20,6 +20,12 @@ const TEXT: Record<string, string> = {
   PASSWORD_TOO_LONG: 'Use at most 128 characters.',
   INVALID_EMAIL: 'Enter an email address, like name@company.com.',
   SESSION_NOT_FRESH: 'For your safety, sign in again before you change how you sign in.',
+  second_factor:
+    'MIYO desk accounts need your email, password and authenticator code. Sign in with all three; Google and X sign-in do not open the desk.',
+  paused: 'This account is paused by the MIYO desk. Write to beta@miyoglobal.com.',
+  INVALID_CODE: 'That code is not right. Use the current code from your authenticator app.',
+  INVALID_TWO_FACTOR_COOKIE: 'That sign-in took too long. Sign in again.',
+  INVALID_BACKUP_CODE: 'That backup code is not right, or it was used already.',
   FAILED_TO_UNLINK_LAST_ACCOUNT: 'This is your only way to sign in. Connect another one first.',
 }
 
@@ -27,3 +33,7 @@ export function accountErrorText(code: string | null | undefined) {
   if (!code) return null
   return TEXT[code] ?? 'That did not work. Try again in a moment.'
 }
+
+/** Where a verified sign-in lands: the hiring app in the verified workspace, or the account page to finish setup. */
+export const enterHref = (next?: string | null) =>
+  `/api/account/enter${next ? `?next=${encodeURIComponent(next)}` : ''}`

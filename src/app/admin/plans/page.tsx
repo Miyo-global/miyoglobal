@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { getSetting } from '@/server/settings'
 import { PageHeader } from '@/components/ui/Misc'
@@ -6,6 +7,8 @@ import { PlansEditor } from './PlansEditor'
 export const metadata = { title: 'Plans' }
 
 export default async function Plans() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const plans = await db.plan.findMany({ orderBy: { unlocksPerMonth: 'asc' } })
   return (
     <div className="flex flex-col gap-xl">

@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import Link from 'next/link'
 import { db } from '@/server/db'
 import { now } from '@/server/clock'
@@ -12,6 +13,8 @@ import { PitchReview } from './PitchReview'
 export const metadata = { title: 'Pitches' }
 
 export default async function AdminPitches({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const sp = await searchParams
   const t = await now()
   const pitches = await db.pitch.findMany({

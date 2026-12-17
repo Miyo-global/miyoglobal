@@ -40,6 +40,9 @@ function fakeMicrophone() {
 const NETWORK_LOG =
   /Failed to load resource: (the server responded with a status of 4\d\d|net::ERR_INTERNET_DISCONNECTED)/
 
+// WebKit reports a link prefetch that a navigation cancelled as an "access control" error. Nothing failed.
+const CANCELLED_PREFETCH = /_rsc=[\w-]+ due to access control checks\.$/
+
 export const test = base.extend<{ guard: void }>({
   guard: [
     async ({ page }, use) => {
@@ -48,7 +51,9 @@ export const test = base.extend<{ guard: void }>({
       page.on('console', (m) => {
         if (m.type() === 'error' && !NETWORK_LOG.test(m.text())) problems.push(`console: ${m.text()}`)
       })
-      page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
+      page.on('pageerror', (e) => {
+        if (!CANCELLED_PREFETCH.test(e.message)) problems.push(`pageerror: ${e.message}`)
+      })
       page.on('response', (r) => {
         if (r.status() >= 500) problems.push(`5xx: ${r.status()} ${r.url()}`)
       })

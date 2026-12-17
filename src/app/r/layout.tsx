@@ -61,8 +61,8 @@ export default async function RecruiterLayout({ children }: { children: React.Re
       ? c.reliabilityScore === null
         ? 'Verified'
         : `Verified · replies on time ${c.reliabilityScore}%`
-      : c.verificationStatus === 'REVOKED'
-        ? 'Verification revoked'
+      : c.verificationStatus === 'REVOKED' || c.verificationStatus === 'SUSPENDED'
+        ? 'Suspended by MIYO'
         : 'Verification pending'
   return (
     <ToastProvider>

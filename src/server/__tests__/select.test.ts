@@ -246,13 +246,11 @@ describe('brief and order', () => {
     process.env.PILOT_OPERATIONS_ENABLED = 'true'
     const divya = await uid('admin-divya')
     await expect(recordExternalPayment(divya, o.id, v)).rejects.toMatchObject({ code: 'PILOT_CLOSED' })
+    // Closing the sample accounts does not open it either: only the verified workspace records receipts.
     process.env.DEMO_LOGIN_ENABLED = 'false'
-    await expect(recordExternalPayment(divya, o.id, { ...v, amountMinor: 1 })).rejects.toMatchObject({
-      code: 'VALIDATION',
-    })
-    await recordExternalPayment(divya, o.id, v)
-    await expect(recordExternalPayment(divya, o.id, v)).rejects.toMatchObject({ code: 'CONFLICT' })
-    expect(await rawDb.payment.count({ where: { purpose: 'SELECT_FEE', providerRef: 'NEFT-001' } })).toBe(0)
+    await expect(recordExternalPayment(divya, o.id, v)).rejects.toMatchObject({ code: 'PILOT_CLOSED' })
+    process.env.DEMO_LOGIN_ENABLED = 'true'
+    expect(await rawDb.externalPayment.count()).toBe(0)
   })
 })
 

@@ -1,4 +1,5 @@
 import { db, json } from '../db'
+import { currentWorkspace } from '../workspace'
 import { now, addHours } from '../clock'
 import { track } from '../events'
 import { audit } from '../audit'
@@ -288,7 +289,10 @@ async function evaluate(caseId: string, forceReview = false) {
   })
   const owner = await db.user.findUniqueOrThrow({ where: { id: vc.submittedById } })
   const inputs = json<Inputs>(vc.inputs, {})
-  const results = await runChecks(vc.company, owner.email, inputs, caseId)
+  // Registry checks here are sample lookups. A verified company is only ever reviewed by a person at MIYO,
+  // who records where they saw the proof; nothing is auto-passed or scored from made-up registry answers.
+  const live = (await currentWorkspace()) === 'LIVE'
+  const results = live ? [] : await runChecks(vc.company, owner.email, inputs, caseId)
   const dup = inputs.gstin
     ? (
         await db.verificationCase.findMany({
@@ -319,7 +323,7 @@ async function evaluate(caseId: string, forceReview = false) {
         checkedAt: t,
       },
     })
-  const pass = !forceReview && !flags.length && score >= 40
+  const pass = !live && !forceReview && !flags.length && score >= 40
   await db.verificationCase.update({
     where: { id: caseId },
     data: { score, tierComputed: tier, redFlags: flags, status: pass ? 'AUTO_PASSED' : 'MANUAL_REVIEW' },
@@ -340,11 +344,13 @@ async function evaluate(caseId: string, forceReview = false) {
     if (!keep)
       await db.company.update({
         where: { id: vc.companyId },
-        data: { verificationStatus: 'MANUAL_REVIEW', trustScore: score },
+        data: { verificationStatus: live ? 'PENDING' : 'MANUAL_REVIEW', trustScore: score },
       })
     await notifyMany(await adminUserIds(), 'VERIFICATION_TO_REVIEW', {
       title: 'Verification to review',
-      body: `${vc.company.displayName}: score ${score}${flags.length ? `, ${flags.join(', ')}` : ''}.`,
+      body: live
+        ? `${vc.company.displayName} submitted company details for manual review.`
+        : `${vc.company.displayName}: score ${score}${flags.length ? `, ${flags.join(', ')}` : ''}.`,
       href: `/admin/verification/${caseId}`,
     })
     await track('verification_manual_review', { flags }, { companyId: vc.companyId })
@@ -437,12 +443,26 @@ export async function addDocument(
 export async function adminDecide(
   adminId: string,
   caseId: string,
-  action: 'APPROVE' | 'REQUEST_INFO' | 'REJECT',
+  action: 'APPROVE' | 'REQUEST_INFO' | 'REJECT' | 'START_REVIEW',
   tier?: string,
   message?: string,
+  evidenceRef?: string,
 ) {
   const vc = await db.verificationCase.findUnique({ where: { id: caseId }, include: { company: true } })
   if (!vc) return fail('NOT_FOUND', 'Case not found.')
+  const live = (await currentWorkspace()) === 'LIVE'
+  if (action === 'START_REVIEW') {
+    if (!['PENDING', 'MANUAL_REVIEW'].includes(vc.status)) fail('CONFLICT', 'This case is not waiting.')
+    await db.verificationCase.update({
+      where: { id: caseId },
+      data: { status: 'MANUAL_REVIEW', reviewerId: adminId },
+    })
+    await db.company.update({ where: { id: vc.companyId }, data: { verificationStatus: 'MANUAL_REVIEW' } })
+    await audit(adminId, 'verification.start_review', 'VERIFICATION_CASE', caseId)
+    return { status: action }
+  }
+  if (live && action === 'APPROVE' && !evidenceRef?.trim())
+    fail('NOTE_REQUIRED', 'Record where you saw the proof: a registry search, document or call reference.')
   if (action !== 'APPROVE' && !message?.trim())
     fail(
       'NOTE_REQUIRED',
@@ -462,6 +482,8 @@ export async function adminDecide(
         status: 'APPROVED',
         tierFinal: final,
         decidedById: adminId,
+        reviewerId: adminId,
+        evidenceRef: evidenceRef?.trim() || null,
         decidedAt: t,
         adminNote: message?.trim() || null,
       },
@@ -473,13 +495,26 @@ export async function adminDecide(
   } else if (action === 'REQUEST_INFO') {
     await db.verificationCase.update({
       where: { id: caseId },
-      data: { status: 'INFO_REQUESTED', infoRequest: message!.trim(), decidedById: adminId, decidedAt: t },
+      data: {
+        status: 'INFO_REQUESTED',
+        infoRequest: message!.trim(),
+        decidedById: adminId,
+        reviewerId: adminId,
+        decidedAt: t,
+      },
     })
     await db.company.update({ where: { id: vc.companyId }, data: { verificationStatus: 'MANUAL_REVIEW' } })
   } else {
     await db.verificationCase.update({
       where: { id: caseId },
-      data: { status: 'REJECTED', adminNote: message!.trim(), decidedById: adminId, decidedAt: t },
+      data: {
+        status: 'REJECTED',
+        adminNote: message!.trim(),
+        decidedById: adminId,
+        reviewerId: adminId,
+        evidenceRef: evidenceRef?.trim() || null,
+        decidedAt: t,
+      },
     })
     await db.company.update({
       where: { id: vc.companyId },
@@ -515,7 +550,7 @@ export async function adminDecide(
     'VERIFICATION_CASE',
     caseId,
     before,
-    { action, tier, message },
+    { action, tier, message, evidenceRef },
   )
   await track(
     'verification_decided',
@@ -540,9 +575,14 @@ export async function revokeCompany(adminId: string, companyId: string, reason: 
   if (!reason.trim()) fail('NOTE_REQUIRED', 'Give a reason.')
   const c = await db.company.findUniqueOrThrow({ where: { id: companyId } })
   const t = await now()
+  const live = (await currentWorkspace()) === 'LIVE'
   await db.company.update({
     where: { id: companyId },
-    data: { verificationStatus: 'REJECTED', trustTier: 'NONE' },
+    data: {
+      verificationStatus: live ? 'SUSPENDED' : 'REJECTED',
+      trustTier: 'NONE',
+      adminPauseNote: reason.trim(),
+    },
   })
   await db.role.updateMany({ where: { companyId, status: 'OPEN' }, data: { status: 'PAUSED' } })
   const pending = await db.match.findMany({

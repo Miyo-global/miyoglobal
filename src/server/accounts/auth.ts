@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
-import { emailOTP } from 'better-auth/plugins'
+import { emailOTP, twoFactor } from 'better-auth/plugins'
 import { verifyGoogleIdToken } from 'better-auth/social-providers'
 import { rawDb } from '../db'
 import { SHARED_DB } from '../runtime'
@@ -25,6 +25,8 @@ const ACCOUNT_LIMITS: Record<string, { max: number; minutes: number }> = {
   '/email-otp/request-email-change': { max: 5, minutes: 60 },
   '/email-otp/change-email': { max: 10, minutes: 15 },
 }
+
+const SECOND_FACTOR_PATHS = ['/two-factor/verify-totp', '/two-factor/verify-backup-code']
 
 /** Changing how someone signs in, or which mailbox can reset them, needs a sign-in from the last ten minutes. */
 const RECENT_ONLY = ['/link-social', '/email-otp/request-email-change', '/email-otp/change-email']
@@ -175,8 +177,18 @@ function build() {
       '/account-info',
     ],
     hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        // Desk access needs a session that a second factor created. Record which sessions did.
+        if (!SECOND_FACTOR_PATHS.includes(ctx.path)) return
+        const s = ctx.context.newSession
+        if (s) await note(s.user.id, 'second_factor', s.session.id)
+      }),
       before: createAuthMiddleware(async (ctx) => {
-        const b = ctx.body as { email?: string; newEmail?: string; password?: string } | undefined
+        const b = ctx.body as
+          { email?: string; newEmail?: string; password?: string; trustDevice?: boolean } | undefined
+        // A remembered device would skip the second factor next time, and desk access would then be refused.
+        if (b?.trustDevice)
+          throw new APIError('BAD_REQUEST', { message: 'This beta does not remember devices.' })
         await limitAccount(ctx.path, b?.email ?? b?.newEmail)
         if (ctx.path === '/email-otp/verify-email') {
           // Whoever confirms the mailbox must also know the password on file. Otherwise someone could sign up
@@ -226,6 +238,7 @@ function build() {
       },
     },
     plugins: [
+      twoFactor({ issuer: 'MIYO Global', twoFactorTable: 'authTwoFactor' }),
       emailOTP({
         otpLength: 8,
         expiresIn: CODE_MINUTES * 60,

@@ -1,3 +1,4 @@
+import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { payRangeFor } from '@/server/services/matching'
 import { PageHeader } from '@/components/ui/Misc'
@@ -8,6 +9,8 @@ import { ActionButton } from '@/components/admin/ActionButton'
 export const metadata = { title: 'Roles' }
 
 export default async function AdminRoles() {
+  // Every desk page checks for itself: layouts do not run again on client navigation.
+  await pageUser('ADMIN')
   const rows = await db.role.findMany({ include: { company: true }, orderBy: { ref: 'asc' } })
   return (
     <div className="flex flex-col gap-xl">
