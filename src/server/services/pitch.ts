@@ -1,3 +1,4 @@
+import { currentWorkspace } from '../workspace'
 import { db, json } from '../db'
 import { now, addHours } from '../clock'
 import { track } from '../events'
@@ -76,8 +77,11 @@ export async function uploadPitch(
           startSec: Math.round(((out.total * i) / 3) * 10) / 10,
           endSec: Math.round(((out.total * (i + 1)) / 3) * 10) / 10,
         }))
-  const transcript = await ai.transcribe(null, null)
-  const quotes = await ai.summarisePitch(transcript)
+  // The sample transcriber returns made-up words. A real person's pitch never gets words they did not say:
+  // without a real transcriber, they type their own transcript before submitting.
+  const real = (await currentWorkspace()) === 'LIVE'
+  const transcript = real && ai.name === 'mock' ? '' : await ai.transcribe(null, null)
+  const quotes = transcript ? await ai.summarisePitch(transcript) : []
   const videoKey = `pitches/${candidateId}/v${pitch.version}.mp4`
   const posterKey = out.poster ? `posters/${candidateId}/v${pitch.version}.jpg` : null
   await storage.putObject(videoKey, out.video, 'video/mp4')
@@ -120,7 +124,8 @@ export async function editPitch(
   if (p.status !== 'DRAFT') fail('CONFLICT', 'Only a draft pitch can be edited.')
   const data: { transcript?: string; pullQuote?: string; captionsVtt?: string } = {}
   if (input.transcript !== undefined) {
-    if (changeRatio(p.originalTranscript, input.transcript) > 0.1)
+    // An empty original means nobody transcribed it: the person writes their own.
+    if (p.originalTranscript && changeRatio(p.originalTranscript, input.transcript) > 0.1)
       fail(
         'TRANSCRIPT_EDIT_TOO_LARGE',
         'Transcript edits are for typos. To change what you said, record again.',

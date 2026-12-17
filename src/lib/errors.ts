@@ -59,6 +59,8 @@ export const ERROR_STATUS = {
   LAST_OWNER: 409,
   DEMO_TOOLS_DISABLED: 403,
   CONFLICT: 409,
+  INVOICE_ONLY: 409,
+  NOT_IN_PILOT: 409,
 } as const
 
 export type ErrorCode = keyof typeof ERROR_STATUS
