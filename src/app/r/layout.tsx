@@ -2,11 +2,11 @@ import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { recruiterContext } from '@/server/services/company'
-import Link from 'next/link'
 import { unlockBalance } from '@/server/services/ledger'
-import { TopBar } from '@/components/shell/TopBar'
 import { ToastProvider } from '@/components/ui/Toast'
-import { SideNav } from '@/components/shell/SideNav'
+import { AppShell, WorkspacePill } from '@/components/shell/SideNav'
+import { NotificationBell } from '@/components/shell/NotificationBell'
+import { Building2 } from '@/components/icons'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,17 +25,17 @@ export default async function RecruiterLayout({ children }: { children: React.Re
   const groups = [
     {
       items: [
-        { href: '/r/home', label: 'Home', icon: 'dashboard' },
+        { href: '/r/home', label: 'Overview', icon: 'home' },
         { href: '/r/select', label: 'MIYO Select', icon: 'select' },
       ],
     },
     {
-      label: 'Find people yourself',
+      label: 'Review candidates yourself',
       items: [
         { href: '/r/roles', label: 'Roles', icon: 'roles' },
         {
           href: firstRole ? `/r/deck/${firstRole.id}` : '/r/roles',
-          label: 'Candidate decks',
+          label: 'Candidate deck',
           icon: 'deck',
           match: '/r/deck',
         },
@@ -51,7 +51,6 @@ export default async function RecruiterLayout({ children }: { children: React.Re
         { href: '/r/team', label: 'Team', icon: 'team' },
         { href: '/r/billing', label: 'Billing', icon: 'billing' },
         { href: '/r/analytics', label: 'Analytics', icon: 'analytics' },
-        { href: '/r/notifications', label: 'Notifications', icon: 'bell', count: unread },
       ],
     },
   ]
@@ -64,33 +63,28 @@ export default async function RecruiterLayout({ children }: { children: React.Re
       : c.verificationStatus === 'REVOKED' || c.verificationStatus === 'SUSPENDED'
         ? 'Suspended by MIYO'
         : 'Verification pending'
+  const live = u.workspace === 'LIVE'
   return (
     <ToastProvider>
-      <div className="md:flex">
-        <SideNav
-          groups={groups}
-          home="/r/home"
-          subtitle={c.displayName}
-          footer={{
-            name: u.fullName,
-            detail: `${ctx.plan?.name ?? 'No'} plan · ${unlocks.total} unlocks`,
-          }}
-        />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar
-            right={
-              <Link href="/r/notifications" className="text-primary underline">
-                Notifications ({unread})
-              </Link>
-            }
-          >
-            Sample data · {c.displayName} ({status}) · {u.fullName}
-          </TopBar>
-          <main id="main" className="flex w-full max-w-[1160px] flex-1 flex-col p-lg sm:p-2xl">
-            {children}
-          </main>
-        </div>
-      </div>
+      <AppShell
+        groups={groups}
+        home="/r/home"
+        label={c.displayName}
+        account={{ name: u.fullName, detail: `${ctx.plan?.name ?? 'No'} plan · ${unlocks.total} unlocks` }}
+        sample={!live}
+        context={
+          <>
+            <Building2 size={18} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            <span className="truncate">
+              <span className="font-semibold text-primary">{c.displayName}</span> · {status}
+            </span>
+          </>
+        }
+        status={<WorkspacePill live={live} />}
+        actions={<NotificationBell href="/r/notifications" count={unread} />}
+      >
+        {children}
+      </AppShell>
     </ToastProvider>
   )
 }

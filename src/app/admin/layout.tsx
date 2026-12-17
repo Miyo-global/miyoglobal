@@ -2,9 +2,9 @@ import { pageUser } from '@/server/auth/session'
 import { queueCounts } from '@/server/services/queues'
 import { now } from '@/server/clock'
 import { formatDateTimeLong } from '@/lib/dates'
-import { TopBar } from '@/components/shell/TopBar'
 import { ToastProvider } from '@/components/ui/Toast'
-import { SideNav } from '@/components/shell/SideNav'
+import { AppShell, WorkspacePill } from '@/components/shell/SideNav'
+import { PanelsTopLeft } from '@/components/icons'
 import { STAFF_LABEL, deskAllows, type StaffRole } from '@/lib/desk-roles'
 
 export const dynamic = 'force-dynamic'
@@ -13,41 +13,46 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const u = await pageUser('ADMIN')
   const [q, t] = await Promise.all([queueCounts(), now()])
   const pending = Object.values(q).reduce((a, b) => a + b, 0)
+  // Grouped by the kind of work, most urgent first. Counts are open items in each queue.
   const groups = [
     {
-      label: 'Overview',
       items: [
-        { href: '/admin', label: 'Command centre', icon: 'dashboard' },
-        { href: '/admin/analytics', label: 'Analytics', icon: 'analytics' },
+        { href: '/admin', label: 'Today', icon: 'dashboard' },
+        { href: '/admin/select', label: 'Select assignments', icon: 'select', count: q.select },
       ],
     },
     {
-      label: 'Queues',
+      label: 'Review',
       items: [
+        { href: '/admin/verification', label: 'Company verification', icon: 'verify', count: q.verification },
         { href: '/admin/pitches', label: 'Pitches', icon: 'pitch', count: q.pitches },
-        { href: '/admin/verification', label: 'Verification', icon: 'verify', count: q.verification },
         { href: '/admin/assessments', label: 'Assessments', icon: 'assessCheck', count: q.assessments },
-        { href: '/admin/select', label: 'MIYO Select', icon: 'select', count: q.select },
-        { href: '/admin/reports', label: 'Reports', icon: 'flag', count: q.reports },
         { href: '/admin/certificates', label: 'Certificates', icon: 'certificate', count: q.certificates },
+        { href: '/admin/reports', label: 'Reports', icon: 'flag', count: q.reports },
+      ],
+    },
+    {
+      label: 'Money',
+      items: [
+        { href: '/admin/payments', label: 'Payments', icon: 'receipt', count: q.payments },
+        { href: '/admin/analytics', label: 'Revenue and analytics', icon: 'analytics' },
+        { href: '/admin/plans', label: 'Plans and prices', icon: 'sliders' },
       ],
     },
     {
       label: 'Records',
       items: [
-        { href: '/admin/users', label: 'Users', icon: 'team' },
         { href: '/admin/companies', label: 'Companies', icon: 'company' },
+        { href: '/admin/users', label: 'People', icon: 'team' },
         { href: '/admin/roles', label: 'Roles', icon: 'roles' },
-        { href: '/admin/payments', label: 'Payments', icon: 'receipt', count: q.payments },
+        { href: '/admin/privacy', label: 'Privacy requests', icon: 'shield' },
       ],
     },
     {
       label: 'System',
       items: [
         { href: '/admin/emails', label: 'Emails', icon: 'mail' },
-        { href: '/admin/privacy', label: 'Privacy requests', icon: 'shield' },
         { href: '/admin/webhooks', label: 'Webhooks', icon: 'webhook' },
-        { href: '/admin/plans', label: 'Plans', icon: 'sliders' },
         { href: '/admin/audit', label: 'Audit log', icon: 'audit' },
         { href: '/admin/settings', label: 'Settings', icon: 'settings' },
       ],
@@ -65,36 +70,35 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     : groups
   return (
     <ToastProvider>
-      <div className="md:flex">
-        <SideNav
-          groups={visible}
-          home="/admin"
-          title="MIYO Desk"
-          subtitle="Internal operations"
-          footer={{
-            name: u.fullName,
-            detail: live ? (STAFF_LABEL[u.staffRole as StaffRole] ?? 'MIYO Desk') : 'Sample desk',
-          }}
-        />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar
-            right={
-              pending > 0 && (
-                <span className="rounded-sm bg-gold-container px-sm py-xs font-medium text-on-gold-container">
-                  {pending} pending items
-                </span>
-              )
-            }
-          >
-            {live
-              ? 'MIYO Desk · Verified workspace · Real people and real money'
-              : `MIYO Desk · Sample workspace · Demo clock: ${formatDateTimeLong(t)}`}
-          </TopBar>
-          <main id="main" className="flex w-full max-w-[1160px] flex-1 flex-col p-lg sm:p-2xl">
-            {children}
-          </main>
-        </div>
-      </div>
+      <AppShell
+        groups={visible}
+        home="/admin"
+        label="MIYO desk"
+        account={{
+          name: u.fullName,
+          detail: live ? (STAFF_LABEL[u.staffRole as StaffRole] ?? 'MIYO desk') : 'Sample desk',
+        }}
+        sample={!live}
+        context={
+          <>
+            <PanelsTopLeft size={18} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            <span className="truncate">
+              <span className="font-semibold text-primary">MIYO operations</span>
+              {live ? ' · Real people and real money' : ` · Demo clock ${formatDateTimeLong(t)}`}
+            </span>
+          </>
+        }
+        status={<WorkspacePill live={live} />}
+        actions={
+          pending > 0 && (
+            <span className="tabular hidden whitespace-nowrap text-label-sm font-semibold text-text-secondary md:inline">
+              {pending} open
+            </span>
+          )
+        }
+      >
+        {children}
+      </AppShell>
     </ToastProvider>
   )
 }

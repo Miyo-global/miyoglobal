@@ -29,7 +29,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   })
   return (
     <ToastProvider>
-      <DemoBanner name={u.fullName} role={u.role} />
+      <DemoBanner name={u.fullName} role={u.role} live={u.workspace === 'LIVE'} />
       <header
         className={`mx-auto flex h-14 items-center px-4 lg:h-20 lg:px-0 ${u.role === 'CANDIDATE' ? 'max-w-candidate lg:max-w-[640px]' : 'max-w-[760px]'}`}
       >
