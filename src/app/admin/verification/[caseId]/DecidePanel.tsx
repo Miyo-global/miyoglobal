@@ -38,9 +38,18 @@ export function DecidePanel({
     setTimeout(() => location.reload(), 500)
   }
   return (
-    <Card>
-      <h2 className="font-headline text-title-lg text-primary">Verification decision</h2>
-      {err && <p className="mt-2 text-body-sm text-danger">{err}</p>}
+    <Card className="min-w-0">
+      <h2 className="font-heading text-title-lg text-primary">Verification decision</h2>
+      <p className="mt-xs text-body-sm text-text-secondary">
+        {live
+          ? 'Decide by hand from the documents and registry. Every decision is kept in the audit log.'
+          : 'Sample case. Every decision is kept in the audit log.'}
+      </p>
+      {err && (
+        <p role="alert" className="mt-sm text-body-sm text-danger">
+          {err}
+        </p>
+      )}
       <div className="mt-lg flex flex-col gap-md">
         {live && status === 'PENDING' && (
           <Button
@@ -91,6 +100,7 @@ export function DecidePanel({
         >
           Approve as {tier[0] + tier.slice(1).toLowerCase()}
         </Button>
+        <hr className="border-outline" />
         <Field label="Message to the company" helper="Required to request information or reject.">
           {(p) => <Textarea {...p} value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />}
         </Field>
@@ -109,6 +119,7 @@ export function DecidePanel({
         >
           Request info
         </Button>
+        <hr className="border-outline" />
         <Field label="Rejection reason">
           {(p) => (
             <Select {...p} value={reason} onChange={(e) => setReason(e.target.value)}>
@@ -135,6 +146,7 @@ export function DecidePanel({
         >
           Reject
         </Button>
+        {(!live || status !== 'REJECTED') && <hr className="border-outline" />}
         {!live && (
           <Button
             variant="ghost"

@@ -47,19 +47,19 @@ export function PitchReview({
     ['No flagged words', !checks.profanity],
   ]
   return (
-    <section className="flex flex-col gap-lg rounded-md border border-outline bg-surface-card p-xl">
-      <header className="flex items-start justify-between gap-md border-b border-outline pb-lg">
-        <div>
-          <h2 className="font-headline text-headline-md text-primary">{name}</h2>
+    <section className="flex min-w-0 flex-col gap-lg rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]">
+      <header className="flex flex-wrap items-start justify-between gap-md">
+        <div className="min-w-0">
+          <h2 className="font-heading text-h2 text-primary">{name}</h2>
           <p className="text-body-sm text-text-secondary">{title}</p>
           <p className="text-body-sm text-text-secondary">Submitted {submitted}</p>
         </div>
-        <span className="shrink-0 rounded-sm border border-outline bg-surface-container px-sm py-xs text-mono-sm text-on-surface">
+        <span className="tabular shrink-0 rounded-full bg-surface-container px-[10px] py-[4px] text-label-sm font-semibold text-on-surface">
           Version {version} · {pitch.durationSec}s
         </span>
       </header>
-      <div className="flex justify-center rounded-md bg-deep-navy py-lg">
-        <div className="w-full max-w-[220px]">
+      <div className="grid min-w-0 gap-lg md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+        <div className="mx-auto w-full max-w-[240px] overflow-hidden rounded-2xl bg-deep-navy">
           <VideoPlayer
             src={pitch.videoUrl}
             poster={pitch.posterUrl}
@@ -69,33 +69,50 @@ export function PitchReview({
             transcriptFallback={pitch.transcript}
           />
         </div>
+        <div className="flex min-w-0 flex-col gap-lg">
+          <div>
+            <h3 className="text-label-md font-semibold text-text-secondary">Quality checks</h3>
+            <ul className="mt-sm grid gap-sm sm:grid-cols-2">
+              {checkList.map(([l, ok]) => (
+                <li
+                  key={l}
+                  className={cn(
+                    'flex items-center gap-sm rounded-lg px-md py-sm text-label-md',
+                    ok
+                      ? 'bg-success-container text-on-success-container'
+                      : 'bg-danger-container text-on-danger-container',
+                  )}
+                >
+                  {ok ? (
+                    <CircleCheck size={16} strokeWidth={1.75} className="shrink-0" aria-hidden />
+                  ) : (
+                    <CircleX size={16} strokeWidth={1.75} className="shrink-0" aria-hidden />
+                  )}
+                  <span className="min-w-0">
+                    {l}
+                    <span className="sr-only">{ok ? ': passed' : ': needs a look'}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-label-md font-semibold text-text-secondary">Transcript, as captioned</h3>
+            <p className="mt-sm max-h-[260px] overflow-y-auto whitespace-pre-line break-words rounded-lg bg-surface px-md py-sm text-body-md text-on-surface">
+              {pitch.transcript || 'No transcript.'}
+            </p>
+            <p className="mt-xs text-label-sm text-text-secondary">
+              Listen for spoken phone numbers, emails or employer names. They must not reach company decks.
+            </p>
+          </div>
+        </div>
       </div>
-      <ul className="grid gap-md sm:grid-cols-2 xl:grid-cols-4">
-        {checkList.map(([l, ok]) => (
-          <li
-            key={l}
-            className={cn(
-              'flex items-center gap-sm rounded px-md py-sm text-label-md',
-              ok
-                ? 'bg-success-container text-on-success-container'
-                : 'bg-danger-container text-on-danger-container',
-            )}
-          >
-            {ok ? (
-              <CircleCheck size={16} strokeWidth={1.75} className="shrink-0" />
-            ) : (
-              <CircleX size={16} strokeWidth={1.75} className="shrink-0" />
-            )}
-            {l}
-          </li>
-        ))}
-      </ul>
-      <div className="rounded border border-outline bg-surface p-lg">
-        <p className="text-label-md text-text-secondary">Auto-generated transcript</p>
-        <p className="mt-xs text-body-sm text-on-surface">{pitch.transcript}</p>
-      </div>
-      <div className="border-t border-outline pt-lg">
-        <Field label="Note to the candidate" helper="Required for a retake or a rejection." error={err}>
+      <div className="flex flex-col gap-md border-t border-outline pt-lg">
+        <Field
+          label="Note to the candidate"
+          helper="Required for a retake or a rejection. Say exactly what to fix."
+          error={err}
+        >
           {(p) => (
             <Textarea
               {...p}
@@ -106,21 +123,21 @@ export function PitchReview({
             />
           )}
         </Field>
-      </div>
-      <div className="flex flex-wrap justify-end gap-md">
-        <Button variant="danger" loading={busy === 'REJECTED'} onClick={() => decide('REJECTED')}>
-          Reject pitch
-        </Button>
-        <Button
-          variant="secondary"
-          loading={busy === 'CHANGES_REQUESTED'}
-          onClick={() => decide('CHANGES_REQUESTED')}
-        >
-          Request changes
-        </Button>
-        <Button loading={busy === 'APPROVED'} onClick={() => decide('APPROVED')}>
-          Approve &amp; publish
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-sm">
+          <Button variant="danger" loading={busy === 'REJECTED'} onClick={() => decide('REJECTED')}>
+            Reject pitch
+          </Button>
+          <Button
+            variant="secondary"
+            loading={busy === 'CHANGES_REQUESTED'}
+            onClick={() => decide('CHANGES_REQUESTED')}
+          >
+            Request changes
+          </Button>
+          <Button loading={busy === 'APPROVED'} onClick={() => decide('APPROVED')}>
+            Approve &amp; publish
+          </Button>
+        </div>
       </div>
     </section>
   )
