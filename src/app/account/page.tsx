@@ -11,7 +11,7 @@ import { PublicHeader } from '@/components/shell/PublicShell'
 import { AccountClient } from './AccountClient'
 import { TwoFactorSetup } from '@/components/account/TwoFactorSetup'
 import { livePersonFor } from '@/server/accounts/bridge'
-import { enterHref } from '@/components/account/AccountSignIn'
+import { enterHref } from '@/lib/account-errors'
 
 export const metadata = { title: 'Your account' }
 export const dynamic = 'force-dynamic'

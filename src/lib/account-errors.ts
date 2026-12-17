@@ -33,3 +33,7 @@ export function accountErrorText(code: string | null | undefined) {
   if (!code) return null
   return TEXT[code] ?? 'That did not work. Try again in a moment.'
 }
+
+/** Where a verified sign-in lands: the hiring app in the verified workspace, or the account page to finish setup. */
+export const enterHref = (next?: string | null) =>
+  `/api/account/enter${next ? `?next=${encodeURIComponent(next)}` : ''}`

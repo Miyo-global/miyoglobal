@@ -5,7 +5,7 @@ import { authCall } from '@/components/account/auth-call'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { api } from '@/lib/api'
-import { enterHref } from '@/components/account/AccountSignIn'
+import { enterHref } from '@/lib/account-errors'
 
 type Connection = {
   provider: 'credential' | 'google' | 'twitter'

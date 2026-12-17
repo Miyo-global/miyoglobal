@@ -15,7 +15,8 @@ const code = async (to: string, n: number) => {
           .trim()
           .split('\n')
           .map((l) => JSON.parse(l) as { to: string; text: string })
-          .filter((m) => m.to === to)
+          // Codes only: a verified person also gets service email, such as the welcome note.
+          .filter((m) => m.to === to && /code is \d+/.test(m.text))
       : []
   await expect.poll(() => mails().length).toBe(n)
   return mails()
