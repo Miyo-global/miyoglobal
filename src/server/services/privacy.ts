@@ -15,7 +15,7 @@ export async function recordRequest(userId: string, kind: 'EXPORT' | 'ERASURE', 
  * Completes an erasure for a verified person. Personal details are overwritten, stored files are deleted, and
  * the sign-in account is removed, so the address can register again as a new person. Records the law or the
  * other party needs (invoices, receipts, audit entries, a company's own notes) stay, tied to a person who is
- * now anonymous. What stays is listed in docs/legal/PRIVACY_NOTICE_DRAFT.md.
+ * now anonymous. What stays is listed on /legal/privacy.
  */
 export async function completeErasure(requestId: string, adminId: string) {
   const r = await db.dataRequest.findUnique({ where: { id: requestId }, include: { user: true } })

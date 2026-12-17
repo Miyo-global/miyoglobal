@@ -6,7 +6,7 @@ export default function Page() {
       <main id="main">
         <h1 className="font-headline text-headline-lg text-primary">Recruitment notice</h1>
         <p className="mt-2 text-body-sm text-text-secondary">
-          Beta version, 10 Dec 2026. Placeholder text until counsel signs off.
+          Draft for the paid pilot, 17 Dec 2026. Not yet reviewed by counsel; not final.
         </p>
         <div className="mt-xl flex flex-col gap-lg">
           <section key="0">
