@@ -237,3 +237,61 @@ export async function pilotLedger() {
   })
   return { invoices, receipts, unpaid, seller: await sellerDetails(), open: await pilotOpen() }
 }
+
+/**
+ * Pilot figures for the desk, from bank receipts only. One-time fees: never shown as monthly or recurring
+ * revenue, and each currency stays separate (no conversion). Reversed receipts count for nothing.
+ */
+export async function pilotFigures() {
+  const receipts = await db.externalPayment.findMany({
+    where: { reversedAt: null },
+    include: {
+      request: {
+        select: {
+          status: true,
+          dueAt: true,
+          shortlistSharedAt: true,
+          deskMinutes: true,
+          deliveryCostMinor: true,
+        },
+      },
+    },
+  })
+  const by = new Map<
+    string,
+    {
+      received: number
+      refunded: number
+      orders: number
+      costed: number
+      contribution: number
+      minutes: number
+    }
+  >()
+  for (const p of receipts) {
+    const c = by.get(p.currency) ?? {
+      received: 0,
+      refunded: 0,
+      orders: 0,
+      costed: 0,
+      contribution: 0,
+      minutes: 0,
+    }
+    c.received += p.amountMinor
+    c.refunded += p.refundMinor ?? 0
+    c.orders += 1
+    if (p.request.deskMinutes !== null) {
+      c.costed += 1
+      c.minutes += p.request.deskMinutes
+      c.contribution += p.amountMinor - (p.refundMinor ?? 0) - (p.request.deliveryCostMinor ?? 0)
+    }
+    by.set(p.currency, c)
+  }
+  const delivered = receipts.filter((p) => p.request.shortlistSharedAt && p.request.dueAt)
+  return {
+    currencies: [...by.entries()].map(([currency, c]) => ({ currency, ...c, net: c.received - c.refunded })),
+    paidOrders: receipts.length,
+    delivered: delivered.length,
+    onTime: delivered.filter((p) => p.request.shortlistSharedAt! <= p.request.dueAt!).length,
+  }
+}

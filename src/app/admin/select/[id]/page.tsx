@@ -9,6 +9,9 @@ import { SELECT_STATUS } from '@/lib/select-status'
 import { SELECT_REMEDY } from '@/lib/select-terms'
 import { formatDate, formatDateTimeLong, zoneFor } from '@/lib/dates'
 import { SelectEditor } from './SelectEditor'
+import { ActionButton } from '@/components/admin/ActionButton'
+import { formatMoney } from '@/lib/money'
+import type { Currency } from '@/lib/types'
 
 export const metadata = { title: 'Select request' }
 
@@ -55,32 +58,64 @@ export default async function AdminSelectDetail({ params }: { params: Promise<{ 
         mustHaves={brief.mustHaves}
         stats={json(r.stats, { scored: 0, contacted: 0, interested: 0, screened: 0 })}
         brief={
-          <Card>
-            <h2 className="font-title text-title-lg text-primary">
-              Brief{r.briefVersion > 1 ? `, version ${r.briefVersion}` : ''}
-            </h2>
-            <ul className="mt-md list-disc pl-lg text-body-md text-on-surface">
-              {brief.mustHaves.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
-            <dl className="mt-md flex flex-col gap-sm text-body-sm">
-              {(
-                [
-                  ['Deal-breakers', brief.dealBreakers || 'None'],
-                  ['Ideal background', brief.idealBackground || 'Not given'],
-                  ['Interview times', brief.interviewAvailability.join(', ') || 'Not given'],
-                  ['Notes', brief.hiringManagerNotes || 'None'],
-                  ['Approved', r.approvedAt ? formatDateTimeLong(r.approvedAt, zone) : 'Not yet'],
-                ] as const
-              ).map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-text-secondary">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
+          <>
+            <Card>
+              <h2 className="font-title text-title-lg text-primary">Delivery cost (internal)</h2>
+              <p className="mt-xs text-body-sm text-text-secondary">
+                {r.deskMinutes === null
+                  ? 'Not recorded yet.'
+                  : `${Math.round(r.deskMinutes / 6) / 10} desk hours · ${formatMoney(r.deliveryCostMinor ?? 0, r.feeCurrency as Currency)} outside costs`}
+              </p>
+              <div className="mt-md">
+                <ActionButton
+                  url={`/api/admin/select/${r.id}/cost`}
+                  label="Record time and cost"
+                  size="sm"
+                  extra={[
+                    {
+                      name: 'deskMinutes',
+                      label: 'Desk minutes so far',
+                      type: 'number',
+                      initial: String(r.deskMinutes ?? 0),
+                    },
+                    {
+                      name: 'deliveryCostMinor',
+                      label: `Outside costs in ${r.feeCurrency === 'AED' ? 'fils' : 'paise'} (job boards, tools)`,
+                      type: 'number',
+                      initial: String(r.deliveryCostMinor ?? 0),
+                    },
+                  ]}
+                  done="Saved."
+                />
+              </div>
+            </Card>
+            <Card>
+              <h2 className="font-title text-title-lg text-primary">
+                Brief{r.briefVersion > 1 ? `, version ${r.briefVersion}` : ''}
+              </h2>
+              <ul className="mt-md list-disc pl-lg text-body-md text-on-surface">
+                {brief.mustHaves.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+              <dl className="mt-md flex flex-col gap-sm text-body-sm">
+                {(
+                  [
+                    ['Deal-breakers', brief.dealBreakers || 'None'],
+                    ['Ideal background', brief.idealBackground || 'Not given'],
+                    ['Interview times', brief.interviewAvailability.join(', ') || 'Not given'],
+                    ['Notes', brief.hiringManagerNotes || 'None'],
+                    ['Approved', r.approvedAt ? formatDateTimeLong(r.approvedAt, zone) : 'Not yet'],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-text-secondary">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          </>
         }
         entries={view.entries.map(({ e, block, lost, missing, shortlist, introduction }) => ({
           id: e.id,
