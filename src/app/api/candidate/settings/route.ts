@@ -4,6 +4,7 @@ import { ok, route, body } from '@/server/http'
 import { apiUser } from '@/server/auth/session'
 import { profileForUser } from '@/server/services/pitch'
 import { deleteAccount } from '@/server/services/profile'
+import { recordRequest } from '@/server/services/privacy'
 import { clearSessionCookie } from '@/server/auth/session'
 import { fail } from '@/lib/errors'
 
@@ -20,6 +21,8 @@ export const DELETE = route(async (req) => {
   const { confirm } = await body(req, z.object({ confirm: z.string() }))
   if (confirm !== 'DELETE') fail('VALIDATION', 'Type DELETE to confirm.')
   await deleteAccount(u.id)
+  // Verified people: hidden now, erased by the desk within the period the privacy notice states.
+  await recordRequest(u.id, 'ERASURE')
   await clearSessionCookie()
   return ok({ redirectTo: '/login' })
 })
