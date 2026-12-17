@@ -1,5 +1,6 @@
 import { db, type Tx } from '../../db'
 import { wants } from '@/lib/notify-prefs'
+import { emailNotification } from '../../email/notify'
 
 export type NotifyPayload = { title: string; body: string; href?: string; dedupeKey?: string }
 
@@ -9,14 +10,17 @@ export interface Notifier {
 
 const inapp: Notifier = {
   async notify(userId, kind, p, tx = db) {
-    const u = await tx.user.findUnique({ where: { id: userId }, select: { notifyPrefs: true } })
+    const u = await tx.user.findUnique({
+      where: { id: userId },
+      select: { notifyPrefs: true, email: true, workspace: true, seedKey: true, deletedAt: true },
+    })
     const prefs = u?.notifyPrefs ?? {}
     if (!wants(prefs, kind, 'inapp')) return
     if (p.dedupeKey) {
       const exists = await tx.notification.findUnique({ where: { dedupeKey: p.dedupeKey } })
       if (exists) return
     }
-    await tx.notification.create({
+    const n = await tx.notification.create({
       data: {
         userId,
         kind,
@@ -26,13 +30,9 @@ const inapp: Notifier = {
         dedupeKey: p.dedupeKey ?? null,
       },
     })
-    if (
-      (process.env.NOTIFY_CHANNELS || 'inapp').includes('email') &&
-      wants(prefs, kind, 'email') &&
-      process.env.NODE_ENV !== 'production'
-    ) {
-      console.log(`[notify:email] to=${userId} kind=${kind} ${p.title}`)
-    }
+    // Email only ever goes to verified people: never to a sample or legacy address.
+    if (u && u.workspace === 'LIVE' && !u.seedKey && !u.deletedAt && wants(prefs, kind, 'email'))
+      await emailNotification({ id: userId, email: u.email }, n, tx === db ? undefined : tx)
   },
 }
 

@@ -3,6 +3,7 @@ import { inWorkspace } from '../workspace'
 import { secondFactorPassed } from '../auth/session'
 import { homeFor } from '../auth/token'
 import { safeNext } from '../services/auth'
+import { notifier } from '../adapters/notifications'
 
 type AuthPerson = { id: string; email: string; name: string; emailVerified: boolean; intent?: string | null }
 
@@ -45,6 +46,15 @@ export function livePersonFor(a: AuthPerson) {
       },
     })
     await note(a.id, 'person_created', u.role)
+    await notifier.notify(u.id, 'WELCOME', {
+      title: 'Welcome to MIYO',
+      body:
+        u.role === 'CANDIDATE'
+          ? 'Your account is ready. Finish your profile and record a short pitch. Nobody sees your profile until you publish it, and no company gets your contact details without your yes.'
+          : 'Your account is ready. Set up your company and send it for verification. A person at MIYO checks every company before it sees anyone’s contact details.',
+      href: '/onboarding',
+      dedupeKey: `welcome:${u.id}`,
+    })
     return u
   })
 }

@@ -9,7 +9,15 @@ const GUARDS: { prefix: string; role?: 'CANDIDATE' | 'RECRUITER' | 'ADMIN' }[] =
   { prefix: '/onboarding' },
 ]
 
-const GATE_OPEN = ['/beta-access', '/api/beta-access', '/api/health', '/robots.txt', '/favicon.ico', '/icon']
+const GATE_OPEN = [
+  '/beta-access',
+  '/api/beta-access',
+  '/api/health',
+  '/api/cron/tick',
+  '/robots.txt',
+  '/favicon.ico',
+  '/icon',
+]
 
 const OAUTH_CALLBACK = '/api/account/auth/callback/'
 

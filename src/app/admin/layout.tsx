@@ -44,6 +44,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     {
       label: 'System',
       items: [
+        { href: '/admin/emails', label: 'Emails', icon: 'mail' },
+        { href: '/admin/privacy', label: 'Privacy requests', icon: 'shield' },
         { href: '/admin/webhooks', label: 'Webhooks', icon: 'webhook' },
         { href: '/admin/plans', label: 'Plans', icon: 'sliders' },
         { href: '/admin/audit', label: 'Audit log', icon: 'audit' },

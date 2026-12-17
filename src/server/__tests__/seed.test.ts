@@ -41,6 +41,9 @@ beforeAll(async () => {
   await db.authVerification.deleteMany()
   await db.authRateLimit.deleteMany()
   await db.authAudit.deleteMany()
+  // Nor the verified workspace: clear what the verified-workspace tests left there.
+  await db.emailDelivery.deleteMany()
+  await db.user.deleteMany({ where: { workspace: 'LIVE' } })
   await seed(db, { now: T, quiet: true })
 }, 60_000)
 
