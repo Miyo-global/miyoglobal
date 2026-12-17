@@ -31,25 +31,23 @@ export function ScoreCard({
   return (
     <section
       data-testid="score-card"
-      className={cn('rounded-md border border-outline bg-surface-card p-5', className)}
+      className={cn('rounded-xl border border-outline bg-surface-card p-5', className)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-label-sm text-text-secondary">
-          {s.type === 'INTERVIEW'
-            ? 'AI INTERVIEW'
-            : `SKILL EXAM · ${s.label.replace(' exam', '').toUpperCase()}`}
+        <p className="text-label-md text-on-surface">
+          {s.type === 'INTERVIEW' ? 'AI interview' : `Skill exam · ${s.label.replace(' exam', '')}`}
         </p>
-        <p className="text-body-sm text-text-secondary">{formatDate(s.takenAt)}</p>
+        <p className="tabular text-body-sm text-text-secondary">{formatDate(s.takenAt)}</p>
       </div>
       <p className="mt-1 text-body-sm text-text-secondary">
         {s.reviewed ? 'Scored by AI · Reviewed by MIYO' : 'Scored by AI · Not yet reviewed'}
       </p>
-      <div className="mt-4 flex items-baseline gap-3">
-        <span className="text-mono-lg text-on-surface">{s.score}</span>
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2">
+        <span className="tabular text-stat text-primary">{s.score}</span>
         <span className="text-body-md text-text-secondary">/ 100</span>
         <span className="text-title-md text-on-surface">{VERDICT[s.verdict] ?? verdictWord(s.score)}</span>
         {pending && (
-          <span className="ml-auto rounded-sm border border-warning-container bg-warning-container px-2 py-0.5 text-label-md text-warning">
+          <span className="ml-auto rounded-full bg-warning-container px-[10px] py-[3px] text-label-sm font-semibold text-on-warning-container">
             Pending review
           </span>
         )}
@@ -60,19 +58,20 @@ export function ScoreCard({
           {s.rubric.map((r) => (
             <div
               key={r.key}
-              className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-outline py-3 sm:grid-cols-[160px_72px_1fr]"
+              className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-outline py-3"
             >
               <dt className="text-body-sm font-medium text-on-surface">{r.label}</dt>
-              <dd className="sm:pt-1.5">
+              <dd className="pt-1.5">
                 <span role="img" className="flex items-center gap-1" aria-label={`${r.score} of 5`}>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <span key={n} className={cn('h-2 w-2', n <= r.score ? 'bg-primary' : 'bg-outline')} />
+                    <span
+                      key={n}
+                      className={cn('h-2 w-2 rounded-full', n <= r.score ? 'bg-primary' : 'bg-outline')}
+                    />
                   ))}
                 </span>
               </dd>
-              <dd className="col-span-2 text-body-sm text-on-surface sm:col-span-1">
-                &ldquo;{r.evidence}&rdquo;
-              </dd>
+              <dd className="col-span-2 text-body-sm text-text-secondary">&ldquo;{r.evidence}&rdquo;</dd>
             </div>
           ))}
         </dl>
@@ -83,7 +82,7 @@ export function ScoreCard({
             <span
               className={cn(
                 integrity.includes('flag sent')
-                  ? 'rounded-sm border border-warning-container bg-warning-container px-2 py-0.5 text-warning'
+                  ? 'rounded-full bg-warning-container px-[10px] py-[3px] font-semibold text-on-warning-container'
                   : 'text-text-secondary',
               )}
             >

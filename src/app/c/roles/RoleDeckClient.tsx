@@ -1,12 +1,13 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { Briefcase } from '@/components/icons'
+import { Bookmark, Briefcase } from '@/components/icons'
+import { PageTop } from '@/components/candidate/PageTop'
+import { cn } from '@/lib/cn'
 import { RoleCard } from '@/components/domain/RoleCard'
-import { Button } from '@/components/ui/Button'
+import { Button, LinkButton } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Field'
-import { Card, EmptyState } from '@/components/ui/Misc'
+import { EmptyState } from '@/components/ui/Misc'
 import { useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
 import type { RoleCardView } from '@/lib/views'
@@ -94,17 +95,25 @@ export function RoleDeckClient({
   })
 
   return (
-    <div className="flex w-full flex-col gap-lg lg:mx-auto lg:max-w-[460px]">
-      <div className="flex items-center justify-between">
-        <h1 className="text-label-lg text-text-secondary">
-          Roles for you · <span>{cards.length}</span> left today
-        </h1>
-        <Link href="/c/roles/interested" className="text-body-sm text-primary underline">
-          Interested
-        </Link>
-      </div>
+    <div className="flex w-full flex-col gap-lg">
+      <PageTop
+        title="Roles for you"
+        actions={
+          <LinkButton
+            href="/c/roles/interested"
+            variant="secondary"
+            size="sm"
+            className="hidden lg:inline-flex"
+          >
+            <Bookmark aria-hidden /> Interested
+          </LinkButton>
+        }
+      >
+        <span className="tabular">{cards.length}</span> {cards.length === 1 ? 'role' : 'roles'} left today.
+        Always free for you. Use the arrow keys or swipe.
+      </PageTop>
       {top ? (
-        <>
+        <div className="mx-auto flex w-full max-w-[520px] flex-col gap-md">
           <RoleCard
             key={top.roleId}
             role={top}
@@ -113,18 +122,6 @@ export function RoleDeckClient({
             onLeft={() => act('NOT_FOR_ME')}
             onRight={() => act('INTERESTED')}
           />
-          <div className="rounded-md border border-outline bg-surface-card px-lg py-sm">
-            <Checkbox
-              label={`If ${top.company.name} asks to meet me about this role, share my full name, email, phone, LinkedIn, employer names, expected pay and résumé straight away.`}
-              checked={share}
-              onChange={(e) => setShare(e.target.checked)}
-            />
-            <p className="pb-sm text-body-sm text-text-secondary">
-              {share
-                ? 'Only this company, only this role. Take it back under Interested until they ask.'
-                : 'Leave this off and they have to ask first. You then have 48 hours to decide.'}
-            </p>
-          </div>
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-xs sm:gap-sm [&>button]:px-md sm:[&>button]:px-xl">
             <Button
               variant="secondary"
@@ -147,9 +144,30 @@ export function RoleDeckClient({
               Interested
             </Button>
           </div>
-          <p className="text-center text-body-sm text-text-secondary">Always free for you.</p>
+          <section
+            aria-label="Sharing"
+            className={cn(
+              'rounded-xl border px-lg py-xs',
+              share ? 'border-warning-border/70 bg-warning-container/50' : 'border-outline bg-surface-card',
+            )}
+          >
+            <p className="pt-md text-label-md text-on-surface">
+              Interested only tells {top.company.name} you would like to hear more. Sharing is a separate
+              choice.
+            </p>
+            <Checkbox
+              label={`If ${top.company.name} asks to meet me about this role, share my full name, email, phone, LinkedIn, employer names, expected pay and résumé straight away.`}
+              checked={share}
+              onChange={(e) => setShare(e.target.checked)}
+            />
+            <p className="pb-md text-body-sm text-text-secondary">
+              {share
+                ? 'Only this company, only this role. Take it back under Interested until they ask.'
+                : 'Leave this off and they have to ask first. You then have 48 hours to decide.'}
+            </p>
+          </section>
           {top.responsibilities.length > 0 && (
-            <details className="rounded-md border border-outline bg-surface-card p-lg">
+            <details className="rounded-xl border border-outline bg-surface-card px-lg py-md">
               <summary className="cursor-pointer text-body-md font-semibold text-on-surface">
                 What the job involves
               </summary>
@@ -160,23 +178,21 @@ export function RoleDeckClient({
               </ul>
             </details>
           )}
-        </>
+        </div>
       ) : (
-        <Card>
-          <EmptyState
-            icon={Briefcase}
-            action={
-              history.length > 0 && (
-                <Button variant="ghost" disabled={busy} onClick={undo}>
-                  Undo
-                </Button>
-              )
-            }
-          >
-            No new roles fit your profile today. Adding a verified skill or opening up to more cities widens
-            this.
-          </EmptyState>
-        </Card>
+        <EmptyState
+          icon={Briefcase}
+          action={
+            history.length > 0 && (
+              <Button variant="ghost" disabled={busy} onClick={undo}>
+                Undo
+              </Button>
+            )
+          }
+        >
+          No new roles fit your profile today. Adding a verified skill or opening up to more cities widens
+          this.
+        </EmptyState>
       )}
       <p className="sr-only" aria-live="polite">
         {announce}

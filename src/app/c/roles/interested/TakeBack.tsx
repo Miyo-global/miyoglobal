@@ -8,7 +8,7 @@ export function TakeBack({ roleId }: { roleId: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   return (
-    <div className="mt-md">
+    <div>
       <Button
         variant="secondary"
         size="sm"
@@ -23,7 +23,11 @@ export function TakeBack({ roleId }: { roleId: string }) {
       >
         Not interested any more
       </Button>
-      {error && <p className="mt-xs text-body-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-xs text-body-sm text-danger">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

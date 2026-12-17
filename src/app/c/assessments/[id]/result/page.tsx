@@ -5,9 +5,10 @@ import { now } from '@/server/clock'
 import { ownAssessment, sweep } from '@/server/services/assessments'
 import { scoreView } from '@/server/serializers/candidate'
 import { ScoreCard } from '@/components/domain/ScoreCard'
-import { Card, Banner } from '@/components/ui/Misc'
+import { Banner } from '@/components/ui/Misc'
+import { formatDate } from '@/lib/dates'
 import { LinkButton } from '@/components/ui/Button'
-import { ResultActions } from './ResultActions'
+import { PublishToggle, ReviewRequest } from './ResultActions'
 
 export const metadata = { title: 'Result' }
 
@@ -24,11 +25,22 @@ export default async function Result({ params }: { params: Promise<{ id: string 
   const pending = ['FLAGGED', 'HUMAN_REVIEW', 'SUBMITTED'].includes(a.status)
   const expired = a.status === 'EXPIRED' || (!!a.expiresAt && a.expiresAt <= t)
   const s = scoreView({ ...a, skill: a.skill } as Parameters<typeof scoreView>[0])
+  const panel = 'rounded-xl border border-outline bg-surface-card p-5 sm:p-[26px]'
+  const h2 = 'font-heading text-title-lg text-primary'
+  const retakeOn = a.retakeAvailableAt?.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  })
   return (
     <div className="flex flex-col gap-lg">
-      <h1 className="font-title text-title-lg font-semibold text-primary">
-        {a.type === 'EXAM' ? `${a.skill?.name} exam` : `AI interview: ${a.targetRoleTitle}`}
-      </h1>
+      <header>
+        <p className="text-label-md text-text-secondary">Assessment result</p>
+        <h1 className="mt-xs font-heading text-h1 text-primary">
+          {a.type === 'EXAM' ? `${a.skill?.name} exam` : `AI interview: ${a.targetRoleTitle}`}
+        </h1>
+      </header>
       {a.status === 'SUBMITTED' && (
         <Banner tone="info">We&apos;ve saved your answers. Your score will be ready within the hour.</Banner>
       )}
@@ -57,36 +69,71 @@ export default async function Result({ params }: { params: Promise<{ id: string 
               ? `Integrity: ${integ.flags.length} flag${integ.flags.length > 1 ? 's' : ''} sent for human review`
               : 'Integrity: no flags'
           }
-          footer={
-            <ResultActions
-              id={a.id}
-              published={a.published}
-              canPublish={a.status === 'SCORED' && !expired}
-              canReview={a.status === 'SCORED'}
-            />
-          }
         />
       )}
+      {a.type === 'EXAM' && a.score !== null && a.status === 'SCORED' && (
+        <p className="text-body-md text-on-surface">
+          {a.score >= 70
+            ? `A verified ${a.skill?.name} badge is on your profile.`
+            : `Scores of 70 or more add a verified badge. ${retakeOn ? `You can retake the ${a.skill?.name} exam from ${retakeOn}.` : ''}`}
+        </p>
+      )}
+      {a.score !== null && (
+        <section className={panel} aria-labelledby="publish-h">
+          <h2 id="publish-h" className={h2}>
+            Show it to companies
+          </h2>
+          <div className="mt-xs">
+            <PublishToggle id={a.id} published={a.published} canPublish={a.status === 'SCORED' && !expired} />
+          </div>
+        </section>
+      )}
+      {a.score !== null && a.status === 'SCORED' && (
+        <section className={panel} aria-labelledby="review-h">
+          <h2 id="review-h" className={h2}>
+            Think the score is wrong?
+          </h2>
+          <p className="mt-xs mb-md text-body-sm text-text-secondary">
+            A MIYO recruiter rereads your answers within one working day and can change the score.
+          </p>
+          <ReviewRequest id={a.id} />
+        </section>
+      )}
+      {a.score !== null && (
+        <section className={panel} aria-labelledby="expiry-h">
+          <h2 id="expiry-h" className={h2}>
+            How long it lasts
+          </h2>
+          <p className="mt-xs text-body-md text-on-surface">
+            {expired
+              ? 'This score has expired. Retake to show it again.'
+              : a.expiresAt
+                ? `Valid until ${formatDate(a.expiresAt)}.`
+                : 'A score stays valid for 12 months.'}
+            {retakeOn && a.retakeAvailableAt! > t ? ` Next attempt from ${retakeOn}.` : ''}
+          </p>
+        </section>
+      )}
       {a.type === 'EXAM' && a.score !== null && (
-        <Card>
-          <h2 className="text-title-md text-on-surface">Question by question</h2>
-          <ol className="mt-2 divide-y divide-outline">
+        <section className={panel}>
+          <h2 className={h2}>Question by question</h2>
+          <ol className="mt-sm divide-y divide-outline">
             {a.items.map((i) => (
-              <li key={i.id} className="flex gap-3 py-2 text-body-sm">
-                <span className="text-text-secondary">{i.order}</span>
+              <li key={i.id} className="flex gap-md py-sm text-body-sm">
+                <span className="tabular w-5 shrink-0 text-text-secondary">{i.order}</span>
                 <span className="min-w-0 flex-1 text-on-surface">
                   {i.prompt}
                   {i.kind === 'SHORT_TASK' && i.feedback && (
-                    <span className="mt-1 block text-text-secondary">{i.feedback}</span>
+                    <span className="mt-xs block text-text-secondary">{i.feedback}</span>
                   )}
                 </span>
                 <span
                   className={
                     i.kind === 'SHORT_TASK'
-                      ? 'text-on-surface'
+                      ? 'tabular shrink-0 text-on-surface'
                       : i.itemScore
-                        ? 'text-success'
-                        : 'text-text-secondary'
+                        ? 'shrink-0 font-semibold text-success'
+                        : 'shrink-0 text-text-secondary'
                   }
                 >
                   {i.kind === 'SHORT_TASK'
@@ -100,18 +147,13 @@ export default async function Result({ params }: { params: Promise<{ id: string 
               </li>
             ))}
           </ol>
-        </Card>
+        </section>
       )}
-      {a.type === 'EXAM' && a.score !== null && a.status === 'SCORED' && (
-        <p className="text-body-sm text-on-surface">
-          {a.score >= 70
-            ? `A verified ${a.skill?.name} badge is on your profile.`
-            : `Scores of 70 or more add a verified badge. ${a.retakeAvailableAt ? `You can retake the ${a.skill?.name} exam from ${a.retakeAvailableAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}.` : ''}`}
-        </p>
-      )}
-      <LinkButton href="/c/assessments" variant="secondary">
-        Back to assessments
-      </LinkButton>
+      <div>
+        <LinkButton href="/c/assessments" variant="secondary">
+          Back to assessments
+        </LinkButton>
+      </div>
     </div>
   )
 }

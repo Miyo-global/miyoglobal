@@ -38,6 +38,8 @@ export default async function ProfilePreview({ searchParams }: { searchParams: P
     <PreviewToggle
       mode={mode}
       company={company}
+      textFirst={p.hideMedia}
+      hasResume={!!p.resumeKey}
       before={toCandidateView(full, { revealed: false, at: t })}
       after={toCandidateView(full, { revealed: true, at: t })}
       watermark={`Viewed by ${company === 'a company' ? 'Company name' : company} · ${formatDate(t)}`}

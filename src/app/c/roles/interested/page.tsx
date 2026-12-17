@@ -1,10 +1,11 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
 import { db } from '@/server/db'
 import { payRangeFor } from '@/server/services/matching'
-import { Card, EmptyState } from '@/components/ui/Misc'
-import { TrustBadge } from '@/components/ui/Chips'
+import { CompanyMark, EmptyState, RowList } from '@/components/ui/Misc'
+import { LinkButton } from '@/components/ui/Button'
+import { PageTop } from '@/components/candidate/PageTop'
+import { StatusChip, TrustBadge } from '@/components/ui/Chips'
 import { Bookmark } from '@/components/icons'
 import { formatDate } from '@/lib/dates'
 import { TakeBack } from './TakeBack'
@@ -27,48 +28,77 @@ export default async function Interested() {
   )
   return (
     <div className="flex flex-col gap-lg">
-      <h1 className="sr-only">Roles you are interested in</h1>
+      <PageTop
+        title="Roles you are interested in"
+        actions={
+          <LinkButton href="/c/roles" variant="secondary" size="sm">
+            Back to roles for you
+          </LinkButton>
+        }
+      >
+        Companies see that you are interested. Your contact details go only where you said they could.
+      </PageTop>
       {rows.length ? (
-        <ul className="space-y-3">
-          {rows.map((s) => (
-            <li key={s.id}>
-              <Card>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-on-surface">{s.role.company.displayName}</p>
-                  <TrustBadge tier={s.role.company.trustTier} />
-                </div>
-                <p className="mt-1 font-headline text-title-md text-primary">{s.role.title}</p>
-                <p className="text-body-sm text-text-secondary">
-                  {s.role.city} · <span>{payRangeFor(s.role)}</span> · marked {formatDate(s.updatedAt)}
-                </p>
-                <p className="mt-sm text-body-sm text-on-surface">
-                  {s.shareConsentAt
-                    ? `You agreed to share your contact details with ${s.role.company.displayName} if they ask about this role.`
-                    : 'They have to ask before they get your contact details.'}
-                </p>
-                {matches.has(s.roleId) ? (
-                  <p className="mt-md text-body-sm">
-                    <Link href={`/c/matches/${matches.get(s.roleId)}`} className="text-primary underline">
-                      Open the conversation
-                    </Link>{' '}
-                    to withdraw from this role.
+        <RowList label="Interested roles">
+          {rows.map((s) => {
+            const open = s.role.status === 'OPEN'
+            return (
+              <li
+                key={s.id}
+                className="flex flex-col gap-md px-lg py-lg sm:flex-row sm:items-start sm:px-[26px]"
+              >
+                <CompanyMark text={s.role.company.logoMonogram} size={40} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-sm">
+                    <p className="font-semibold text-on-surface">{s.role.company.displayName}</p>
+                    <TrustBadge tier={s.role.company.trustTier} />
+                    {!open && <StatusChip>No longer open</StatusChip>}
+                  </div>
+                  <p className="mt-xs font-heading text-title-lg text-primary">{s.role.title}</p>
+                  <p className="text-body-sm text-text-secondary">
+                    {s.role.city} · <span className="tabular">{payRangeFor(s.role)}</span> · marked{' '}
+                    {formatDate(s.updatedAt)}
                   </p>
-                ) : (
-                  <TakeBack roleId={s.roleId} />
-                )}
-                {s.role.status !== 'OPEN' && (
-                  <p className="mt-1 text-body-sm text-text-secondary">This role is no longer open.</p>
-                )}
-              </Card>
-            </li>
-          ))}
-        </ul>
+                  <div className="mt-md flex flex-wrap items-start gap-sm">
+                    <StatusChip tone={s.shareConsentAt ? 'warning' : 'neutral'}>
+                      {s.shareConsentAt ? 'Details shared if they ask' : 'They must ask first'}
+                    </StatusChip>
+                    <p className="min-w-0 flex-1 basis-60 text-body-sm text-on-surface">
+                      {s.shareConsentAt
+                        ? `You agreed to share your contact details with ${s.role.company.displayName} if they ask about this role.`
+                        : 'They have to ask before they get your contact details.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="shrink-0 sm:self-center">
+                  {matches.has(s.roleId) ? (
+                    <LinkButton href={`/c/matches/${matches.get(s.roleId)}`} variant="secondary" size="sm">
+                      Open the conversation
+                    </LinkButton>
+                  ) : (
+                    <TakeBack roleId={s.roleId} />
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </RowList>
       ) : (
-        <Card>
-          <EmptyState icon={Bookmark}>
-            No roles marked yet. Swipe right on a role in Roles for you.
-          </EmptyState>
-        </Card>
+        <EmptyState
+          icon={Bookmark}
+          action={
+            <LinkButton href="/c/roles" variant="secondary">
+              Open roles for you
+            </LinkButton>
+          }
+        >
+          No roles marked yet. Swipe right on a role in Roles for you.
+        </EmptyState>
+      )}
+      {rows.some((s) => matches.has(s.roleId)) && (
+        <p className="text-body-sm text-text-secondary">
+          Once a company has asked, withdraw from the conversation instead.
+        </p>
       )}
     </div>
   )

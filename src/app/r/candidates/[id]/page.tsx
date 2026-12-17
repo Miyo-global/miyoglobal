@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { ArrowLeft } from '@/components/icons'
 import { notFound, redirect } from 'next/navigation'
 import { pageUser } from '@/server/auth/session'
@@ -10,6 +9,7 @@ import { loadCandidate, assertBlind } from '@/server/serializers/candidate'
 import { deckCardFor, ROLE_INCLUDE } from '@/server/services/matching'
 import { ProfileView } from '@/components/domain/ProfileView'
 import { LinkButton } from '@/components/ui/Button'
+import { StatusChip } from '@/components/ui/Chips'
 import { formatDate } from '@/lib/dates'
 
 export const metadata = { title: 'Candidate' }
@@ -56,36 +56,55 @@ export default async function CandidateForRecruiter({
     if (card.fit.band === 'STRETCH') worth.push('Pay ask is slightly above the band')
     if (card.fit.band === 'OUT_OF_BAND') worth.push('Pay ask is above the band')
   }
+  const canRequest = !!role && role.status === 'OPEN'
   return (
     <div className="flex flex-col gap-xl">
-      <header className="-mx-lg -mt-lg flex flex-wrap items-center justify-between gap-md border-b border-outline bg-surface-card px-lg py-md sm:-mx-2xl sm:-mt-2xl sm:px-xl">
-        <div className="flex min-w-0 flex-wrap items-center gap-sm">
+      <div className="flex flex-wrap items-center gap-x-lg gap-y-sm">
+        {role && (
+          <LinkButton href={`/r/deck/${role.id}`} variant="ghost" size="sm">
+            <ArrowLeft aria-hidden /> Back to deck
+          </LinkButton>
+        )}
+        <p className="flex flex-wrap items-center gap-sm text-body-sm text-text-secondary">
+          <StatusChip tone={v.revealed ? 'success' : 'neutral'}>
+            {v.revealed ? 'Profile' : 'Pre-match profile'}
+          </StatusChip>
           {role && (
-            <Link
-              href={`/r/deck/${role.id}`}
-              className="inline-flex items-center gap-xs text-label-md text-primary"
-            >
-              <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Back to deck
-            </Link>
-          )}
-          <h1 className="font-headline text-title-lg text-primary">
-            {v.displayName} · {v.revealed ? 'Profile' : 'Pre-match profile'}
-          </h1>
-          {role && (
-            <span className="w-full text-body-sm text-text-secondary">
-              For {role.title} (<span>{role.ref}</span>)
+            <span>
+              For {role.title} (<span className="tabular">{role.ref}</span>)
             </span>
           )}
-        </div>
-        {role && role.status === 'OPEN' && (
-          <LinkButton href={`/r/deck/${role.id}?confirm=${c.id}`}>Request match (1 unlock)</LinkButton>
-        )}
-      </header>
+        </p>
+      </div>
       <ProfileView
         v={v}
         fit={card?.fit}
         worthAsking={worth}
         watermark={`Viewed by ${ctx.company.displayName} · ${formatDate(t)}`}
+        aside={
+          <section className="rounded-xl border border-outline bg-surface-card p-lg">
+            <h2 className="font-heading text-title-md text-primary">What you can do</h2>
+            {canRequest ? (
+              <>
+                <p className="mt-xs text-body-sm text-text-secondary">
+                  Viewing is free. A match request uses 1 unlock, only after you confirm it. {v.firstName}{' '}
+                  then decides whether to share their name and contact details.
+                </p>
+                <div className="mt-md flex flex-wrap gap-sm">
+                  <LinkButton href={`/r/deck/${role!.id}?confirm=${c.id}`}>
+                    Request match (1 unlock)
+                  </LinkButton>
+                </div>
+              </>
+            ) : (
+              <p className="mt-xs text-body-sm text-text-secondary">
+                {role
+                  ? 'This role is not open, so you cannot send a match request from it.'
+                  : 'Open a role to request a match with this candidate.'}
+              </p>
+            )}
+          </section>
+        }
       />
     </div>
   )
