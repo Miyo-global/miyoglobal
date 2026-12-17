@@ -16,7 +16,7 @@ const SCREENS: [string, string | null, string][] = [
 ]
 
 test('pilot screens fit every width', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'One pass sets its own widths')
+  test.skip(info.project.name === 'mobile', 'One pass per engine sets its own widths')
   test.setTimeout(240_000)
   let who: string | null = null
   for (const [name, user, url] of SCREENS) {
