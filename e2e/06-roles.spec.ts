@@ -86,6 +86,30 @@ test('Omar creates and publishes MG-0110; validation and copy warnings', async (
   await aisha.dispose()
 })
 
+test('publishing again after a failed publish does not create a second role', async ({ page }) => {
+  await loginAs(page, 'rec-omar')
+  await page.goto('/r/roles/new')
+  await fillRole(page, {
+    title: 'Retry Publish Tester',
+    skill: 'Playwright',
+    min: '10000',
+    max: '15000',
+    city: 'Dubai',
+    summary: 'Checks that one role stays one role.',
+  })
+  await page.route(
+    '**/api/roles/*/publish',
+    (r) => r.fulfill({ status: 409, json: { error: { code: 'CONFLICT', message: 'Publish failed once.' } } }),
+    { times: 1 },
+  )
+  await page.getByRole('button', { name: 'Publish role' }).click()
+  await expect(page.getByText('Publish failed once.').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Publish role' }).click()
+  await page.waitForURL(/\/r\/roles\/(?!new)[^/]+$/)
+  const made = await db.role.findMany({ where: { title: 'Retry Publish Tester' } })
+  expect(made.map((r) => r.status)).toEqual(['OPEN'])
+})
+
 test('closing MG-0104 withdraws M2, refunds Kesari and tells Ananya', async ({ page }) => {
   await loginAs(page, 'rec-sneha')
   const r = await db.role.findUniqueOrThrow({ where: { ref: 'MG-0104' } })

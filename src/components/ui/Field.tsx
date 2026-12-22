@@ -169,6 +169,75 @@ export function Checkbox({
   )
 }
 
+export function ChoiceGroup({
+  legend,
+  helper,
+  error,
+  name,
+  type = 'radio',
+  options,
+  value,
+  onChange,
+  columns = 2,
+}: {
+  legend: string
+  helper?: React.ReactNode
+  error?: string | null
+  name: string
+  type?: 'radio' | 'checkbox'
+  options: { value: string; label: string; hint?: string }[]
+  value: string | string[]
+  onChange: (value: string) => void
+  columns?: 1 | 2 | 3
+}) {
+  const id = useId()
+  const on = (v: string) => (Array.isArray(value) ? value.includes(v) : value === v)
+  return (
+    <fieldset id={name} aria-describedby={error || helper ? id : undefined}>
+      <legend className="mb-2 text-label-md text-on-surface">{legend}</legend>
+      <div
+        className={cn(
+          'grid gap-2',
+          columns === 2 && 'grid-cols-2',
+          columns === 3 && 'grid-cols-1 sm:grid-cols-3',
+        )}
+      >
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={cn(
+              'relative flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] border px-3.5 py-2.5 transition-colors duration-fast',
+              'has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
+              on(o.value)
+                ? 'border-primary bg-surface text-primary ring-1 ring-primary'
+                : 'border-field bg-surface-card text-on-surface hover:border-navy-500',
+            )}
+          >
+            <input
+              type={type}
+              name={name}
+              value={o.value}
+              checked={on(o.value)}
+              onChange={() => onChange(o.value)}
+              aria-invalid={error ? true : undefined}
+              className="h-5 w-5 shrink-0 accent-primary focus-visible:outline-none"
+            />
+            <span className="min-w-0">
+              <span className="block text-body-md font-medium">{o.label}</span>
+              {o.hint && <span className="block text-body-sm text-text-secondary">{o.hint}</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+      {(error || helper) && (
+        <p id={id} className={cn('mt-[6px] text-label-sm', error ? 'text-danger' : 'text-text-secondary')}>
+          {error || helper}
+        </p>
+      )}
+    </fieldset>
+  )
+}
+
 export function ErrorSummary({ errors }: { errors: { field: string; message: string }[] }) {
   if (!errors.length) return null
   return (

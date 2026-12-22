@@ -23,53 +23,62 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
     if (m) redirect(m.status === 'ACTIVE' ? '/r/home' : '/onboarding/join-requested')
   }
   const state = await onboardingState(u)
-  const skills = await db.skill.findMany({
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true, hasExam: true },
-  })
+  const candidate = u.role === 'CANDIDATE'
+  const skills = candidate
+    ? await db.skill.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, category: true, hasExam: true },
+      })
+    : []
+  // Skill exams are closed for verified people during the pilot, so setup must not promise one.
+  const exams = u.workspace !== 'LIVE'
+  const catalog = skills.map((s) => ({ ...s, hasExam: s.hasExam && exams }))
+  const d = 'draft' in state ? state.draft : null
+  const open = (d?.openToCountries as string[] | undefined) ?? []
+  const [first = '', ...rest] = u.fullName.split(' ')
   return (
     <ToastProvider>
       <DemoBanner name={u.fullName} role={u.role} live={u.workspace === 'LIVE'} />
       <div className="min-h-dvh bg-surface pb-3xl">
         <header
-          className={`mx-auto flex h-16 items-center px-lg lg:h-20 ${u.role === 'CANDIDATE' ? 'max-w-[640px]' : 'max-w-[760px]'}`}
+          className={`mx-auto flex h-16 items-center px-lg lg:h-20 ${candidate ? 'max-w-[640px] sm:px-0 lg:max-w-[1080px] lg:px-lg' : 'max-w-[760px]'}`}
         >
           <Wordmark href="/onboarding" />
         </header>
         <main
           id="main"
-          className={`mx-auto rounded-none border-y border-outline bg-surface-card px-lg py-xl sm:rounded-xl sm:border sm:p-2xl ${u.role === 'CANDIDATE' ? 'max-w-[640px]' : 'max-w-[760px]'}`}
+          className={
+            candidate
+              ? 'mx-auto max-w-[1080px] lg:px-lg'
+              : 'mx-auto max-w-[760px] rounded-none border-y border-outline bg-surface-card px-lg py-xl sm:rounded-xl sm:border sm:p-2xl'
+          }
         >
-          {u.role === 'CANDIDATE' ? (
+          {candidate ? (
             <CandidateOnboarding
+              userId={u.id}
               initialStep={state.step}
-              fullName={u.fullName}
-              draft={
-                'draft' in state && state.draft
-                  ? {
-                      firstName: state.draft.firstName,
-                      lastName: state.draft.lastName,
-                      currentTitle: state.draft.currentTitle,
-                      roleFamily: state.draft.roleFamily,
-                      yearsExperience: state.draft.yearsExperience,
-                      city: state.draft.city,
-                      country: state.draft.country,
-                      openTo: (() => {
-                        const o = (state.draft.openToCountries as string[]) ?? []
-                        return o.length > 1 ? 'BOTH' : (o[0] ?? state.draft.country)
-                      })(),
-                      skills: state.draft.skills.map((s) => ({
-                        skillId: s.skillId,
-                        name: s.skill.name,
-                        hasExam: s.skill.hasExam,
-                        level: s.level,
-                        years: s.years,
-                      })),
-                      payCurrency: state.draft.expectedPayCurrency,
-                    }
-                  : null
-              }
-              catalog={skills}
+              catalog={catalog}
+              initial={{
+                firstName: d?.firstName ?? first,
+                lastName: d?.lastName ?? rest.join(' '),
+                currentTitle: d?.currentTitle ?? '',
+                roleFamily: d?.roleFamily ?? '',
+                yearsExperience: d ? String(d.yearsExperience) : '',
+                city: d?.city ?? '',
+                country: d?.country ?? '',
+                openTo: open.length > 1 ? 'BOTH' : (open[0] ?? d?.country ?? ''),
+                skills: (d?.skills ?? []).map((s) => ({
+                  skillId: s.skillId,
+                  name: s.skill.name,
+                  hasExam: s.skill.hasExam && exams,
+                  level: s.level,
+                  years: s.years,
+                })),
+                payAmount: '',
+                payCurrency: d?.expectedPayCurrency ?? 'INR',
+                noticePeriodDays: '',
+                workModes: [],
+              }}
             />
           ) : (
             <CompanyOnboarding
