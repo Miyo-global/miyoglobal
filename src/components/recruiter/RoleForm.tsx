@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, CircleCheck, CircleX, Lock, Plus, X } from '@/components/icons'
 import { RoleCard } from '@/components/domain/RoleCard'
 import { Button, LinkButton } from '@/components/ui/Button'
@@ -260,6 +260,8 @@ export function RoleForm({
   const [v, setV] = useState<RoleFormValue>(initial)
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState<null | 'draft' | 'publish'>(null)
+  // A new role that saved but failed to publish keeps its id, so trying again updates it.
+  const savedId = useRef(roleId)
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [attempted, setAttempted] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -397,8 +399,9 @@ export function RoleForm({
   const save = async (): Promise<string | null> => {
     setServerError(null)
     const payload = clean(v)
-    const r = roleId
-      ? await api<{ rerank: boolean; affected: string[] }>(`/api/roles/${roleId}`, {
+    const id = savedId.current
+    const r = id
+      ? await api<{ rerank: boolean; affected: string[] }>(`/api/roles/${id}`, {
           method: 'PATCH',
           json: payload,
         })
@@ -414,7 +417,8 @@ export function RoleForm({
       flashNext(
         `Saved. Your deck is re-ranked for the new pay band.${d.affected?.length ? ` Pending requests above the new band: ${d.affected.join(', ')}.` : ''}`,
       )
-    return roleId ?? d.id ?? null
+    savedId.current = id ?? d.id
+    return savedId.current ?? null
   }
 
   const draft = async () => {

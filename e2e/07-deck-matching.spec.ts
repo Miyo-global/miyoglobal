@@ -55,9 +55,9 @@ test('keyboard shortcuts and undo, or drag on mobile', async ({ page }, ti) => {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i * 20, y }] })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(card).not.toHaveAttribute('data-candidate', first!)
-    expect(
-      await db.swipe.count({ where: { side: 'COMPANY', candidateId: first!, action: 'SHORTLIST' } }),
-    ).toBe(1)
+    await expect
+      .poll(() => db.swipe.count({ where: { side: 'COMPANY', candidateId: first!, action: 'SHORTLIST' } }))
+      .toBe(1)
     return
   }
   await page.locator('h1').click()
@@ -230,6 +230,101 @@ test('Roles for you: verified companies only, swipe to empty', async ({ page }, 
     ),
   ).toBeVisible()
   expect(await db.swipe.count({ where: { side: 'CANDIDATE', candidate: { firstName: 'Vikram' } } })).toBe(n)
+})
+
+test('a role with must-haves and no responsibilities still shows them to candidates', async ({
+  page,
+}, ti) => {
+  const omar = await asUser('rec-omar')
+  const me = await db.user.findUniqueOrThrow({ where: { seedKey: 'rec-omar' } })
+  const skill = await db.skill.findUniqueOrThrow({ where: { name: 'Playwright' } })
+  const nice = await db.skill.findUniqueOrThrow({ where: { name: 'React' } })
+  const created = await omar.post('/api/roles', {
+    data: {
+      title: 'Must-have Only Tester',
+      roleFamily: 'QA',
+      seniority: 'SENIOR',
+      employmentType: 'FULL_TIME',
+      openings: 1,
+      hiringManagerId: me.id,
+      requiredSkills: [{ skillId: skill.id, minLevel: 3 }],
+      niceSkills: [nice.id],
+      payCurrency: 'AED',
+      payPeriod: 'MONTH',
+      payMin: 12000,
+      payMax: 18000,
+      city: 'Dubai',
+      country: 'AE',
+      workMode: 'REMOTE',
+      noticeMaxDays: 60,
+      summary: 'Own test automation for a warehouse app.',
+      responsibilities: [],
+      mustHaves: [
+        'Hands-on Playwright in production',
+        'Second must-have',
+        'Third must-have',
+        'Fourth must-have',
+      ],
+      niceToHaves: ['Has tested barcode scanners'],
+      asyncQuestions: [],
+    },
+  })
+  expect(created.status()).toBe(201)
+  expect((await omar.post(`/api/roles/${(await created.json()).data.id}/publish`)).ok()).toBe(true)
+  await omar.dispose()
+  await loginAs(page, 'cand-aisha')
+  await page.goto('/c/roles')
+  const card = page.getByTestId('role-card')
+  for (let n = 0; n < 20; n++) {
+    if ((await card.getAttribute('aria-label'))?.startsWith('Must-have Only Tester')) break
+    const before = await card.getAttribute('aria-label')
+    await page.getByRole('button', { name: 'Not for me' }).click()
+    await expect(card).not.toHaveAttribute('aria-label', before!)
+  }
+  await expect(card).toHaveAttribute('aria-label', /^Must-have Only Tester/)
+  await expect(page.getByText('Fourth must-have')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Must-haves' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Nice-to-haves' })).toBeVisible()
+  await expect(page.getByText('Has tested barcode scanners')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What the job involves' })).toHaveCount(0)
+  await shot(page, ti, 'candidate', '10-role-must-haves')
+})
+
+test('before a pitch is published, roles are a read-only preview', async ({ page }, ti) => {
+  const swipes = () => db.swipe.count({ where: { side: 'CANDIDATE', candidate: { firstName: 'Neha' } } })
+  const before = await swipes()
+  let calls = 0
+  page.on('request', (r) => {
+    if (r.url().includes('/role-deck/swipe')) calls++
+  })
+  await loginAs(page, 'cand-neha')
+  expect((await (await page.request.get('/api/candidate/role-deck')).json()).data).toEqual([])
+  await page.goto('/c/roles')
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByText("This is a preview. Companies can't see you yet.")).toBeVisible()
+  await expect(
+    page.getByText(/You can mark roles Interested once it is approved and you publish it/),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Check my pitch status' })).toHaveAttribute('href', '/c/home')
+  await expect(page.getByRole('button', { name: 'Interested' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Not for me' })).toHaveCount(0)
+  const card = page.getByTestId('role-card')
+  const first = (await card.getAttribute('aria-label'))!
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(card).not.toHaveAttribute('aria-label', first)
+  await page.getByRole('button', { name: 'Previous' }).click()
+  await expect(card).toHaveAttribute('aria-label', first)
+  await page.keyboard.press('ArrowRight')
+  await expect(card).not.toHaveAttribute('aria-label', first)
+  await shot(page, ti, 'candidate', '11-roles-preview')
+  await db.candidateProfile.updateMany({ where: { firstName: 'Neha' }, data: { visibility: 'PAUSED' } })
+  await page.goto('/c/roles')
+  await expect(page.getByText('Your profile is paused, so you are not in company decks.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Go to my profile' })).toHaveAttribute('href', '/c/profile')
+  await expect(page.getByRole('button', { name: 'Interested' })).toHaveCount(0)
+  await db.candidateProfile.updateMany({ where: { firstName: 'Neha' }, data: { visibility: 'IN_REVIEW' } })
+  expect(calls).toBe(0)
+  expect(await swipes()).toBe(before)
 })
 
 test('an unverified company previews its draft deck without requests', async ({ page }) => {

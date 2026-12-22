@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { authCall } from '@/components/account/auth-call'
+import { clearOnboardingAnswers } from '@/components/ui/LogoutLink'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { api } from '@/lib/api'
@@ -313,6 +314,7 @@ export function AccountClient({
               run('out', async () => {
                 const r = await authCall('/sign-out')
                 await fetch('/api/auth/logout', { method: 'POST' })
+                clearOnboardingAnswers()
                 if (!r.error) window.location.href = '/login'
                 return r
               })
@@ -327,6 +329,7 @@ export function AccountClient({
               run('all', async () => {
                 const r = await authCall('/revoke-sessions')
                 await fetch('/api/auth/logout', { method: 'POST' })
+                clearOnboardingAnswers()
                 if (!r.error) window.location.href = '/login'
                 return r
               })

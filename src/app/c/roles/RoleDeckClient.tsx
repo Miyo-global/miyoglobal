@@ -10,15 +10,19 @@ import { Checkbox } from '@/components/ui/Field'
 import { EmptyState } from '@/components/ui/Misc'
 import { useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api'
+import type { RoleFitYou } from '@/lib/role-fit'
 import type { RoleCardView } from '@/lib/views'
+import { RoleDetails, RoleFit } from './RoleFit'
 
 type Action = 'INTERESTED' | 'NOT_FOR_ME'
 
 export function RoleDeckClient({
   initial,
+  you,
   shareByDefault,
 }: {
   initial: RoleCardView[]
+  you: RoleFitYou
   /** Where the per-role sharing choice starts. Off unless the person turned it on in Settings. */
   shareByDefault: boolean
 }) {
@@ -116,7 +120,7 @@ export function RoleDeckClient({
         <div className="mx-auto flex w-full max-w-[520px] flex-col gap-md">
           <RoleCard
             key={top.roleId}
-            role={top}
+            role={{ ...top, fit: undefined }}
             draggable={!busy}
             className="max-w-none"
             onLeft={() => act('NOT_FOR_ME')}
@@ -166,18 +170,8 @@ export function RoleDeckClient({
                 : 'Leave this off and they have to ask first. You then have 48 hours to decide.'}
             </p>
           </section>
-          {top.responsibilities.length > 0 && (
-            <details className="rounded-xl border border-outline bg-surface-card px-lg py-md">
-              <summary className="cursor-pointer text-body-md font-semibold text-on-surface">
-                What the job involves
-              </summary>
-              <ul className="mt-sm list-disc pl-xl text-body-sm text-on-surface">
-                {[...top.responsibilities, ...top.mustHaves].map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </details>
-          )}
+          <RoleFit role={top} you={you} />
+          <RoleDetails role={top} />
         </div>
       ) : (
         <EmptyState
