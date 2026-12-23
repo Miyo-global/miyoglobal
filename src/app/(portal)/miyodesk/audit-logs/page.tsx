@@ -31,7 +31,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
           {r.rows.map((e) => (
             <li key={e.id} className="border-b border-outline-variant">
               <details className="group">
-                <summary className="grid cursor-pointer grid-cols-1 gap-x-4 gap-y-1 py-3 font-body text-body-sm hover:bg-surface-container-low md:grid-cols-[190px_minmax(0,1.2fr)_minmax(0,1.2fr)_auto] md:items-center">
+                <summary className="grid cursor-pointer grid-cols-1 gap-x-4 gap-y-1 py-3 font-body text-body-sm hover:bg-surface-container-low md:grid-cols-[215px_minmax(0,1.2fr)_minmax(0,1.2fr)_auto] md:items-center">
                   <span className="tabular-nums text-on-surface-variant"><When at={e.at} utc /></span>
                   <span className="min-w-0 break-words text-on-surface">{e.actorLabel} <span className="text-on-surface-variant">({words(e.actorRole)})</span></span>
                   <span className="min-w-0 break-words font-semibold text-on-surface">{e.action}{typeof e.metadata.ref === "string" && <span className="font-normal text-on-surface-variant"> {e.metadata.ref}</span>}</span>

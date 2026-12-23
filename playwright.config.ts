@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { recruitEnv } from "./e2e/support/env";
 
 const port = 3111;
 
@@ -14,8 +15,12 @@ export default defineConfig({
     port,
     reuseExistingServer: false,
     env: {
+      ...recruitEnv,
+      // Must match the build: "staging" opens recruitment, "production" closes it (studio.spec.ts).
+      NEXT_PUBLIC_ENV: process.env.NEXT_PUBLIC_ENV ?? "production",
+      // Staging runs forms as dry runs; the mock receives them here instead.
+      FORMS_LIVE: "true",
       DATABASE_URL: process.env.DATABASE_URL ?? "",
-      BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-0123456789",
       BETTER_AUTH_URL: `http://adm.localhost:${port}`,
       CRON_SECRET: "e2e-cron-secret",
       INDEXNOW_KEY: "e2ekey1234567890",
@@ -23,15 +28,9 @@ export default defineConfig({
       R2_ACCESS_KEY_ID: "e2e",
       R2_SECRET_ACCESS_KEY: "e2e",
       R2_PUBLIC_BUCKET: "e2e-public",
-      ZEPTOMAIL_API_URL: "https://api.zeptomail.test/v1.1/email",
-      ZEPTOMAIL_API_TOKEN: "e2e-token",
-      ZEPTOMAIL_BOUNCE_ADDRESS: "bounce@miyoglobal.test",
-      EMAIL_FROM_ADDRESS: "no-reply@miyoglobal.test",
-      EMAIL_FROM_NAME: "MIYO Global",
       CONTACT_TO_EMAIL: "staffing@miyoglobal.test",
       REFERRAL_SCRIPT_URL: "https://apps.test/exec",
       REFERRAL_SCRIPT_SECRET: "s3cret",
-      NODE_OPTIONS: `--require ${process.cwd()}/e2e/support/mock-fetch.cjs`,
     },
   },
 });

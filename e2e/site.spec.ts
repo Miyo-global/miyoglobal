@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-// The mock sheet (e2e/support/mock-fetch.cjs) serves four open roles (DM101-DM104) and one closed role (DM090).
+// scripts/e2e-reset.mts imports four open roles (DM101-DM104) and skips one closed role (DM090) from e2e/support/jobs.json.
 const mockCalls = () => {
   try {
     return readFileSync("/tmp/miyo-e2e-mock-calls.log", "utf8");
@@ -12,7 +12,7 @@ const mockCalls = () => {
 };
 const pdf = Buffer.from("%PDF-1.4\n%mock cv\n");
 
-const PAGES = ["/", "/staffing-solutions", "/digital-solutions", "/case-studies", "/apply", "/referrals", "/about", "/contact", "/blog", "/privacy-policy", "/terms", "/editorial-policy", "/disclosure"];
+const PAGES = ["/", "/login", "/login/company", "/login/miyodesk", "/staffing-solutions", "/digital-solutions", "/case-studies", "/apply", "/referrals", "/about", "/contact", "/blog", "/privacy-policy", "/terms", "/editorial-policy", "/disclosure"];
 
 test("the Stitch page set answers 200 and the menu links to it", async ({ page, request }) => {
   for (const p of PAGES) expect((await request.get(p)).status(), p).toBe(200);
@@ -22,7 +22,7 @@ test("the Stitch page set answers 200 and the menu links to it", async ({ page, 
     expect(res.status(), from).toBe(308);
     expect(res.headers().location, from).toMatch(new RegExp(`${to}$`));
   }
-  await page.goto("/");
+  await page.goto("/about");
   const nav = page.getByRole("navigation", { name: "Primary" });
   for (const label of ["Home", "Staffing Solutions", "Digital Solutions", "Case Studies", "Apply", "Referrals", "About", "Blog"]) {
     await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
@@ -30,7 +30,7 @@ test("the Stitch page set answers 200 and the menu links to it", async ({ page, 
 });
 
 test.describe("referrals", () => {
-  test("lists every open role from the sheet, never closed roles or hiring-manager emails", async ({ page, request }) => {
+  test("lists every open role, never closed roles or hiring-manager emails", async ({ page, request }) => {
     await page.goto("/referrals");
     const list = page.getByRole("list", { name: "Open positions" });
     for (const t of ["Senior Workday Integration Consultant", "Oracle Fusion Finance Consultant", "Data Engineer", "Medical Coder"]) {
@@ -71,45 +71,6 @@ test.describe("referrals", () => {
     await page.getByRole("button", { name: "Submit referral" }).click();
     await expect(page.getByText(/Referral submitted/)).toBeVisible();
     expect(mockCalls()).toContain("APPS POST https://apps.test/exec HAS_SECRET");
-  });
-});
-
-test.describe("apply", () => {
-  test("a share link preselects the role and the application is sent with the CV", async ({ page }) => {
-    await page.goto("/apply?job=DM102");
-    await expect(page.getByRole("dialog", { name: /Oracle/ })).toBeVisible();
-    await page.getByRole("button", { name: "Apply for this role" }).click();
-    await expect(page.getByLabel("Full name")).toBeFocused();
-    await expect(page.getByText("ID DM102").first()).toBeVisible();
-    await page.getByLabel("Full name").fill("Avery Applicant");
-    await page.getByLabel("Email", { exact: true }).fill("avery@example.com");
-    await page.getByLabel(/^CV/).setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
-    await page.getByRole("button", { name: "Submit application" }).click();
-    await expect(page.getByText(/Please agree/)).toBeVisible();
-    await page.getByRole("checkbox", { name: /I agree/ }).check();
-    await page.getByRole("button", { name: "Submit application" }).click();
-    await expect(page.getByText(/has reached our recruitment team/)).toBeVisible();
-    expect(mockCalls()).toMatch(/Application: Oracle[^\n]*\(DM102\) from Avery Applicant/);
-  });
-
-  test("without a role the CV is sent for future roles", async ({ page }) => {
-    await page.goto("/apply");
-    await page.getByLabel("Full name").fill("Fran Future");
-    await page.getByLabel("Email", { exact: true }).fill("fran@example.com");
-    await page.getByLabel(/^CV/).setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
-    await page.getByRole("checkbox", { name: /I agree/ }).check();
-    await page.getByRole("button", { name: "Send my CV" }).click();
-    await expect(page.getByText(/Your CV has reached our recruitment team/)).toBeVisible();
-    expect(mockCalls()).toContain("CV for future roles from Fran Future");
-  });
-
-  test("the API rejects closed roles, fake CVs and cross-site posts", async ({ request, baseURL }) => {
-    const base = { kind: "apply", name: "Test", email: "t@example.com", consent: "yes" };
-    const cv = { name: "cv.pdf", mimeType: "application/pdf", buffer: pdf };
-    const post = (multipart: Record<string, string | typeof cv>, origin = baseURL!) => request.post("/api/candidate", { multipart, headers: { origin } });
-    expect((await post({ ...base, job: "DM090", cv })).status()).toBe(410);
-    expect((await post({ ...base, job: "DM101", cv: { ...cv, buffer: Buffer.from("not a pdf") } })).status()).toBe(422);
-    expect((await post({ ...base, job: "DM101", cv }, "https://evil.example")).status()).toBe(403);
   });
 });
 

@@ -12,9 +12,12 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed-admin.mts",
+    "db:seed:staging-superadmin": "tsx scripts/seed-staging-superadmin.mts",
+    "db:import-jobs": "tsx scripts/import-public-jobs.mts",
     "cms:promote": "tsx scripts/cms-promote.mts",
     "test": "vitest run",
-    "e2e": "rm -f /tmp/miyo-e2e-mock-calls.log && tsx scripts/e2e-reset.mts && playwright test"
+    "e2e": "rm -f /tmp/miyo-e2e-mock-calls.log && tsx scripts/e2e-reset.mts && playwright test site recruit",
+    "e2e:studio": "rm -f /tmp/miyo-e2e-mock-calls.log && tsx scripts/e2e-reset.mts && playwright test studio"
   },
   "dependencies": {
     "@tiptap/extension-image": "^3.32.2",

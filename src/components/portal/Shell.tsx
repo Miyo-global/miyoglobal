@@ -18,8 +18,8 @@ export function Shell({ area, person, detail, nav, children }: { area: string; p
     </div>
   );
   const logo = (
-    <Link href="/" className="flex items-center gap-3" aria-label="MIYO Global home">
-      <Image src="/images/logo-web.png" alt="" width={74} height={40} priority className="h-9 w-auto" />
+    <Link href="/" className="flex items-center gap-3">
+      <Image src="/images/logo-web.png" alt="MIYO Global home" width={74} height={40} priority className="h-9 w-auto" />
       <span className="font-headline text-title-md text-on-surface">{area}</span>
     </Link>
   );

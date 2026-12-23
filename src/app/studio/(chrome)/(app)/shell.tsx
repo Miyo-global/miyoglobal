@@ -54,7 +54,12 @@ export function Shell({ user, cms, canManageUsers, children }: { user: { name: s
               <small>{user.email} · {user.role}</small>
             </span>
           </div>
-          <form action={signOut}>
+          <form
+            action={async () => {
+              await signOut();
+              window.location.assign("/login");
+            }}
+          >
             <button className="btn secondary sm">
               <Icon name="logout" size={16} />
               Log out

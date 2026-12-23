@@ -10,6 +10,8 @@ import { ApplyForm, readDraft, type Viewer } from "./ApplyForm";
 export function ApplySection({ roles, live, viewer, privacy }: { roles: Role[]; live: boolean; viewer: Viewer; privacy: React.ReactNode }) {
   const [selectedId, setSelectedId] = useState("");
   const [modalRole, setModalRole] = useState<Role | null>(null);
+  // Back from sign-in with a half-filled form. Read before the form (a child) restores and clears the draft.
+  const [resuming] = useState(() => typeof window !== "undefined" && readDraft() !== null);
   const selected = roles.find((r) => r.id === selectedId) ?? null;
   const realRoles = roles.some((r) => r.pickable);
 
@@ -27,11 +29,10 @@ export function ApplySection({ roles, live, viewer, privacy }: { roles: Role[]; 
     if (!r) return;
     const t = setTimeout(() => {
       setSelectedId(r.id);
-      // Back from sign-in with a half-filled form: go on with it instead of opening the description again.
-      if (!readDraft()) setModalRole(r);
+      if (!resuming) setModalRole(r);
     }, 0);
     return () => clearTimeout(t);
-  }, [roles]);
+  }, [roles, resuming]);
 
   const chooseRole = () => {
     const list = document.getElementById("open-roles");

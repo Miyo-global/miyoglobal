@@ -1,0 +1,7 @@
+{ "jobs": [
+  { "jobId": "DM101", "role": "Senior Workday Integration Consultant", "location": "Hyderabad", "description": "Full-time role.\nBuild Workday integrations.", "status": "Open", "createdDate": "", "hmEmail": "hm-private@miyoglobal.test" },
+  { "jobId": "DM102", "role": "Oracle Fusion Finance Consultant", "location": "Hyderabad / Remote", "description": "Contract role.\nOracle Fusion finance modules.", "status": "Open", "createdDate": "", "hmEmail": "hm-private@miyoglobal.test" },
+  { "jobId": "DM103", "role": "Data Engineer", "location": "Hyderabad", "description": "Permanent role.\nPipelines on cloud data platforms.", "status": "Open", "createdDate": "2026-11-20", "hmEmail": "hm-private@miyoglobal.test" },
+  { "jobId": "DM104", "role": "Medical Coder", "location": "Bangalore", "description": "Contract role for a healthcare client.", "status": "Open", "createdDate": "", "hmEmail": "hm-private@miyoglobal.test" },
+  { "jobId": "DM090", "role": "Closed Role", "location": "Pune", "description": "", "status": "Closed", "createdDate": "", "hmEmail": "hm-private@miyoglobal.test" }
+] }
