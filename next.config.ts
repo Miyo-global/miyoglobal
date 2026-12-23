@@ -94,7 +94,11 @@ const config: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: REWRITTEN_PAGES.length ? [{ source: `/:page(${REWRITTEN_PAGES.join("|")})`, destination: "/:page.html" }] : [],
+      beforeFiles: [
+        // The homepage is a static export in public/home.
+        { source: "/", destination: "/home/index.html" },
+        ...(REWRITTEN_PAGES.length ? [{ source: `/:page(${REWRITTEN_PAGES.join("|")})`, destination: "/:page.html" }] : []),
+      ],
       afterFiles: [],
       fallback: [],
     };
