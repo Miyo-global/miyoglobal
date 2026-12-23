@@ -1,3 +1,9 @@
+/** The two sides of the homepage. `pages` belong to one side and mark it in the header. */
+export const WHO = [
+  { href: "/", label: "Employers", pages: ["/staffing-solutions", "/digital-solutions", "/case-studies"] },
+  { href: "/?for=jobseekers", label: "Jobseekers", pages: ["/apply", "/referrals"] },
+];
+
 /** The header links and their picture menus (public/home/assets/menu). public/home/index.html has the same ones, in the same order (checked in e2e/site.spec.ts). */
 export const NAV = [
   {
@@ -52,7 +58,7 @@ export const NAV = [
   },
 ] as const;
 
-/** Its own pill beside "Let's talk", not one of the links. */
+/** Its own pill, not one of the links. */
 export const LOGIN = { href: "/login", label: "Login" } as const;
 
 /** The menu on small screens. */

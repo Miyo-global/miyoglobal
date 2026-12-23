@@ -31,7 +31,7 @@ test("the Stitch page set answers 200 and the menu links to it", async ({ page, 
     return { shown, menus, footer };
   };
   const home = await links("/");
-  expect(home.shown.length).toBe(7); // five links, Login, Let's talk; the logo is left out
+  expect(home.shown.length).toBe(8); // Employers, Jobseekers, five links, Login; the logo is left out
   for (const p of ["/about", "/apply", "/login", "/blog"]) expect(await links(p), p).toEqual(home);
 });
 

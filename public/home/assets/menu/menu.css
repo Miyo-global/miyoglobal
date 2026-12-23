@@ -5,6 +5,17 @@
 .nav-link[aria-current] { text-decoration: underline 2px #e0b458; text-underline-offset: 8px; }
 .nav-item:hover > .nav-link, .nav-link:focus-visible { background: color-mix(in srgb, currentColor 9%, transparent); }
 
+/* Employers / Jobseekers, beside the logo. The homepage header changes colour, so the chosen side is painted in the header's own text colour. */
+.nav-start { display: flex; align-items: center; gap: clamp(8px, 1.6vw, 24px); }
+.who { display: flex; padding: 3px; border-radius: 99px; background: color-mix(in srgb, currentColor 9%, transparent); }
+.who a { display: grid; place-items: center; height: 38px; padding-inline: clamp(9px, 1vw, 16px); border-radius: 99px; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; transition: background-color .2s; }
+.who a:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+.who a[aria-current] { background: currentColor; }
+.who a[aria-current] span { color: var(--who-on, #fff); }
+.who a:focus-visible { outline: 2px solid #a87514; outline-offset: 2px; }
+@media (width < 22.5rem) { .who a { padding-inline: 5px; font-size: 12px; } }
+@media (64rem <= width < 80rem) { .nav-link { padding-inline: 6px; } }
+
 /* The panel hangs from the centred nav, so it is centred on the page. Its top padding bridges the gap to the link. */
 .mega { position: absolute; top: 100%; left: 50%; display: none; width: min(94vw, calc(var(--n) * 172px + 48px)); padding-top: 14px; translate: -50% 8px; opacity: 0; transition: opacity .2s, translate .25s, display .2s allow-discrete; }
 .nav-item:is(:hover, :focus-within):not([data-closed]) > .mega { display: block; opacity: 1; translate: -50% 0; }

@@ -5,7 +5,7 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Logo } from "./Logo";
-import { isActive, LOGIN, MENU, NAV } from "./nav";
+import { isActive, LOGIN, MENU, NAV, WHO } from "./nav";
 
 const PILL = "h-11 items-center rounded-full px-[22px] font-label text-[15px] font-medium whitespace-nowrap transition-colors duration-200";
 const TINT = "bg-primary/8 hover:bg-primary/16";
@@ -27,9 +27,18 @@ export function SiteHeader() {
     <header className="site-header sticky top-0 z-40 bg-surface/95 backdrop-blur-md">
       <div className="relative flex h-16 items-center justify-between px-5 md:h-18 lg:h-21 xl:px-10">
         {/* The homepage is its own document, so these are plain links. */}
-        <a href="/" className="flex h-11 items-center text-on-surface">
-          <Logo className="h-8 w-auto" label="MIYO Global, home" />
-        </a>
+        <div className="nav-start text-on-surface">
+          <a href="/" className="flex h-11 items-center">
+            <Logo className="h-8 w-auto" label="MIYO Global, home" />
+          </a>
+          <div className="who" role="group" aria-label="I am">
+            {WHO.map((w) => (
+              <a key={w.href} href={w.href} aria-current={w.pages.some((p) => isActive(p, path)) ? "true" : undefined}>
+                <span>{w.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
         <nav aria-label="Primary" className="absolute left-1/2 top-1/2 hidden -translate-1/2 lg:block">
           <ul className="nav-links">
             {NAV.map((n) => (
@@ -60,9 +69,6 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link href={LOGIN.href} aria-current={isActive(LOGIN.href, path) ? "page" : undefined} className={`${PILL} ${TINT} hidden text-on-surface lg:flex`}>
             {LOGIN.label}
-          </Link>
-          <Link href="/contact" data-event="cta_lets_talk" className={`${PILL} hidden bg-primary text-on-primary hover:bg-accent hover:text-on-accent md:flex`}>
-            Let&apos;s talk
           </Link>
           <button type="button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()} className={`relative size-12 rounded-full active:scale-[0.96] lg:hidden ${TINT}`}>
             <span className="absolute left-4 top-[19px] h-0.5 w-4 rounded-full bg-primary" />
@@ -101,7 +107,7 @@ export function SiteHeader() {
               </ul>
             </nav>
             <Link href="/contact" onClick={close} className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 font-label text-label-lg text-on-accent">
-              Let&apos;s talk
+              Contact us
             </Link>
           </div>
         </div>

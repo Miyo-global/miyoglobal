@@ -1,4 +1,4 @@
-/* Landing hero: a switch, then one of two panels. The motion is in home/index.html. */
+/* Landing hero: one of two panels, chosen in the header. The motion is in home/index.html. */
 .hero {
   position: relative;
   overflow: clip;
@@ -9,15 +9,6 @@
   color: var(--ink);
 }
 
-/* Employers / Jobseekers. The white thumb is the ::before; it slides to the chosen side. */
-.hero-switch { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; width: min(20rem, 100% - 2rem); margin-inline: auto; padding: 5px; border-radius: 99px; background: var(--ink); }
-.hero-switch::before { content: ""; position: absolute; inset: 5px 50% 5px 5px; border-radius: 99px; background: #fff; transition: translate .35s cubic-bezier(.3, 1.2, .4, 1); }
-.hero-switch:has(:last-child[aria-selected="true"])::before { translate: 100% 0; }
-.hero-switch button { position: relative; height: 44px; border-radius: 99px; font-size: 1rem; font-weight: 600; color: #f4f1e9b3; cursor: pointer; transition: color .25s; }
-.hero-switch button:hover { color: #fff; }
-.hero-switch [aria-selected="true"], .hero-switch [aria-selected="true"]:hover { color: var(--ink); }
-.hero-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
 .hero-panel { flex: 1; }
 .hero-panel[hidden] { display: none; }
 
@@ -25,9 +16,9 @@
 .hero-copy :is(h1, h2) { font-size: clamp(2.5rem, 14vw, 5.5rem); }
 /* Each line hugs its text: the loading animation lands on these boxes. */
 .hero-copy :is(h1, h2) span { display: block; width: fit-content; white-space: nowrap; }
-/* Two lines: the first two parts share one. */
-.hero-copy h1 { font-size: clamp(1.9rem, 10.3vw, 5.5rem); white-space: nowrap; }
-.hero-copy h1 span:not(:last-child) { display: inline-block; }
+/* Two lines: the last two parts share one. */
+.hero-copy h1 { font-size: clamp(2rem, 12.6vw, 5.5rem); white-space: nowrap; }
+.hero-copy h1 span:not(:first-child) { display: inline-block; }
 /* The brand gold, darkened to read on the off-white (over 3:1, large text). */
 .hero-copy :is(h1, h2) span:last-child { color: #a87514; }
 .hero-lead { max-width: 36rem; margin-top: 1.25rem; font-size: 1.0625rem; line-height: 1.5; text-wrap: balance; color: var(--stone); }
@@ -49,7 +40,7 @@
 .hero-btn.is-solid:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 
 
-/* Employers: centred copy over the wall of roles. */
+/* Employers: centred copy over the wall of profiles. */
 .hero-employers { display: flex; flex-direction: column; }
 .hero-employers .hero-copy { padding-top: 1.75rem; text-align: center; }
 .hero-employers h1 span, .hero-employers .hero-lead { margin-inline: auto; }
@@ -58,55 +49,54 @@
 .wall-cards { position: absolute; inset: 0; display: flex; gap: 1rem; overflow-x: auto; }
 .wall-cards.is-drum { display: block; overflow: visible; touch-action: pan-y; cursor: grab; user-select: none; }
 .wall-cards.is-dragging { cursor: grabbing; }
-.wall-cards.is-dragging .job { pointer-events: none; }
-/* A role as a details card. The whole card opens it: .job-go covers the card, .job-more sits above. */
-.job { position: relative; flex: none; display: flex; flex-direction: column; gap: .8em; width: var(--cw); height: calc(var(--cw) * 1.27); padding: 1.15em 1.2em; border-radius: 1.7em; background: var(--tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--deep) 16%, transparent), 0 22px 44px -26px #0b192f80; color: #1d2230; font-size: calc(var(--cw) * .0465); line-height: 1.35; backface-visibility: hidden; }
-.is-drum .job { position: absolute; left: 50%; top: 50%; visibility: hidden; }
-.job svg { flex: none; width: 1.15em; height: 1.15em; }
-.job b { font-weight: 600; }
-.job-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: .5em; border-bottom: 1px solid color-mix(in srgb, var(--deep) 20%, transparent); font-size: 1.12em; font-weight: 500; }
-.job-head svg { color: var(--deep); }
-.job-who { display: flex; align-items: center; gap: .8em; }
-.job-who > div { min-width: 0; }
-/* AI-generated people, for atmosphere only: they are not staff or candidates. */
-.job-face { flex: none; width: 4em; height: 4em; border-radius: 50%; background: var(--mid) url(people.webp) 0 0 / 400% 300%; }
-.job:nth-child(12n + 1) .job-face { background-position: 66.667% 0%; }
-.job:nth-child(12n + 2) .job-face { background-position: 0% 0%; }
-.job:nth-child(12n + 3) .job-face { background-position: 0% 100%; }
-.job:nth-child(12n + 4) .job-face { background-position: 100% 0%; }
-.job:nth-child(12n + 5) .job-face { background-position: 100% 50%; }
-.job:nth-child(12n + 6) .job-face { background-position: 33.333% 0%; }
-.job:nth-child(12n + 7) .job-face { background-position: 0% 50%; }
-.job:nth-child(12n + 8) .job-face { background-position: 66.667% 50%; }
-.job:nth-child(12n + 9) .job-face { background-position: 33.333% 100%; }
-.job:nth-child(12n + 10) .job-face { background-position: 66.667% 100%; }
-.job:nth-child(12n + 11) .job-face { background-position: 33.333% 50%; }
-.job:nth-child(12n + 12) .job-face { background-position: 100% 100%; }
-.job:nth-child(6n + 1) { --deep: #1d3a6e; --tint: #e1e9f8; --mid: #aec3ea; } /* navy */
-.job:nth-child(6n + 2) { --deep: #744e00; --tint: #f9ecd0; --mid: #edcd86; } /* ochre */
-.job:nth-child(6n + 3) { --deep: #0d5a57; --tint: #d9f0ed; --mid: #9bd3cd; } /* teal */
-.job:nth-child(6n + 4) { --deep: #6a2853; --tint: #f6e3ef; --mid: #dfb0cc; } /* plum */
-.job:nth-child(6n + 5) { --deep: #2a582c; --tint: #e2f0df; --mid: #aed1a8; } /* forest */
-.job:nth-child(6n + 6) { --deep: #85371a; --tint: #fce6dc; --mid: #f0b79e; } /* rust */
-.job strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1.08em; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-.job-badge { display: inline-flex; align-items: center; gap: .3em; margin-top: .3em; padding: .1em .65em .1em .45em; border-radius: 99px; background: #fff; color: var(--deep); font-size: .92em; font-weight: 600; }
-.job-panel { padding: .75em .95em; border-radius: .95em; background: #ffffffb8; }
-.job-panel p { margin-top: .4em; color: #4b5468; font-size: 1.12em; line-height: 1.45; }
-.job-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; margin-top: .4em; }
-.job-stats span { display: flex; align-items: center; gap: .35em; color: #4b5468; }
-.job-stats span svg { color: var(--deep); }
-.job-stats em { display: block; overflow: hidden; font-size: 1.12em; font-style: normal; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
-.job-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #4b5468; }
-.job-row { display: flex; justify-content: space-between; gap: 1em; }
-.job-row span { overflow: hidden; color: #4b5468; white-space: nowrap; text-overflow: ellipsis; }
-.job-actions { display: flex; gap: .6em; margin-top: auto; }
-.job-actions a { display: grid; place-items: center; height: 3.1em; border-radius: 99px; }
-.job-more { position: relative; z-index: 1; flex: none; width: 3.1em; background: #fff; color: var(--deep); }
-.job-more:hover { background: var(--mid); }
-.job-go { flex: 1; background: var(--deep); color: #fff; font-weight: 600; }
-.job-go::after { content: ""; position: absolute; inset: 0; border-radius: 1.7em; }
-.job:has(.job-go:hover) { box-shadow: 0 0 0 2px var(--deep), 0 26px 48px -24px var(--deep); }
-.job-more:focus-visible, .job-go:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
+.wall-cards.is-dragging .talent { pointer-events: none; }
+/* A sample candidate. The whole card leads to hiring: .talent-go covers the card, .talent-more sits above. */
+.talent { position: relative; flex: none; display: flex; flex-direction: column; gap: .8em; width: var(--cw); height: calc(var(--cw) * 1.27); padding: 1.15em 1.2em; border-radius: 1.7em; background: var(--tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--deep) 16%, transparent), 0 22px 44px -26px #0b192f80; color: #1d2230; font-size: calc(var(--cw) * .0465); line-height: 1.35; backface-visibility: hidden; }
+.is-drum .talent { position: absolute; left: 50%; top: 50%; visibility: hidden; }
+.talent svg { flex: none; width: 1.15em; height: 1.15em; }
+.talent b { font-weight: 600; }
+.talent-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: .5em; border-bottom: 1px solid color-mix(in srgb, var(--deep) 20%, transparent); font-size: 1.12em; font-weight: 500; }
+.talent-who { display: flex; align-items: center; gap: .8em; }
+.talent-who > div { min-width: 0; }
+/* AI-generated people, for the sample profiles: they are not staff or candidates. */
+.talent-face { flex: none; width: 4em; height: 4em; border-radius: 50%; background: var(--mid) url(people.webp) 0 0 / 400% 300%; }
+.talent:nth-child(12n + 1) .talent-face { background-position: 66.667% 0%; }
+.talent:nth-child(12n + 2) .talent-face { background-position: 0% 0%; }
+.talent:nth-child(12n + 3) .talent-face { background-position: 0% 100%; }
+.talent:nth-child(12n + 4) .talent-face { background-position: 100% 0%; }
+.talent:nth-child(12n + 5) .talent-face { background-position: 100% 50%; }
+.talent:nth-child(12n + 6) .talent-face { background-position: 33.333% 0%; }
+.talent:nth-child(12n + 7) .talent-face { background-position: 0% 50%; }
+.talent:nth-child(12n + 8) .talent-face { background-position: 66.667% 50%; }
+.talent:nth-child(12n + 9) .talent-face { background-position: 33.333% 100%; }
+.talent:nth-child(12n + 10) .talent-face { background-position: 66.667% 100%; }
+.talent:nth-child(12n + 11) .talent-face { background-position: 33.333% 50%; }
+.talent:nth-child(12n + 12) .talent-face { background-position: 100% 100%; }
+.talent:nth-child(6n + 1) { --deep: #1d3a6e; --tint: #e1e9f8; --mid: #aec3ea; } /* navy */
+.talent:nth-child(6n + 2) { --deep: #744e00; --tint: #f9ecd0; --mid: #edcd86; } /* ochre */
+.talent:nth-child(6n + 3) { --deep: #0d5a57; --tint: #d9f0ed; --mid: #9bd3cd; } /* teal */
+.talent:nth-child(6n + 4) { --deep: #6a2853; --tint: #f6e3ef; --mid: #dfb0cc; } /* plum */
+.talent:nth-child(6n + 5) { --deep: #2a582c; --tint: #e2f0df; --mid: #aed1a8; } /* forest */
+.talent:nth-child(6n + 6) { --deep: #85371a; --tint: #fce6dc; --mid: #f0b79e; } /* rust */
+.talent strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1.08em; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.talent-badge { padding: .1em .7em; border-radius: 99px; background: #fff; color: var(--deep); font-size: .82em; font-weight: 600; }
+.talent-role { display: block; margin-top: .15em; color: #4b5468; }
+.talent-panel { padding: .75em .95em; border-radius: .95em; background: #ffffffb8; }
+.talent-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; margin-top: .4em; }
+.talent-stats span { display: flex; align-items: center; gap: .35em; color: #4b5468; }
+.talent-stats span svg { color: var(--deep); }
+.talent-stats em { display: block; overflow: hidden; font-size: 1.12em; font-style: normal; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.talent-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #4b5468; }
+.talent-row { display: flex; justify-content: space-between; gap: 1em; }
+.talent-row span { overflow: hidden; color: #4b5468; white-space: nowrap; text-overflow: ellipsis; }
+.talent-actions { display: flex; gap: .6em; margin-top: auto; }
+.talent-actions a { display: grid; place-items: center; height: 3.1em; border-radius: 99px; }
+.talent-more { position: relative; z-index: 1; flex: none; width: 3.1em; background: #fff; color: var(--deep); }
+.talent-more:hover { background: var(--mid); }
+.talent-go { flex: 1; background: var(--deep); color: #fff; font-weight: 600; }
+.talent-go::after { content: ""; position: absolute; inset: 0; border-radius: 1.7em; }
+.talent:has(.talent-go:hover) { box-shadow: 0 0 0 2px var(--deep), 0 26px 48px -24px var(--deep); }
+.talent-more:focus-visible, .talent-go:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 
 .hero-pause { position: absolute; z-index: 5; right: var(--space-margin); bottom: 1rem; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0b192f1f; cursor: pointer; }
 .hero-pause::before { content: ""; width: 11px; height: 13px; border-inline: 4px solid var(--ink); }
@@ -132,7 +122,7 @@ a.orb:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 /* The pause button gets its own strip under the cards. */
 @media (width < 64rem) {
   .wall { min-height: calc(var(--cw) * 1.27 + 8rem); }
-  .is-drum .job { top: calc(50% - 1.75rem); }
+  .is-drum .talent { top: calc(50% - 1.75rem); }
 }
 
 @media (width < 40rem) {
@@ -151,8 +141,8 @@ a.orb:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-switch, .hero-copy > *, .wall { opacity: 0; translate: 0 24px; transition: opacity .6s ease, translate .7s cubic-bezier(.22, 1, .36, 1); }
-  .hero.is-in :is(.hero-switch, .hero-copy > *, .wall) { opacity: 1; translate: none; }
+  .hero-copy > *, .wall { opacity: 0; translate: 0 24px; transition: opacity .6s ease, translate .7s cubic-bezier(.22, 1, .36, 1); }
+  .hero.is-in :is(.hero-copy > *, .wall) { opacity: 1; translate: none; }
   .hero-copy > :nth-child(2) { transition-delay: .08s; }
   .hero-copy > :nth-child(3) { transition-delay: .16s; }
   .wall { transition-delay: .24s; }
