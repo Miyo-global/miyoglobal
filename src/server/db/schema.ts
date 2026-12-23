@@ -16,6 +16,7 @@ import {
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
+export * from "./recruit-schema";
 
 export const postStatus = pgEnum("post_status", ["draft", "scheduled", "published", "archived"]);
 

@@ -29,6 +29,13 @@
       "when": 1797341823257,
       "tag": "0003_cms",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798012400224,
+      "tag": "0004_recruitment",
+      "breakpoints": true
     }
   ]
 }
