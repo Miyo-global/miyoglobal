@@ -22,13 +22,16 @@ test("the Stitch page set answers 200 and the menu links to it", async ({ page, 
     expect(res.status(), from).toBe(308);
     expect(res.headers().location, from).toMatch(new RegExp(`${to}$`));
   }
-  // The header must not change between the homepage and the rest of the site.
+  // The header and footer must not change between the homepage and the rest of the site.
   const links = async (p: string) => {
     await page.goto(p);
-    return page.getByRole("navigation", { name: "Primary" }).getByRole("link").evaluateAll((els) => els.map((e) => `${e.textContent!.trim()} ${e.getAttribute("href")}`));
+    const menus = await page.locator('nav[aria-label="Primary"] a').evaluateAll((els) => els.map((e) => `${e.textContent!.trim()} ${e.getAttribute("href")}`));
+    const shown = await page.getByRole("banner").getByRole("link").evaluateAll((els) => els.slice(1).map((e) => `${e.textContent!.trim()} ${e.getAttribute("href")}`));
+    const footer = await page.getByRole("contentinfo").getByRole("link").evaluateAll((els) => els.map((e) => `${e.textContent!.trim()} ${e.getAttribute("href")}`));
+    return { shown, menus, footer };
   };
   const home = await links("/");
-  expect(home.length).toBe(6);
+  expect(home.shown.length).toBe(7); // five links, Login, Let's talk; the logo is left out
   for (const p of ["/about", "/apply", "/login", "/blog"]) expect(await links(p), p).toEqual(home);
 });
 

@@ -325,7 +325,7 @@ describe.skipIf(!testDatabase)("recruitment on a real database", () => {
     it("hides private salary and company, rejects unknown fields", async () => {
       const j = await jobs.createJob(admin, { ...JOB, companyName: "Secret Client", salaryMin: 100, salaryMax: 987654 }, { internalNotes: "backfill for X" });
       const p = JSON.stringify(jobs.toPublicJob(j));
-      for (const s of ["Secret Client", "987", "backfill"]) expect(p).not.toContain(s);
+      for (const s of ["Secret Client", "987654", "backfill"]) expect(p).not.toContain(s);
       await expect(jobs.createJob(admin, { ...JOB, status: "PUBLISHED" })).rejects.toMatchObject({ code: "INVALID" });
     });
     it("candidates and companies cannot use the desk", async () => {

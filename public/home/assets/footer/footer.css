@@ -1,0 +1,74 @@
+/* The footer of every page: a call to action in the night sky, our side of the planet rising under it, links in the dark below.
+   Linked by home/index.html, imported by src/styles/site.css. */
+.ft { position: relative; overflow: clip; background: #030811; color: #fff; font-size: 15px; line-height: 1.5; }
+.ft a:focus-visible { outline: 2px solid #e0b458; outline-offset: 3px; border-radius: 4px; }
+
+.ft-scene { position: relative; view-timeline: --globe block; padding-top: clamp(4.5rem, 9vw, 8rem); background: linear-gradient(#0b192f, #030811 70%); }
+.ft-stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 22px 31px, #fff9, #0000), radial-gradient(1px 1px at 143px 87px, #fff6, #0000), radial-gradient(1.5px 1.5px at 211px 168px, #ffe9bdaa, #0000), radial-gradient(1px 1px at 78px 203px, #fff7, #0000), radial-gradient(1px 1px at 268px 52px, #fff5, #0000); background-size: 300px 240px; mask: linear-gradient(#0000, #000 25%, #0000 75%); }
+.ft-cta { position: relative; z-index: 2; padding-inline: 1.25rem; text-align: center; }
+.ft-cta h2 { font-family: var(--font-instrument-serif, "Instrument Serif"), Georgia, serif; font-size: clamp(2.5rem, 5.6vw, 5.5rem); font-weight: 400; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+.ft-cta p { max-width: 34rem; margin: 1.25rem auto 0; font-size: 1.0625rem; color: #ffffffc7; text-wrap: balance; }
+.ft-btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; margin-top: 1.75rem; padding-inline: 1.75rem; border-radius: 99px; background: #e0b458; color: #0b192f; font-weight: 600; transition: background-color .2s; }
+.ft-btn:hover { background: #fff; }
+/* Pages that close with their own call to action keep just the planet. */
+body:has(#cta-title) .ft-cta { display: none; }
+body:has(#cta-title) .ft-scene { padding-top: 0; }
+
+/* The planet is wider than the page so it can turn without showing its sides. */
+.ft-globe { position: relative; height: clamp(23rem, 54vw, 64rem); margin-top: -1.5rem; mask: linear-gradient(#000 80%, #0000); }
+.ft-turn { position: absolute; left: 50%; top: -9%; width: max(116%, 50rem); aspect-ratio: 16 / 9; translate: -50% 0; transform-origin: 50% 150%; }
+/* Its own sky melts into the page's. */
+.ft-turn img { mask: linear-gradient(#0000 3%, #000 24%); }
+.ft-turn img, .ft-turn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ft-arc { fill: none; stroke: #ffd98a; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; vector-effect: none; filter: drop-shadow(0 0 5px #e0b458); }
+.ft-city { position: absolute; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 8px #030811, 0 0 3px #030811; }
+.ft-city::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #e0b45899, 0 0 18px 6px #e0b458; }
+/* Each dot sits on its city; the name hangs off it. */
+.ft-city.is-rak { right: calc(100% - 35.4% - 5px); top: 50%; flex-direction: row-reverse; translate: 0 -50%; }
+.ft-city.is-hyd { left: calc(67.5% - 5px); top: 65.6%; translate: 0 -50%; }
+
+.ft-in { position: relative; max-width: 90rem; margin-inline: auto; padding: 1rem 1.25rem 2rem; }
+.ft-in a { color: #ffffffbf; text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
+.ft-in a:hover { color: #fff; text-decoration-color: currentColor; }
+.ft-top { display: grid; gap: 3rem; }
+.ft-brand > svg { display: block; width: auto; height: 3rem; color: #fff; }
+.ft-brand p { max-width: 25rem; margin-top: 1.25rem; color: #ffffffbf; }
+.ft-social { display: flex; gap: .6rem; margin-top: 1.5rem; }
+.ft-social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e0b45880; border-radius: 50%; color: #fff; transition: background-color .2s, color .2s; }
+.ft-social a:hover { background: #e0b458; color: #0b192f; }
+.ft-social svg { width: 19px; height: 19px; }
+.ft-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
+.ft-cols h2 { margin-bottom: .6rem; font: inherit; font-size: 16px; font-weight: 600; }
+.ft-cols a { display: inline-block; padding-block: 5px; }
+.ft-places { display: grid; gap: 1.25rem; margin-top: 2.5rem; color: #ffffffbf; }
+.ft-places strong { display: block; font-weight: 600; color: #fff; }
+.ft-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 2rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid #ffffff2e; font-size: 14px; color: #ffffffb3; }
+.ft-base p { width: 100%; text-wrap: pretty; }
+
+/* On phones the names go under their dots, inside the screen. */
+@media (width < 48rem) {
+  .ft-city.is-rak, .ft-city.is-hyd { flex-direction: column; right: auto; translate: -50% -5px; }
+  .ft-city.is-rak { left: 35.4%; }
+  .ft-city.is-hyd { left: 67.5%; }
+}
+@media (width >= 48rem) {
+  .ft-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ft-places { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+}
+@media (width >= 64rem) { .ft-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 5rem; } }
+@media (width >= 80rem) { .ft-in { padding-inline: 2.5rem; } }
+
+/* Scrolling turns the planet up into view, then draws the line between our two offices.
+   Driven by the scroll itself. A browser without scroll timelines shows the finished scene. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ft-turn { animation: ft-turn linear both; animation-timeline: --globe; animation-range: cover 0% cover 62%; }
+    .ft-stars { animation: ft-stars linear both; animation-timeline: --globe; animation-range: cover 0% cover 100%; }
+    .ft-arc { animation: ft-arc linear both; animation-timeline: --globe; animation-range: cover 40% cover 60%; }
+    .is-hyd { animation: ft-land linear both; animation-timeline: --globe; animation-range: cover 57% cover 61%; }
+  }
+}
+@keyframes ft-turn { from { transform: translateY(24%) rotate(-7deg); } }
+@keyframes ft-stars { from { transform: translateY(-60px); } }
+@keyframes ft-arc { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ft-land { from { opacity: 0; } }
