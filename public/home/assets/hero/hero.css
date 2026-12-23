@@ -54,23 +54,41 @@
 .hero-employers .hero-copy { padding-top: 1.75rem; text-align: center; }
 .hero-employers h1 span, .hero-employers .hero-lead { margin-inline: auto; }
 .hero-employers .hero-actions { justify-content: center; }
-.wall { position: relative; flex: 1; min-height: 25rem; --cw: 184px; }
+.wall { position: relative; flex: 1; min-height: calc(var(--cw) * 1.27 + 5rem); --cw: 268px; }
 .wall-cards { position: absolute; inset: 0; display: flex; gap: 1rem; overflow-x: auto; }
 .wall-cards.is-drum { display: block; overflow: visible; touch-action: pan-y; cursor: grab; user-select: none; }
 .wall-cards.is-dragging { cursor: grabbing; }
 .wall-cards.is-dragging .job { pointer-events: none; }
-.job { flex: none; display: flex; flex-direction: column; width: var(--cw); height: calc(var(--cw) * 1.32); padding: calc(var(--cw) * .08); border-radius: calc(var(--cw) * .09); background: #fff; box-shadow: inset 0 0 0 1px #0b192f1f; color: var(--ink); font-size: max(12px, var(--cw) * .066); line-height: 1.4; backface-visibility: hidden; }
+/* A role as a details card. The whole card opens it: .job-go covers the card, .job-more sits above. */
+.job { position: relative; flex: none; display: flex; flex-direction: column; gap: .8em; width: var(--cw); height: calc(var(--cw) * 1.27); padding: 1.15em 1.2em; border-radius: 1.7em; background: radial-gradient(120% 60% at 15% 100%, #e6e9fd, #fff0) #fff; box-shadow: 0 0 0 1px #0b192f14, 0 22px 44px -26px #0b192f80; color: #1d2230; font-size: calc(var(--cw) * .0465); line-height: 1.35; backface-visibility: hidden; }
 .is-drum .job { position: absolute; left: 50%; top: 50%; visibility: hidden; }
-.job:nth-child(4n + 2) { background: var(--ink); color: #f4f1e9; }
-.job:nth-child(4n + 3) { background: #ece8de; }
-.job:nth-child(4n) { background: var(--gold); }
-.job-tag { align-self: flex-start; padding: .2em .75em; border-radius: 99px; background: color-mix(in srgb, currentColor 11%, transparent); font-weight: 600; }
-.job strong { display: -webkit-box; margin: .7em 0 .4em; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-family: var(--font-bricolage); font-size: 1.24em; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.job-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; opacity: .82; }
-.job-foot { margin-top: auto; padding-top: .5em; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.job:hover { box-shadow: inset 0 0 0 2px var(--ink), 0 18px 40px -18px #0b192f80; }
-.job:nth-child(4n + 2):hover { box-shadow: inset 0 0 0 2px var(--gold), 0 18px 40px -18px #0b192f80; }
-.job:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
+.job svg { flex: none; width: 1.15em; height: 1.15em; }
+.job b { font-weight: 600; }
+.job-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: .5em; border-bottom: 1px solid #0b192f1a; font-size: 1.12em; font-weight: 500; }
+.job-head svg { color: #59627a; }
+.job-who { display: flex; align-items: center; gap: .8em; }
+.job-who > div { min-width: 0; }
+.job-icon { flex: none; display: grid; place-items: center; width: 3.1em; height: 3.1em; border-radius: 50%; background: #c9c5f0; }
+.job-icon svg { width: 1.5em; height: 1.5em; }
+.job strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1.08em; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.job-badge { display: inline-flex; align-items: center; gap: .3em; margin-top: .3em; padding: .1em .65em .1em .45em; border-radius: 99px; background: #c3edc0; font-size: .92em; }
+.job-panel { padding: .75em .95em; border-radius: .95em; background: #f1f4ff; }
+.job-panel p { margin-top: .4em; color: #4b5468; font-size: 1.12em; line-height: 1.45; }
+.job-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; margin-top: .4em; }
+.job-stats span { display: flex; align-items: center; gap: .35em; color: #59627a; }
+.job-stats span svg { color: #6a5cf0; }
+.job-stats em { display: block; overflow: hidden; font-size: 1.12em; font-style: normal; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.job-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #4b5468; }
+.job-row { display: flex; justify-content: space-between; gap: 1em; }
+.job-row span { overflow: hidden; color: #59627a; white-space: nowrap; text-overflow: ellipsis; }
+.job-actions { display: flex; gap: .6em; margin-top: auto; }
+.job-actions a { display: grid; place-items: center; height: 3.1em; border-radius: 99px; }
+.job-more { position: relative; z-index: 1; flex: none; width: 3.1em; background: #fff; box-shadow: 0 0 0 1px #0b192f14; }
+.job-more:hover { background: #e6e9fd; }
+.job-go { flex: 1; background: linear-gradient(90deg, #2f4be0, #7220ee); color: #fff; font-weight: 600; }
+.job-go::after { content: ""; position: absolute; inset: 0; border-radius: 1.7em; }
+.job:has(.job-go:hover) { box-shadow: 0 0 0 2px #4a3ae6, 0 26px 48px -24px #2f4be099; }
+.job-more:focus-visible, .job-go:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 
 .hero-pause { position: absolute; z-index: 5; right: var(--space-margin); bottom: 1rem; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0b192f1f; cursor: pointer; }
 .hero-pause::before { content: ""; width: 11px; height: 13px; border-inline: 4px solid var(--ink); }
@@ -93,6 +111,12 @@
 a.orb:hover { box-shadow: 0 0 0 2px var(--ink), 0 14px 34px -16px #0b192f73; }
 a.orb:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 
+/* The pause button gets its own strip under the cards. */
+@media (width < 64rem) {
+  .wall { min-height: calc(var(--cw) * 1.27 + 8rem); }
+  .is-drum .job { top: calc(50% - 1.75rem); }
+}
+
 @media (width < 40rem) {
   .hero-btn { padding-inline: 1.2rem; }
   .orb.is-extra { display: none; }
@@ -101,7 +125,7 @@ a.orb:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 @media (width >= 64rem) {
   .hero { min-height: 100svh; }
   .hero-employers h1 { font-size: min(6.6vw, 11.5svh, 8.5rem); }
-  .wall { min-height: 21rem; }
+  .wall { min-height: calc(var(--cw) * 1.5); }
   .hero-seekers { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3rem; }
   .hero-seekers :is(h1, h2) { font-size: min(7vw, 13svh, 9rem); }
   .hero-seekers .hero-lead { font-size: clamp(1.0625rem, 1.3vw, 1.5rem); }
