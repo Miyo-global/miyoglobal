@@ -1,0 +1,45 @@
+/* Client results: an arch of photos, a heading under its middle, three columns below. */
+.results { padding-top: var(--space-section); }
+.results-arch { container-type: inline-size; max-width: 84rem; margin-inline: auto; }
+.arch { display: flex; gap: 1.85cqw; }
+.arch > div { flex: 1; display: grid; gap: 1.25cqw; align-content: start; }
+.arch img { display: block; width: 100%; height: auto; border-radius: clamp(.75rem, 1.6cqw, 1.5rem); }
+.arch > :nth-child(1), .arch > :nth-child(3), .arch > :nth-child(6), .arch > :nth-child(8) { padding-top: 4cqw; }
+.arch > :nth-child(2), .arch > :nth-child(7) { padding-top: 2cqw; }
+/* The heading tucks in between the outer columns, under the four tall photos. */
+.results-head { position: relative; width: fit-content; max-width: 48cqw; margin: -8.6cqw auto 0; text-align: center; }
+.results-tag { display: inline-block; padding: .4rem 1.15rem; border: 1px solid var(--ink); border-radius: 99px; font-size: .9375rem; }
+.results-head h2 { margin-top: 1rem; font-family: var(--font-bricolage); font-size: clamp(1.75rem, 3.3cqw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
+.results-head h2 span { display: block; }
+.results-head h2 span + span { color: var(--stone); }
+
+.results-list { display: grid; gap: 2.5rem; max-width: 78rem; margin: clamp(2.5rem, 5vw, 4.5rem) auto 0; }
+.result { display: flex; flex-direction: column; gap: 1rem; }
+.result-figure { font-family: var(--font-bricolage); font-size: 1.75rem; font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #a87514; }
+.result p { max-width: 24rem; font-size: 1.0625rem; line-height: 1.55; color: var(--stone); }
+.result a { display: flex; align-items: center; gap: .8rem; width: fit-content; margin-top: auto; border-radius: 1rem; line-height: 1.35; }
+.result a img { width: 3.25rem; height: 3.25rem; border-radius: 50%; object-fit: cover; }
+.result a strong { display: block; font-weight: 600; }
+.result a > span > span { color: var(--stone); text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.result a:hover > span > span { text-decoration-color: currentColor; }
+.result a:focus-visible { outline: 2px solid #a87514; outline-offset: 4px; }
+
+@media (width >= 48rem) { .results-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.5rem; } }
+@media (width < 64rem) {
+  .results-head { max-width: none; margin-top: 2rem; }
+}
+/* Phones keep four columns of the eight. */
+@media (width < 48rem) {
+  .arch { gap: 2.5cqw; }
+  .arch > div { gap: 2.5cqw; }
+  .arch > :nth-child(1), .arch > :nth-child(3), .arch > :nth-child(6), .arch > :nth-child(8) { display: none; }
+  .arch > :nth-child(2), .arch > :nth-child(7) { padding-top: 7cqw; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arch.is-waiting > div { opacity: 0; translate: 0 48px; }
+  .arch > div { transition: opacity .7s ease, translate .9s cubic-bezier(.22, 1, .36, 1); }
+  .arch > :nth-child(3), .arch > :nth-child(6) { transition-delay: .08s; }
+  .arch > :nth-child(2), .arch > :nth-child(7) { transition-delay: .16s; }
+  .arch > :nth-child(1), .arch > :nth-child(8) { transition-delay: .24s; }
+}

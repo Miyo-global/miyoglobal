@@ -2,6 +2,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/forms";
 @import "./tokens.css";
+@import "../../public/home/assets/menu/menu.css";
+@import "../../public/home/assets/footer/footer.css";
 
 @layer base {
   html { scroll-padding-top: 6rem; }
@@ -18,3 +20,7 @@
   @view-transition { navigation: auto; }
 }
 .site-header { view-transition-name: site-header; }
+
+/* Every page title is the serif. Outside the layers, so it wins over the font and weight utilities on each h1;
+   font-size-adjust matches its small x-height to the size the utility asks for. */
+h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; font-size-adjust: .52; }

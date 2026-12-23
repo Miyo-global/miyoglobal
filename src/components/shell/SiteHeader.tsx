@@ -1,32 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { Logo } from "./Logo";
-import { isActive, MENU, NAV } from "./nav";
+import { isActive, LOGIN, MENU, NAV } from "./nav";
 
-/** The homepage's dashed pill outline. It closes into a solid line on hover and on the current page. */
-const Outline = ({ on, strong }: { on?: boolean; strong?: boolean }) => (
-  <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
-    <rect
-      x="0.5"
-      y="0.5"
-      rx="23.5"
-      fill="none"
-      strokeWidth="1"
-      className={`[width:calc(100%-1px)] [height:calc(100%-1px)] transition-[stroke-dasharray,stroke] duration-300 group-hover:[stroke-dasharray:8_0] group-hover:stroke-primary ${on ? "[stroke-dasharray:8_0] stroke-primary" : `[stroke-dasharray:4_4] ${strong ? "stroke-primary/40" : "stroke-primary/15"}`}`}
-    />
-  </svg>
-);
-const LIFT = "group relative transition-transform duration-300 ease-surface-enter hover:-translate-y-1 active:translate-y-0 active:scale-[0.98] motion-reduce:transform-none";
-const LABEL = "font-label text-[14px] font-medium uppercase tracking-[0.06em] whitespace-nowrap text-on-surface";
-
-const Arrow = () => (
-  <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className="transition-transform duration-300 group-hover:-rotate-45" aria-hidden="true">
-    <path d="M0 4H12M8 8C9 6.2 10.3 4.7 12 4C10.3 3.3 9 1.8 8 0" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const PILL = "h-11 items-center rounded-full px-[22px] font-label text-[15px] font-medium whitespace-nowrap transition-colors duration-200";
+const TINT = "bg-primary/8 hover:bg-primary/16";
 
 /** One header for every page outside the workspaces. Sizes, colours and links match the homepage's header once it is scrolled. */
 export function SiteHeader() {
@@ -49,30 +31,40 @@ export function SiteHeader() {
           <Logo className="h-8 w-auto" label="MIYO Global, home" />
         </a>
         <nav aria-label="Primary" className="absolute left-1/2 top-1/2 hidden -translate-1/2 lg:block">
-          <ul className="flex gap-1 min-[1200px]:gap-2">
-            {NAV.map((n) => {
-              const on = isActive(n.href, path);
-              return (
-                <li key={n.href}>
-                  <Link href={n.href} aria-current={on ? "page" : undefined} className={`${LIFT} ${LABEL} flex h-12 items-center rounded-full px-3 min-[1200px]:px-6`}>
-                    <Outline on={on} />
-                    {n.label}
-                  </Link>
-                </li>
-              );
-            })}
+          <ul className="nav-links">
+            {NAV.map((n) => (
+              <li key={n.href} className="nav-item">
+                <Link href={n.href} aria-current={isActive(n.href, path) ? "page" : undefined} className="nav-link">
+                  {n.label}
+                  <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M1 1l4 4 4-4" />
+                  </svg>
+                </Link>
+                <div className="mega" style={{ "--n": n.menu.length } as CSSProperties}>
+                  <ul>
+                    {n.menu.map((m) => (
+                      <li key={m.href}>
+                        <Link href={m.href}>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- already sized thumbnails, loaded when the menu opens */}
+                          <img src={`/home/assets/menu/${m.img}.webp`} alt="" width={360} height={400} loading="lazy" />
+                          {m.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-3">
-          <Link href="/contact" data-event="cta_lets_talk" className={`${LIFT} ${LABEL} hidden h-12 items-center gap-3 rounded-full pl-6 pr-2 md:inline-flex`}>
-            <Outline strong />
-            Let&apos;s talk
-            <span className="flex size-8 items-center justify-center rounded-full border border-primary/40 transition-colors duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
-              <Arrow />
-            </span>
+        <div className="flex items-center gap-2">
+          <Link href={LOGIN.href} aria-current={isActive(LOGIN.href, path) ? "page" : undefined} className={`${PILL} ${TINT} hidden text-on-surface lg:flex`}>
+            {LOGIN.label}
           </Link>
-          <button type="button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()} className="group relative size-12 rounded-full active:scale-[0.96] lg:hidden">
-            <Outline strong />
+          <Link href="/contact" data-event="cta_lets_talk" className={`${PILL} hidden bg-primary text-on-primary hover:bg-accent hover:text-on-accent md:flex`}>
+            Let&apos;s talk
+          </Link>
+          <button type="button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()} className={`relative size-12 rounded-full active:scale-[0.96] lg:hidden ${TINT}`}>
             <span className="absolute left-4 top-[19px] h-0.5 w-4 rounded-full bg-primary" />
             <span className="absolute left-4 top-[27px] h-0.5 w-4 rounded-full bg-primary" />
           </button>
@@ -83,7 +75,7 @@ export function SiteHeader() {
         <div className="flex min-h-full flex-col">
           <div className="flex h-16 shrink-0 items-center justify-between px-5 md:h-18">
             <Logo className="h-8 w-auto" />
-            <button type="button" aria-label="Close menu" onClick={close} className="relative size-12 rounded-full border border-dashed border-on-primary/50 active:scale-[0.96]">
+            <button type="button" aria-label="Close menu" onClick={close} className="relative size-12 rounded-full bg-on-primary/8 hover:bg-on-primary/16 active:scale-[0.96]">
               <span className="absolute left-4 top-[22px] h-0.5 w-4 rotate-45 rounded-full bg-on-primary" />
               <span className="absolute left-4 top-[22px] h-0.5 w-4 -rotate-45 rounded-full bg-on-primary" />
             </button>
@@ -114,6 +106,7 @@ export function SiteHeader() {
           </div>
         </div>
       </dialog>
+      <Script src="/home/assets/menu/menu.js" strategy="lazyOnload" />
     </header>
   );
 }

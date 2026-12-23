@@ -2,73 +2,96 @@ import Link from "next/link";
 import { companySection } from "@/cms/sections";
 import { getContent } from "@/server/cms";
 import { Logo } from "./Logo";
-import { FOOTER_COMPANY, FOOTER_LEGAL, FOOTER_NEXT } from "./nav";
+import { FOOTER } from "./nav";
 
-const link = "inline-flex min-h-8 items-center text-on-primary/75 underline-offset-4 hover:text-on-primary hover:underline";
-const head = "font-label text-[14px] font-medium uppercase tracking-[0.06em] text-on-primary/70";
+const stroke = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
-/** The homepage's footer, with the links the inner pages need. */
+/** One footer for every page; the homepage has the same markup. Styles and artwork: public/home/assets/footer. */
 export async function SiteFooter() {
   const c = await getContent(companySection);
   return (
-    <footer className="rounded-t-lg bg-primary text-on-primary">
-      <div className="mx-auto max-w-7xl px-5 pb-8 pt-10 xl:px-10">
-        <div className="grid border-y border-on-primary/15 lg:grid-cols-2">
-          <div className="flex flex-col justify-center gap-4 py-10 lg:border-r lg:border-on-primary/15 lg:pr-10">
-            <p className="font-headline text-headline-lg-mobile text-on-primary lg:text-headline-lg">One team across India and the UAE</p>
-            <p className="max-w-md font-body text-body-md text-on-primary/75">{c.footerBlurb}</p>
-          </div>
-          <nav aria-label="Where to next" className="pb-10 lg:py-10 lg:pl-3">
-            <p className={head}>Where to next</p>
-            <ul className="mt-5 border-t border-on-primary/15">
-              {FOOTER_NEXT.map((n) => (
-                <li key={n.href} className="border-b border-on-primary/15">
-                  <Link href={n.href} className="group flex min-h-13 items-center gap-6 py-2">
-                    <span className="w-20 shrink-0 font-headline text-title-lg">{n.label}</span>
-                    <span className="flex-1 font-body text-body-md text-on-primary/75">{n.text}</span>
-                    <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full border border-on-primary/40 transition-colors duration-300 group-hover:bg-on-primary group-hover:text-primary">
-                      <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
-                        <path d="M0 4H12M8 8C9 6.2 10.3 4.7 12 4C10.3 3.3 9 1.8 8 0" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+    <footer className="ft">
+      <div className="ft-scene">
+        <div className="ft-stars" aria-hidden="true" />
+        <div className="ft-cta">
+          <h2>{c.ctaTitle}</h2>
+          <p>{c.ctaLine}</p>
+          <Link href="/contact" data-event="cta_lets_talk" className="ft-btn">
+            {c.ctaButton}
+          </Link>
         </div>
-        <div className="grid gap-10 py-10 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
-          <Logo className="h-auto w-full max-w-90 self-start text-on-primary" />
-          <nav aria-labelledby="ft-company" className="flex flex-col gap-3">
-            <h2 id="ft-company" className={head}>Company</h2>
-            <ul className="flex flex-col font-body text-body-sm">
-              {FOOTER_COMPANY.map((l) => <li key={l.href}><Link href={l.href} className={link}>{l.label}</Link></li>)}
-            </ul>
-          </nav>
-          <nav aria-labelledby="ft-legal" className="flex flex-col gap-3">
-            <h2 id="ft-legal" className={head}>Legal</h2>
-            <ul className="flex flex-col font-body text-body-sm">
-              {FOOTER_LEGAL.map((l) => <li key={l.href}><Link href={l.href} className={link}>{l.label}</Link></li>)}
-            </ul>
-          </nav>
-          <div className="flex min-w-0 flex-col gap-3">
-            <h2 className={head}>Contact</h2>
-            <ul className="flex flex-col font-body text-body-sm">
-              <li><a href={`mailto:${c.contactEmail}`} className={`${link} break-all`}>{c.contactEmail}</a></li>
-              <li><a href={c.primeLearningUrl} target="_blank" rel="noopener noreferrer" className={link}>Prime Learning</a></li>
-              <li><a href={c.primeLearningStaffingUrl} target="_blank" rel="noopener noreferrer" className={link}>PL Staff Augmentation</a></li>
-              <li><a href="https://www.linkedin.com/company/prime-learning-ae" target="_blank" rel="noopener noreferrer" className={link}>LinkedIn</a></li>
-              <li className="pt-2 text-on-primary/75">Hyderabad, India</li>
-              <li className="text-on-primary/75">Ras Al Khaimah, UAE</li>
-            </ul>
+        <div className="ft-globe" aria-hidden="true">
+          <div className="ft-turn">
+            {/* eslint-disable-next-line @next/next/no-img-element -- already sized; shared with the static homepage */}
+            <img src="/home/assets/footer/earth.webp" srcSet="/home/assets/footer/earth-small.webp 1200w, /home/assets/footer/earth.webp 2400w" sizes="max(116vw, 50rem)" alt="" width={2400} height={1350} loading="lazy" decoding="async" />
+            <svg viewBox="0 0 1400 788">
+              <path className="ft-arc" pathLength="1" d="M496 394C610 262 850 300 945 517" />
+            </svg>
+            <span className="ft-city is-rak">Ras Al Khaimah</span>
+            <span className="ft-city is-hyd">Hyderabad</span>
           </div>
         </div>
-        <div className="flex flex-col gap-3 border-t border-on-primary/15 pt-6 font-body text-body-sm text-on-primary/75">
+      </div>
+      <div className="ft-in">
+        <div className="ft-top">
+          <div className="ft-brand">
+            <Logo />
+            <p>{c.footerBlurb}</p>
+            <div className="ft-social">
+              <a href="https://www.linkedin.com/company/miyo-global" target="_blank" rel="noopener noreferrer" aria-label="MIYO Global on LinkedIn (opens in a new tab)">
+                <svg {...stroke}>
+                  <path d="M6.5 9.5V18M6.5 6v.01M10.5 18V9.5M10.5 13.2c0-2.2 1.4-3.7 3.4-3.7S17.5 11 17.5 13V18" />
+                  <rect x="2" y="2" width="20" height="20" rx="4" />
+                </svg>
+              </a>
+              <a href={`mailto:${c.contactEmail}`} aria-label="Email MIYO Global">
+                <svg {...stroke}>
+                  <path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7" />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <nav aria-label="Footer" className="ft-cols">
+            {FOOTER.map((col) => (
+              <div key={col.title}>
+                <h2>{col.title}</h2>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <Link href={l.href}>{l.label}</Link>
+                    </li>
+                  ))}
+                  {col.title === "Company" && (
+                    <>
+                      <li>
+                        <a href={c.primeLearningUrl} target="_blank" rel="noopener noreferrer">Prime Learning</a>
+                      </li>
+                      <li>
+                        <a href={c.primeLearningStaffingUrl} target="_blank" rel="noopener noreferrer">PL Staff Augmentation</a>
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <div className="ft-places">
+          <p>
+            <strong>India</strong>Trendz Trinity, Madhapur, Hyderabad 500081
+          </p>
+          <p>
+            <strong>UAE</strong>RAK DAO Business Centre, Ras Al Khaimah
+          </p>
+          <p>
+            <strong>Email</strong>
+            <a href={`mailto:${c.contactEmail}`}>{c.contactEmail}</a>
+          </p>
+        </div>
+        <div className="ft-base">
           <p>Recruitment notice: {c.recruitmentNotice}</p>
-          <div className="flex flex-col justify-between gap-2 sm:flex-row">
-            <span>© {new Date().getFullYear()} MIYO Global. All rights reserved.</span>
-            <span>{c.entities}</span>
-          </div>
+          <span>© {new Date().getFullYear()} MIYO Global. All rights reserved.</span>
+          <span>{c.entities}</span>
         </div>
       </div>
     </footer>

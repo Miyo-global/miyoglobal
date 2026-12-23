@@ -34,12 +34,12 @@
   --color-success-container: #dcfce7;
   --color-on-success-container: #14532d;
 
-  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-headline: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-title: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-label: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
 
   --text-display-lg: 64px; --text-display-lg--line-height: 72px; --text-display-lg--letter-spacing: -1.5px; --text-display-lg--font-weight: 600;
   --text-display-lg-mobile: 32px; --text-display-lg-mobile--line-height: 40px; --text-display-lg-mobile--letter-spacing: -0.75px; --text-display-lg-mobile--font-weight: 600;
