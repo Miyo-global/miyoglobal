@@ -48,13 +48,11 @@
 .hero-down:hover { background: #0b192f14; }
 .hero-down:focus-visible { outline: 2px solid #a87514; outline-offset: 2px; }
 .hero-down svg { width: 1rem; height: 1rem; }
-.wall { position: relative; flex: 1; min-height: calc(var(--cw) * 1.27 + 5rem); --cw: 268px; }
+.wall { position: relative; flex: 1; min-height: calc(var(--cw) * 1.05 + 5rem); --cw: 268px; }
 .wall-cards { position: absolute; inset: 0; display: flex; gap: 1rem; overflow-x: auto; }
-.wall-cards.is-drum { display: block; overflow: visible; touch-action: pan-y; cursor: grab; user-select: none; }
-.wall-cards.is-dragging { cursor: grabbing; }
-.wall-cards.is-dragging .talent { pointer-events: none; }
-/* A sample candidate. The whole card leads to hiring: .talent-go covers the card, .talent-more sits above. */
-.talent { position: relative; flex: none; display: flex; flex-direction: column; gap: .8em; width: var(--cw); height: calc(var(--cw) * 1.27); padding: 1.15em 1.2em; border-radius: 1.7em; background: var(--tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--deep) 16%, transparent), 0 22px 44px -26px #0b192f80; color: #1d2230; font-size: calc(var(--cw) * .0465); line-height: 1.35; backface-visibility: hidden; }
+.wall-cards.is-drum { display: block; overflow: visible; }
+/* A sample candidate. */
+.talent { position: relative; flex: none; display: flex; flex-direction: column; gap: .8em; width: var(--cw); height: calc(var(--cw) * 1.05); padding: 1.15em 1.2em; border-radius: 1.7em; background: var(--tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--deep) 16%, transparent), 0 22px 44px -26px #0b192f80; color: #1d2230; font-size: calc(var(--cw) * .0465); line-height: 1.35; backface-visibility: hidden; }
 .is-drum .talent { position: absolute; left: 50%; top: 50%; visibility: hidden; }
 .talent svg { flex: none; width: 1.15em; height: 1.15em; }
 .talent b { font-weight: 600; }
@@ -92,19 +90,7 @@
 .talent-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #4b5468; }
 .talent-row { display: flex; justify-content: space-between; gap: 1em; }
 .talent-row span { overflow: hidden; color: #4b5468; white-space: nowrap; text-overflow: ellipsis; }
-.talent-actions { display: flex; gap: .6em; margin-top: auto; }
-.talent-actions a { display: grid; place-items: center; height: 3.1em; border-radius: 99px; }
-.talent-more { position: relative; z-index: 1; flex: none; width: 3.1em; background: #fff; color: var(--deep); }
-.talent-more:hover { background: var(--mid); }
-.talent-go { flex: 1; background: var(--deep); color: #fff; font-weight: 600; }
-.talent-go::after { content: ""; position: absolute; inset: 0; border-radius: 1.7em; }
-.talent:has(.talent-go:hover) { box-shadow: 0 0 0 2px var(--deep), 0 26px 48px -24px var(--deep); }
-.talent-more:focus-visible, .talent-go:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 
-.hero-pause { position: absolute; z-index: 5; right: var(--space-margin); bottom: 1rem; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0b192f1f; cursor: pointer; }
-.hero-pause::before { content: ""; width: 11px; height: 13px; border-inline: 4px solid var(--ink); }
-.hero-pause.is-paused::before { border: 0; background: var(--ink); clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
-.hero-pause:focus-visible { outline: 2px solid #a87514; outline-offset: 2px; }
 
 /* Jobseekers: copy beside the person and the cards that circle her. */
 .hero-seekers { display: grid; gap: 2rem; align-items: center; padding-block: 1.75rem 2rem; }
@@ -121,12 +107,6 @@
 .orb span span { display: block; margin-top: .15rem; color: var(--stone); }
 a.orb:hover { box-shadow: 0 0 0 2px var(--ink), 0 14px 34px -16px #0b192f73; }
 a.orb:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
-
-/* The pause button gets its own strip under the cards. */
-@media (width < 64rem) {
-  .wall { min-height: calc(var(--cw) * 1.27 + 8rem); }
-  .is-drum .talent { top: calc(50% - 1.75rem); }
-}
 
 @media (width < 40rem) {
   .hero-btn { padding-inline: 1.2rem; }
