@@ -20,6 +20,7 @@ export type Role = {
   isSample: boolean;
   /** Can be referred or applied for. Sample roles are pickable only where they are shown (staging). */
   pickable: boolean;
+  facts: string[];
 };
 
 export const MAX_DESCRIPTION = 5000;
@@ -51,5 +52,6 @@ export function toRole(job: Job, samplesPickable = false): Role {
     text: plainText(job),
     isSample: job.isSample,
     pickable: !job.isSample || samplesPickable,
+    facts: job.facts ?? [],
   };
 }

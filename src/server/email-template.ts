@@ -25,11 +25,17 @@ export type BrandedEmail = {
   paragraphs: string[];
   /** Large one-time code shown in a box. */
   code?: string;
+  /** Small line under the code, e.g. how long it lasts (escaped). */
+  codeNote?: string;
   button?: { label: string; url: string };
   /** Small print under the button (escaped). */
   note?: string;
   /** Key/value rows, e.g. application details. */
   facts?: [string, string][];
+  /** Highlighted safety box, e.g. "Didn't ask for this?" (escaped). */
+  alert?: string;
+  /** Footer line saying why this address got the email (escaped). */
+  reason?: string;
 };
 
 export function brandedEmailHtml(m: BrandedEmail): string {
@@ -39,7 +45,8 @@ export function brandedEmailHtml(m: BrandedEmail): string {
   const code = m.code
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 24px;"><tr><td align="center" style="background:${EMAIL.codeBg};border:1px solid ${EMAIL.codeLine};border-radius:10px;padding:20px 12px;">
 <div style="font:600 12px/1 ${FONT};letter-spacing:.12em;text-transform:uppercase;color:${MUTED};margin-bottom:10px;">Your sign-in code</div>
-<div style="font:700 36px/1.1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;letter-spacing:.32em;color:${NAVY};">${esc(m.code)}</div>
+<div style="font:700 38px/1.1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;letter-spacing:.3em;padding-left:.3em;color:${NAVY};">${esc(m.code)}</div>
+${m.codeNote ? `<div style="font:500 13px/1.4 ${FONT};color:${MUTED};margin-top:12px;">${esc(m.codeNote)}</div>` : ""}
 </td></tr></table>`
     : "";
   const facts = m.facts?.length
@@ -58,6 +65,10 @@ export function brandedEmailHtml(m: BrandedEmail): string {
   const note = m.note
     ? `<p style="margin:0;font:400 13px/1.6 ${FONT};color:${MUTED};text-align:center;">${esc(m.note)}</p>`
     : "";
+  const alert = m.alert
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 8px;"><tr><td style="background:${EMAIL.footer};border-left:3px solid ${GOLD};border-radius:6px;padding:14px 16px;font:400 13px/1.6 ${FONT};color:${INK};">${esc(m.alert)}</td></tr></table>`
+    : "";
+  const reason = m.reason ?? "You are receiving this because this address was used to sign in to MIYO Global.";
   const year = new Date().getFullYear();
 
   return `<!DOCTYPE html>
@@ -72,11 +83,11 @@ export function brandedEmailHtml(m: BrandedEmail): string {
 <tr><td style="padding:36px 32px 28px;">
 <h1 style="margin:0 0 18px;font:700 22px/1.3 ${FONT};color:${NAVY};">${esc(m.heading)}</h1>
 ${m.paragraphs.map(p).join("\n")}
-${code}${facts}${button}${note}
+${code}${facts}${button}${note}${alert}
 </td></tr>
 <tr><td style="background:${EMAIL.footer};border-top:1px solid ${EMAIL.line};padding:20px 32px;">
 <p style="margin:0 0 6px;font:600 13px/1.5 ${FONT};color:${NAVY};">MIYO Global</p>
-<p style="margin:0;font:400 12px/1.6 ${FONT};color:${MUTED};">You are receiving this because this address was used to sign in to MIYO Global.<br>
+<p style="margin:0;font:400 12px/1.6 ${FONT};color:${MUTED};">${esc(reason)}<br>
 <a href="${esc(origin)}/privacy-policy" style="color:${MUTED};text-decoration:underline;">Privacy policy</a> &nbsp;·&nbsp; <a href="${esc(origin)}/contact" style="color:${MUTED};text-decoration:underline;">Contact us</a><br>© ${year} MIYO Global</p>
 </td></tr>
 </table>

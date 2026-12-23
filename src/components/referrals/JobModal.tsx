@@ -160,6 +160,9 @@ export function JobModal({ role, selected, onClose, onRefer, mode = "refer" }: P
                 <Icon name="work" className="size-4" />
                 {role.sectorName}
               </li>
+              {role.facts.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
               {role.isSample && (
                 <li>
                   <SampleBadge />

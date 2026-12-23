@@ -70,6 +70,8 @@ export type Job = {
   department?: string;
   workMode?: string;
   experience?: string;
+  /** Short public facts (company, salary, deadline) for the job dialog. */
+  facts?: string[];
 };
 
 export type RawSheetJob = { jobId?: unknown; role?: unknown; location?: unknown; description?: unknown; status?: unknown; createdDate?: unknown; contractType?: unknown; [k: string]: unknown };
