@@ -274,13 +274,13 @@ export function ReferralForm({ selected, onClearSelection, onChooseRole, hasRole
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-        <button type="button" onClick={clear} className="px-5 py-2.5 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container">
+        <button type="button" onClick={clear} className="px-5 py-2.5 rounded-full bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container">
           Clear form
         </button>
         <button
           type="submit"
           disabled={submitting || !ack}
-          className="px-6 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {submitting ? "Submitting…" : "Submit referral"}
         </button>

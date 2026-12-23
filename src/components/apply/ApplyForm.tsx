@@ -176,10 +176,10 @@ export function ApplyForm({ selected, hasRoles, onClearSelection, onChooseRole, 
           Your reference is <strong data-testid="application-ref">{done.ref}</strong>. If your profile fits, a recruiter will contact you by email.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/candidate/applications/${done.id}`} className="px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+          <Link href={`/candidate/applications/${done.id}`} className="px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
             Follow this application
           </Link>
-          <button type="button" onClick={() => setDone(null)} className="px-6 py-3 rounded-DEFAULT border border-outline-variant bg-surface font-label text-label-lg hover:bg-surface-container">
+          <button type="button" onClick={() => setDone(null)} className="px-6 py-3 rounded-full border border-outline-variant bg-surface font-label text-label-lg hover:bg-surface-container">
             Apply for another role
           </button>
         </div>
@@ -314,7 +314,7 @@ export function ApplyForm({ selected, hasRoles, onClearSelection, onChooseRole, 
       </div>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={submitting} className="px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">
+        <button type="submit" disabled={submitting} className="px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">
           {submitting ? "Sending…" : !me ? "Continue with email" : selected ? "Submit application" : "Send my CV"}
         </button>
       </div>

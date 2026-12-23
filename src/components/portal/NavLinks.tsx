@@ -16,7 +16,7 @@ export function NavLinks({ items, label, onNavigate }: { items: NavItem[]; label
           const on = path === n.href || path.startsWith(`${n.href}/`);
           return (
             <li key={n.href}>
-              <Link href={n.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-DEFAULT px-3 font-label text-label-lg ${on ? "bg-primary text-on-primary" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}>
+              <Link href={n.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-full px-3 font-label text-label-lg ${on ? "bg-primary text-on-primary" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}>
                 <Icon name={n.icon} className="size-5 shrink-0" />
                 {n.label}
                 {n.badge ? <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-label-sm text-on-accent" aria-label={`${n.badge} unread`}>{n.badge}</span> : null}

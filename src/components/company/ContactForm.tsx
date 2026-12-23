@@ -129,7 +129,7 @@ export function ContactForm() {
           <button
             type="button"
             onClick={() => setStatus({ state: "idle" })}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT border border-on-success-container font-label text-label-lg hover:bg-surface transition-colors duration-state-change"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-on-success-container font-label text-label-lg hover:bg-surface transition-colors duration-state-change"
           >
             Send another enquiry
           </button>
@@ -254,7 +254,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex items-center justify-center px-6 py-3.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:opacity-60 transition-opacity duration-state-change"
+          className="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:opacity-60 transition-opacity duration-state-change"
         >
           {sending ? "Sending..." : kind === "brief" ? "Send brief" : "Send enquiry"}
         </button>

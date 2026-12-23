@@ -81,7 +81,7 @@ export function PolicyModal() {
             Open in new tab
           </a>
         </div>
-        <button type="button" onClick={() => ref.current?.close()} className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+        <button type="button" onClick={() => ref.current?.close()} className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
           Close
         </button>
       </div>

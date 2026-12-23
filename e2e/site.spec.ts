@@ -22,11 +22,14 @@ test("the Stitch page set answers 200 and the menu links to it", async ({ page, 
     expect(res.status(), from).toBe(308);
     expect(res.headers().location, from).toMatch(new RegExp(`${to}$`));
   }
-  await page.goto("/about");
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  for (const label of ["Home", "Staffing Solutions", "Digital Solutions", "Case Studies", "Apply", "Referrals", "About", "Blog"]) {
-    await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
-  }
+  // The header must not change between the homepage and the rest of the site.
+  const links = async (p: string) => {
+    await page.goto(p);
+    return page.getByRole("navigation", { name: "Primary" }).getByRole("link").evaluateAll((els) => els.map((e) => `${e.textContent!.trim()} ${e.getAttribute("href")}`));
+  };
+  const home = await links("/");
+  expect(home.length).toBe(6);
+  for (const p of ["/about", "/apply", "/login", "/blog"]) expect(await links(p), p).toEqual(home);
 });
 
 test.describe("referrals", () => {

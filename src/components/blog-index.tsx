@@ -90,7 +90,7 @@ export function TopicChips({ cats, active }: { cats: { id: number; slug: string;
 export function ListingHero({ crumbs, eyebrow, title, lead, aside, children }: { crumbs: Crumb[]; eyebrow: string; title: ReactNode; lead?: ReactNode; aside?: ReactNode; children?: ReactNode }) {
   return (
     <section className="bg-surface py-section border-b border-outline-variant">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-6">
+      <div className="max-w-7xl mx-auto px-5 xl:px-10 flex flex-col gap-6">
         <Crumbs items={crumbs} />
         <div className="max-w-3xl flex flex-col gap-3">
           <span className="font-label text-label-sm uppercase text-on-surface-variant">{eyebrow}</span>
@@ -132,14 +132,14 @@ export async function BlogIndex({ page }: { page: number }) {
       </ListingHero>
       {featured && (
         <section className="bg-surface-container-low py-12 border-b border-outline-variant" aria-label="Featured article">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-5 xl:px-10">
             <FeaturedCard post={featured} />
           </div>
         </section>
       )}
       {grid.length > 0 && (
         <section className="bg-surface py-section" aria-labelledby="latest">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-5 xl:px-10">
             <h2 id="latest" className="font-headline text-headline-sm text-on-surface mb-8">
               {page === 1 ? "Latest articles" : `Page ${page}`}
             </h2>
@@ -155,18 +155,18 @@ export async function BlogIndex({ page }: { page: number }) {
         </section>
       )}
       {featured && grid.length === 0 && pages > 1 && (
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 pb-section">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 pb-section">
           <Pager page={page} pages={pages} base="/blog" />
         </div>
       )}
       {!featured && grid.length === 0 && (
         <section className="bg-surface py-section" aria-labelledby="b-empty">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col items-start gap-4">
+          <div className="max-w-7xl mx-auto px-5 xl:px-10 flex flex-col items-start gap-4">
             <h2 id="b-empty" className="font-headline text-headline-sm text-on-surface">
               Nothing published yet.
             </h2>
             <p className="font-body text-body-md text-on-surface-variant max-w-2xl">New articles are in edit. Check back soon.</p>
-            <Link href="/" className="inline-flex items-center px-5 py-2.5 rounded-DEFAULT bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:border-primary">
+            <Link href="/" className="inline-flex items-center px-5 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:border-primary">
               Go to the home page
             </Link>
           </div>
@@ -176,7 +176,7 @@ export async function BlogIndex({ page }: { page: number }) {
         .filter((r) => r.posts.length)
         .map(({ c, posts: ps }) => (
           <section className="bg-surface pb-section" key={c.id} aria-labelledby={`rail-${c.slug}`}>
-            <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-section border-t border-outline-variant">
+            <div className="max-w-7xl mx-auto px-5 xl:px-10 pt-section border-t border-outline-variant">
               <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
                 <h2 id={`rail-${c.slug}`} className="font-headline text-headline-sm text-on-surface">
                   {c.name}

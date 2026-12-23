@@ -107,7 +107,7 @@ export function FeaturedCard({ post }: { post: CardPost }) {
 export function PostGrid({ posts, title, empty = "No articles yet.", base = "" }: { posts: CardPost[]; title: string; empty?: string; base?: string }) {
   return (
     <section className="bg-surface py-section" aria-labelledby="b-grid-title">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-5 xl:px-10">
         <h2 id="b-grid-title" className="font-headline text-headline-sm text-on-surface mb-8">
           {title}
         </h2>

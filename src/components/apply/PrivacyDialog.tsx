@@ -44,7 +44,7 @@ export function PrivacyDialog({ children }: { children: React.ReactNode }) {
             <Icon name="open_in_new" className="size-5" />
             Open the full page
           </a>
-          <button type="button" onClick={close} className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+          <button type="button" onClick={close} className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
             Close
           </button>
         </div>

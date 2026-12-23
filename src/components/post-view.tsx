@@ -105,7 +105,7 @@ export async function PostView({ data, preview = false }: { data: PostData; prev
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(s) }} />
       ))}
       <header className="bg-surface py-12 border-b border-outline-variant">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-5">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 flex flex-col gap-5">
           <Crumbs items={trail.map((c) => ({ ...c, href: `${base}${c.href}` }))} />
           {categoryName && categorySlug && (
             <Link href={`${base}/blog/category/${categorySlug}`} className="self-start font-label text-label-sm uppercase text-on-surface-variant hover:text-on-surface hover:underline">
@@ -185,7 +185,7 @@ export async function PostView({ data, preview = false }: { data: PostData; prev
       </header>
 
       <section className="bg-surface py-section border-b border-outline-variant" aria-label="Article">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-8 min-w-0 flex flex-col gap-8">
             {post.quickAnswer && (
               <div className="b-quick p-6 rounded-lg bg-primary-container border border-outline-variant">
@@ -316,7 +316,7 @@ export async function PostView({ data, preview = false }: { data: PostData; prev
                 Building a team in India or the UAE?
               </h2>
               <p className="font-body text-body-sm text-primary-container">Talk to our delivery team for a structured ramp-up plan and transparent timelines.</p>
-              <Link href={`${base}/contact`} className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-lg hover:opacity-90">
+              <Link href={`${base}/contact`} className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-lg hover:opacity-90">
                 Let&apos;s Talk
               </Link>
             </section>
@@ -326,7 +326,7 @@ export async function PostView({ data, preview = false }: { data: PostData; prev
 
       {more.length > 0 && (
         <section className="bg-surface-container-low py-section" aria-labelledby="related">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-5 xl:px-10">
             <h2 id="related" className="font-headline text-headline-sm text-on-surface mb-8">
               Related articles
             </h2>

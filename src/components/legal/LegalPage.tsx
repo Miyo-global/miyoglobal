@@ -31,7 +31,7 @@ export async function LegalPage({
   return (
     <>
       <section className="bg-surface py-section">
-        <div className="max-w-4xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
+        <div className="max-w-4xl mx-auto px-5 xl:px-10 flex flex-col gap-8">
           <header className="flex flex-col gap-3 pb-6 border-b border-outline-variant">
             <Breadcrumb current={crumb} />
             <Eyebrow>Legal</Eyebrow>

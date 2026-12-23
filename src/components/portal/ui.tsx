@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 
 export const INPUT = "w-full rounded-DEFAULT bg-surface border border-outline-variant px-3.5 py-2.5 font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary disabled:bg-surface-container disabled:text-on-surface-variant read-only:bg-surface-container-low";
-const btn = "inline-flex min-h-11 items-center justify-center gap-2 px-5 rounded-DEFAULT font-label text-label-lg transition-colors duration-state-change disabled:opacity-50 disabled:cursor-not-allowed";
+const btn = "inline-flex min-h-11 items-center justify-center gap-2 px-5 rounded-full font-label text-label-lg transition-colors duration-state-change disabled:opacity-50 disabled:cursor-not-allowed";
 export const BTN = { primary: `${btn} bg-primary text-on-primary hover:opacity-90`, secondary: `${btn} bg-surface text-on-surface border border-outline-variant hover:bg-surface-container`, danger: `${btn} bg-surface text-error border border-error hover:bg-error-container` } as const;
 export const LINK = "font-label text-label-md text-primary underline underline-offset-4 hover:no-underline";
 

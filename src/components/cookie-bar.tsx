@@ -37,7 +37,7 @@ export function CookieBar() {
         .
       </p>
       <button
-        className="shrink-0 px-4 py-2 rounded-DEFAULT bg-accent text-on-accent font-label text-label-md hover:opacity-90"
+        className="shrink-0 px-4 py-2 rounded-full bg-accent text-on-accent font-label text-label-md hover:opacity-90"
         type="button"
         onClick={() => {
           setDismissed(true);

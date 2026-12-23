@@ -160,7 +160,7 @@ export function RoleList({ roles, selectedId, onOpen, formName = "referral" }: P
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="self-center inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low"
+          className="self-center inline-flex items-center justify-center px-6 py-3 rounded-full bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low"
         >
           Show all {shown.length} roles
         </button>

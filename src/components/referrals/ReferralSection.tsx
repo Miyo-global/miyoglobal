@@ -69,7 +69,7 @@ export function ReferralSection({ roles, live }: { roles: Role[]; live: boolean 
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-12">
+    <div className="max-w-7xl mx-auto px-5 xl:px-10 flex flex-col gap-12">
       <div className="flex flex-col gap-4">
         <span className="font-label text-label-sm uppercase text-on-surface-variant">Open mandates</span>
         <h2 className="font-headline text-headline-sm text-on-surface">Select an open position</h2>

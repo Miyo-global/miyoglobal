@@ -1,7 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOutAction } from "@/app/(portal)/actions";
+import { Logo } from "@/components/shell/Logo";
 import { NavLinks, MobileNav, type NavItem } from "./NavLinks";
 
 /** Sidebar on wide screens, a menu on small ones. */
@@ -18,10 +17,10 @@ export function Shell({ area, person, detail, nav, children }: { area: string; p
     </div>
   );
   const logo = (
-    <Link href="/" className="flex items-center gap-3">
-      <Image src="/images/logo-web.png" alt="MIYO Global home" width={74} height={40} priority className="h-9 w-auto" />
-      <span className="font-headline text-title-md text-on-surface">{area}</span>
-    </Link>
+    <a href="/" className="flex min-h-11 items-center gap-3 text-on-surface">
+      <Logo className="h-7 w-auto shrink-0" label="MIYO Global home," />
+      <span className="font-headline text-title-md">{area}</span>
+    </a>
   );
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">

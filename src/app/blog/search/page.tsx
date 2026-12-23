@@ -21,7 +21,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <PostGrid posts={results} title={`${results.length} result${results.length === 1 ? "" : "s"} for “${q}”`} empty="No articles match that search. Try a broader word, such as GCC or hiring." />
       ) : (
         <section className="bg-surface py-section" aria-label="Search results">
-          <p className="max-w-7xl mx-auto px-6 lg:px-8 font-body text-body-md text-on-surface-variant">Type a word or phrase above to search article titles and summaries.</p>
+          <p className="max-w-7xl mx-auto px-5 xl:px-10 font-body text-body-md text-on-surface-variant">Type a word or phrase above to search article titles and summaries.</p>
         </section>
       )}
     </>

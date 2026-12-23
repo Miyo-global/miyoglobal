@@ -21,7 +21,7 @@ export default function NotFound() {
   return (
     <SiteLayout>
       <section className="bg-surface py-section-lg">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-6">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 flex flex-col gap-6">
           <span className="font-label text-label-sm uppercase text-on-surface-variant">Error 404</span>
           <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface max-w-3xl text-balance">Page not found</h1>
           <p className="font-body text-body-lg text-on-surface-variant max-w-2xl">The page you were looking for does not exist or has moved. These are good places to start.</p>
@@ -39,8 +39,8 @@ export default function NotFound() {
             ))}
           </ul>
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/" className="inline-flex items-center px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Go to the home page</Link>
-            <Link href="/contact" className="inline-flex items-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low">Contact us</Link>
+            <Link href="/" className="inline-flex items-center px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Go to the home page</Link>
+            <Link href="/contact" className="inline-flex items-center px-6 py-3 rounded-full bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low">Contact us</Link>
           </div>
         </div>
       </section>

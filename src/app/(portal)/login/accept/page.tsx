@@ -1,6 +1,5 @@
 import { ActionForm } from "@/components/portal/forms";
 import { Notice, words } from "@/components/portal/ui";
-import { SiteHeader } from "@/components/shell/SiteHeader";
 import { findInvitation } from "@/server/recruit/staff";
 import { one, type Search } from "@/server/recruit/web";
 import { acceptInvitationAction } from "../../actions";
@@ -12,7 +11,6 @@ export default async function AcceptPage({ searchParams }: { searchParams: Searc
   const inv = token ? await findInvitation(token) : null;
   return (
     <>
-      <SiteHeader />
       <main id="main" className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-12 sm:px-6">
         <h1 className="font-headline text-headline-md-mobile lg:text-headline-md text-on-surface">Join MIYO Desk</h1>
         {inv ? (

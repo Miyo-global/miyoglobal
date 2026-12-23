@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 
 const btn =
-  "inline-flex items-center gap-1 px-5 py-2.5 rounded-DEFAULT bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change";
+  "inline-flex items-center gap-1 px-5 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change";
 
 export function Pager({ page, pages, base }: { page: number; pages: number; base: string }) {
   if (pages <= 1) return null;

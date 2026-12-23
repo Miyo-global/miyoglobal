@@ -24,7 +24,7 @@ export default async function ContactPage() {
     <>
       <JsonLd data={pageGraph({ ...def, title: c.seo.title, description: c.seo.description })} />
       <section className="bg-surface py-section border-b border-outline-variant">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 flex flex-col gap-6">
             <Breadcrumb current="Contact" />
             <Eyebrow>{c.hero.eyebrow}</Eyebrow>

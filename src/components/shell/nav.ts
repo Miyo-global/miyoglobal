@@ -1,21 +1,32 @@
-/** The site's pages, in menu order (Stitch IA). Footer columns reuse the same entries. */
+/** The header links. public/home/index.html has the same ones, in the same order (checked in e2e/site.spec.ts). */
 export const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/staffing-solutions", label: "Staffing Solutions" },
-  { href: "/digital-solutions", label: "Digital Solutions" },
-  { href: "/case-studies", label: "Case Studies" },
-  { href: "/apply", label: "Apply" },
-  { href: "/referrals", label: "Referrals" },
+  { href: "/staffing-solutions", label: "Staffing" },
+  { href: "/digital-solutions", label: "Digital" },
+  { href: "/case-studies", label: "Case studies" },
   { href: "/about", label: "About" },
+  { href: "/apply", label: "Apply" },
+  { href: "/login", label: "Login" },
+] as const;
+
+/** The menu on small screens. */
+export const MENU = [
+  { href: "/", label: "Home" },
+  ...NAV.slice(0, 4),
   { href: "/blog", label: "Blog" },
+  { href: "/referrals", label: "Referrals" },
+  ...NAV.slice(4),
+] as const;
+
+export const FOOTER_NEXT = [
+  { href: "/staffing-solutions", label: "Hire", text: "Explore staffing solutions" },
+  { href: "/apply", label: "Apply", text: "Find an open role" },
+  { href: "/referrals", label: "Refer", text: "Recommend someone you know" },
 ] as const;
 
 export const FOOTER_COMPANY = [
   { href: "/staffing-solutions", label: "Staffing Solutions" },
   { href: "/digital-solutions", label: "Digital Solutions" },
   { href: "/case-studies", label: "Case studies" },
-  { href: "/apply", label: "Apply for a role" },
-  { href: "/referrals", label: "Referrals" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About us" },
   { href: "/contact", label: "Contact" },

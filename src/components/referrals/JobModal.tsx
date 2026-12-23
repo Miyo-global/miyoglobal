@@ -224,7 +224,7 @@ export function JobModal({ role, selected, onClose, onRefer, mode = "refer" }: P
                 <button
                   type="button"
                   onClick={onShare}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container"
                 >
                   <ShareIcon />
                   <span aria-live="polite">{share.label}</span>
@@ -237,12 +237,12 @@ export function JobModal({ role, selected, onClose, onRefer, mode = "refer" }: P
                     referring.current = true;
                     ref.current?.close();
                   }}
-                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90"
+                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90"
                 >
                   {copyText.action}
                 </button>
               ) : (
-                <button type="button" onClick={() => ref.current?.close()} className="inline-flex items-center justify-center px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+                <button type="button" onClick={() => ref.current?.close()} className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
                   Close
                 </button>
               )}

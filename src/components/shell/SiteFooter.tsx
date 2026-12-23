@@ -1,61 +1,71 @@
 import Link from "next/link";
 import { companySection } from "@/cms/sections";
 import { getContent } from "@/server/cms";
-import { FOOTER_COMPANY, FOOTER_LEGAL } from "./nav";
+import { Logo } from "./Logo";
+import { FOOTER_COMPANY, FOOTER_LEGAL, FOOTER_NEXT } from "./nav";
 
-const ext = "hover:text-on-primary";
+const link = "inline-flex min-h-8 items-center text-on-primary/75 underline-offset-4 hover:text-on-primary hover:underline";
+const head = "font-label text-[14px] font-medium uppercase tracking-[0.06em] text-on-primary/70";
 
+/** The homepage's footer, with the links the inner pages need. */
 export async function SiteFooter() {
   const c = await getContent(companySection);
   return (
-    <footer className="bg-primary text-on-primary">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-on-surface-variant">
-          <div className="md:col-span-4 flex flex-col gap-4">
-            <span className="font-headline text-title-lg text-on-primary">MIYO GLOBAL</span>
-            <p className="font-body text-body-sm text-primary-container max-w-sm">
-              {c.footerBlurb}
-            </p>
+    <footer className="rounded-t-lg bg-primary text-on-primary">
+      <div className="mx-auto max-w-7xl px-5 pb-8 pt-10 xl:px-10">
+        <div className="grid border-y border-on-primary/15 lg:grid-cols-2">
+          <div className="flex flex-col justify-center gap-4 py-10 lg:border-r lg:border-on-primary/15 lg:pr-10">
+            <p className="font-headline text-headline-lg-mobile text-on-primary lg:text-headline-lg">One team across India and the UAE</p>
+            <p className="max-w-md font-body text-body-md text-on-primary/75">{c.footerBlurb}</p>
           </div>
-          <nav className="md:col-span-3 flex flex-col gap-3" aria-labelledby="ft-company">
-            <h2 id="ft-company" className="font-label text-label-sm uppercase text-accent">Company</h2>
-            <ul className="flex flex-col gap-2 font-body text-body-sm text-primary-container">
-              {FOOTER_COMPANY.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={ext}>
-                    {l.label}
+          <nav aria-label="Where to next" className="pb-10 lg:py-10 lg:pl-3">
+            <p className={head}>Where to next</p>
+            <ul className="mt-5 border-t border-on-primary/15">
+              {FOOTER_NEXT.map((n) => (
+                <li key={n.href} className="border-b border-on-primary/15">
+                  <Link href={n.href} className="group flex min-h-13 items-center gap-6 py-2">
+                    <span className="w-20 shrink-0 font-headline text-title-lg">{n.label}</span>
+                    <span className="flex-1 font-body text-body-md text-on-primary/75">{n.text}</span>
+                    <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full border border-on-primary/40 transition-colors duration-300 group-hover:bg-on-primary group-hover:text-primary">
+                      <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+                        <path d="M0 4H12M8 8C9 6.2 10.3 4.7 12 4C10.3 3.3 9 1.8 8 0" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <nav className="md:col-span-2 flex flex-col gap-3" aria-labelledby="ft-legal">
-            <h2 id="ft-legal" className="font-label text-label-sm uppercase text-accent">Legal</h2>
-            <ul className="flex flex-col gap-2 font-body text-body-sm text-primary-container">
-              {FOOTER_LEGAL.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={ext}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
+        </div>
+        <div className="grid gap-10 py-10 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
+          <Logo className="h-auto w-full max-w-90 self-start text-on-primary" />
+          <nav aria-labelledby="ft-company" className="flex flex-col gap-3">
+            <h2 id="ft-company" className={head}>Company</h2>
+            <ul className="flex flex-col font-body text-body-sm">
+              {FOOTER_COMPANY.map((l) => <li key={l.href}><Link href={l.href} className={link}>{l.label}</Link></li>)}
             </ul>
           </nav>
-          <div className="md:col-span-3 flex flex-col gap-3">
-            <h2 className="font-label text-label-sm uppercase text-accent">Get in touch</h2>
-            <ul className="flex flex-col gap-2 font-body text-body-sm text-primary-container">
-              <li><a href={`mailto:${c.contactEmail}`} className={ext}>{c.contactEmail}</a></li>
-              <li><a href={c.primeLearningUrl} target="_blank" rel="noopener noreferrer" className={ext}>Prime Learning</a></li>
-              <li><a href={c.primeLearningStaffingUrl} target="_blank" rel="noopener noreferrer" className={ext}>PL Staff Augmentation</a></li>
-              <li><a href="https://www.linkedin.com/company/prime-learning-ae" target="_blank" rel="noopener noreferrer" className={ext}>LinkedIn</a></li>
-              <li className="pt-2">Hyderabad, India</li>
-              <li>Ras Al Khaimah, UAE</li>
+          <nav aria-labelledby="ft-legal" className="flex flex-col gap-3">
+            <h2 id="ft-legal" className={head}>Legal</h2>
+            <ul className="flex flex-col font-body text-body-sm">
+              {FOOTER_LEGAL.map((l) => <li key={l.href}><Link href={l.href} className={link}>{l.label}</Link></li>)}
+            </ul>
+          </nav>
+          <div className="flex min-w-0 flex-col gap-3">
+            <h2 className={head}>Contact</h2>
+            <ul className="flex flex-col font-body text-body-sm">
+              <li><a href={`mailto:${c.contactEmail}`} className={`${link} break-all`}>{c.contactEmail}</a></li>
+              <li><a href={c.primeLearningUrl} target="_blank" rel="noopener noreferrer" className={link}>Prime Learning</a></li>
+              <li><a href={c.primeLearningStaffingUrl} target="_blank" rel="noopener noreferrer" className={link}>PL Staff Augmentation</a></li>
+              <li><a href="https://www.linkedin.com/company/prime-learning-ae" target="_blank" rel="noopener noreferrer" className={link}>LinkedIn</a></li>
+              <li className="pt-2 text-on-primary/75">Hyderabad, India</li>
+              <li className="text-on-primary/75">Ras Al Khaimah, UAE</li>
             </ul>
           </div>
         </div>
-        <div className="pt-8 flex flex-col gap-4 font-body text-body-sm text-primary-container">
+        <div className="flex flex-col gap-3 border-t border-on-primary/15 pt-6 font-body text-body-sm text-on-primary/75">
           <p>Recruitment notice: {c.recruitmentNotice}</p>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row">
             <span>© {new Date().getFullYear()} MIYO Global. All rights reserved.</span>
             <span>{c.entities}</span>
           </div>

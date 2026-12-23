@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/shell/SiteHeader";
 import { Notice } from "@/components/portal/ui";
 import { safeNext } from "@/server/recruit/identity";
 import { currentState, one, type Search } from "@/server/recruit/web";
@@ -23,9 +22,8 @@ export async function LoginScreen({ kind, searchParams }: { kind: Tab; searchPar
   const t = TABS[kind];
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="bg-surface-container-low min-h-[calc(100vh-5rem)]">
-        <div className="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-16 lg:px-8 lg:py-20">
+      <main id="main" className="bg-surface">
+        <div className="mx-auto grid w-full max-w-7xl items-start gap-8 px-5 py-10 lg:grid-cols-2 lg:gap-16 lg:py-24 xl:px-10">
           <div className="flex flex-col gap-3 lg:pt-6">
             <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">{t.title}</h1>
             <p className="max-w-[34rem] font-body text-body-lg text-on-surface-variant">{t.text}</p>

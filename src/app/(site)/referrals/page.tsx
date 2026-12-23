@@ -23,8 +23,8 @@ export async function generateMetadata() {
 // Rendered per request; the sheet read itself is cached for 5 minutes (src/server/jobs.ts), so a build-time outage never sticks.
 export const dynamic = "force-dynamic";
 
-const btnPrimary = "inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change";
-const btnSecondary = "inline-flex items-center justify-center px-6 py-3 rounded-DEFAULT bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change";
+const btnPrimary = "inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change";
+const btnSecondary = "inline-flex items-center justify-center px-6 py-3 rounded-full bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change";
 
 export default async function ReferralsPage() {
   const [board, c] = await Promise.all([getBoard(), getContent(referralsSection)]);
@@ -36,7 +36,7 @@ export default async function ReferralsPage() {
 
       {/* Hero */}
       <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="referrals-title">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10">
           <div className="flex flex-col gap-5">
             <nav aria-label="Breadcrumb" className="font-body text-body-sm text-on-surface-variant">
               <ol className="flex items-center gap-2">
@@ -70,7 +70,7 @@ export default async function ReferralsPage() {
 
       {/* Policy at a glance and how it works */}
       <section id="referral-policy" className="bg-surface-container-low py-section border-b border-outline-variant" aria-labelledby="policy-heading">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 flex flex-col gap-5">
             <span className="font-label text-label-sm uppercase text-on-surface-variant">{c.policy.eyebrow}</span>
             <h2 id="policy-heading" className="font-headline text-headline-md-mobile lg:text-headline-md text-on-surface">
@@ -121,7 +121,7 @@ export default async function ReferralsPage() {
 
       {/* Closing CTA */}
       <section className="bg-surface-container-low py-section" aria-labelledby="hiring-cta">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7 flex flex-col gap-4">
             <span className="font-label text-label-sm uppercase text-on-surface-variant">{c.employers.eyebrow}</span>
             <h2 id="hiring-cta" className="font-headline text-headline-md-mobile lg:text-headline-md text-on-surface">

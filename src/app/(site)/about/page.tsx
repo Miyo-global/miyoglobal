@@ -32,7 +32,7 @@ export default async function AboutPage() {
       <JsonLd data={pageGraph({ ...def, title: c.seo.title, description: c.seo.description }, people)} />
 
       <section className="bg-surface py-section border-b border-outline-variant">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 flex flex-col gap-4">
             <Breadcrumb current="About" />
             <Eyebrow>{c.hero.eyebrow}</Eyebrow>
@@ -56,7 +56,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="bg-surface-container-low py-section border-b border-outline-variant" aria-labelledby="about-presence">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10">
           <div className="max-w-2xl mb-10 flex flex-col gap-2">
             <Eyebrow>{c.presence.eyebrow}</Eyebrow>
             <h2 id="about-presence" className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
@@ -77,7 +77,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="bg-surface py-section border-b border-outline-variant" aria-labelledby="about-leaders">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 xl:px-10">
           <div className="max-w-2xl mb-10 flex flex-col gap-2">
             <Eyebrow>{c.leaders.eyebrow}</Eyebrow>
             <h2 id="about-leaders" className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
