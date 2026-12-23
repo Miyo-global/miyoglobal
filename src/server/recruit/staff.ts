@@ -17,7 +17,7 @@ export const ASSIGNABLE_ROLES = ["ADMIN", "MANAGER"] as const;
 const InviteInput = z.object({ name: z.string().trim().min(2, "Enter their name.").max(120), role: z.enum(ASSIGNABLE_ROLES) });
 
 export async function sendInvitation(email: string, name: string, role: StaffRole, token: string) {
-  const url = `${SITE_URL}/login/miyodesk/accept?token=${token}`;
+  const url = `${SITE_URL}/login/accept?token=${token}`;
   return sendRecruitMail(
     email,
     "Your invitation to MIYO Desk",

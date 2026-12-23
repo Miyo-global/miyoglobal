@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { JobModal } from "@/components/referrals/JobModal";
 import { RoleList } from "@/components/referrals/RoleList";
 import type { Role } from "@/components/referrals/types";
-import { ApplyForm } from "./ApplyForm";
+import { ApplyForm, readDraft, type Viewer } from "./ApplyForm";
 
 /** Open roles (left) and the application form (right). Picking a role opens its description and fills the form's role. */
-export function ApplySection({ roles, live, privacy }: { roles: Role[]; live: boolean; privacy: React.ReactNode }) {
+export function ApplySection({ roles, live, viewer, privacy }: { roles: Role[]; live: boolean; viewer: Viewer; privacy: React.ReactNode }) {
   const [selectedId, setSelectedId] = useState("");
   const [modalRole, setModalRole] = useState<Role | null>(null);
   const selected = roles.find((r) => r.id === selectedId) ?? null;
@@ -20,13 +20,15 @@ export function ApplySection({ roles, live, privacy }: { roles: Role[]; live: bo
 
   // Share links (/apply?job=DM053#apply-form) preselect the role and open its description.
   useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get("job");
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get("job");
     if (!wanted) return;
     const r = roles.find((x) => x.pickable && (x.ref === wanted || x.id === wanted));
     if (!r) return;
     const t = setTimeout(() => {
       setSelectedId(r.id);
-      setModalRole(r);
+      // Back from sign-in with a half-filled form: go on with it instead of opening the description again.
+      if (!readDraft()) setModalRole(r);
     }, 0);
     return () => clearTimeout(t);
   }, [roles]);
@@ -53,11 +55,11 @@ export function ApplySection({ roles, live, privacy }: { roles: Role[]; live: bo
         {roles.length ? <RoleList roles={roles} selectedId={selectedId} onOpen={open} formName="application" /> : null}
       </div>
 
-      <div className="w-full max-w-4xl mx-auto p-6 sm:p-8 rounded-lg bg-surface-container-low border border-outline-variant">
+      <div id="application" className="scroll-mt-24 w-full max-w-4xl mx-auto p-6 sm:p-8 rounded-lg bg-surface-container-low border border-outline-variant">
         <span className="font-label text-label-sm uppercase text-on-surface-variant">Apply</span>
         <h2 className="font-headline text-headline-sm text-on-surface mt-1 mb-2">Your application</h2>
         <p className="font-body text-body-sm text-on-surface-variant mb-6">Pick a role from the list, or send your CV without one and we will match you to future roles.</p>
-        <ApplyForm selected={selected} hasRoles={realRoles} onClearSelection={() => setSelectedId("")} onChooseRole={chooseRole} roles={roles} onSelect={setSelectedId} privacy={privacy} />
+        <ApplyForm selected={selected} hasRoles={realRoles} onClearSelection={() => setSelectedId("")} onChooseRole={chooseRole} roles={roles} viewer={viewer} onSelect={setSelectedId} privacy={privacy} />
       </div>
 
       <JobModal role={modalRole} selected={Boolean(modalRole && modalRole.id === selectedId)} onClose={() => setModalRole(null)} onRefer={continueForm} mode="apply" />

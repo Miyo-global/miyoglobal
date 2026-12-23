@@ -1,22 +1,22 @@
 import "server-only";
 import { cache } from "react";
-import { normalizeSheetJobs, sortNewest, type Job } from "@/lib/jobs";
-import { fetchJobs } from "./jobs";
+import type { Job } from "@/lib/jobs";
+import { recruitOpen } from "./recruit/env";
+import { publicJobs } from "./recruit/jobs";
 
 export const SHOW_SAMPLE_JOBS = process.env.NEXT_PUBLIC_SHOW_SAMPLE_JOBS === "true";
 
 export type Board = { jobs: Job[]; real: number; samples: number; live: boolean };
 
-/** All roles for the public board: live sheet roles (real) plus, on staging only, the sample roles. */
+/** Every open role, straight from the recruitment database: publishing or closing a job shows on the next request. */
 export const getBoard = cache(async (): Promise<Board> => {
-  const res = await fetchJobs();
-  const real = res.ok ? normalizeSheetJobs(res.data.jobs ?? []) : [];
+  const real = recruitOpen()
+    ? await publicJobs().catch((e) => {
+        console.error("job board: could not read jobs", e instanceof Error ? e.name : "unknown");
+        return null;
+      })
+    : null;
   // The env check is inlined at build time, so production bundles never include the sample file.
   const samples = SHOW_SAMPLE_JOBS ? (await import("./sample-jobs")).SAMPLE_JOBS : [];
-  return { jobs: sortNewest([...real, ...samples]), real: real.length, samples: samples.length, live: res.ok };
+  return { jobs: [...(real ?? []), ...samples], real: real?.length ?? 0, samples: samples.length, live: real !== null };
 });
-
-export async function getJob(slug: string): Promise<Job | null> {
-  const { jobs } = await getBoard();
-  return jobs.find((j) => j.slug === slug) ?? null;
-}

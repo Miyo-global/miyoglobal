@@ -58,6 +58,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <Link href="/login" className="inline-flex min-h-11 items-center px-2 font-label text-label-lg text-on-surface hover:underline">
+            Login
+          </Link>
           <Link
             href="/contact"
             data-event="cta_lets_talk"

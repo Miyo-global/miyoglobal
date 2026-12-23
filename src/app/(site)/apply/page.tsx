@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
+import type { Viewer } from "@/components/apply/ApplyForm";
 import { ApplySection } from "@/components/apply/ApplySection";
 import { PRIVACY_SECTIONS } from "@/components/legal/privacy-sections";
 import { Breadcrumb } from "@/components/marketing/Breadcrumb";
@@ -7,6 +8,8 @@ import { BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, H2 } from "@/components
 import { toRole } from "@/components/referrals/types";
 import { defineMeta, pageGraph, type PageDef } from "@/lib/meta";
 import { getBoard, SHOW_SAMPLE_JOBS } from "@/server/job-board";
+import { getProfile } from "@/server/recruit/applications";
+import { currentState } from "@/server/recruit/web";
 
 const def: PageDef = {
   path: "/apply",
@@ -19,7 +22,7 @@ const def: PageDef = {
 };
 
 export const metadata = defineMeta(def);
-// Rendered per request; the sheet read itself is cached for 5 minutes (src/server/jobs.ts).
+// Rendered per request from the recruitment database, for the person who is signed in.
 export const dynamic = "force-dynamic";
 
 const STEPS = [
@@ -29,7 +32,10 @@ const STEPS = [
 ] as const;
 
 export default async function ApplyPage() {
-  const board = await getBoard();
+  const [board, session] = await Promise.all([getBoard(), currentState()]);
+  const actor = session.state === "ok" ? session.actor : null;
+  const me = actor?.role === "CANDIDATE" ? await getProfile(actor) : null;
+  const viewer: Viewer = me && actor ? { kind: "candidate", email: actor.email, name: me.profile.fullName, phone: me.profile.phone, location: me.profile.location, cvName: me.cvName } : { kind: actor || session.state === "mfa" ? "other" : "guest" };
   const roles = board.jobs.map((j) => toRole(j, SHOW_SAMPLE_JOBS));
 
   return (
@@ -87,6 +93,7 @@ export default async function ApplyPage() {
         <ApplySection
           roles={roles}
           live={board.live}
+          viewer={viewer}
           privacy={PRIVACY_SECTIONS.map((s) => (
             <section key={s.id} className="flex flex-col gap-1.5">
               <h3 className="font-headline text-title-md text-on-surface">{s.heading}</h3>
