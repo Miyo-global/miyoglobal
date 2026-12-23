@@ -44,7 +44,10 @@
 .hero-employers { display: flex; flex-direction: column; }
 .hero-employers .hero-copy { padding-top: 1.75rem; text-align: center; }
 .hero-employers h1 span, .hero-employers .hero-lead { margin-inline: auto; }
-.hero-employers .hero-actions { justify-content: center; }
+.hero-down { display: inline-flex; align-items: center; gap: .5rem; height: 44px; margin-top: .75rem; padding-inline: 1rem; border-radius: 99px; font-weight: 600; }
+.hero-down:hover { background: #0b192f14; }
+.hero-down:focus-visible { outline: 2px solid #a87514; outline-offset: 2px; }
+.hero-down svg { width: 1rem; height: 1rem; }
 .wall { position: relative; flex: 1; min-height: calc(var(--cw) * 1.27 + 5rem); --cw: 268px; }
 .wall-cards { position: absolute; inset: 0; display: flex; gap: 1rem; overflow-x: auto; }
 .wall-cards.is-drum { display: block; overflow: visible; touch-action: pan-y; cursor: grab; user-select: none; }
@@ -146,9 +149,11 @@ a.orb:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
   .hero-copy > :nth-child(2) { transition-delay: .08s; }
   .hero-copy > :nth-child(3) { transition-delay: .16s; }
   .wall { transition-delay: .24s; }
+  .hero-down svg { animation: hero-down 1.8s ease-in-out infinite; }
   /* Changing sides. */
   .hero.is-in .hero-panel { animation: hero-panel .45s cubic-bezier(.22, 1, .36, 1); }
 }
+@keyframes hero-down { 50% { translate: 0 4px; } }
 @keyframes hero-panel { from { opacity: 0; transform: translateY(16px); } }
 
 /* Loading animation; the clock is in home/index.html (PRELOADER). */
