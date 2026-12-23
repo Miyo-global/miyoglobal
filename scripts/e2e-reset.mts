@@ -3,7 +3,7 @@ import pg from "pg";
 
 // This rebuilds the whole database, so it accepts only a local one that is named for the job (or CI's own container).
 const url = new URL(process.env.DATABASE_URL ?? "postgres://unset/");
-const local = ["localhost", "127.0.0.1"].includes(url.hostname);
+const local = !url.searchParams.has("host") && ["localhost", "127.0.0.1"].includes(url.hostname);
 if (!local || !(url.pathname.endsWith("_e2e") || (process.env.CI && url.pathname === "/miyo"))) {
   console.error("e2e-reset: refusing to run. DATABASE_URL must be a local database whose name ends in _e2e.");
   process.exit(1);

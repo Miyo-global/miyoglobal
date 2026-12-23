@@ -3,6 +3,7 @@ import { Pool } from "pg";
 import type { StaffRole } from "../db/recruit-schema";
 import { audit, type Q } from "./audit";
 import { fail } from "./errors";
+import { hits } from "./limits";
 
 export type RecRole = StaffRole | "CANDIDATE" | "COMPANY";
 
@@ -52,12 +53,16 @@ export const isStaff = (role: string): role is StaffRole => role === "SUPERADMIN
  * Refusals are often raised inside a transaction that then rolls back. Writing them on a separate small pool keeps the
  * record and never waits for a connection that the open transaction itself is holding.
  */
+const MAX_REFUSALS = 200;
 let refusals: Q | undefined;
 const refusalDb = () => (refusals ??= drizzle(new Pool({ connectionString: process.env.DATABASE_URL, max: 1, idleTimeoutMillis: 10_000 })) as unknown as Q);
 
 /** Records the refusal, then throws. `hide` answers "not found" so the caller cannot tell that the record exists. */
 export async function deny(actor: Actor, action: string, resource: string, resourceId = "", hide = false): Promise<never> {
-  await audit(refusalDb(), actor, { action, resource, resourceId, outcome: "DENIED" });
+  const q = refusalDb();
+  // The log cannot be pruned, so one account may add at most this many refusals an hour. The last one says so.
+  const n = await hits("refusal", actor.userId, 3600, q);
+  if (n <= MAX_REFUSALS) await audit(q, actor, { action, resource, resourceId, outcome: "DENIED", metadata: n === MAX_REFUSALS ? { note: "Further refusals this hour are not recorded." } : {} });
   return hide ? fail("NOT_FOUND", "We could not find that.") : fail("FORBIDDEN", "You do not have permission to do that.");
 }
 

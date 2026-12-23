@@ -1,11 +1,11 @@
 import { openDocument } from "@/server/recruit/documents";
 import { AppError } from "@/server/recruit/errors";
-import { requireActor } from "@/server/recruit/web";
+import { clean, requireActor } from "@/server/recruit/web";
 
 /** Private files. Always a download, never cached, checked and recorded on every request. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const doc = await openDocument(await requireActor(), (await params).id);
+    const doc = await openDocument(await requireActor(), clean((await params).id));
     return new Response(new Uint8Array(doc.data), {
       headers: { "Content-Type": doc.mimeType, "Content-Disposition": `attachment; filename="document"; filename*=UTF-8''${encodeURIComponent(doc.fileName).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox" },
     });

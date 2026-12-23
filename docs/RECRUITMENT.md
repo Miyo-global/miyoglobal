@@ -43,7 +43,7 @@ Files are stored as bytes in `rec_documents`, in the same transaction as the app
 
 ## Sign-in
 
-1. The person asks for a code. Codes have 6 digits, work once, last 10 minutes, allow 5 wrong tries and are stored hashed. One code per 45 seconds and 6 per hour for each address.
+1. The person asks for a code. Codes have 6 digits, work once, last 10 minutes, allow 5 wrong tries and are stored hashed. From one network, an address gets one code per 45 seconds and 6 per hour; from everywhere together, 20 per hour.
 2. A new address becomes a candidate or company account according to the tab. An existing account keeps its type whichever tab is used. The MIYO Desk tab emails only invited staff and answers the same for everyone.
 3. Staff then enter an authenticator code or a recovery code. Until they do, the session reaches only that step. Staff sessions last 12 hours; others 7 days.
 

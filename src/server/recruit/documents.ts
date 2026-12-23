@@ -1,7 +1,7 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { MAX_RESUME_BYTES } from "@/lib/resume";
 import { db } from "../db";
-import { recApplications, recDocuments, recRequirements, recShortlistItems } from "../db/recruit-schema";
+import { recApplications, recCandidates, recDocuments, recRequirements, recShortlistItems } from "../db/recruit-schema";
 import { audit, type Tx } from "./audit";
 import { can, deny, type Actor } from "./authz";
 import { canSeeApplication } from "./applications-access";
@@ -22,6 +22,17 @@ export function sniff(bytes: Uint8Array): { mime: string; ext: string } | null {
   return null;
 }
 
+const MAX_CVS = 60;
+
+/** Deletes a CV nothing points to any more. One sent with an application stays with that application. */
+export async function dropUnusedCv(tx: Tx, id: string): Promise<boolean> {
+  const [app] = await tx.select({ id: recApplications.id }).from(recApplications).where(eq(recApplications.documentId, id)).limit(1);
+  const [profile] = await tx.select({ id: recCandidates.userId }).from(recCandidates).where(eq(recCandidates.cvId, id)).limit(1);
+  if (app || profile) return false;
+  await tx.delete(recDocuments).where(eq(recDocuments.id, id));
+  return true;
+}
+
 export type Upload = { name: string; bytes: Uint8Array };
 
 export async function readUpload(v: FormDataEntryValue | null): Promise<Upload | null> {
@@ -35,6 +46,10 @@ export async function storeDocument(tx: Tx, actor: Actor, kind: "cv" | "company"
   const type = sniff(file.bytes);
   const ok = kind === "cv" ? ["pdf", "docx"] : ["pdf", "png", "jpg"];
   if (!type || !ok.includes(type.ext)) fail("INVALID", kind === "cv" ? "Your CV must be a real PDF or DOCX file, up to 3 MB." : "Upload a PDF, PNG or JPG, up to 3 MB.");
+  if (kind === "cv") {
+    const [{ n }] = await tx.select({ n: count() }).from(recDocuments).where(and(eq(recDocuments.ownerId, actor.userId), eq(recDocuments.kind, "cv")));
+    if (n >= MAX_CVS) fail("CONFLICT", "You have reached the limit for stored CVs. Use the CV on your profile, or contact MIYO.");
+  }
   const base = file.name.replace(/\.[^.]*$/, "").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 80) || "document";
   // ponytail: bytes in Postgres keep a CV and its application in one transaction. Move to a private staging R2 bucket if volume grows.
   const [row] = await tx

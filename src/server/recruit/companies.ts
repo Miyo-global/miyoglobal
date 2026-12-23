@@ -269,9 +269,11 @@ export async function getRequirement(actor: Actor, id: string) {
   const [row] = await db.select({ requirement: recRequirements, companyName: recCompanies.displayName, companyStatus: recCompanies.status }).from(recRequirements).innerJoin(recCompanies, eq(recCompanies.id, recRequirements.companyId)).where(eq(recRequirements.id, id));
   const ok = row && (company ? row.requirement.companyId === company.id : row.requirement.status !== "DRAFT" && (can(actor, "requirements.manage") || row.requirement.managerId === actor.userId));
   if (!ok) return deny(actor, "requirement.view", "requirement", id, true);
+  // A requirement and its jobs are assigned separately: a Manager sees only the jobs, and their people, that are theirs.
+  const mine = company || can(actor, "jobs.viewAll") ? undefined : eq(recJobs.managerId, actor.userId);
   const [jobs, shortlist] = await Promise.all([
-    db.select(JOB_COLUMNS).from(recJobs).where(and(eq(recJobs.requirementId, id), company ? inArray(recJobs.status, ["PUBLISHED", "CLOSED"]) : undefined)),
-    shortlistFor(id),
+    db.select(JOB_COLUMNS).from(recJobs).where(and(eq(recJobs.requirementId, id), mine, company ? inArray(recJobs.status, ["PUBLISHED", "CLOSED"]) : undefined)),
+    shortlistFor(id, mine),
   ]);
   return { ...row, jobs, shortlist };
 }
@@ -284,9 +286,9 @@ export async function companyJobs(actor: Actor) {
 
 /* ---- Shortlists ---- */
 
-async function shortlistFor(requirementId: string) {
+async function shortlistFor(requirementId: string, mine?: SQL) {
   // Only what the company needs. No email, phone, status, reference or recruiter notes.
-  const items = await db.select({ id: recShortlistItems.id, applicationId: recShortlistItems.applicationId, name: recApplications.fullName, location: recApplications.location, documentId: recApplications.documentId, jobTitle: recJobs.title, summary: recShortlistItems.summary, createdAt: recShortlistItems.createdAt }).from(recShortlistItems).innerJoin(recApplications, eq(recApplications.id, recShortlistItems.applicationId)).leftJoin(recJobs, eq(recJobs.id, recApplications.jobId)).where(and(eq(recShortlistItems.requirementId, requirementId), isNull(recShortlistItems.withdrawnAt), isNotNull(recApplications.shareConsentAt))).orderBy(asc(recShortlistItems.createdAt));
+  const items = await db.select({ id: recShortlistItems.id, applicationId: recShortlistItems.applicationId, name: recApplications.fullName, location: recApplications.location, documentId: recApplications.documentId, jobTitle: recJobs.title, summary: recShortlistItems.summary, createdAt: recShortlistItems.createdAt }).from(recShortlistItems).innerJoin(recApplications, eq(recApplications.id, recShortlistItems.applicationId)).leftJoin(recJobs, eq(recJobs.id, recApplications.jobId)).where(and(eq(recShortlistItems.requirementId, requirementId), mine, isNull(recShortlistItems.withdrawnAt), isNotNull(recApplications.shareConsentAt))).orderBy(asc(recShortlistItems.createdAt));
   const feedback = items.length ? await db.select({ id: recShortlistFeedback.id, itemId: recShortlistFeedback.itemId, decision: recShortlistFeedback.decision, comment: recShortlistFeedback.comment, at: recShortlistFeedback.createdAt, by: recUsers.name }).from(recShortlistFeedback).innerJoin(recUsers, eq(recUsers.id, recShortlistFeedback.createdBy)).where(inArray(recShortlistFeedback.itemId, items.map((i) => i.id))).orderBy(desc(recShortlistFeedback.createdAt)) : [];
   return items.map((i) => ({ ...i, feedback: feedback.filter((f) => f.itemId === i.id) }));
 }

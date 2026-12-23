@@ -7,7 +7,7 @@ import { audit, type AuditSource } from "./audit";
 import { CODE_MINUTES, recruitAuth } from "./auth";
 import { isStaff, type Actor, type RecRole } from "./authz";
 import { fail } from "./errors";
-import { hit, limit } from "./limits";
+import { hits, limit } from "./limits";
 import { sendRecruitMail } from "./mail";
 
 export type LoginKind = "candidate" | "company" | "staff";
@@ -24,8 +24,17 @@ export const normalEmail = (raw: unknown) => {
   return r.success ? r.data : fail("INVALID", "Enter a valid email address, like name@example.com.");
 };
 
-export type RequestInfo = { headers: Headers; requestId: string; ip: string; userAgent: string };
+/** `defer` runs work after the response is sent, so its duration cannot be measured from outside. */
+export type RequestInfo = { headers: Headers; requestId: string; ip: string; userAgent: string; defer?: (work: () => Promise<void>) => void };
 const anonymous = (info: RequestInfo, email: string, userId: string | null = null): AuditSource => ({ userId, email, role: "ANONYMOUS", requestId: info.requestId, ip: info.ip, userAgent: info.userAgent });
+
+/** A sign-in limit that leaves one audit event when it first trips. */
+async function guard(info: RequestInfo, email: string, name: string, who: string, max: number, seconds: number, message = "Too many attempts. Wait a few minutes and try again.") {
+  const n = await hits(name, who, seconds);
+  if (n <= max) return;
+  if (n === max + 1) await audit(db, anonymous(info, email), { action: "auth.rate_limited", resource: "auth", outcome: "DENIED", metadata: { limit: name } });
+  fail("RATE_LIMITED", message);
+}
 
 /**
  * Emails a one-time code. The answer never says whether an account exists or is suspended; for MIYO Desk it is the same
@@ -33,12 +42,14 @@ const anonymous = (info: RequestInfo, email: string, userId: string | null = nul
  */
 export async function requestCode(kind: LoginKind, rawEmail: unknown, info: RequestInfo): Promise<{ email: string }> {
   const email = normalEmail(rawEmail);
-  await limit("code-ip", info.ip, 30, 3600);
-  await limit("code-email", email, 6, 3600, "Too many codes for this address. Wait an hour and try again.");
-  if (!(await hit("code-cooldown", email, 1, RESEND_SECONDS))) fail("RATE_LIMITED", `Wait ${RESEND_SECONDS} seconds before asking for another code.`);
+  // Counted per address and network, so a stranger cannot use up someone else's tries. The per-address ceiling is a backstop.
+  const here = `${email}|${info.ip}`;
+  await guard(info, email, "code-ip", info.ip, 30, 3600);
+  await guard(info, email, "code-here", here, 6, 3600, "Too many codes for this address. Wait an hour and try again.");
+  await guard(info, email, "code-email", email, 20, 3600, "Too many codes for this address. Wait an hour and try again.");
+  if ((await hits("code-cooldown", here, RESEND_SECONDS)) > 1) fail("RATE_LIMITED", `Wait ${RESEND_SECONDS} seconds before asking for another code.`);
   if (kind === "company" && isFreeMail(email)) fail("INVALID", "Use your work email. Personal addresses such as Gmail cannot open a company account.");
 
-  const started = Date.now();
   const [user] = await db
     .select({ id: recUsers.id, suspendedAt: recUsers.suspendedAt, staff: recStaff.role })
     .from(recUsers)
@@ -46,6 +57,7 @@ export async function requestCode(kind: LoginKind, rawEmail: unknown, info: Requ
     .where(eq(recUsers.email, email));
   const send = !user?.suspendedAt && (kind !== "staff" || Boolean(user?.staff));
   let result = "skipped";
+  const deliver = async () => {
   if (send) {
     const code = await recruitAuth().api.createVerificationOTP({ body: { email, type: "sign-in" } });
     result = await sendRecruitMail(
@@ -56,11 +68,14 @@ export async function requestCode(kind: LoginKind, rawEmail: unknown, info: Requ
     );
   }
   await audit(db, anonymous(info, email, user?.id), { action: "auth.code_requested", resource: "auth", outcome: result === "sent" ? "SUCCESS" : "FAILURE", metadata: { kind, delivery: result } });
+  };
   if (kind === "staff") {
-    // Same answer and about the same time for invited and unknown addresses.
-    await new Promise((r) => setTimeout(r, Math.max(0, 1200 - (Date.now() - started))));
+    // Same answer at the same time for invited and unknown addresses: the mail goes out after the response.
+    if (info.defer) info.defer(deliver);
+    else await deliver();
     return { email };
   }
+  await deliver();
   if (result === "blocked") fail("UNAVAILABLE", "This staging site only emails approved test addresses. Ask the MIYO team to add yours.");
   if (result === "failed") fail("UNAVAILABLE", "We could not send the code just now. Try again in a minute.");
   return { email };
@@ -69,8 +84,9 @@ export async function requestCode(kind: LoginKind, rawEmail: unknown, info: Requ
 /** Signs in with an emailed code. The tab used decides only the type of a brand-new account, never a permission. */
 export async function verifyCode(kind: LoginKind, rawEmail: unknown, code: unknown, info: RequestInfo): Promise<{ role: LoginKind }> {
   const email = normalEmail(rawEmail);
-  await limit("verify-ip", info.ip, 60, 900);
-  await limit("verify-email", email, 10, 900);
+  await guard(info, email, "verify-ip", info.ip, 60, 900);
+  await guard(info, email, "verify-here", `${email}|${info.ip}`, 10, 900);
+  await guard(info, email, "verify-email", email, 50, 900);
   const reject = async (reason: string): Promise<never> => {
     await audit(db, anonymous(info, email), { action: "auth.sign_in", resource: "auth", outcome: "FAILURE", metadata: { kind, reason } });
     return fail("UNAUTHENTICATED", BAD_CODE);
@@ -94,6 +110,10 @@ export async function verifyCode(kind: LoginKind, rawEmail: unknown, code: unkno
     if (u.type === "candidate") await tx.insert(recCandidates).values({ userId: res.user.id }).onConflictDoNothing();
     await audit(tx, { ...anonymous(info, email, res.user.id), role: (u.type ?? "none").toUpperCase() }, { action: before ? "auth.sign_in" : "auth.register", resource: "auth", resourceId: res.user.id, metadata: { kind } });
     return u.type;
+  }).catch(async (e) => {
+    // No session without its audit event.
+    await db.delete(recSessions).where(eq(recSessions.token, res.token));
+    throw e;
   });
   return { role: type ?? fail("UNAUTHENTICATED", BAD_CODE) };
 }
@@ -166,7 +186,7 @@ export async function verifyMfa(rawCode: unknown, info: RequestInfo) {
   const s = await needStaffSession(info);
   const who = { ...anonymous(info, s.email, s.userId), role: "STAFF" };
   // Counts every try, right or wrong: 6 per 15 minutes per account.
-  await limit("mfa-verify", s.userId, 6, 900);
+  await guard(info, s.email, "mfa-verify", s.userId, 6, 900);
   const code = String(rawCode ?? "").trim();
   const totp = /^\d{6}$/.test(code.replace(/\s/g, ""));
   try {

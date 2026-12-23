@@ -2,7 +2,7 @@ import { MAX_RESUME_BYTES } from "@/lib/resume";
 import { submitApplication } from "@/server/recruit/applications";
 import { readUpload } from "@/server/recruit/documents";
 import { AppError } from "@/server/recruit/errors";
-import { requireActor } from "@/server/recruit/web";
+import { clean, requireActor } from "@/server/recruit/web";
 import { sameOrigin, tooLarge } from "@/server/request";
 
 const json = (data: object, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     const actor = await requireActor();
     const form = await req.formData().catch(() => null);
     if (!form) return json({ ok: false, error: "Invalid request" }, 400);
-    const fields = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"));
+    const fields = Object.fromEntries([...form.entries()].flatMap(([k, v]) => (typeof v === "string" ? [[k, clean(v)]] : [])));
     const r = await submitApplication(actor, fields, await readUpload(form.get("cv")));
     return json({ ok: true, ref: r.ref, id: r.id });
   } catch (e) {

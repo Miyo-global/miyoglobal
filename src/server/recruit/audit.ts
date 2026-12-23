@@ -47,7 +47,8 @@ export async function audit(q: Q, who: Actor | AuditSource, e: AuditEvent) {
     actorRole: who.role,
     action: e.action,
     resourceType: e.resource,
-    resourceId: e.resourceId ?? "",
+    // Refused requests can carry any text as an ID. Keep it storable, so the refusal is always recorded.
+    resourceId: (e.resourceId ?? "").replaceAll("\u0000", "").slice(0, 100),
     outcome: e.outcome ?? "SUCCESS",
     requestId: who.requestId,
     changedFields: d.fields,

@@ -7,7 +7,7 @@ import { APPLICATION_STATUSES, recApplicationEvents, recApplications, recCandida
 import { canSeeApplication } from "./applications-access";
 import { audit } from "./audit";
 import { can, deny, need, type Actor } from "./authz";
-import { storeDocument, type Upload } from "./documents";
+import { dropUnusedCv, storeDocument, type Upload } from "./documents";
 import { fail } from "./errors";
 import { isOpen, like } from "./jobs";
 import { limit } from "./limits";
@@ -74,6 +74,7 @@ export async function submitApplication(actor: Actor, raw: Record<string, unknow
         target: recCandidates.userId,
         set: { fullName: profile?.fullName || v.name, phone: profile?.phone || v.phone, location: profile?.location || v.location, cvId: documentId, updatedAt: now },
       });
+      if (profile?.cvId && profile.cvId !== documentId) await dropUnusedCv(tx, profile.cvId);
       if (!profile?.fullName) await tx.update(recUsers).set({ name: v.name }).where(eq(recUsers.id, actor.userId));
       await audit(tx, actor, { action: "application.submit", resource: "application", resourceId: app.id, metadata: { ref: app.ref, jobId: job?.id ?? null, shareConsent: Boolean(app.shareConsentAt) } });
       return { ref: app.ref, id: app.id, jobTitle: job?.title ?? null, repeated: false };
@@ -254,8 +255,10 @@ export async function saveCv(actor: Actor, file: Upload | null) {
   if (!file) return fail("INVALID", "Choose a CV first.");
   await limit("cv", actor.userId, 20, 3600);
   await db.transaction(async (tx) => {
+    const [old] = await tx.select({ cvId: recCandidates.cvId }).from(recCandidates).where(eq(recCandidates.userId, actor.userId)).for("update");
     const doc = await storeDocument(tx, actor, "cv", file);
     await tx.update(recCandidates).set({ cvId: doc.id, updatedAt: new Date() }).where(eq(recCandidates.userId, actor.userId));
+    if (old?.cvId) await dropUnusedCv(tx, old.cvId);
   });
 }
 
@@ -265,8 +268,7 @@ export async function removeCv(actor: Actor) {
     const [p] = await tx.select({ cvId: recCandidates.cvId }).from(recCandidates).where(eq(recCandidates.userId, actor.userId)).for("update");
     if (!p?.cvId) return;
     await tx.update(recCandidates).set({ cvId: null, updatedAt: new Date() }).where(eq(recCandidates.userId, actor.userId));
-    const [used] = await tx.select({ id: recApplications.id }).from(recApplications).where(eq(recApplications.documentId, p.cvId)).limit(1);
-    if (!used) await tx.delete(recDocuments).where(eq(recDocuments.id, p.cvId));
-    await audit(tx, actor, { action: "candidate.cv_remove", resource: "document", resourceId: p.cvId, metadata: { keptWithApplication: Boolean(used) } });
+    const deleted = await dropUnusedCv(tx, p.cvId);
+    await audit(tx, actor, { action: "candidate.cv_remove", resource: "document", resourceId: p.cvId, metadata: { keptWithApplication: !deleted } });
   });
 }

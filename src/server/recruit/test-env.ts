@@ -4,7 +4,7 @@ export const testDatabase = (() => {
   if (!url) return null;
   const u = new URL(url);
   // The suite drops and rebuilds the public schema, so only this exact local database is acceptable.
-  if (!["localhost", "127.0.0.1"].includes(u.hostname) || u.pathname !== "/recruit_test") throw new Error("RECRUIT_TEST_DATABASE_URL must be a local database named recruit_test");
+  if (u.searchParams.has("host") || !["localhost", "127.0.0.1"].includes(u.hostname) || u.pathname !== "/recruit_test") throw new Error("RECRUIT_TEST_DATABASE_URL must be a local database named recruit_test");
   return url;
 })();
 

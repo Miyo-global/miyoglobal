@@ -11,7 +11,9 @@ const STAGING_SITES = new Set(["staging.miyoglobal.com"]);
 
 function hostOf(url: string | undefined): string {
   try {
-    return new URL(url ?? "").hostname.toLowerCase();
+    const u = new URL(url ?? "");
+    // pg lets ?host= override the address, so a URL that has one is never trusted.
+    return u.searchParams.has("host") || u.searchParams.has("hostaddr") ? "" : u.hostname.toLowerCase();
   } catch {
     return "";
   }

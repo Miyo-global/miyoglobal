@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { isStaff, type Actor } from "./authz";
 import { recruitOpen } from "./env";
@@ -10,7 +11,7 @@ import { homeFor, sessionState, type RequestInfo } from "./identity";
 export function infoFrom(h: Headers): RequestInfo {
   return { headers: h, requestId: h.get("x-vercel-id") ?? crypto.randomUUID(), ip: h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown", userAgent: h.get("user-agent") ?? "" };
 }
-export const requestInfo = async () => infoFrom(new Headers(await headers()));
+export const requestInfo = async (): Promise<RequestInfo> => ({ ...infoFrom(new Headers(await headers())), defer: (work) => after(work) });
 
 /** Read once per request and shared by the layout and the page. */
 export const currentState = cache(async () => (recruitOpen() ? sessionState(await requestInfo()) : ({ state: "none" } as const)));
@@ -60,12 +61,14 @@ export async function run(fn: () => Promise<string | void>): Promise<ActionState
   }
 }
 
-export const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+/** Postgres cannot store NUL characters, so they are dropped where text comes in. */
+export const clean = (s: string) => s.replaceAll("\u0000", "");
+export const str = (f: FormData, k: string) => clean(String(f.get(k) ?? "")).trim();
 export const lines = (f: FormData, k: string) => str(f, k).split("\n").map((s) => s.replace(/^[•*-]\s*/, "").trim()).filter(Boolean);
 export const numOrNull = (f: FormData, k: string) => (str(f, k) === "" ? null : Number(str(f, k)));
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
 export const one = (sp: Awaited<Search>, k: string) => {
   const v = sp[k];
-  return (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+  return clean((Array.isArray(v) ? v[0] : v) ?? "").trim() || undefined;
 };

@@ -30,7 +30,7 @@ describe("pure guards", () => {
   it("allows only the staging or a local database", () => {
     expect(databaseAllowed("postgres://u:p@ep-spring-bar-blnfg12f-pooler.c-17.us-east-1.aws.neon.tech/neondb")).toBe(true);
     expect(databaseAllowed("postgres://u:p@localhost:5432/x")).toBe(true);
-    for (const bad of ["postgres://u:p@ep-other-12345.us-east-1.aws.neon.tech/staging", "postgres://u:p@ep-spring-bar-blnfg12f.evil.test/x", "", undefined]) expect(databaseAllowed(bad)).toBe(false);
+    for (const bad of ["postgres://u:p@ep-other-12345.us-east-1.aws.neon.tech/staging", "postgres://u:p@ep-spring-bar-blnfg12f.evil.test/x", "postgres://u:p@localhost/x?host=ep-prod.neon.tech", "", undefined]) expect(databaseAllowed(bad)).toBe(false);
   });
   it("closes when any setting points at production", () => {
     const ok = { NEXT_PUBLIC_ENV: "staging", DATABASE_URL: "postgres://localhost/x", NEXT_PUBLIC_SITE_URL: "https://staging.miyoglobal.com", BETTER_AUTH_SECRET: "x".repeat(32) };
@@ -65,8 +65,9 @@ describe.skipIf(!testDatabase)("recruitment on a real database", () => {
   /** A browser: keeps cookies between calls. */
   class Browser {
     jar = new Map<string, string>();
+    ip = `10.0.0.${Math.floor(Math.random() * 250)}`;
     info(): id.RequestInfo {
-      return { headers: new Headers({ cookie: [...this.jar].map(([k, v]) => `${k}=${v}`).join("; ") }), requestId: key(), ip: `10.0.0.${Math.floor(Math.random() * 250)}`, userAgent: "vitest" };
+      return { headers: new Headers({ cookie: [...this.jar].map(([k, v]) => `${k}=${v}`).join("; ") }), requestId: key(), ip: this.ip, userAgent: "vitest" };
     }
   }
   const lastCode = (to: string) => /code is (\d{6})/.exec(mail.filter((m) => m.to === to && /code is/.test(m.text)).at(-1)!.text)![1];
@@ -170,6 +171,16 @@ describe.skipIf(!testDatabase)("recruitment on a real database", () => {
       const wrong = good === "000000" ? "000001" : "000000";
       for (let i = 0; i < 5; i++) await expect(id.verifyCode("candidate", "ravi@people.test", wrong, b.info())).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
       await expect(id.verifyCode("candidate", "ravi@people.test", good, b.info())).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    });
+    it("a stranger cannot lock someone out, and the limit is recorded once", async () => {
+      await freeCooldown();
+      const stranger = new Browser(), owner = new Browser();
+      stranger.ip = "203.0.113.9";
+      owner.ip = "198.51.100.7";
+      for (let i = 0; i < 12; i++) await expect(id.verifyCode("candidate", "asha@people.test", "000000", stranger.info())).rejects.toThrow();
+      expect((await audits({ action: "auth.rate_limited" })).filter((e) => e.actorLabel === "asha@people.test").length).toBe(1);
+      await id.requestCode("candidate", "asha@people.test", owner.info());
+      await expect(id.verifyCode("candidate", "asha@people.test", lastCode("asha@people.test"), owner.info())).resolves.toEqual({ role: "candidate" });
     });
     it("an expired code does not work", async () => {
       await freeCooldown();
@@ -291,6 +302,16 @@ describe.skipIf(!testDatabase)("recruitment on a real database", () => {
       const [e] = await audits({ action: "job.revision_submit", resourceId: j.id });
       expect(e).toMatchObject({ actorId: manager.userId, actorRole: "MANAGER", changedFields: ["description"], before: { description: LONG }, after: { description: changed.description } });
     });
+    it("an approval covers only the text the Admin saw, not a newer change", async () => {
+      const j = await published(admin, manager.userId);
+      const pending = async () => (await jobs.getJob(admin, j.id)).revisions.find((r) => r.status === "PENDING")!;
+      await jobs.updateJob(manager, j.id, j.version, { ...JOB, title: "Harmless" });
+      const seen = await pending();
+      await jobs.updateJob(manager, j.id, j.version, { ...JOB, title: "Pay to apply" });
+      await expect(jobs.decideRevision(admin, seen.id, true)).rejects.toMatchObject({ code: "CONFLICT" });
+      expect((await jobs.publicJobs()).find((p) => p.id === j.id)?.title).toBe(JOB.title);
+      expect((await pending()).content.title).toBe("Pay to apply");
+    });
     it("stale edits and stale revisions are refused", async () => {
       const j = await published(admin, manager.userId);
       await jobs.updateJob(manager, j.id, j.version, { ...JOB, title: "Manager title" });
@@ -379,6 +400,15 @@ describe.skipIf(!testDatabase)("recruitment on a real database", () => {
       expect(a.jobTitle).toBeNull();
       expect((await apps.listApplications(manager)).rows.some((r) => r.id === a.id)).toBe(false);
     });
+    it("deletes a replaced CV unless an application still needs it", async () => {
+      const mine = async () => (await db.select({ id: t.recDocuments.id }).from(t.recDocuments).where(eq(t.recDocuments.ownerId, cand2.userId))).length;
+      const before = await mine();
+      await apps.saveCv(cand2, PDF);
+      await apps.saveCv(cand2, PDF);
+      expect(await mine()).toBe(before + 1);
+      await apps.removeCv(cand2);
+      expect(await mine()).toBe(before);
+    });
     it("a storage failure saves nothing at all", async () => {
       const j = await published();
       await db.execute(sql`alter table rec_documents add constraint no_space check (size < 0) not valid`);
@@ -456,6 +486,12 @@ describe.skipIf(!testDatabase)("recruitment on a real database", () => {
       await apps.setShareConsent(cand, a.id, true);
       await expect(co.shareCandidate(manager, a.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
       await co.shareCandidate(admin, a.id, "Strong pipelines background");
+      // The requirement stays with one manager while its job moves to another.
+      await jobs.assignJob(admin, j.id, other.userId);
+      expect(await co.getRequirement(manager, brief.id)).toMatchObject({ jobs: [], shortlist: [] });
+      await co.assignRequirement(admin, brief.id, other.userId);
+      await jobs.assignJob(admin, j.id, manager.userId);
+      await expect(jobs.duplicateJob(manager, j.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
       const seen = await co.getRequirement(acme, brief.id);
       expect(seen.shortlist.length).toBe(1);
       for (const s of ["secret note", "asha@people.test", "98765"]) expect(JSON.stringify(seen)).not.toContain(s);
@@ -497,6 +533,17 @@ describe.skipIf(!testDatabase)("recruitment on a real database", () => {
         if (s && s.length > 6) expect(all).not.toContain(s);
       }
       expect(all).not.toMatch(/"(otp|token|secret)"/);
+    });
+    it("records refusals with hostile IDs, but one account cannot flood the log", async () => {
+      const n = async () => (await audits({ outcome: "DENIED" })).filter((e) => e.actorId === globex.userId).length;
+      const before = await n();
+      await expect(staff.revokeInvitation(globex, "a\u0000b")).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(openDocument(globex, "x".repeat(9000))).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect(await n()).toBe(before + 2);
+      await db.update(t.recRateLimits).set({ count: 500 });
+      await expect(openDocument(globex, "again")).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect(await n()).toBe(before + 2);
+      await freeCooldown();
     });
     it("many refusals at once do not exhaust the connection pool", async () => {
       const j = await published(admin, other.userId);

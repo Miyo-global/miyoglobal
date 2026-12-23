@@ -96,17 +96,19 @@ async function insertDraft(tx: Tx, actor: Actor, content: JobContent, extra: { i
   return job;
 }
 
+/** The company a job may be linked to through a requirement this person can work on. */
+async function requirementCompany(tx: Tx, actor: Actor, id: string): Promise<string> {
+  const [r] = await tx.select().from(recRequirements).where(eq(recRequirements.id, id));
+  if (!r || (!can(actor, "requirements.manage") && r.managerId !== actor.userId)) return deny(actor, "job.create", "requirement", id, true);
+  if (!["IN_REVIEW", "ACCEPTED"].includes(r.status)) fail("CONFLICT", "This company requirement is not open for new jobs.");
+  return r.companyId;
+}
+
 export async function createJob(actor: Actor, raw: unknown, extra: { internalNotes?: string; managerId?: string; requirementId?: string } = {}) {
   await need(actor, "jobs.create", "job");
   const content = parseJob(raw);
   return db.transaction(async (tx) => {
-    let companyId: string | null = null;
-    if (extra.requirementId) {
-      const [r] = await tx.select().from(recRequirements).where(eq(recRequirements.id, extra.requirementId));
-      if (!r || (!can(actor, "requirements.manage") && r.managerId !== actor.userId)) return deny(actor, "job.create", "requirement", extra.requirementId, true);
-      if (!["IN_REVIEW", "ACCEPTED"].includes(r.status)) fail("CONFLICT", "Review this requirement before creating a job from it.");
-      companyId = r.companyId;
-    }
+    const companyId = extra.requirementId ? await requirementCompany(tx, actor, extra.requirementId) : null;
     const job = await insertDraft(tx, actor, content, { internalNotes: extra.internalNotes?.slice(0, 5000), managerId: extra.managerId, requirementId: extra.requirementId, companyId });
     await audit(tx, actor, { action: "job.create", resource: "job", resourceId: job.id, after: { ...snapshot(job), managerId: job.managerId }, metadata: { ref: job.ref, requirementId: extra.requirementId } });
     return job;
@@ -131,8 +133,9 @@ export async function updateJob(actor: Actor, id: string, version: number, raw: 
 
     if (!admin && job.status === "PUBLISHED") {
       const [pending] = await tx.select().from(recJobRevisions).where(and(eq(recJobRevisions.jobId, id), eq(recJobRevisions.status, "PENDING")));
-      if (pending) await tx.update(recJobRevisions).set({ content, baseVersion: job.version, createdBy: actor.userId, updatedAt: new Date() }).where(eq(recJobRevisions.id, pending.id));
-      else await addRevision(tx, id, { status: "PENDING", content, baseVersion: job.version, createdBy: actor.userId });
+      // A new row each time, never an edit in place: an Admin approves exactly the text they were shown.
+      if (pending) await tx.update(recJobRevisions).set({ status: "REJECTED", reviewedAt: new Date(), reviewNote: "Replaced by a newer change." }).where(eq(recJobRevisions.id, pending.id));
+      await addRevision(tx, id, { status: "PENDING", content, baseVersion: job.version, createdBy: actor.userId });
       if (notes !== job.internalNotes) await tx.update(recJobs).set({ internalNotes: notes }).where(eq(recJobs.id, id));
       await audit(tx, actor, { action: "job.revision_submit", resource: "job", resourceId: id, before: { ...(pending?.content ?? job.content), internalNotes: job.internalNotes }, after: { ...content, internalNotes: notes }, metadata: { ref: job.ref } });
       await notifyStaff(tx, ["ADMIN", "SUPERADMIN"], { title: `Revision to review: ${job.title}`, body: `${actor.name} proposed changes to ${job.ref}.`, href: `/miyodesk/jobs/${id}` });
@@ -228,6 +231,7 @@ export async function duplicateJob(actor: Actor, id: string) {
   await need(actor, "jobs.create", "job", id);
   return db.transaction(async (tx) => {
     const src = await lockJob(tx, actor, id, "job.duplicate");
+    if (src.requirementId) await requirementCompany(tx, actor, src.requirementId);
     const content = { ...src.content, title: `${src.content.title} (copy)`.slice(0, 160), deadline: "" };
     const job = await insertDraft(tx, actor, content, { managerId: src.managerId, requirementId: src.requirementId, companyId: src.companyId });
     await audit(tx, actor, { action: "job.create", resource: "job", resourceId: job.id, after: { ...snapshot(job), managerId: job.managerId }, metadata: { ref: job.ref, copiedFrom: src.ref } });
