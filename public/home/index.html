@@ -695,7 +695,8 @@ svg[viewBox="0 0 6 12"]{color:var(--gold);fill:var(--gold)}
     measure();
     window.addEventListener("resize", measure);
 
-    motion(el, function (dt, speed) { off += speed * dt * 0.00005; place(); });
+    // Half speed on phones: there is no hover to stop it.
+    motion(el, function (dt, speed) { off += speed * dt * (W < 768 ? 0.000025 : 0.00005); place(); });
   })();
 
   /* =====================================================================
