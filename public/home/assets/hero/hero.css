@@ -60,34 +60,52 @@
 .wall-cards.is-dragging { cursor: grabbing; }
 .wall-cards.is-dragging .job { pointer-events: none; }
 /* A role as a details card. The whole card opens it: .job-go covers the card, .job-more sits above. */
-.job { position: relative; flex: none; display: flex; flex-direction: column; gap: .8em; width: var(--cw); height: calc(var(--cw) * 1.27); padding: 1.15em 1.2em; border-radius: 1.7em; background: radial-gradient(120% 60% at 15% 100%, #e6e9fd, #fff0) #fff; box-shadow: 0 0 0 1px #0b192f14, 0 22px 44px -26px #0b192f80; color: #1d2230; font-size: calc(var(--cw) * .0465); line-height: 1.35; backface-visibility: hidden; }
+.job { position: relative; flex: none; display: flex; flex-direction: column; gap: .8em; width: var(--cw); height: calc(var(--cw) * 1.27); padding: 1.15em 1.2em; border-radius: 1.7em; background: var(--tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--deep) 16%, transparent), 0 22px 44px -26px #0b192f80; color: #1d2230; font-size: calc(var(--cw) * .0465); line-height: 1.35; backface-visibility: hidden; }
 .is-drum .job { position: absolute; left: 50%; top: 50%; visibility: hidden; }
 .job svg { flex: none; width: 1.15em; height: 1.15em; }
 .job b { font-weight: 600; }
-.job-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: .5em; border-bottom: 1px solid #0b192f1a; font-size: 1.12em; font-weight: 500; }
-.job-head svg { color: #59627a; }
+.job-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: .5em; border-bottom: 1px solid color-mix(in srgb, var(--deep) 20%, transparent); font-size: 1.12em; font-weight: 500; }
+.job-head svg { color: var(--deep); }
 .job-who { display: flex; align-items: center; gap: .8em; }
 .job-who > div { min-width: 0; }
-.job-icon { flex: none; display: grid; place-items: center; width: 3.1em; height: 3.1em; border-radius: 50%; background: #c9c5f0; }
-.job-icon svg { width: 1.5em; height: 1.5em; }
+/* AI-generated people, for atmosphere only: they are not staff or candidates. */
+.job-face { flex: none; width: 4em; height: 4em; border-radius: 50%; background: var(--mid) url(people.webp) 0 0 / 400% 300%; }
+.job:nth-child(12n + 1) .job-face { background-position: 66.667% 0%; }
+.job:nth-child(12n + 2) .job-face { background-position: 0% 0%; }
+.job:nth-child(12n + 3) .job-face { background-position: 0% 100%; }
+.job:nth-child(12n + 4) .job-face { background-position: 100% 0%; }
+.job:nth-child(12n + 5) .job-face { background-position: 100% 50%; }
+.job:nth-child(12n + 6) .job-face { background-position: 33.333% 0%; }
+.job:nth-child(12n + 7) .job-face { background-position: 0% 50%; }
+.job:nth-child(12n + 8) .job-face { background-position: 66.667% 50%; }
+.job:nth-child(12n + 9) .job-face { background-position: 33.333% 100%; }
+.job:nth-child(12n + 10) .job-face { background-position: 66.667% 100%; }
+.job:nth-child(12n + 11) .job-face { background-position: 33.333% 50%; }
+.job:nth-child(12n + 12) .job-face { background-position: 100% 100%; }
+.job:nth-child(6n + 1) { --deep: #1d3a6e; --tint: #e1e9f8; --mid: #aec3ea; } /* navy */
+.job:nth-child(6n + 2) { --deep: #744e00; --tint: #f9ecd0; --mid: #edcd86; } /* ochre */
+.job:nth-child(6n + 3) { --deep: #0d5a57; --tint: #d9f0ed; --mid: #9bd3cd; } /* teal */
+.job:nth-child(6n + 4) { --deep: #6a2853; --tint: #f6e3ef; --mid: #dfb0cc; } /* plum */
+.job:nth-child(6n + 5) { --deep: #2a582c; --tint: #e2f0df; --mid: #aed1a8; } /* forest */
+.job:nth-child(6n + 6) { --deep: #85371a; --tint: #fce6dc; --mid: #f0b79e; } /* rust */
 .job strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1.08em; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-.job-badge { display: inline-flex; align-items: center; gap: .3em; margin-top: .3em; padding: .1em .65em .1em .45em; border-radius: 99px; background: #c3edc0; font-size: .92em; }
-.job-panel { padding: .75em .95em; border-radius: .95em; background: #f1f4ff; }
+.job-badge { display: inline-flex; align-items: center; gap: .3em; margin-top: .3em; padding: .1em .65em .1em .45em; border-radius: 99px; background: #fff; color: var(--deep); font-size: .92em; font-weight: 600; }
+.job-panel { padding: .75em .95em; border-radius: .95em; background: #ffffffb8; }
 .job-panel p { margin-top: .4em; color: #4b5468; font-size: 1.12em; line-height: 1.45; }
 .job-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; margin-top: .4em; }
-.job-stats span { display: flex; align-items: center; gap: .35em; color: #59627a; }
-.job-stats span svg { color: #6a5cf0; }
+.job-stats span { display: flex; align-items: center; gap: .35em; color: #4b5468; }
+.job-stats span svg { color: var(--deep); }
 .job-stats em { display: block; overflow: hidden; font-size: 1.12em; font-style: normal; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
 .job-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #4b5468; }
 .job-row { display: flex; justify-content: space-between; gap: 1em; }
-.job-row span { overflow: hidden; color: #59627a; white-space: nowrap; text-overflow: ellipsis; }
+.job-row span { overflow: hidden; color: #4b5468; white-space: nowrap; text-overflow: ellipsis; }
 .job-actions { display: flex; gap: .6em; margin-top: auto; }
 .job-actions a { display: grid; place-items: center; height: 3.1em; border-radius: 99px; }
-.job-more { position: relative; z-index: 1; flex: none; width: 3.1em; background: #fff; box-shadow: 0 0 0 1px #0b192f14; }
-.job-more:hover { background: #e6e9fd; }
-.job-go { flex: 1; background: linear-gradient(90deg, #2f4be0, #7220ee); color: #fff; font-weight: 600; }
+.job-more { position: relative; z-index: 1; flex: none; width: 3.1em; background: #fff; color: var(--deep); }
+.job-more:hover { background: var(--mid); }
+.job-go { flex: 1; background: var(--deep); color: #fff; font-weight: 600; }
 .job-go::after { content: ""; position: absolute; inset: 0; border-radius: 1.7em; }
-.job:has(.job-go:hover) { box-shadow: 0 0 0 2px #4a3ae6, 0 26px 48px -24px #2f4be099; }
+.job:has(.job-go:hover) { box-shadow: 0 0 0 2px var(--deep), 0 26px 48px -24px var(--deep); }
 .job-more:focus-visible, .job-go:focus-visible { outline: 3px solid #a87514; outline-offset: 3px; }
 
 .hero-pause { position: absolute; z-index: 5; right: var(--space-margin); bottom: 1rem; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0b192f1f; cursor: pointer; }
