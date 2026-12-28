@@ -1,0 +1,47 @@
+/* Homepage services: white cards on a sand band, three to a page. The script is in home/index.html. */
+.svc { padding-block: clamp(4rem, 7vw, 6.5rem) clamp(3rem, 5vw, 4.5rem); background: #f2ede3; }
+.svc-in { max-width: 84rem; margin-inline: auto; }
+.svc-head { margin-bottom: clamp(2rem, 3.6vw, 3.25rem); text-align: center; }
+.svc-head > p:first-child { font-weight: 600; color: #8a5f0c; }
+.svc-head h2 { margin-top: .6rem; font-family: var(--font-serif); font-size: clamp(2.375rem, 4.6vw, 4.25rem); font-weight: 400; line-height: 1.02; letter-spacing: -.025em; text-wrap: balance; }
+.svc-head > p:last-child { max-width: 34rem; margin: 1rem auto 0; font-size: 1.0625rem; line-height: 1.55; color: var(--stone); text-wrap: balance; }
+
+.svc-row { --gap: 1rem; --n: 1.14; display: flex; gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.svc-row > li { flex: none; width: calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)); scroll-snap-align: start; transition: opacity .7s ease, translate .8s cubic-bezier(.22, 1, .36, 1); }
+.svc-row > :nth-child(2) { transition-delay: .1s; }
+.svc-row > :nth-child(3) { transition-delay: .2s; }
+.svc-row.is-waiting > li { opacity: 0; translate: 0 32px; }
+
+.svc-card { display: flex; flex-direction: column; height: 100%; padding: 1rem 1rem 1.75rem; border-radius: 1.75rem; background: #fff; transition: background-color .3s; }
+.svc-card:focus-visible { outline: 3px solid #a87514; outline-offset: -3px; }
+.svc-photo { position: relative; margin-bottom: 1.1rem; }
+.svc-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 1rem; object-fit: cover; }
+/* Navy over the photo on hover. */
+.svc-photo::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; background: #0b192f; opacity: 0; transition: opacity .3s; }
+.svc-icon { position: absolute; z-index: 1; right: -.25rem; bottom: -.6rem; display: grid; place-items: center; width: 4.75rem; height: 4.75rem; border: .3125rem solid #fff; border-radius: 50%; background: #0b192f; color: var(--gold); transition: background-color .3s, color .3s, border-color .3s; }
+.svc-icon svg { width: 2rem; height: 2rem; }
+.svc-label { padding-inline: .625rem 4.5rem; font-size: .9375rem; line-height: 1.4; color: #8a5f0c; }
+.svc-card h3 { margin: .35rem .625rem 0; padding-bottom: 1.1rem; border-bottom: 1px solid #0b192f24; font-family: var(--font-serif); font-size: clamp(1.75rem, 2.3vw, 2.125rem); font-weight: 400; line-height: 1.1; letter-spacing: -.015em; transition: border-color .3s; }
+.svc-text { padding: 1.1rem .625rem 0; line-height: 1.6; color: var(--stone); text-wrap: pretty; }
+
+@media (hover: hover) {
+  .svc-card:hover { background: #fdf3dc; }
+  .svc-card:hover .svc-photo::after { opacity: .45; }
+  .svc-card:hover .svc-icon { border-color: #fdf3dc; background: var(--gold); color: #0b192f; }
+  .svc-card:hover h3 { border-color: #a87514; }
+}
+
+.svc-dots { display: flex; justify-content: center; margin-top: clamp(1.25rem, 2.2vw, 1.75rem); }
+.svc-dots button:focus-visible { outline: 3px solid #a87514; }
+/* A small dot in a target that is easy to hit. */
+.svc-dots button { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; cursor: pointer; }
+.svc-dots button::before { content: ""; width: .5rem; height: .5rem; border-radius: 99px; background: #0b192f; opacity: .35; transition: width .3s, height .3s, opacity .3s; }
+.svc-dots [aria-current]::before { width: .75rem; height: .75rem; opacity: 1; }
+
+/* Phones: the next card runs to the edge of the screen. */
+@media (width < 44rem) { .svc-row { margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; } }
+@media (width >= 44rem) { .svc-row { --gap: 1.25rem; --n: 2; } }
+@media (width >= 64rem) {
+  .svc-row { --gap: 1.75rem; --n: 3; }
+  .svc-card { padding: 1.25rem 1.25rem 2rem; }
+}
