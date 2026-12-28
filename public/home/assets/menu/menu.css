@@ -13,7 +13,10 @@
 .who a[aria-current] { background: currentColor; }
 .who a[aria-current] span { color: var(--who-on, #fff); }
 .who a:focus-visible { outline: 2px solid #a87514; outline-offset: 2px; }
-@media (width < 22.5rem) { .who a { padding-inline: 5px; font-size: 12px; } }
+/* With the menu button, the switch sits in the middle of the bar. */
+@media (width < 64rem) { .who { position: absolute; left: 50%; top: 50%; translate: -50% -50%; } }
+@media (width < 24rem) { .who a { padding-inline: 6px; font-size: 13.5px; } }
+@media (width < 22.5rem) { .who a { padding-inline: 5px; font-size: 11px; } }
 @media (64rem <= width < 80rem) { .nav-link { padding-inline: 6px; } }
 
 /* The panel hangs from the centred nav, so it is centred on the page. Its top padding bridges the gap to the link. */
